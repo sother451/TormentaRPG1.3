@@ -8,7 +8,7 @@ const links: [string, string][] = [
   ['desprevenidas', '#desprevenido'], ['desprevenido', '#desprevenido'],
   ['magia confusão', `${base}magias/confusao/`], ['camuflagem total', `${base}combate/#camuflagem`],
   ['golpes de misericórdia', `${base}combate/#golpe-de-misericordia`], ['teste de manobra', `${base}combate/#manobras`],
-  ['Percepção', `${base}pericias/percepcao/`], ['Iniciativa', `${base}pericias/iniciativa/`]
+  ['Magia Camuflada', `${base}talentos/#metamagicos-magia-camuflada`], ['Percepção', `${base}pericias/percepcao/`], ['Iniciativa', `${base}pericias/iniciativa/`]
 ];
 const hrefs = new Map(links);
 const finder = new RegExp(`(?<!\\p{L})(${links.map(([word]) => word).join('|')})(?!\\p{L})`, 'gu');

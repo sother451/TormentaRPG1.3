@@ -217,7 +217,7 @@ export const conditions: ConditionEntry[] = [
   {
     "id": "surdo",
     "name": "Surdo",
-    "description": "incapaz de ouvir. O personagem sofre –4 nos testes de Iniciativa e Percepção. Além disso, precisa fazer um teste de Vontade para lançar qualquer magia (CD 10 + o nível da magia). Uma magia afetada pelo talento Magia Silenciosa não sofre essa limitação.",
+    "description": "incapaz de ouvir. O personagem sofre –4 nos testes de Iniciativa e Percepção. Além disso, precisa fazer um teste de Vontade para lançar qualquer magia (CD 10 + o nível da magia). Uma magia lançada sem componente verbal, com o talento Magia Camuflada (+2 PM), não sofre essa limitação.",
     "group": "sentidos",
     "summary": "-4 em Iniciativa e Percepção, Vontade para lançar magia",
     "affects": ["testes", "acoes"]
