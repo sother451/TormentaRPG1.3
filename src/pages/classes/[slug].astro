@@ -176,7 +176,7 @@ const levelText = (levels: string[]) => levels.slice(1).join(', ');
     // Um link para um item fechado também o abre.
     const openTarget = () => {
       const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-      if (target?.matches('details')) { target.open = true; target.scrollIntoView(); }
+      if (target?.matches('details')) { target.open = true; target.scrollIntoView({ behavior: 'instant' }); }
     };
     window.addEventListener('hashchange', openTarget);
     openTarget();

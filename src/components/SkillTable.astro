@@ -1,0 +1,11 @@
+---
+const { headers, rows } = Astro.props as { headers: string[]; rows: string[][] };
+// Resposta curta ganha destaque; frase inteira fica como texto.
+const prose = rows.some((row) => row.at(-1)!.length > 60);
+---
+<div class:list={['table-wrap skill-table', prose && 'is-prose']}>
+  <table class="rules-table">
+    <thead><tr>{headers.map((header) => <th>{header}</th>)}</tr></thead>
+    <tbody>{rows.map((row) => <tr>{row.map((cell) => <td>{cell}</td>)}</tr>)}</tbody>
+  </table>
+</div>

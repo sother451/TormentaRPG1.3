@@ -1,0 +1,45 @@
+---
+/** Um talento: nome e pré-requisito à vista, texto ao abrir. O visual é o das listas de classe. */
+import RuleText from './RuleText.astro';
+import type { TalentView } from '../data/talentos-view';
+
+const { talent, hideDeity = false } = Astro.props as { talent: TalentView; hideDeity?: boolean };
+const summary = talent.prerequisites
+  .map((item) => (hideDeity ? item.replace(/^Devoto de [^,.]+[,.]?\s*/, '') : item).replace(/\.$/, ''))
+  .filter(Boolean);
+const texts = talent.blocks.map((block) => block.text);
+// Nas heranças moreau, a primeira linha manda escolher entre as seguintes.
+const choices = talent.groupSlug === 'moreau' && texts[0]?.endsWith(':') ? texts.slice(1) : [];
+const paragraphs = choices.length ? texts.slice(0, 1) : texts;
+const linked = talent.requires.flat().some((piece) => piece.id);
+---
+<details
+  class="class-option talent-option"
+  id={talent.id}
+  data-level={talent.level}
+  data-deity={talent.deity}
+  data-races={talent.races.join('|') || null}
+  data-search={[talent.name, ...talent.prerequisites, ...talent.costs, ...texts].join(' ')}
+>
+  <summary>
+    <strong>{talent.name}</strong>
+    {(talent.costs.length > 0 || summary.length > 0) && <span>{[...talent.costs, ...summary].join(' · ')}</span>}
+  </summary>
+  <div class="class-option-body">
+    {paragraphs.map((text) => <RuleText text={text} />)}
+    {choices.length > 0 && <ul class="talent-choices">{choices.map((text) => <li>{text}</li>)}</ul>}
+    {linked && (
+      <p class="talent-path">
+        <strong>Pré-requisito:</strong>{' '}
+        {talent.requires.map((pieces, index) => <>{index > 0 && ' · '}{pieces.map((piece) => piece.id ? <a href={`#${piece.id}`}>{piece.text}</a> : piece.text)}</>)}
+      </p>
+    )}
+    {talent.opens.length > 0 && (
+      <p class="talent-path">
+        <strong>Abre caminho para:</strong>{' '}
+        {talent.opens.map((item, index) => <>{index > 0 && ', '}<a href={`#${item.id}`}>{item.name}</a></>)}
+      </p>
+    )}
+    <p class="talent-path"><a href={`#${talent.id}`} data-copy-link>Copiar link</a></p>
+  </div>
+</details>

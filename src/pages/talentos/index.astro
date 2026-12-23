@@ -1,157 +1,152 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import RuleText from '../../components/RuleText.astro';
-import { talents, talentGroups } from '../../data/talentos';
+import ClassIcon from '../../components/ClassIcon.astro';
+import PageGuide from '../../components/PageGuide.astro';
+import TalentOption from '../../components/TalentOption.astro';
+import { talentGroups } from '../../data/talentos';
+import { talentDeities, talentLevels, talentRaces, talentViews } from '../../data/talentos-view';
+import '../../styles/classes.css';
 import '../../styles/talents.css';
 
+const base = import.meta.env.BASE_URL;
+const groups = talentGroups.map((group) => {
+  const items = talentViews.filter((talent) => talent.groupSlug === group.slug);
+  if (items.length !== group.count) throw new Error(`Contagem errada no grupo ${group.name}`);
+  return { ...group, short: group.name.replace(/^Talentos (de |da )?/, ''), items };
+});
+const intro: Record<string, string> = {
+  'poder-concedido': 'Dádivas dos deuses. Só quem é devoto da divindade pode escolher.',
+  raciais: 'Dependem da raça ou de algo do corpo do personagem.',
+  metamagicos: 'Mudam uma magia em troca de mais PM. O custo aparece ao lado do nome.'
+};
 ---
 <BaseLayout title="Talentos" activePath="/talentos/">
   <section class="section-hero">
-    <p class="eyebrow">Biblioteca geral</p>
+    <p class="eyebrow">{talentViews.length} talentos</p>
     <h1>Talentos</h1>
-    <p class="lede">Os 342 talentos gerais do documento Tormenta 1.3, organizados exatamente pelos nove grupos da fonte.</p>
-    <div class="notice"><strong>Talentos de Classe não entram nesta biblioteca.</strong> Eles permanecem dentro da página da própria classe.</div>
+    <p class="lede">O que torna o seu personagem diferente dos outros. Os talentos exclusivos de cada classe ficam na <a href={`${base}classes/`}>página dela</a>.</p>
   </section>
 
-  <section class="talent-group-summary" aria-label="Grupos de talentos">
-    {talentGroups.map((group) => (
-      <button class="talent-group-card" type="button" data-group-jump={group.slug}>
-        <span>{group.count}</span>
-        <strong>{group.name}</strong>
-      </button>
+  <PageGuide items={groups.map((group) => ({ id: group.slug, label: group.short }))}>
+    <nav class="talent-groups" aria-label="Grupos de talentos">
+      {groups.map((group) => (
+        <a class="class-card" href={`#${group.slug}`}>
+          <ClassIcon slug={`talentos-${group.slug}`} />
+          <div><strong>{group.short}</strong><small>{group.count} talentos</small></div>
+        </a>
+      ))}
+    </nav>
+
+    <section class="filter-panel talent-filters" aria-label="Filtros de talentos">
+      <label class="search-field">
+        <span>Buscar talento, pré-requisito ou texto</span>
+        <input id="talent-search" type="search" placeholder="Ex.: escudo, Carisma 14, crítico..." autocomplete="off" />
+      </label>
+      <label class="select-field">
+        <span>Nível do personagem</span>
+        <select id="talent-level">
+          <option value="">Qualquer</option>
+          {talentLevels.map((level) => <option value={level}>Até o {level}º</option>)}
+        </select>
+      </label>
+      <label class="select-field">
+        <span>Divindade</span>
+        <select id="talent-deity">
+          <option value="">Todas</option>
+          {talentDeities.map((deity) => <option>{deity}</option>)}
+        </select>
+      </label>
+      <label class="select-field">
+        <span>Raça</span>
+        <select id="talent-race">
+          <option value="">Todas</option>
+          {talentRaces.map((race) => <option>{race}</option>)}
+        </select>
+      </label>
+      <p class="results-count" role="status"><strong id="talent-count">{talentViews.length}</strong> <span id="talent-count-label">talentos</span></p>
+      <button class="class-toggle" id="talent-clear" type="button" hidden>Limpar filtros</button>
+    </section>
+
+    {groups.map((group) => (
+      <section id={group.slug} class="rule-section talent-group">
+        <div class="section-heading"><h2>{group.name}</h2></div>
+        {intro[group.slug] && <p class="class-hint">{intro[group.slug]}</p>}
+        {group.slug === 'poder-concedido'
+          ? talentDeities.map((deity) => (
+              <div class="class-talent-group" data-block>
+                <h3>{deity}</h3>
+                <div class="class-options">{group.items.filter((talent) => talent.deity === deity).map((talent) => <TalentOption talent={talent} hideDeity />)}</div>
+              </div>
+            ))
+          : <div class="class-options">{group.items.map((talent) => <TalentOption talent={talent} />)}</div>}
+      </section>
     ))}
-  </section>
 
-  <section class="filter-panel talent-filter-panel" aria-label="Filtros de talentos">
-    <label class="search-field">
-      <span>Buscar talento, pré-requisito ou texto</span>
-      <input id="talent-search" type="search" placeholder="Ex.: escudo, Carisma 14, crítico..." autocomplete="off" />
-    </label>
-
-    <label class="select-field">
-      <span>Grupo</span>
-      <select id="talent-group">
-        <option value="all">Todos os grupos</option>
-        {talentGroups.map((group) => <option value={group.slug}>{group.name}</option>)}
-      </select>
-    </label>
-
-    <label class="select-field">
-      <span>Pré-requisito</span>
-      <select id="talent-prerequisite">
-        <option value="all">Todos</option>
-        <option value="yes">Possui pré-requisito</option>
-        <option value="no">Sem pré-requisito indicado</option>
-      </select>
-    </label>
-
-    <p class="results-count"><strong id="talent-count">{talents.length}</strong> talentos exibidos</p>
-  </section>
-
-  <section id="talent-results" class="talent-list">
-    {talentGroups.map((group) => {
-      const groupTalents = talents.filter((talent) => talent.groupSlug === group.slug);
-      return (
-        <section class="talent-group-section" data-group-section={group.slug}>
-          <div class="section-heading talent-group-heading">
-            <div>
-              <p class="eyebrow">Grupo</p>
-              <h2>{group.name}</h2>
-            </div>
-            <p><span class="group-visible-count">{groupTalents.length}</span> / {groupTalents.length}</p>
-          </div>
-
-          <div class="talent-card-grid">
-            {groupTalents.map((talent) => (
-              <article
-                class="talent-card"
-                id={talent.id}
-                data-search={[
-                  talent.name,
-                  talent.group,
-                  ...talent.prerequisites,
-                  ...talent.costs,
-                  ...talent.blocks.map((block) => block.text)
-                ].join(' ').toLowerCase()}
-                data-group={talent.groupSlug}
-                data-prerequisite={talent.prerequisites.length > 0 ? 'yes' : 'no'}
-              >
-                <div class="talent-card-head">
-                  <h3>{talent.name}</h3>
-                  {talent.costs.length > 0 && <span class="talent-cost">{talent.costs.join(' · ')}</span>}
-                </div>
-                {talent.prerequisites.length > 0 && (
-                  <p class="talent-prereq"><strong>Pré-requisito:</strong> {talent.prerequisites.join(' · ')}</p>
-                )}
-                <div class="talent-card-body">
-                  {talent.blocks.map((block) => (
-                    block.kind === 'subheading'
-                      ? <h4>{block.text}</h4>
-                      : <RuleText text={block.text} />
-                  ))}
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-      );
-    })}
-  </section>
-
-  <p class="empty-state" id="talent-empty" hidden>Nenhum talento corresponde aos filtros atuais.</p>
-
-  <script is:inline>
-    (() => {
-      const input = document.getElementById('talent-search');
-      const groupSelect = document.getElementById('talent-group');
-      const prerequisiteSelect = document.getElementById('talent-prerequisite');
-      const cards = [...document.querySelectorAll('.talent-card')];
-      const sections = [...document.querySelectorAll('.talent-group-section')];
-      const count = document.getElementById('talent-count');
-      const empty = document.getElementById('talent-empty');
-
-      const normalize = (value) => value
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase();
-
-      const apply = () => {
-        const query = normalize(input.value.trim());
-        const group = groupSelect.value;
-        const prerequisite = prerequisiteSelect.value;
-        let visible = 0;
-
-        cards.forEach((card) => {
-          const matchesText = !query || normalize(card.dataset.search || '').includes(query);
-          const matchesGroup = group === 'all' || card.dataset.group === group;
-          const matchesPrerequisite = prerequisite === 'all' || card.dataset.prerequisite === prerequisite;
-          const show = matchesText && matchesGroup && matchesPrerequisite;
-          card.hidden = !show;
-          if (show) visible += 1;
-        });
-
-        sections.forEach((section) => {
-          const visibleCards = [...section.querySelectorAll('.talent-card')].filter((card) => !card.hidden);
-          const counter = section.querySelector('.group-visible-count');
-          if (counter) counter.textContent = String(visibleCards.length);
-          section.hidden = visibleCards.length === 0;
-        });
-
-        count.textContent = String(visible);
-        empty.hidden = visible !== 0;
-      };
-
-      input.addEventListener('input', apply);
-      groupSelect.addEventListener('change', apply);
-      prerequisiteSelect.addEventListener('change', apply);
-
-      document.querySelectorAll('[data-group-jump]').forEach((button) => {
-        button.addEventListener('click', () => {
-          groupSelect.value = button.dataset.groupJump;
-          apply();
-          document.querySelector(`[data-group-section="${button.dataset.groupJump}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-      });
-    })();
-  </script>
+    <p class="empty-state" id="talent-empty" hidden>Nenhum talento combina com esses filtros.</p>
+  </PageGuide>
 </BaseLayout>
+
+<script is:inline>
+  (() => {
+    const byId = (id) => document.getElementById(id);
+    const input = byId('talent-search');
+    const level = byId('talent-level');
+    const deity = byId('talent-deity');
+    const race = byId('talent-race');
+    const clear = byId('talent-clear');
+    const items = [...document.querySelectorAll('.talent-option')];
+    const blocks = [...document.querySelectorAll('[data-block]'), ...document.querySelectorAll('.talent-group')];
+    const normalize = (value) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const texts = new Map(items.map((item) => [item, normalize(item.dataset.search)]));
+
+    const apply = () => {
+      const words = normalize(input.value).split(/\s+/).filter(Boolean);
+      let visible = 0;
+      for (const item of items) {
+        const show = words.every((word) => texts.get(item).includes(word))
+          && (!level.value || Number(item.dataset.level) <= Number(level.value))
+          && (!deity.value || item.dataset.deity === deity.value)
+          && (!race.value || (item.dataset.races || '').split('|').includes(race.value));
+        item.hidden = !show;
+        if (show) visible += 1;
+      }
+      blocks.forEach((block) => { block.hidden = !block.querySelector('.talent-option:not([hidden])'); });
+      byId('talent-count').textContent = visible;
+      byId('talent-count-label').textContent = visible === 1 ? 'talento' : 'talentos';
+      byId('talent-empty').hidden = visible !== 0;
+      clear.hidden = !(input.value || level.value || deity.value || race.value);
+    };
+    const reset = () => { input.value = level.value = deity.value = race.value = ''; apply(); };
+
+    input.addEventListener('input', apply);
+    level.addEventListener('change', apply);
+    // Divindade e raça não se combinam em nenhum talento: escolher uma solta a outra.
+    deity.addEventListener('change', () => { race.value = ''; apply(); });
+    race.addEventListener('change', () => { deity.value = ''; apply(); });
+    clear.addEventListener('click', () => { reset(); input.focus(); });
+
+    // Um link leva ao talento mesmo que ele esteja fechado ou escondido por um filtro.
+    const openTarget = () => {
+      const target = byId(decodeURIComponent(location.hash.slice(1)));
+      if (!target) return;
+      if (target.closest('[hidden]')) reset();
+      if (target.matches('details')) target.open = true;
+      // A página é longa: ir direto evita parar no meio do caminho.
+      target.scrollIntoView({ behavior: 'instant' });
+    };
+    window.addEventListener('hashchange', openTarget);
+    document.querySelectorAll('.talent-groups a, .talent-path a:not([data-copy-link])').forEach((link) => {
+      link.addEventListener('click', () => { if (link.hash === location.hash) openTarget(); });
+    });
+    document.querySelectorAll('[data-copy-link]').forEach((link) => link.addEventListener('click', async (event) => {
+      event.preventDefault();
+      history.replaceState(null, '', link.hash);
+      let done = 'Link copiado';
+      try { await navigator.clipboard.writeText(link.href); } catch { done = 'Copie da barra de endereço'; }
+      link.textContent = done;
+      setTimeout(() => { link.textContent = 'Copiar link'; }, 2000);
+    }));
+    apply();
+    openTarget();
+  })();
+</script>

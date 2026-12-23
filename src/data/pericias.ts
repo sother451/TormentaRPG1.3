@@ -50,7 +50,7 @@ export const generalSkillRules: GeneralSkillRule[] = [
       "Um teste de perícias é feito da seguinte forma:\n1d20 + graduações + modificador de habilidade + outros modificadores",
       "* Graduações: este valor é igual ao nível do personagem + 3, para perícias treinadas; e metade do nível do personagem (arredonde para baixo) para outras perícias.",
       "* Modificador de Habilidade: cada perícia tem uma habilidade-chave associada a seu uso. Por exemplo, Acrobacia tem Destreza como habilidade-chave. Isso quer dizer que, se você tem uma alta Destreza, tem mais chances de ser bem-sucedido em um teste de Acrobacia.",
-      "* Outros Modificadores: podem ser bônus ou penalidades fornecidos por traços raciais, talentos, equipamento, itens mágicos ou situações específicas.\nQuanto maior o resultado do teste, melhor  o sucesso depende da dificuldade da tarefa sendo realizada. Para ser bem sucedido, você precisa que esse resultado iguale ou exceda um teste de outro personagem, ou uma classe de dificuldade (CD) escolhida pelo mestre."
+      "* Outros Modificadores: podem ser bônus ou penalidades fornecidos por traços raciais, talentos, equipamento, itens mágicos ou situações específicas.\nQuanto maior o resultado do teste, melhor — o sucesso depende da dificuldade da tarefa sendo realizada. Para ser bem sucedido, você precisa que esse resultado iguale ou exceda um teste de outro personagem, ou uma classe de dificuldade (CD) escolhida pelo mestre."
     ]
   },
   {
@@ -64,7 +64,7 @@ export const generalSkillRules: GeneralSkillRule[] = [
     "paragraphs": [
       "O personagem deve realizar um teste de perícia para atingir uma classe de dificuldade.\nEstes são alguns exemplos de classes de dificuldade, seguidos por tarefas e as perícias certas para realizá-las.",
       "* Muito Fácil (0): notar alguém completamente visível, em campo aberto (Percepção)",
-      "* Fácil (5): subir uma costa íngreme (Atletismo)",
+      "* Fácil (5): subir uma encosta íngreme (Atletismo)",
       "* Mediana (10): ouvir um guarda se aproximando (Percepção)",
       "* Difícil (15): estancar o sangramento de alguém ferido (Cura)",
       "* Desafiador (20): nadar contra uma correnteza (Atletismo)",
@@ -267,7 +267,7 @@ export const skills: SkillEntry[] = [
       {
         "title": "Arte da Fuga",
         "paragraphs": [
-          "você pode escapar de cordas, redes e algemas como uma ação completa. Para cordas, faça um teste de Acrobacia oposto a um teste de Destreza de quem amarrou você (essa pessoa recebe +10 no teste, porque amarrar alguém é mais fácil que escapar de amarras). Você também pode escapar de redes (CD 20)."
+          "você pode escapar de cordas, redes e algemas como uma ação completa. Para cordas, faça um teste de Acrobacia oposto a um teste de Destreza de quem amarrou você (essa pessoa recebe +10 no teste, porque amarrar alguém é mais fácil que escapar de amarras). Você também pode escapar de redes (CD 20) e algemas (CD 30)."
         ]
       },
       {
@@ -370,7 +370,7 @@ export const skills: SkillEntry[] = [
         "title": "Natação",
         "paragraphs": [
           "você pode nadar, mergulhar e se desviar de obstáculos submersos. Cada rodada na água exige uma ação de movimentos e um teste de Atletismo (CD 10 para água calma, CD 15 para agitada, 20 para tempestuosa). Em caso de sucesso você avança metade de sua velocidade. Se falhar no teste você consegue boiar, mas não avança; se falhar por 5 ou mais você afunda. Você pode gastar uma segunda ação de movimento na mesma rodada para outro teste de Atletismo.",
-          "Se estiver submerso (porque falhou no teste ou mergulhou intencionalmente), deve prender a respiração. Você pode prender a respiração por uma quantidade de rodadas igual a seu valor de Constituição. Esgotando esse tempo, deve fazer um teste de Constituição por rodada (CD 10 + por cada teste anterior). Se falhar, se afoga (é reduzido a 0 pontos de vida). Se continuar submerso, na próxima rodada vai para -1 PV. Na rodada seguinte, morre."
+          "Se estiver submerso (porque falhou no teste ou mergulhou intencionalmente), deve prender a respiração. Você pode prender a respiração por uma quantidade de rodadas igual a seu valor de Constituição. Esgotando esse tempo, deve fazer um teste de Constituição por rodada (CD 10 + 1 por cada teste anterior). Se falhar, se afoga (é reduzido a 0 pontos de vida). Se continuar submerso, na próxima rodada vai para -1 PV. Na rodada seguinte, morre."
         ]
       },
       {
@@ -395,7 +395,7 @@ export const skills: SkillEntry[] = [
         "paragraphs": [
           "Você pode impressionar uma platéia com sua música, canto, poesia ou outra manifestação artística.",
           "Assim como Conhecimento e Ofício, Atuação na verdade são várias perícias diferentes. Você pode ser treinado em várias perícias Atuação, cada uma escolhida como uma perícia separada.",
-          "Dramaturgia (comédia, drama, mímica). Dança (balé, dança do ventre, valsa). Música (bandolim, canto, flauta, harpa, tambor, piano) Oratória (discursos, poesia).",
+          "* Dramaturgia (comédia, drama, mímica).\n* Dança (balé, dança do ventre, valsa).\n* Música (bandolim, canto, flauta, harpa, tambor, piano)\n* Oratória (discursos, poesia).",
           "Seu desempenho como artista depende do resultado de seu teste: 15 para uma performance rotineira (o mínimo necessário para que não joguem tomates...), 25 para uma grande atuação e 35 para um espetáculo inesquecível, capaz de agradar aos reis."
         ]
       }
@@ -424,7 +424,7 @@ export const skills: SkillEntry[] = [
       {
         "title": "Cavalgar Rapidamente (CD 15)",
         "paragraphs": [
-          "com uma ação bônus, você consegue esporear sua montaria e aumentar seu deslocamento em +3 durante uma rodada. Esta manobra causa 2 pontos de dano à montaria."
+          "com uma ação bônus, você consegue esporear sua montaria e aumentar seu deslocamento em +3m durante uma rodada. Esta manobra causa 2 pontos de dano à montaria."
         ]
       },
       {
@@ -459,19 +459,21 @@ export const skills: SkillEntry[] = [
         "title": null,
         "paragraphs": [
           "Assim como Atuação ou Ofício, Conhecimento na verdade são várias perícias diferentes. Você pode ser treinado em várias perícias de Conhecimento, cada uma escolhida como uma perícia separada.",
-          "* Arcano (mistérios sobrenaturais, tradições mágicas, símbolos arcanos, frases crípticas, construtos, dragões). * Engenharia (castelos, pontes, cavernas). * Estratégia (vantagens e dedução de combate) * Geografia (terrenos, climas, povos). * História (datas importantes, lendas, tradições). * Natureza (animais, fadas, plantas, estações e ciclos). * Nobreza (linhagens, heráldica, cavalaria, personalidades, leis). * Planar(natureza, características e nativos dos múltiplos planos de existência) * Religião (deuses maiores, deuses menores, tradições eclesiásticas, símbolos sagrados, espíritos, mortos-vivos)."
+          "* Arcano (mistérios sobrenaturais, tradições mágicas, símbolos arcanos, frases crípticas, construtos, dragões).\n* Engenharia (castelos, pontes, cavernas).\n* Estratégia (vantagens e dedução de combate)\n* Geografia (terrenos, climas, povos).\n* História (datas importantes, lendas, tradições).\n* Natureza (animais, fadas, plantas, estações e ciclos).\n* Nobreza (linhagens, heráldica, cavalaria, personalidades, leis).\n* Planar(natureza, características e nativos dos múltiplos planos de existência)\n* Religião (deuses maiores, deuses menores, tradições eclesiásticas, símbolos sagrados, espíritos, mortos-vivos).\n* Tormenta (a Tempestade e as áreas que ela domina, seus demônios e Lordes, simbiontes e cultos).",
+        "Estas são as áreas mais usadas. Com o mestre, você pode escolher outras."
         ]
       },
       {
         "title": "Decifrar escritas",
         "paragraphs": [
-          "um teste pode decifrar inscrições em idiomas antigos ou desconhecidos – como aqueles normalmente encontrados em masmorras – ou entender mensagens arcaicas ou incompletas. O texto deve estar ligado ao Conhecimento que você possui. CD 20 para mensagens e avisos simples, 25 para textos comuns e 30 para escritos intrincados, exóticos ou arcaicos."
+          "um teste pode decifrar inscrições em idiomas antigos ou desconhecidos – como aqueles normalmente encontrados em masmorras – ou entender mensagens arcaicas ou incompletas. O texto deve estar ligado ao Conhecimento que você possui. CD 20 para mensagens e avisos simples, 25 para textos comuns e 30 para escritos intrincados, exóticos ou arcaicos.",
+        "Cada sucesso decifra uma página e leva 1 minuto. Se falhar por 5 ou mais, você chega a uma conclusão falsa sobre o texto."
         ]
       },
       {
         "title": "Entender mistérios",
         "paragraphs": [
-          "como uma ação completa, você pode tentar desvendar um mistério que tinha ligação com seu tipo de Conhecimento. CD 10 para assuntos simples, 15 para normais, 20 e 30 para difíceis."
+          "como uma ação completa, você pode tentar desvendar um mistério que tinha ligação com seu tipo de Conhecimento. CD 10 para assuntos simples, 15 para normais, 20 a 30 para difíceis."
         ]
       },
       {
@@ -487,9 +489,9 @@ export const skills: SkillEntry[] = [
         ]
       },
       {
-        "title": "Procurar vantagem estratégica",
+        "title": "Procurar vantagem estratégica (CD 15)",
         "paragraphs": [
-          "(CD 15): como uma ação padrão, você pode procurar uma vantagem estratégica no campo de batalha. Se for bem-sucedido, encontra um terreno elevado ou um ponto que forneça cobertura ou camuflagem dentro de 30m. Se o mestre considerar que não existe nenhuma vantagem estratégica no campo de batalha, o teste falha automaticamente."
+          "como uma ação padrão, você pode procurar uma vantagem estratégica no campo de batalha. Se for bem-sucedido, encontra um terreno elevado ou um ponto que forneça cobertura ou camuflagem dentro de 30m. Se o mestre considerar que não existe nenhuma vantagem estratégica no campo de batalha, o teste falha automaticamente."
         ]
       },
       {
@@ -525,7 +527,7 @@ export const skills: SkillEntry[] = [
       {
         "title": "Cuidados prolongados (CD 15)",
         "paragraphs": [
-          "Se você for bem-sucedido no teste, ela recupera o dobro dos pontos de vida no próximo descanso rápido, este benefício é perdido no próximo descanso longo. Este uso leva uma hora e pode ser utilizado durante um descanso rápido(obtendo os resultados imediatamente), o número máximo de pessoas que você pode tratar ao mesmo tempo é igual ao seu Mod Sab."
+          "você pode tratar uma pessoa ferida para que ela se recupere mais rapidamente. Se você for bem-sucedido no teste, ela recupera o dobro dos pontos de vida no próximo descanso rápido, este benefício é perdido no próximo descanso longo. Este uso leva uma hora e pode ser utilizado durante um descanso rápido(obtendo os resultados imediatamente), o número máximo de pessoas que você pode tratar ao mesmo tempo é igual ao seu Mod Sab."
         ]
       },
       {
@@ -566,7 +568,17 @@ export const skills: SkillEntry[] = [
         "title": "Mudar atitude",
         "paragraphs": [
           "você pode mudar a atitude de alguém em uma categoria, para melhorar ou pior, à sua escolha. Um teste de Diplomacia é oposto ao teste de Intuição do alvo. Normalmente a tentativa leva pelo menos um minuto; em caso de urgência você pode tentar o mesmo como uma ação completa (para evitar uma briga, por exemplo), mas sofre penalidade de -10 no teste. Você pode mudar a atitude de alguém apenas uma vez por dia. Se você falhar por 5 ou mais, a atitude do alvo vai na direção contrária."
-        ]
+        ],
+        "table": {
+          "headers": ["Atitude", "Como o alvo age"],
+          "rows": [
+            ["Hostil", "Quer prejudicar você, mesmo correndo riscos. Pode atacar ou sabotar."],
+            ["Inamistoso", "Quer o seu mal, mas sem se arriscar. Pode mentir ou fazer intrigas."],
+            ["Indiferente", "Não se importa com você e o trata normalmente."],
+            ["Amistoso", "Quer o seu bem, mas sem se arriscar. Pode aconselhar e dar alguma ajuda."],
+            ["Prestativo", "Ajuda mesmo correndo perigo. Pode acompanhar você e lutar ao seu lado."]
+          ]
+        }
       }
     ],
     "sourceNotes": []
@@ -584,7 +596,7 @@ export const skills: SkillEntry[] = [
           "você pode levar outras pessoas a tirar conclusões erradas sobre algo ou alguém.",
           "Um teste de Enganação é oposto ao teste de Intuição da vítima. Circunstâncias positivas e negativas pesam muito no resultado de um blefe (veja o abaixo). Um teste bem-sucedido de Enganação indica que o alvo reage como o personagem deseja, pelo menos por um breve período de tempo (1 rodada), ou acredita em algo que o personagem quer. Blefar gasta uma ação padrão.",
           "Exemplos de circunstâncias de Enganação e o modificador:",
-          "* O alvo deseja acreditar no personagem (CD -5). “Mas tenho certeza de que você deixou cair esta peça de ouro. Não é mesmo sua?” * O blefe é verossímil e não afetará muito o alvo (CD +0). “Um ladrão goblin, você disse? Não, não vi ninguém assim passar por aqui.” * O blefe é um pouco difícil de acreditar ou colocará a vítima em perigo (CD +5). “Rápido, preciso da sua espada! Vem vindo um orc nesta direção!” * O blefe é difícil de acreditar ou colocará a vítima em grande perigo (CD +10). “Sim, entendo que seu mestre deixou você protegendo o laboratório, mas ele acaba de me pedir para apanhar sua bola de cristal ai dentro. Não vamos querer problemas com o mestre, certo?” * O blefe é muito fantástico, é quase impossível de acreditar nele (CD +20). “Sim, foi o que eu disse! O imperador dos minotauros foi substituído por um seguidor do Deus da Traição e ninguém percebeu! Temos que fazer alguma coisa!”"
+          "* O alvo deseja acreditar no personagem (CD -5). “Mas tenho certeza de que você deixou cair esta peça de ouro. Não é mesmo sua?”\n* O blefe é verossímil e não afetará muito o alvo (CD +0). “Um ladrão goblin, você disse? Não, não vi ninguém assim passar por aqui.”\n* O blefe é um pouco difícil de acreditar ou colocará a vítima em perigo (CD +5). “Rápido, preciso da sua espada! Vem vindo um orc nesta direção!”\n* O blefe é difícil de acreditar ou colocará a vítima em grande perigo (CD +10). “Sim, entendo que seu mestre deixou você protegendo o laboratório, mas ele acaba de me pedir para apanhar sua bola de cristal ai dentro. Não vamos querer problemas com o mestre, certo?”\n* O blefe é muito fantástico, é quase impossível de acreditar nele (CD +20). “Sim, foi o que eu disse! O imperador dos minotauros foi substituído por um seguidor do Deus da Traição e ninguém percebeu! Temos que fazer alguma coisa!”"
         ]
       },
       {
@@ -631,7 +643,7 @@ export const skills: SkillEntry[] = [
         "paragraphs": [
           "Faça um teste de Furtividade oposto pelo teste de Percepção daqueles que poderiam notá-lo. Você não é percebido pelas pessoas contra as quais tenha sido bem-sucedido.",
           "Usar Furtividade exige algum tipo de cobertura ou camuflagem entre você e seus alvos. Ou ainda, deve haver outras pessoas em cena com as quais você consiga se misturar (para sumir na multidão ou seguir alguém nas ruas, por exemplo). Você deve ficar parado ou se mover lentamente com metade do deslocamento (ou então com a mesma velocidade das pessoas em volta, se houver). Em deslocamento normal você sofre -5 em seu teste, e -20 em corrida ou investida. Um teste de Furtividade numa rodada em que você ataque também sofre penalidade de -20.",
-          "Você não pode fazer um teste de Furtividade contra alguém que esteja olhando diretamente para você  mesmo que se esconda atrás de algo, o observador saberá que você está ali. No entanto, você pode um blefe (veja a perícia Enganação) para criar uma distração e, em caso de sucesso, tentar se esconder.",
+          "Você não pode fazer um teste de Furtividade contra alguém que esteja olhando diretamente para você  mesmo que se esconda atrás de algo, o observador saberá que você está ali. No entanto, você pode usar um blefe (veja a perícia Enganação) para criar uma distração e, em caso de sucesso, tentar se esconder.",
           "Usar esta perícia é parte de sua movimentação."
         ]
       }
@@ -716,8 +728,12 @@ export const skills: SkillEntry[] = [
       {
         "title": "Extorquir",
         "paragraphs": [
-          "Você pode sair pelas ruas da cidade coletando \"doações\". Faça um teste de Intimidação, e consulte a tabela abaixo para ver o quanto você conseguiu recolher. Este uso pode ser usado uma vez por dia (e, obviamente, apenas em cidades). 9 ou menos - Nenhum 10-19 - 1d4 TO x seu nível 20-29 - 1d8 TO x seu nível 30 ou mais - 2d6 TO x seu nível"
-        ]
+          "Você pode sair pelas ruas da cidade coletando \"doações\". Faça um teste de Intimidação, e consulte a tabela abaixo para ver o quanto você conseguiu recolher. Este uso pode ser usado uma vez por dia (e, obviamente, apenas em cidades)."
+        ],
+        "table": {
+          "headers": ["Resultado", "Ganho"],
+          "rows": [["9 ou menos", "Nenhum"], ["10 a 19", "1d4 TO x seu nível"], ["20 a 29", "1d8 TO x seu nível"], ["30 ou mais", "2d6 TO x seu nível"]]
+        }
       }
     ],
     "sourceNotes": []
@@ -828,7 +844,7 @@ export const skills: SkillEntry[] = [
         "title": "Prestidigitação (CD 20)",
         "paragraphs": [
           "você consegue surrupiar ou plantar objetos nos bolsos de outras pessoas sem que elas percebam.",
-          "Faça um teste de Ladinagem. Em caso de sucesso, você consegue pegar (ou colocar) o que queria. A vítima tem direito a um teste de Percepção (CD igual ao resultado de seu teste de Ladinagem). Se tiver sucesso, ela percebe que sua tentativa, tenha você conseguido ou não. Tentar surrupiar ou plantar algo gasta uma ação padrão. Com uma CD 30 você pode usar esta perícia com ação livre."
+          "Faça um teste de Ladinagem. Em caso de sucesso, você consegue pegar (ou colocar) o que queria. A vítima tem direito a um teste de Percepção (CD igual ao resultado de seu teste de Ladinagem). Se tiver sucesso, ela percebe sua tentativa, tenha você conseguido ou não. Tentar surrupiar ou plantar algo gasta uma ação padrão. Com uma CD 30 você pode usar esta perícia com ação livre."
         ]
       },
       {
@@ -874,7 +890,7 @@ export const skills: SkillEntry[] = [
       {
         "title": "Resistir a venenos",
         "paragraphs": [
-          "você pode substituir um teste de Meditação por um teste de Fortitude para evitar efeitos secundários de venenos."
+          "você pode substituir um teste de Fortitude por um teste de Meditação para evitar efeitos secundários de venenos."
         ]
       }
     ],
@@ -910,13 +926,13 @@ export const skills: SkillEntry[] = [
         "title": null,
         "paragraphs": [
           "Assim como Atuação e Conhecimento, Ofício na verdade são várias perícias diferentes. Você pode ser treinado em várias perícias de Ofício, cada uma escolhida como uma perícia separada. A seguir estão alguns exemplos de Ofício.",
-          "* Administração (gerenciar negócios) [apresentado em Valkaria: Cidade Sob a Deusa] * Alquimia (ácidos, poções, venenos). * Alvenaria (itens e construções de pedra). * Armas de Cerco (armas de cerco, como catapultas, balistas e trabucos) * Carpintaria (itens e construções de madeira). * Joalheria (lapidação, pedras preciosas). * Metalurgia (armas, armaduras e itens de metal). * Uma arte, como escrita, escultura ou pintura. * Uma profissão, como cozinheiro, fazendeiro, pescador, estalajadeiro ou pastor."
+          "* Administração (gerenciar negócios) [apresentado em Valkaria: Cidade Sob a Deusa]\n* Alquimia (ácidos, poções, venenos).\n* Alvenaria (itens e construções de pedra).\n* Armas de Cerco (armas de cerco, como catapultas, balistas e trabucos)\n* Carpintaria (itens e construções de madeira).\n* Joalheria (lapidação, pedras preciosas).\n* Metalurgia (armas, armaduras e itens de metal).\n* Uma arte, como escrita, escultura ou pintura.\n* Uma profissão, como cozinheiro, fazendeiro, pescador, estalajadeiro ou pastor."
         ]
       },
       {
         "title": "Avaliação",
         "paragraphs": [
-          "um teste pode estimar o valor de um item ligado a seu Ofício – desde algo que você consiga fabricar até um instrumento ou ferramenta que esteja habituado a usar –, conseguindo diferenciar uma peça de qualidade de uma inferior.  Avaliar itens comuns ou conhecidos tem CD 10. Uma falha significa que você estimou entre 50% e 150% (2d6 +3 vezes 10%) do valor verdadeiro.  Avaliar um item rato ou exótico tem CD 20, e neste caso falhar indica que você não sabe o valor do item.",
+          "um teste pode estimar o valor de um item ligado a seu Ofício – desde algo que você consiga fabricar até um instrumento ou ferramenta que esteja habituado a usar –, conseguindo diferenciar uma peça de qualidade de uma inferior.  Avaliar itens comuns ou conhecidos tem CD 10. Uma falha significa que você estimou entre 50% e 150% (2d6 +3 vezes 10%) do valor verdadeiro.  Avaliar um item raro ou exótico tem CD 20, e neste caso falhar indica que você não sabe o valor do item.",
           "Um teste de Ofício também pode substituir um teste de Percepção para perceber uma falsificação (veja Enganação. Nesse caso, você recebe +2 em seu teste de Ofício."
         ]
       },
@@ -943,6 +959,12 @@ export const skills: SkillEntry[] = [
         "title": "Código (Profissões)",
         "paragraphs": [
           "Usando jargões de sua profissão, personagens podem se comunicar verbalmente na frente de outras pessoas, e não serão entendidos. Em combate, podem discutir planos complexos, formular estratégias e definir táticas, sem que o inimigo compreenda. Cada código é único (assim, dois grupos diferentes terão cada um o seu código particular). Mensagens também podem ser escritas neste código. Um código pode ser desvendado com um teste de conhecimento(qualquer), Obter informações ou por magias como compreender idiomas. A CD é igual ao maior teste de ofício do grupo que utiliza o código a ser desvendado."
+        ]
+      },
+      {
+        "title": null,
+        "paragraphs": [
+          "Usar esta perícia exige um kit de artesão. Sem ele, você sofre uma penalidade de -5 no teste."
         ]
       }
     ],
@@ -975,7 +997,7 @@ export const skills: SkillEntry[] = [
         "title": "Procurar",
         "paragraphs": [
           "examinando atentamente uma coisa ou local, você pode perceber detalhes úteis ou encontrar algo que estava procurando. Você precisa estar a pelo menos 3m do item a ser examinado. Examinar uma área de 1,5m de lado gasta uma ação completa.",
-          "Procurar um item específico dentro de um baú cheio de objetos: CD 10. Encontrar uma porta secreta: CD 20. Perceber uma porta secreta muito bem escondida: CD 20. Encontrar armadilhas (apenas personagens com a habilidade de classe encontrar armadilhas): CD 20 ou maior. Para armadilhas mágicas, CD 25 + nível da magia usada. Um teste de Percepção pode revelar rastros, mas não permite identificar esses rastros, segui-los ou dizer de que direção vieram (ou para onde vão). Para isso, utilize a perícia Sobrevivencia."
+          "Procurar um item específico dentro de um baú cheio de objetos: CD 10. Encontrar uma porta secreta: CD 20. Perceber uma porta secreta muito bem escondida: CD 30. Encontrar armadilhas (apenas personagens com a habilidade de classe encontrar armadilhas): CD 20 ou maior. Para armadilhas mágicas, CD 25 + nível da magia usada. Um teste de Percepção pode revelar rastros, mas não permite identificar esses rastros, segui-los ou dizer de que direção vieram (ou para onde vão). Para isso, utilize a perícia Sobrevivencia."
         ]
       }
     ],

@@ -1,0 +1,16 @@
+---
+/** Texto de perícia. Linhas iniciadas por "*" viram lista, com o nome antes dos parênteses em destaque. */
+import RuleText from './RuleText.astro';
+
+const { text } = Astro.props as { text: string };
+const groups: { list: boolean; lines: string[] }[] = [];
+for (const line of text.split(/\n+/).map((item) => item.trim()).filter(Boolean)) {
+  const list = line.startsWith('*');
+  if (groups.at(-1)?.list !== list) groups.push({ list, lines: [] });
+  groups.at(-1)!.lines.push(line.replace(/^\*\s*/, ''));
+}
+const split = (line: string) => line.match(/^([^(:]{2,75}?)\s*(\(.*|:.*)$/s)?.slice(1) ?? [null, line];
+---
+{groups.map((group) => group.list
+  ? <ul class="skill-list">{group.lines.map(split).map(([name, rest]) => <li>{name && <strong>{name}</strong>}{name && !rest!.startsWith(':') && ' '}{rest}</li>)}</ul>
+  : <RuleText text={group.lines.join('\n')} />)}

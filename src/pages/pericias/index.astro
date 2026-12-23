@@ -1,94 +1,94 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import RuleText from '../../components/RuleText.astro';
-import { generalSkillRules, skills } from '../../data/pericias';
+import ClassIcon from '../../components/ClassIcon.astro';
+import PageGuide from '../../components/PageGuide.astro';
+import SkillTable from '../../components/SkillTable.astro';
+import SkillText from '../../components/SkillText.astro';
+import { skills } from '../../data/pericias';
+import { groupedRules, skillPitch } from '../../data/pericias-resumo';
+import '../../styles/classes.css';
+import '../../styles/skills.css';
 
 const base = import.meta.env.BASE_URL;
-const href = (path: string) => `${base}${path.replace(/^\/+/, '')}`;
 const abilityOptions = [...new Set(skills.map((skill) => skill.ability).filter(Boolean))] as string[];
+const guide = [{ id: 'lista-pericias', label: 'Lista de perícias' }, ...groupedRules.map((group) => ({ id: group.id, label: group.title }))];
+
+// "* Fácil (5): subir uma costa íngreme (Atletismo)" vira linha de tabela.
+const example = (text: string) => text.match(/^\* (.+?) \((\d+)\): (.+)$/)?.slice(1);
 ---
 <BaseLayout title="Perícias" activePath="/pericias/">
   <section class="section-hero">
-    <p class="eyebrow">Regras e usos</p>
+    <p class="eyebrow">{skills.length} perícias</p>
     <h1>Perícias</h1>
-    <p class="lede">Regras gerais de treinamento e testes, seguidas pelas perícias descritas no documento do Tormenta 1.3.</p>
+    <p class="lede">O que o seu personagem sabe fazer fora do ataque, e como testar.</p>
   </section>
 
-  <nav class="local-nav" aria-label="Nesta página">
-    <a href="#regras-gerais">Regras gerais</a>
-    <a href="#lista-pericias">Lista de perícias</a>
-  </nav>
+  <PageGuide items={guide}>
+    <section id="lista-pericias" class="rule-section" aria-label="Lista de perícias">
+      <dl class="class-facts">
+        <div><dt>Perícia treinada</dt><dd>Nível + 3 <small>graduações</small></dd></div>
+        <div><dt>Outras perícias</dt><dd>Nível ÷ 2 <small>arredondado para baixo</small></dd></div>
+      </dl>
+      <p class="skill-formula"><strong>Teste:</strong> 1d20 + graduações + modificador de habilidade + outros modificadores</p>
 
-  <section id="regras-gerais" class="rule-section">
-    <div class="section-heading">
-      <div><p class="eyebrow">Como usar</p><h2>Regras gerais de Perícias</h2></div>
-    </div>
-    <div class="skill-rules-grid">
-      {generalSkillRules.map((rule) => (
-        <article class="skill-rule-card">
-          <h3>{rule.title}</h3>
-          {rule.paragraphs.map((paragraph) => <RuleText text={paragraph} />)}
-        </article>
-      ))}
-    </div>
-  </section>
+      <section class="filter-panel class-filters skill-filters" aria-label="Filtros de perícias">
+        <label class="search-field">
+          <span>Buscar perícia ou uso</span>
+          <input id="skill-search" type="search" placeholder="Ex.: escalar, rastrear, veneno..." autocomplete="off" />
+        </label>
+        <label class="select-field">
+          <span>Habilidade-chave</span>
+          <select id="skill-ability">
+            <option value="all">Todas</option>
+            {abilityOptions.map((ability) => <option value={ability}>{ability}</option>)}
+          </select>
+        </label>
+        <div class="filter-actions skill-toggle-group" role="group" aria-label="Características da perícia">
+          <button class="filter-chip is-selected" type="button" aria-pressed="true" data-kind="all">Todas</button>
+          <button class="filter-chip" type="button" aria-pressed="false" data-kind="trained">Somente treinadas</button>
+          <button class="filter-chip" type="button" aria-pressed="false" data-kind="armor">Penalidade de armadura</button>
+        </div>
+        <p class="results-count" role="status"><strong id="skill-count">{skills.length}</strong> <span id="skill-count-label">perícias</span></p>
+      </section>
 
-  <section id="lista-pericias" class="rule-section">
-    <div class="section-heading">
-      <div><p class="eyebrow">Consulta rápida</p><h2>Lista de Perícias</h2></div>
-    </div>
-
-    <section class="filter-panel skill-filter-panel" aria-label="Filtros de perícias">
-      <label class="search-field">
-        <span>Buscar perícia ou uso</span>
-        <input id="skill-search" type="search" placeholder="Ex.: furtividade, rastrear, veneno..." autocomplete="off" />
-      </label>
-
-      <label class="select-field">
-        <span>Habilidade-chave</span>
-        <select id="skill-ability">
-          <option value="all">Todas</option>
-          {abilityOptions.map((ability) => <option value={ability}>{ability}</option>)}
-        </select>
-      </label>
-
-      <div class="filter-actions skill-toggle-group" role="group" aria-label="Características da perícia">
-        <button class="filter-chip is-selected" type="button" data-kind="all">Todas</button>
-        <button class="filter-chip" type="button" data-kind="trained">Somente treinadas</button>
-        <button class="filter-chip" type="button" data-kind="armor">Penalidade de armadura</button>
+      <div class="class-grid skill-cards">
+        {skills.map((skill) => (
+          <a
+            class="class-card skill-card"
+            href={`${base}pericias/${skill.slug}/`}
+            data-search={[skill.name, skillPitch[skill.slug], ...skill.blocks.flatMap((block) => [block.title ?? '', ...block.paragraphs])].join(' ')}
+            data-ability={skill.ability ?? 'unknown'}
+            data-trained={skill.trainedOnly === true ? 'yes' : 'no'}
+            data-armor={skill.armorPenalty === true ? 'yes' : 'no'}
+          >
+            <ClassIcon slug={skill.slug} />
+            <div>
+              {skill.ability && <small>{skill.ability}</small>}
+              <h3>{skill.name}</h3>
+              <p>{skillPitch[skill.slug]}</p>
+            </div>
+          </a>
+        ))}
       </div>
-
-      <p class="results-count"><strong id="skill-count">{skills.length}</strong> entradas exibidas</p>
+      <p class="empty-state" id="skill-empty" hidden>Nenhuma perícia combina com esses filtros.</p>
     </section>
 
-    <section class="skill-grid" id="skill-grid">
-      {skills.map((skill) => (
-        <a
-          class="skill-card"
-          href={href(`/pericias/${skill.slug}/`)}
-          data-search={[skill.name, skill.ability ?? '', ...skill.blocks.flatMap((block) => [block.title ?? '', ...block.paragraphs])].join(' ').toLowerCase()}
-          data-ability={skill.ability ?? 'unknown'}
-          data-trained={skill.trainedOnly === true ? 'yes' : 'no'}
-          data-armor={skill.armorPenalty === true ? 'yes' : 'no'}
-        >
-          <div class="skill-card-head">
-            <h3>{skill.name}</h3>
-            {skill.sourceNotes.length > 0 && <span class="source-flag" title="Há uma diferença na fonte">!</span>}
-          </div>
-          <div class="skill-meta">
-            <span>{skill.ability ?? 'Habilidade não indicada'}</span>
-            {skill.trainedOnly === true && <span>Treinada</span>}
-          </div>
-          <p>{skill.blocks.filter((block) => block.title).length > 0
-            ? `${skill.blocks.filter((block) => block.title).length} ${skill.blocks.filter((block) => block.title).length === 1 ? 'uso possível' : 'usos possíveis'}`
-            : 'Sem usos descritos na fonte'}</p>
-          <span class="card-link">Abrir perícia →</span>
-        </a>
-      ))}
-    </section>
-
-    <p class="empty-state" id="skill-empty" hidden>Nenhuma perícia corresponde aos filtros atuais.</p>
-  </section>
+    {groupedRules.map((group) => (
+      <section id={group.id} class="rule-section">
+        <div class="section-heading"><h2>{group.title}</h2></div>
+        {group.rules.map((rule) => {
+          const examples = rule.paragraphs.map(example).filter((row) => !!row);
+          return (
+            <article class="skill-rule">
+              <h3>{rule.title}</h3>
+              <SkillText text={rule.paragraphs.filter((paragraph) => !example(paragraph)).join('\n')} />
+              {examples.length > 0 && <SkillTable headers={['Dificuldade', 'Exemplo', 'CD']} rows={examples.map(([name, dc, text]) => [name, text, dc])} />}
+            </article>
+          );
+        })}
+      </section>
+    ))}
+  </PageGuide>
 
   <script is:inline>
     (() => {
@@ -105,13 +105,15 @@ const abilityOptions = [...new Set(skills.map((skill) => skill.ability).filter(B
         .replace(/[\u0300-\u036f]/g, '')
         .toLowerCase();
 
+      const texts = new Map(cards.map((card) => [card, normalize(card.dataset.search)]));
+
       const apply = () => {
-        const query = normalize(input.value.trim());
+        const words = normalize(input.value).split(/\s+/).filter(Boolean);
         const selectedAbility = ability.value;
         let visible = 0;
 
         cards.forEach((card) => {
-          const matchesText = !query || normalize(card.dataset.search || '').includes(query);
+          const matchesText = words.every((word) => texts.get(card).includes(word));
           const matchesAbility = selectedAbility === 'all' || card.dataset.ability === selectedAbility;
           const matchesKind =
             kind === 'all' ||
@@ -124,6 +126,7 @@ const abilityOptions = [...new Set(skills.map((skill) => skill.ability).filter(B
         });
 
         count.textContent = String(visible);
+        document.getElementById('skill-count-label').textContent = visible === 1 ? 'perícia' : 'perícias';
         empty.hidden = visible !== 0;
       };
 
@@ -131,9 +134,13 @@ const abilityOptions = [...new Set(skills.map((skill) => skill.ability).filter(B
       ability.addEventListener('change', apply);
       chips.forEach((chip) => chip.addEventListener('click', () => {
         kind = chip.dataset.kind;
-        chips.forEach((item) => item.classList.toggle('is-selected', item === chip));
+        chips.forEach((item) => {
+          item.classList.toggle('is-selected', item === chip);
+          item.setAttribute('aria-pressed', String(item === chip));
+        });
         apply();
       }));
+      apply();
     })();
   </script>
 </BaseLayout>

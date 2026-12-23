@@ -1,8 +1,14 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import RuleText from '../../components/RuleText.astro';
+import ClassIcon from '../../components/ClassIcon.astro';
+import PageGuide from '../../components/PageGuide.astro';
+import SkillTable from '../../components/SkillTable.astro';
+import SkillText from '../../components/SkillText.astro';
 import { skills, type SkillEntry } from '../../data/pericias';
+import { classesWith, skillChecks, skillPitch } from '../../data/pericias-resumo';
+import '../../styles/classes.css';
+import '../../styles/skills.css';
 
 export function getStaticPaths() {
   return skills.map((skill) => ({ params: { slug: skill.slug }, props: { skill } }));
@@ -10,61 +16,88 @@ export function getStaticPaths() {
 
 interface Props { skill: SkillEntry; }
 const { skill } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const checks = skillChecks[skill.slug] ?? {};
+const unknown = Object.keys(checks).find((key) => !skill.blocks.some((block) => (block.title ?? '') === key));
+if (unknown !== undefined) throw new Error(`CD sem uso correspondente em ${skill.slug}: ${unknown}`);
+
+const blocks = skill.blocks.map((block, index) => {
+  const [, name, dc] = block.title?.match(/^(.*?)\s*\((CD .*)\)$/) ?? [null, block.title, null];
+  const check = checks[block.title ?? ''] ?? {};
+  return { ...block, name, check, test: check.rows && !check.test ? null : check.test ?? dc, id: `uso-${index + 1}` };
+});
+const firstUse = blocks.findIndex((block) => block.name);
+const intro = firstUse < 0 ? blocks : blocks.slice(0, firstUse);
+const uses = blocks.filter((block) => block.name);
+const notes = firstUse < 0 ? [] : blocks.slice(firstUse).filter((block) => !block.name);
+const classes = classesWith(skill.name);
+const yesNo = (value: boolean | null) => (value === null ? 'Não indicado' : value ? 'Sim' : 'Não');
+
+const guide = [
+  { id: 'resumo', label: 'Resumo' },
+  ...uses.map((use) => ({ id: use.id, label: use.name! })),
+  ...(notes.length ? [{ id: 'observacoes', label: 'Observações' }] : []),
+  ...(classes.length ? [{ id: 'classes', label: 'Classes' }] : [])
+];
 ---
 <BaseLayout title={skill.name} activePath="/pericias/">
   <Breadcrumbs items={[{ label: 'Perícias', href: '/pericias/' }, { label: skill.name }]} />
 
-  <section class="section-hero">
+  <section class="section-hero class-hero">
+    <ClassIcon slug={skill.slug} />
     <p class="eyebrow">Perícia</p>
     <h1>{skill.name}</h1>
-    {skill.sourceNotes.map((note) => <div class="notice">{note}</div>)}
+    <p class="lede">{skillPitch[skill.slug]}</p>
   </section>
 
-  <section class="skill-facts" aria-label="Resumo da perícia">
-    <article>
-      <span>Habilidade-chave</span>
-      <strong>{skill.ability ?? 'Não indicada na tabela'}</strong>
-    </article>
-    <article>
-      <span>Somente treinada?</span>
-      <strong>{skill.trainedOnly === null ? 'Não indicado' : skill.trainedOnly ? 'Sim' : 'Não'}</strong>
-    </article>
-    <article>
-      <span>Penalidade de armadura?</span>
-      <strong>{skill.armorPenalty === null ? 'Não indicado' : skill.armorPenalty ? 'Sim' : 'Não'}</strong>
-    </article>
-  </section>
+  {skill.sourceNotes.map((note) => <div class="notice">{note}</div>)}
 
-  <section class="rule-section">
-    <div class="section-heading">
-      <div><p class="eyebrow">Aplicações</p><h2>Usos da Perícia</h2></div>
-    </div>
+  <PageGuide items={guide}>
+    <section id="resumo" class="rule-section" aria-label="Resumo">
+      <dl class="class-facts skill-facts">
+        <div><dt>Habilidade-chave</dt><dd>{skill.ability ?? 'Não indicada'}</dd></div>
+        <div><dt>Somente treinada</dt><dd>{yesNo(skill.trainedOnly)}</dd></div>
+        <div><dt>Penalidade de armadura</dt><dd>{yesNo(skill.armorPenalty)}</dd></div>
+      </dl>
+      {intro.map((block) => (
+        <div class="skill-body">
+          {block.test && <p class="skill-test">{block.test}</p>}
+          {block.check.rows && <SkillTable headers={block.check.headers ?? ['Situação', 'Dificuldade']} rows={block.check.rows} />}
+          {block.paragraphs.map((paragraph) => <SkillText text={paragraph} />)}
+        </div>
+      ))}
+    </section>
 
-    {skill.blocks.length > 0 ? (
-      <div class="skill-use-list">
-        {skill.blocks.map((block) => (
-          <article class="skill-use">
-            {block.title && <h3>{block.title}</h3>}
-            {block.paragraphs.map((paragraph) => <RuleText text={paragraph} />)}
-            {block.table && (
-              <div class="table-wrap skill-use-table-wrap">
-                <table class="rules-table">
-                  <thead>
-                    <tr>{block.table.headers.map((header) => <th>{header}</th>)}</tr>
-                  </thead>
-                  <tbody>
-                    {block.table.rows.map((row) => (
-                      <tr>{row.map((cell) => <td>{cell}</td>)}</tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </article>
-        ))}
-      </div>
-    ) : (
-      <div class="notice">O documento atual não apresenta uma seção de usos para esta perícia.</div>
+    {uses.map((use) => (
+      <section id={use.id} class="rule-section skill-use">
+        <div class="skill-use-head">
+          <h2>{use.name}</h2>
+          {use.test && <p class="skill-test">{use.test}</p>}
+        </div>
+        <div class="skill-body">
+          {use.check.rows && <SkillTable headers={use.check.headers ?? ['Situação', 'Dificuldade']} rows={use.check.rows} />}
+          {use.paragraphs.map((paragraph) => <SkillText text={paragraph} />)}
+          {use.table && <SkillTable {...use.table} />}
+        </div>
+      </section>
+    ))}
+
+    {notes.length > 0 && (
+      <section id="observacoes" class="rule-section skill-use">
+        <div class="skill-use-head"><h2>Observações</h2></div>
+        <div class="skill-body">{notes.flatMap((note) => note.paragraphs).map((paragraph) => <SkillText text={paragraph} />)}</div>
+      </section>
     )}
-  </section>
+
+    {classes.length > 0 && (
+      <section id="classes" class="rule-section skill-use">
+        <div class="skill-use-head"><h2>Classes com esta perícia</h2></div>
+        <ul class="skill-classes">
+          {classes.map((item) => (
+            <li><a href={`${base}classes/${item.slug}/`}><ClassIcon slug={item.slug} /><span>{item.name}{item.note && <small>só {item.note}</small>}</span></a></li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </PageGuide>
 </BaseLayout>

@@ -20,22 +20,22 @@ export const talentGroups = [
   {
     "name": "Talentos de Combate",
     "slug": "combate",
-    "count": 71
+    "count": 75
   },
   {
     "name": "Talentos de Perícia",
     "slug": "pericia",
-    "count": 26
+    "count": 28
   },
   {
     "name": "Talentos de Magia",
     "slug": "magia",
-    "count": 17
+    "count": 20
   },
   {
     "name": "Metamágicos",
     "slug": "metamagicos",
-    "count": 14
+    "count": 15
   },
   {
     "name": "Talentos de Destino",
@@ -112,11 +112,7 @@ export const talents: TalentEntry[] = [
     "blocks": [
       {
         "kind": "paragraph",
-        "text": "Quando você estiver flanqueado, sua margem de ameaça aumenta em 1 por oponente que estiver flanqueando-o. Por exemplo, se estiver usando uma espada longa (margem de ameaça 19-20) e sendo flanqueado por dois oponentes, sua margem de ameaça passa para 17-20. Este benefício se aplica apenas contra oponentes que"
-      },
-      {
-        "kind": "paragraph",
-        "text": "estão flanqueando-o. Você não recebe o benefício caso não possa ser flanqueado."
+        "text": "Quando você estiver flanqueado, sua margem de ameaça aumenta em 1 por oponente que estiver flanqueando-o. Por exemplo, se estiver usando uma espada longa (margem de ameaça 19-20) e sendo flanqueado por dois oponentes, sua margem de ameaça passa para 17-20. Este benefício se aplica apenas contra oponentes que estão flanqueando-o. Você não recebe o benefício caso não possa ser flanqueado."
       }
     ]
   },
@@ -456,8 +452,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "combate",
     "sourceGroup": "fTALENTOS DE COMBATE",
     "prerequisites": [
-      "Ataque com Escudo.",
-      "Escudo Heroico"
+      "Ataque com Escudo."
     ],
     "costs": [],
     "blocks": [
@@ -476,11 +471,20 @@ export const talents: TalentEntry[] = [
       {
         "kind": "paragraph",
         "text": "Escudo de corpo: Arremesso(6m)."
-      },
-      {
-        "kind": "paragraph",
-        "text": "Escudo Inteligente"
-      },
+      }
+    ]
+  },
+  {
+    "id": "combate-escudo-inteligente",
+    "name": "Escudo Inteligente",
+    "group": "Talentos de Combate",
+    "groupSlug": "combate",
+    "sourceGroup": "fTALENTOS DE COMBATE",
+    "prerequisites": [
+      "Escudo Heroico"
+    ],
+    "costs": [],
+    "blocks": [
       {
         "kind": "paragraph",
         "text": "O alcance da propriedade Arremesso dos seus escudos aumenta em 3m. Adicionalmente, quando você realiza um ataque de arremesso com seu escudo, ele retorna para a sua mão imediatamente."
@@ -544,19 +548,26 @@ export const talents: TalentEntry[] = [
     "group": "Talentos de Combate",
     "groupSlug": "combate",
     "sourceGroup": "fTALENTOS DE COMBATE",
-    "prerequisites": [
-      "2º nível"
-    ],
+    "prerequisites": [],
     "costs": [],
     "blocks": [
       {
         "kind": "paragraph",
         "text": "Você pode aceitar uma penalidade em jogadas de ataque até o máximo de -5, em troca, recebe a mesma quantidade como bônus em CA até o próximo turno."
-      },
-      {
-        "kind": "paragraph",
-        "text": "Especialização em Escudo"
-      },
+      }
+    ]
+  },
+  {
+    "id": "combate-especializacao-em-escudo",
+    "name": "Especialização em Escudo",
+    "group": "Talentos de Combate",
+    "groupSlug": "combate",
+    "sourceGroup": "fTALENTOS DE COMBATE",
+    "prerequisites": [
+      "2º nível"
+    ],
+    "costs": [],
+    "blocks": [
       {
         "kind": "paragraph",
         "text": "Escolha um tipo de escudo entre leve, pesado ou de corpo. Quando estiver usando um escudo do tipo escolhido, você aumenta seu bônus de CA em +2 e recebe Resistência à Magia +2 (+2 em testes de resistência contra magias)."
@@ -623,8 +634,8 @@ export const talents: TalentEntry[] = [
     ]
   },
   {
-    "id": "combate-fintar-aprimorada",
-    "name": "Fintar Aprimorada",
+    "id": "combate-fintar-aprimorado",
+    "name": "Fintar Aprimorado",
     "group": "Talentos de Combate",
     "groupSlug": "combate",
     "sourceGroup": "fTALENTOS DE COMBATE",
@@ -646,7 +657,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "combate",
     "sourceGroup": "fTALENTOS DE COMBATE",
     "prerequisites": [
-      "Fintar aprimorado"
+      "Fintar Aprimorado"
     ],
     "costs": [],
     "blocks": [
@@ -801,19 +812,27 @@ export const talents: TalentEntry[] = [
     "groupSlug": "combate",
     "sourceGroup": "fTALENTOS DE COMBATE",
     "prerequisites": [
-      "16º nível, Especialização em Arma Aprimorada.",
-      "10º Nível, Pisotear"
+      "16º nível, Especialização em Arma Aprimorada."
     ],
     "costs": [],
     "blocks": [
       {
         "kind": "paragraph",
         "text": "Usando a arma escolhida, você recebe +1 em jogadas de ataque e dano (cumulativo com o bônus garantido por Especialização em Arma Aprimorada), e sua margem de ameaça aumenta em + 1. Além disso, três vezes por dia, você pode rolar outra vez uma jogada de ataque que tenha recém realizado. Você deve aceitar a segunda rolagem, mesmo que seja pior que a primeira."
-      },
-      {
-        "kind": "paragraph",
-        "text": "Mestre Montado"
-      },
+      }
+    ]
+  },
+  {
+    "id": "combate-mestre-montado",
+    "name": "Mestre Montado",
+    "group": "Talentos de Combate",
+    "groupSlug": "combate",
+    "sourceGroup": "fTALENTOS DE COMBATE",
+    "prerequisites": [
+      "10º Nível, Pisotear"
+    ],
+    "costs": [],
+    "blocks": [
       {
         "kind": "paragraph",
         "text": "Enquanto estiver montado você tem direito a uma ação de movimento adicional, esta ação pode ser utilizada apenas para movimentar a montaria."
@@ -1150,8 +1169,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "combate",
     "sourceGroup": "fTALENTOS DE COMBATE",
     "prerequisites": [
-      "Ataque Poderoso.",
-      "Fintar Aprimorado"
+      "Ataque Poderoso."
     ],
     "costs": [],
     "blocks": [
@@ -1162,11 +1180,20 @@ export const talents: TalentEntry[] = [
       {
         "kind": "paragraph",
         "text": "O ataque adicional usa os mesmos bônus de ataque e dano do primeiro, mas os dados devem ser rolados novamente. Usar esse talento é um Ataque de Oportunidade."
-      },
-      {
-        "kind": "paragraph",
-        "text": "Truque do Chapéu"
-      },
+      }
+    ]
+  },
+  {
+    "id": "combate-truque-do-chapeu",
+    "name": "Truque do Chapéu",
+    "group": "Talentos de Combate",
+    "groupSlug": "combate",
+    "sourceGroup": "fTALENTOS DE COMBATE",
+    "prerequisites": [
+      "Fintar Aprimorado"
+    ],
+    "costs": [],
+    "blocks": [
       {
         "kind": "paragraph",
         "text": "Como uma ação de movimento, você arremessa seu chapéu no rosto de um oponente de tamanho Pequeno a Enorme que esteja a até 9m. Faça uma finta contra este oponente. Se você for bem-sucedido, tem direito a fazer um teste de Furtividade contra o oponente ou realizar um ataque contra ele. Se você fizer um ataque e acertar, causa dano adicional de ataque furtivo (se tiver esta habilidade). Este truque só funciona uma vez por oponente por combate."
@@ -1245,9 +1272,7 @@ export const talents: TalentEntry[] = [
     "group": "Talentos de Combate",
     "groupSlug": "combate",
     "sourceGroup": "fTALENTOS DE COMBATE",
-    "prerequisites": [
-      "nenhum."
-    ],
+    "prerequisites": [],
     "costs": [],
     "blocks": [
       {
@@ -1401,19 +1426,27 @@ export const talents: TalentEntry[] = [
     "groupSlug": "pericia",
     "sourceGroup": "TALENTOS DE PERÍCIA",
     "prerequisites": [
-      "Foco em Perícia (Ofício)",
-      "Preparar Armadilhas"
+      "Foco em Perícia (Ofício)"
     ],
     "costs": [],
     "blocks": [
       {
         "kind": "paragraph",
         "text": "Você pode construir armas, armaduras e kits de ferramentas de qualidade obra-prima e brutais, para você estes aprimoramentos custam 1/4 de seu preço."
-      },
-      {
-        "kind": "paragraph",
-        "text": "Armadilheiro de Combate"
-      },
+      }
+    ]
+  },
+  {
+    "id": "pericia-armadilheiro-de-combate",
+    "name": "Armadilheiro de Combate",
+    "group": "Talentos de Perícia",
+    "groupSlug": "pericia",
+    "sourceGroup": "TALENTOS DE PERÍCIA",
+    "prerequisites": [
+      "Preparar Armadilhas"
+    ],
+    "costs": [],
+    "blocks": [
       {
         "kind": "paragraph",
         "text": "Você pode construir e carregar armadilhas para uso posterior, em combate, perseguição, etc. Você pode carregar um número de armadilhas desta forma igual a 1 + seu modificador de Inteligência.  Você ainda precisa gastar uma ação completa para armar estas armadilhas."
@@ -1495,19 +1528,27 @@ export const talents: TalentEntry[] = [
     "groupSlug": "pericia",
     "sourceGroup": "TALENTOS DE PERÍCIA",
     "prerequisites": [
-      "6º Nível, Foco em Perícia (Atuação)",
-      "Inteligência ou Sabedoria 14"
+      "6º Nível, Foco em Perícia (Atuação)"
     ],
     "costs": [],
     "blocks": [
       {
         "kind": "paragraph",
         "text": "Escolha entre conjunto ou solo, enquanto atuar na situação escolhida recebe um bônus de +6 em testes de atuação, em contrapartida, recebe -4 na situação oposta. Este talento se acumula com o talento Foco em Perícia."
-      },
-      {
-        "kind": "paragraph",
-        "text": "Artista Intelectual"
-      },
+      }
+    ]
+  },
+  {
+    "id": "pericia-artista-intelectual",
+    "name": "Artista Intelectual",
+    "group": "Talentos de Perícia",
+    "groupSlug": "pericia",
+    "sourceGroup": "TALENTOS DE PERÍCIA",
+    "prerequisites": [
+      "Inteligência ou Sabedoria 14"
+    ],
+    "costs": [],
+    "blocks": [
       {
         "kind": "paragraph",
         "text": "Você pode aplicar o seu modificador de Inteligência ou Sabedoria em vez de seu modificador de Carisma em testes das perícias Atuação e Diplomacia. Você também recebe um bônus de +1 em todos os testes de Atuação e Diplomacia."
@@ -2044,28 +2085,43 @@ export const talents: TalentEntry[] = [
     "group": "Talentos de Magia",
     "groupSlug": "magia",
     "sourceGroup": "TALENTOS DE MAGIA",
-    "prerequisites": [
-      "Treinado em Curar, Identificar magia e saber pelo menos uma magia de cura.",
-      "Capacidade de lançar magias arcanas"
-    ],
+    "prerequisites": [],
     "costs": [],
     "blocks": [
       {
         "kind": "paragraph",
         "text": "Você não fica desprevenido quando lança uma magia. Um personagem sem este talento fica desprevenido até seu próximo turno quando lança uma magia. Além de receber um bônus de +4 em testes de Vontade para conjurar defensivamente."
-      },
-      {
-        "kind": "paragraph",
-        "text": "Magia Fortalecedora"
-      },
+      }
+    ]
+  },
+  {
+    "id": "magia-magia-fortalecedora",
+    "name": "Magia Fortalecedora",
+    "group": "Talentos de Magia",
+    "groupSlug": "magia",
+    "sourceGroup": "TALENTOS DE MAGIA",
+    "prerequisites": [
+      "Treinado em Curar, Identificar magia e saber pelo menos uma magia de cura."
+    ],
+    "costs": [],
+    "blocks": [
       {
         "kind": "paragraph",
         "text": "Uma vez por combate, Você pode transformar uma magia de cura em PVs temporários que duram 1 rodada para cada 5 níveis de personagem."
-      },
-      {
-        "kind": "paragraph",
-        "text": "Mágico de Palco"
-      },
+      }
+    ]
+  },
+  {
+    "id": "magia-magico-de-palco",
+    "name": "Mágico de Palco",
+    "group": "Talentos de Magia",
+    "groupSlug": "magia",
+    "sourceGroup": "TALENTOS DE MAGIA",
+    "prerequisites": [
+      "Capacidade de lançar magias arcanas"
+    ],
+    "costs": [],
+    "blocks": [
       {
         "kind": "paragraph",
         "text": "Sempre que lançar uma magia arcana, você pode escolher diminuir seu dano, alcance ou duração em um ou mais passos. No caso de dano, cada “passo” equivale a um dado. No caso de alcance, cada passo diminui o alcance pela metade, até o mínimo de 1,5m. No caso de duração, cada passo diminui a duração de 1 dia ou mais para 1 hora, então para 1 minuto, então para 1 rodada (mínimo). Sacrificando esses parâmetros, você cria efeitos mais vistosos e espetaculares."
@@ -2082,15 +2138,26 @@ export const talents: TalentEntry[] = [
     "group": "Talentos de Magia",
     "groupSlug": "magia",
     "sourceGroup": "TALENTOS DE MAGIA",
+    "prerequisites": [],
+    "costs": [],
+    "blocks": [
+      {
+        "kind": "paragraph",
+        "text": "Você pode usar uma magia ou habilidade de cura em um aliado até uma rodada depois de sua morte."
+      }
+    ]
+  },
+  {
+    "id": "magia-mestre-elemental",
+    "name": "Mestre Elemental",
+    "group": "Talentos de Magia",
+    "groupSlug": "magia",
+    "sourceGroup": "TALENTOS DE MAGIA",
     "prerequisites": [
       "Substituição Elemental (Ácido, Eletricidade, Fogo, Frio e Sônico)"
     ],
     "costs": [],
     "blocks": [
-      {
-        "kind": "paragraph",
-        "text": "Você pode usar uma magia ou habilidade de cura em um aliado até uma rodada depois de sua morte.Mestre Elemental"
-      },
       {
         "kind": "paragraph",
         "text": "Quando você utiliza o talento Substituição Elemental Aprimorada pode escolher dois elementos, o primeiro elemento escolhido define o tipo de dano da magia além de gerar seu efeito adicional, o segundo elemento apenas gera seu efeito adicional."
@@ -2207,14 +2274,26 @@ export const talents: TalentEntry[] = [
     "sourceGroup": "Metamágicos",
     "prerequisites": [],
     "costs": [
-      "+1 PM",
-      "+3 PM"
+      "+1 PM"
     ],
     "blocks": [
       {
         "kind": "paragraph",
-        "text": "A duração da magia é duplicada (por exemplo, um imobilizar pessoa estendido dura 2 minutos, em vez de 1 min).  Magias com duração instantânea, permanente ou concentração não podem ser afetadas por este talento.Invocação Aberrante"
-      },
+        "text": "A duração da magia é duplicada (por exemplo, um imobilizar pessoa estendido dura 2 minutos, em vez de 1 min).  Magias com duração instantânea, permanente ou concentração não podem ser afetadas por este talento."
+      }
+    ]
+  },
+  {
+    "id": "metamagicos-invocacao-aberrante",
+    "name": "Invocação Aberrante",
+    "group": "Metamágicos",
+    "groupSlug": "metamagicos",
+    "sourceGroup": "Metamágicos",
+    "prerequisites": [],
+    "costs": [
+      "+3 PM"
+    ],
+    "blocks": [
       {
         "kind": "paragraph",
         "text": "Suas criaturas invocadas adquirem o modelo criatura da Tormenta (veja o quadro na página 101 do Manual das Raças)"
@@ -3178,7 +3257,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Hynnin"
+      "Devoto de Hyninn"
     ],
     "costs": [],
     "blocks": [
@@ -3195,7 +3274,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Hynnin"
+      "Devoto de Hyninn"
     ],
     "costs": [],
     "blocks": [
@@ -3212,7 +3291,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Hynnin"
+      "Devoto de Hyninn"
     ],
     "costs": [],
     "blocks": [
@@ -3229,7 +3308,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Hynnin"
+      "Devoto de Hyninn"
     ],
     "costs": [],
     "blocks": [
@@ -3246,7 +3325,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Hynnin, Domínio da Trapaça"
+      "Devoto de Hyninn, Domínio da Trapaça"
     ],
     "costs": [],
     "blocks": [
@@ -5188,7 +5267,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "raciais",
     "sourceGroup": "TALENTOS RACIAIS",
     "prerequisites": [
-      "Qarren"
+      "Qareen"
     ],
     "costs": [],
     "blocks": [
@@ -5205,7 +5284,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "raciais",
     "sourceGroup": "TALENTOS RACIAIS",
     "prerequisites": [
-      "Qarren"
+      "Qareen"
     ],
     "costs": [],
     "blocks": [

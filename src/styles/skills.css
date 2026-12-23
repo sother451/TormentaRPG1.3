@@ -1,0 +1,41 @@
+/* Perícias. Cartões, faixa com símbolo e números do topo vêm de classes.css. */
+.skill-formula{margin:0 0 26px;color:var(--text-2);font-size:1.1rem}
+.skill-formula strong{color:var(--text)}
+.skill-cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.skill-cards .class-card{min-height:112px}
+.class-card.skill-card h3{font-size:1.5rem}
+.skill-filters{grid-template-columns:minmax(0,1fr) 170px}
+
+.skill-rule{padding:18px 0;border-top:1px solid var(--border)}
+.skill-rule h3{margin:0 0 6px;font:700 1.15rem/1.3 var(--font-body);color:var(--gold)}
+.skill-rule p,.skill-body p:not(.skill-test),.skill-list{max-width:74ch;margin:0 0 .6rem;color:var(--text-2)}
+.skill-list{padding-left:1.1em}
+.skill-list li{margin:.3rem 0}
+.skill-list li::marker{color:var(--gold)}
+.skill-list strong{color:var(--text)}
+
+.skill-use{margin-top:0;padding:24px 0;border-top:1px solid var(--border)}
+.skill-use-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin-bottom:12px}
+.skill-use-head h2{font-size:1.75rem;line-height:1.1}
+.skill-test{width:fit-content;margin:0 0 12px;padding:3px 12px;border:1px solid var(--gold);border-radius:var(--radius);color:var(--gold);font-size:1.1rem;font-weight:700;line-height:1.35}
+.skill-use-head .skill-test{margin:0}
+.skill-body{margin-bottom:24px}
+.skill-use .skill-body{margin:0}
+.skill-body .rule-text>:last-child{margin-bottom:.6rem}
+/* No documento o texto continua o título ("Escalada: você pode..."); aqui ele abre a frase. */
+.skill-use .skill-body>.rule-text:first-child>p:first-child::first-letter,.skill-table+.rule-text>p:first-child::first-letter{text-transform:uppercase}
+.skill-rule .skill-table{margin-top:14px}
+.skill-table{width:fit-content;min-width:min(100%,460px);max-width:100%;margin:0 0 16px}
+.skill-table td:last-child{color:var(--gold)}
+.skill-table.is-prose{max-width:74ch}
+.skill-table.is-prose td:first-child{color:var(--gold);font-weight:700}
+.skill-table.is-prose td:last-child{color:var(--text-2);font-weight:400}
+.skill-body .rule-text+.skill-table{margin-top:14px}
+
+.skill-classes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,205px),1fr));gap:2px 16px;margin:0;padding:0;list-style:none}
+.skill-classes a{display:flex;align-items:center;gap:12px;min-height:46px;color:var(--text);font-weight:700;text-decoration:none;line-height:1.2}
+.skill-classes a:hover{color:var(--gold)}
+.skill-classes svg{flex:none;width:30px;height:30px;fill:var(--gold)}
+.skill-classes small{display:block;color:var(--muted);font-size:.92rem;font-weight:400}
+
+@media(max-width:760px){.skill-filters{grid-template-columns:minmax(0,1fr)}.skill-cards .class-card{min-height:0}}

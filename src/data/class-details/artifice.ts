@@ -228,6 +228,14 @@ export const classDetail = {
       "tables": []
     },
     {
+      "title": "Transfusão de Cargas",
+      "level": 3,
+      "paragraphs": [
+        "Você pode transferir PM entre varinhas e cajados. A partir do 14º nível você pode, com uma ação completa, segurar duas varinhas ou cajados e transferir até 20 PM entre os itens. Quando estiver preparando suas magias, pode escolher usar seus PM para recarregar varinhas e cajados, em vez de infundir magias. PM utilizados dessa maneira são recuperados normalmente após descanso."
+      ],
+      "tables": []
+    },
+    {
       "title": "Improviso Mágico",
       "level": 3,
       "paragraphs": [

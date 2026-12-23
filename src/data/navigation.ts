@@ -8,8 +8,8 @@ export const navigationGroups = [
       { label: 'Personagem', href: '/personagem/', description: 'Habilidades, progressão por nível e multiclasse.' },
       { label: 'Raças', href: '/racas/', description: '40 raças, com busca por característica e visão.' },
       { label: 'Classes', href: '/classes/', description: 'Classes básicas, de prestígio e variantes da casa.' },
-      { label: 'Perícias', href: '/pericias/', description: '20 perícias, seus usos e dificuldades.' },
-      { label: 'Talentos', href: '/talentos/', description: '342 talentos gerais, com custo e pré-requisitos.' }
+      { label: 'Perícias', href: '/pericias/', description: '21 perícias, seus usos e dificuldades.' },
+      { label: 'Talentos', href: '/talentos/', description: '352 talentos gerais, com custo e pré-requisitos.' }
     ]
   },
   {

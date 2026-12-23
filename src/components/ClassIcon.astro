@@ -1,8 +1,10 @@
 ---
-/** Símbolo da classe. Desenhos de Lorc e Delapouite (game-icons.net, CC BY 3.0), creditados em Sobre. */
-import icons from '../data/class-icons.json';
+/** Símbolo de classe, perícia ou grupo de talentos. Desenhos de Lorc e Delapouite (game-icons.net, CC BY 3.0), creditados em Sobre. */
+import classIcons from '../data/class-icons.json';
+import skillIcons from '../data/skill-icons.json';
+import talentIcons from '../data/talent-icons.json';
 
 const { slug } = Astro.props as { slug: string };
-const icon = (icons as Record<string, { path: string }>)[slug];
+const icon = ({ ...classIcons, ...skillIcons, ...talentIcons } as Record<string, { path: string }>)[slug];
 ---
 {icon && <svg class="class-icon" viewBox="0 0 512 512" aria-hidden="true"><path d={icon.path} /></svg>}

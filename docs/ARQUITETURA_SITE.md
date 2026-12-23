@@ -76,3 +76,15 @@ Ao criar uma nova página, a primeira decisão deve ser: isto pertence ao site i
 - `src/pages/classes/index.astro`: cartões só com nome, família e símbolo (`class-icons.json`) e uma frase de identidade (`src/data/classes-resumo.ts`). Números e regras não entram no cartão. Blocos: básicas, prestígio e homebrew.
 - `src/pages/classes/[slug].astro`: página única para todas as classes. `src/data/class-view.ts` liga a tabela de níveis às habilidades e separa as listas de escolha.
 - Fonte dos textos: documentos do Google Docs indicados em `sourceDocId`.
+
+## Perícias
+
+- `src/data/pericias.ts`: texto das regras. Fonte: documento oficial de Perícias; Jogatina é mantida pelo site, por decisão do autor. Lacunas do documento foram completadas pelo Manual Revisado (algemas CD 30, porta muito bem escondida CD 30, mistérios difíceis CD 20 a 30); onde os dois divergem, vale o 1.3.
+- `src/data/pericias-resumo.ts`: frase dos cartões, grupos das regras gerais e dificuldades em destaque. As dificuldades são cópia do texto: mude os dois juntos.
+- `src/pages/pericias/index.astro`: lista primeiro, regras gerais depois. `[slug].astro`: dificuldade antes do texto de cada uso e classes que têm a perícia, lidas de `class-details`.
+
+## Talentos
+
+- `src/data/talentos.ts`: texto dos 352 talentos gerais, do documento oficial. O `count` de cada grupo é conferido na compilação.
+- `src/data/talentos-view.ts`: lê dos pré-requisitos o nível, a divindade, a raça e os links entre talentos.
+- `src/pages/talentos/index.astro`: página única; cada talento tem endereço próprio (`#id`) e o link o abre mesmo com filtro ativo.
