@@ -28,13 +28,13 @@ export const spellVersions: Record<string, SpellVersions> = {
   },
   'espirito-animal-i': {
     kind: 'escolha',
-    headers: ['Versão', 'Nível', 'Ataque', 'Dano', 'Crítico'],
+    headers: ['Versão', 'Nível', 'Custo', 'Ataque', 'Dano', 'Crítico'],
     rows: [
-      ['I', '1', '+5', '1d6+1', '20/x2'],
-      ['II', '3', '+10', '1d8+3', '19-20/x2'],
-      ['III', '5', '+15', '1d10+5', '18-20/x2'],
-      ['IV', '7', '+20', '1d12+7', '17-20/x2'],
-      ['V', '9', '+25', '3d6+9', '16-20/x2']
+      ['I', '1', '1 PM', '+5', '1d6+1', '20/x2'],
+      ['II', '3', '3 PM', '+10', '1d8+3', '19-20/x2'],
+      ['III', '5', '5 PM', '+15', '1d10+5', '18-20/x2'],
+      ['IV', '7', '7 PM', '+20', '1d12+7', '17-20/x2'],
+      ['V', '9', '9 PM', '+25', '3d6+9', '16-20/x2']
     ]
   },
   'magia-curinga-i': {
@@ -44,10 +44,10 @@ export const spellVersions: Record<string, SpellVersions> = {
   },
   'arma-elemental': {
     kind: 'escolha',
-    headers: ['Versão', 'Nível', 'Alvo', 'Efeito'],
+    headers: ['Versão', 'Nível', 'Custo', 'Alvo', 'Efeito'],
     rows: [
-      ['Arma Elemental', '1', '1 arma', 'Congelante, elétrica ou flamejante (+1d6 de dano)'],
-      ['Em Massa', '5', 'Até 5 armas', 'Explosão congelante, elétrica ou flamejante (+1d6 de dano)']
+      ['Arma Elemental', '1', '1 PM', '1 arma', 'Congelante, elétrica ou flamejante (+1d6 de dano)'],
+      ['Em Massa', '5', '5 PM', 'Até 5 armas', 'Explosão congelante, elétrica ou flamejante (+1d6 de dano)']
     ],
     notes: [
       'Em Massa: em caso de acerto crítico, armas de explosão causam +1d10 pontos de dano do descritor escolhido quando o multiplicador da arma é x2; +2d10 quando é x3, e +3d10 quando é x4 ou mais.',
@@ -56,10 +56,10 @@ export const spellVersions: Record<string, SpellVersions> = {
   },
   'pedra-encantada': {
     kind: 'escolha',
-    headers: ['Versão', 'Nível', 'Dano', 'Ataque', 'Como bala de funda'],
+    headers: ['Versão', 'Nível', 'Custo', 'Dano', 'Ataque', 'Como bala de funda'],
     rows: [
-      ['Pedra Encantada', '1', '1d6+1', '+1', 'Dano aumenta em uma categoria'],
-      ['Maior', '4', '3d6+5', '+3', 'Dano aumenta em três categorias']
+      ['Pedra Encantada', '1', '1 PM', '1d6+1', '+1', 'Dano aumenta em uma categoria'],
+      ['Maior', '4', '4 PM', '3d6+5', '+3', 'Dano aumenta em três categorias']
     ],
     notes: [
       'Maior: as pedras emitem uma luz equivalente a uma tocha. Como alternativa, você pode encantar até 20 pedras, mas o encantamento será mais fraco: utilize a versão comum de pedra encantada para estas.'

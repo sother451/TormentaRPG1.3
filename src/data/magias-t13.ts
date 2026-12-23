@@ -32,7 +32,7 @@ export const magicRules: CombatRule[] = [
       "Conjuradores que preparam magia não gastam PM ao fazê-lo.",
       "Ao invés disso, escolhem um número igual a 1 + Metade do Nível + MdC de magias para preparar.",
       "Essas magias podem ser conjuradas livremente durante o dia com os PMs do conjurador, podendo receber efeitos de talentos metamágicos e habilidades de classe.",
-      "Ex: Um Clérigo Nv 20 com Mod. Sab. 9 poderia preparar 120 magias.",
+      "Ex: Um Clérigo Nv 20 com Mod. Sab. 9 poderia preparar 20 magias.",
       "Já um mago de Nível 20 e Mod. Int 11 poderia preparar 22 magias."
     ]
   },
@@ -42,7 +42,8 @@ export const magicRules: CombatRule[] = [
     "meta": "Gastar mais PM por mais efeito",
     "paragraphs": [
       "Algumas magias receberam a propriedade Aprimorar, essas magias recebem efeitos adicionais de acordo com os PMs gastos em sua conjuração.",
-      "O máximo de PMs que pode ser gasto desta maneira é igual ao maior nível de magia que o conjurador possa utilizar."
+      "O máximo de PMs que pode ser gasto desta maneira é igual ao maior nível de magia que o conjurador possa utilizar.",
+      "Em magias com versões, como Invocar Monstro, o custo em PM é igual ao nível da versão escolhida."
     ]
   },
   {
@@ -50,7 +51,8 @@ export const magicRules: CombatRule[] = [
     "title": "Concentração",
     "meta": "Vontade CD 10 + 2× o ciclo",
     "paragraphs": [
-      "Magias pessoais com duração diferente de instantânea ou com efeitos benéficos cujo a duração original sejam de 1 Minuto passam a ser magias de concentração, elas passam a durar 10 Minutos ou até terem sua concentração quebrada e recebem a Tag (D)",
+      "Magias pessoais com duração diferente de instantânea ou com efeitos benéficos cujo a duração original sejam de 1 Minuto passam a ser magias de concentração, elas passam a durar 10 Minutos ou até terem sua concentração quebrada e recebem a Tag (D).",
+      "Magias pessoais que já duram 1 hora ou mais continuam com a duração original.",
       "Magias que infrinjam efeitos negativos cujo a duração seja de 1 Minuto passam a ser magias de concentração ou até terem sua concentração quebrada e recebem a Tag (D).",
       "É possível ter apenas uma única magia concentrada por vez originalmente e não é necessário gastar ações para mantê-la ativa.",
       "No caso do conjurador sofrer dano ou sofrer uma manobra (Agarrar, Derrubar ou Atropelar) ele deve fazer um teste de Vontade CD 10 + Duas vezes o ciclo da magia ou o efeito da magia se encerra."

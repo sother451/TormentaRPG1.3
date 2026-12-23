@@ -40,6 +40,13 @@ const elemental = new Set(['fogo', 'ar', 'terra', 'agua', 'sonico', 'acido', 'el
 export const spellDescriptors = [...descriptorOptions.map((option) => ({ slug: option.value, label: option.label })), evocation]
   .sort((a, b) => a.label.localeCompare(b.label, 'pt-BR'));
 
+/** Magias sem escola na fonte: escolas definidas pela mesa. Milagre continua sem. */
+const tableSchools: Record<string, string> = {
+  'espirito-animal-i': 'invocacao', 'portal-para-o-saber': 'invocacao', 'buraco-negro': 'invocacao',
+  'dano-ao-contrario': 'cura', 'dano-ao-contrario-a-distancia': 'cura',
+  'barreira-de-laminas': 'evocacao', 'expandir-dominio': 'transmutacao'
+};
+
 function descriptorsOf(subtitle: string, tags: string[]) {
   const words = fold(subtitle.replace(/ de N[ií]vel.*/, '')).split(/[^a-z]+/);
   // O subtítulo da fonte tem erros de digitação; as quatro primeiras letras bastam para reconhecer.
@@ -69,7 +76,9 @@ function fromBase(spell: BaseSpell): SpellView {
     ? (Object.entries(spell.listLevels) as [Tradition, number][]).map(([list, level]) => ({ level, list }))
     : getSpellLevels(spell).map((level) => ({ level }));
   const traditions = traditionsOf(spell.tags);
-  const descriptors = descriptorsOf(spell.subtitle, spell.tags);
+  const descriptors = tableSchools[spell.id]
+    ? spellDescriptors.filter((item) => item.slug === tableSchools[spell.id])
+    : descriptorsOf(spell.subtitle, spell.tags);
   // Fichas de criatura vêm quebradas em linhas: juntas, ficam legíveis.
   let paragraphs = spell.description.replace(/;\n+(?=(?:Fort|Ref|For|CA|PV|Foco|hab\.) )/g, '; ').split(/\n+/).filter(Boolean);
   let note: string | undefined;
@@ -78,8 +87,9 @@ function fromBase(spell: BaseSpell): SpellView {
     const [, before, cost, text] = alteration.text.match(/^(.*?)\s*(?:Aprimorar \((.+?)\):\s*(.+))?$/s)!;
     if (cost) upgrade = { cost, text };
     if (spell.id === 'ataque-certeiro') {
-      // O 1.3 troca o bônus de +20; o resto do texto continua valendo.
-      paragraphs = [before, ...paragraphs.join(' ').split(/(?<=\.) /).slice(1)];
+      // O 1.3 troca o bônus de +20; camuflagem, prazo e fim da magia foram confirmados pelo mestre.
+      paragraphs = [before, 'Ele também ignora a chance de falha de alvos camuflados.',
+        'A magia vale para 1 ataque, ou 2 se for aprimorada, e acaba assim que eles forem feitos. Os ataques devem ser feitos até o fim do seu próximo turno.'];
     } else if (rewrittenIds.has(spell.id)) paragraphs = before.split(/(?<=\.)\s{2,}/);
     else note = before || undefined;
   }
@@ -102,7 +112,7 @@ function fromBase(spell: BaseSpell): SpellView {
     classes: spell.tags.filter((tag) => spellClasses.some((option) => option.value === tag)),
     descriptors,
     icon: `magia-${(descriptors.find((item) => item.slug !== 'evocacao') ?? descriptors[0])?.slug ?? 'sem-escola'}`,
-    schoolText: descriptors.map((item) => item.label).join(', ') || (spell.id === 'magia-curinga-i' ? 'Escola da magia imitada' : 'Sem escola na fonte'),
+    schoolText: descriptors.map((item) => item.label).join(', ') || (spell.id === 'magia-curinga-i' ? 'Escola da magia imitada' : 'Sem escola'),
     facts: [...(!spell.fields['Tempo de Execução'] && spell.tags.includes('completa') ? [['Tempo de Execução', 'Ação Completa'] as [string, string]] : []), ...Object.entries(spell.fields)],
     paragraphs,
     note,
