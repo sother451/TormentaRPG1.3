@@ -1,0 +1,31 @@
+---
+/** Regras de combate: abertas, com o título ao lado, ou em lista que abre ao tocar (`closed`). */
+import CombatText from './CombatText.astro';
+import type { CombatRule } from '../data/combate';
+
+const { rules, closed = false } = Astro.props as { rules: CombatRule[]; closed?: boolean };
+---
+{closed
+  ? (
+    <div class="class-options">
+      {rules.map((rule) => (
+        <details class="class-option" id={rule.id}>
+          <summary><strong>{rule.title}</strong>{rule.meta && <span>{rule.meta}</span>}</summary>
+          <div class="class-option-body combat-text">
+            <CombatText paragraphs={rule.paragraphs} self={rule.title} />
+            <p><a href={`#${rule.id}`} data-copy-link>Copiar link</a></p>
+          </div>
+        </details>
+      ))}
+    </div>
+  )
+  : (
+    <div class="combat-rules">
+      {rules.map((rule) => (
+        <article id={rule.id}>
+          <h3><a href={`#${rule.id}`}>{rule.title}</a></h3>
+          <div class="combat-text"><CombatText paragraphs={rule.paragraphs} self={rule.title} /></div>
+        </article>
+      ))}
+    </div>
+  )}

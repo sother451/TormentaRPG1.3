@@ -1,254 +1,232 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import RuleText from '../../components/RuleText.astro';
+import CombatRules from '../../components/CombatRules.astro';
+import CombatText from '../../components/CombatText.astro';
+import PageGuide from '../../components/PageGuide.astro';
 import { combat } from '../../data/combate';
-import { actionPoints } from '../../data/condicoes';
+import { actionPoints, conditions } from '../../data/condicoes';
+import '../../styles/classes.css';
 import '../../styles/combat.css';
 
-const actionGroups = [
-  { id: 'acao-padrao', title: 'Ação Padrão', blocks: combat.standardActions },
-  { id: 'acao-movimento', title: 'Ação de Movimento', blocks: combat.moveActions },
-  { id: 'acoes-completas', title: 'Ações Completas', blocks: combat.fullActions },
-  { id: 'acoes-livres', title: 'Ações Livres', blocks: combat.freeActions },
-  { id: 'reacoes', title: 'Reações', blocks: combat.reactions }
-];
+const base = import.meta.env.BASE_URL;
+const guide = [
+  ['seu-turno', 'Seu turno'], ['formulas', 'Fórmulas'], ['modificadores', 'Modificadores'], ['fluxo', 'Passo a passo'],
+  ['iniciativa', 'Iniciativa'], ['acoes', 'Ações'], ['manobras', 'Manobras'], ['golpe-de-misericordia', 'Golpe de misericórdia'],
+  ['oportunidade', 'Ataque de oportunidade'], ['ataques', 'Ataque e dano'], ['defesas', 'Defesas'], ['ferimentos', 'Ferimentos e cura'],
+  ['movimentacao', 'Movimentação'], ['tamanhos', 'Tamanhos'], ['montado', 'Combate montado'], ['pontos-de-acao', 'Pontos de Ação']
+].map(([id, label]) => ({ id, label }));
 
-const renderParagraph = (text: string) => text;
+const formulas = [
+  { title: 'Ataque', rows: [
+    ['Corpo-a-corpo ou arremesso', '1d20 + MdN + BBA + Mod. For'],
+    ['À distância', '1d20 + MdN + BBA + Mod. Des'],
+    ['De toque', '1d20 + MdN + BBA + Mod. Conjuração']
+  ], example: combat.attack[0].paragraphs.at(-1)! },
+  { title: 'Dano', rows: [
+    ['Corpo-a-corpo ou arremesso', 'Arma + MdN + Mod. For'],
+    ['Arma de disparo', 'Arma + MdN + Mod. Des']
+  ], example: combat.damage[0].paragraphs.find((text) => text.startsWith('Então um personagem'))! },
+  { title: 'Defesa', rows: [
+    ['Classe de Armadura', '10 + MdN + Mod. Des + armadura + escudo'],
+    ['Teste de Resistência', '1d20 + MdN + Mod. de Habilidade'],
+    ['CD de habilidades', '10 + MdN + Mod. relevante']
+  ], example: combat.armorClass[0].paragraphs.at(-1)! }
+];
+const actionGroups = [
+  { id: 'acao-padrao', title: 'Ação padrão', rules: combat.standardActions },
+  { id: 'acao-movimento', title: 'Ação de movimento', rules: combat.moveActions },
+  { id: 'acoes-completas', title: 'Ação completa', rules: combat.fullActions },
+  { id: 'acoes-livres', title: 'Ação livre', rules: combat.freeActions },
+  { id: 'reacoes', title: 'Reação', rules: combat.reactions }
+];
+const actionIntro = (title: string) => combat.actionTypes.find((rule) => rule.title === title)!.paragraphs;
+const conditionId = (name: string) => conditions.find((condition) => condition.name === name)?.id;
+const camouflage: Record<string, string> = { 'Sob Camuflagem': 'camuflagem', 'Sob Camuflagem Total': 'camuflagem', 'Sob Cobertura': 'cobertura', 'Sob Cobertura Total': 'cobertura', 'Flanqueando o alvo': 'flanquear' };
+const rowLink = (name: string) => camouflage[name] ? `#${camouflage[name]}` : conditionId(name) ? `${base}condicoes/#${conditionId(name)}` : null;
+const named = (texts: readonly string[]) => texts.map((text) => {
+  const title = text.match(/^(Heroísmo|Interpretação|Intervenção do mestre)\. /);
+  return { title: title?.[1], text: title ? text.slice(title[0].length) : text };
+});
+const examplesAt = actionPoints.gaining.findIndex((text) => text.startsWith('Permitir que um vilão'));
 ---
 <BaseLayout title="Combate" activePath="/combate/">
   <section class="section-hero">
     <p class="eyebrow">Regras de conflito</p>
     <h1>Combate</h1>
-    <p class="lede">Jogadas de ataque, dano, defesas, ações, manobras, ferimentos, movimentação e situações especiais conforme o documento de Combate do Tormenta 1.3.</p>
+    <p class="lede">O que fazer no seu turno, o que rolar e o que acontece quando os pontos de vida acabam.</p>
   </section>
 
-  <nav class="local-nav combat-local-nav" aria-label="Nesta página">
-    <a href="#fluxo">Fluxo</a>
-    <a href="#ataques">Ataques e dano</a>
-    <a href="#defesas">Defesas</a>
-    <a href="#iniciativa">Iniciativa</a>
-    <a href="#rodada">Rodada e ações</a>
-    <a href="#ferimentos">Ferimentos</a>
-    <a href="#movimentacao">Movimentação</a>
-    <a href="#oportunidade">Ataques de oportunidade</a>
-    <a href="#condicoes-especiais">Condições especiais</a>
-    <a href="#tamanhos">Tamanhos</a>
-    <a href="#montado">Combate montado</a>
-    <a href="#pontos-de-acao">Pontos de Ação</a>
-  </nav>
+  <PageGuide items={guide}>
+    <section id="seu-turno" class="rule-section">
+      <div class="section-heading"><h2>Seu turno</h2></div>
+      <p class="class-hint">Escolha uma destas três opções:</p>
+      <ul class="combat-turn">
+        <li><a href="#acao-padrao">Ação padrão</a> <span>e</span> <a href="#acao-movimento">ação de movimento</a></li>
+        <li><span>Duas</span> <a href="#acao-movimento">ações de movimento</a></li>
+        <li><span>Uma</span> <a href="#acoes-completas">ação completa</a></li>
+      </ul>
+      <p class="combat-turn-extra">Além disso, quantas <a href="#acoes-livres">ações livres</a> quiser e uma <a href="#reacoes">reação</a> por rodada.</p>
+    </section>
 
-  <section id="fluxo" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Passo a passo</p><h2>Como funciona o Combate?</h2></div></div>
-    <p class="combat-section-intro">{combat.overviewIntro}</p>
-    <div class="combat-steps">
-      {combat.overviewSteps.map((paragraph, index) => (
+    <section id="formulas" class="rule-section">
+      <div class="section-heading"><h2>Fórmulas</h2></div>
+      <div class="combat-formulas">
+        {formulas.map((group) => (
+          <div>
+            <h3>{group.title}</h3>
+            <dl>{group.rows.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+            <p>{group.example}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section id="modificadores" class="rule-section">
+      <div class="section-heading"><h2>Modificadores e situações</h2></div>
+      <div class="combat-tables">
+        {[combat.attackerTable, combat.targetTable].map((table) => (
+          <div class="table-wrap">
+            <table class="rules-table">
+              <thead><tr>{table.headers.map((header) => <th>{header}</th>)}</tr></thead>
+              <tbody>{table.rows.map(([name, value]) => <tr><td>{rowLink(name) ? <a href={rowLink(name)}>{name}</a> : name}</td><td>{value}</td></tr>)}</tbody>
+            </table>
+          </div>
+        ))}
+      </div>
+      <CombatRules rules={combat.specialConditions} />
+    </section>
+
+    <section id="fluxo" class="rule-section">
+      <div class="section-heading"><h2>Como funciona o combate</h2></div>
+      <p class="class-hint">{combat.overviewIntro}</p>
+      <ol class="combat-steps">{combat.overviewSteps.map((step) => <li>{step}</li>)}</ol>
+      <CombatRules rules={combat.roundIntro} />
+    </section>
+
+    <section id="iniciativa" class="rule-section">
+      <div class="section-heading"><h2>Iniciativa</h2></div>
+      <CombatRules rules={combat.initiative} />
+    </section>
+
+    <section id="acoes" class="rule-section">
+      <div class="section-heading"><h2>Ações</h2><button class="class-toggle" type="button" data-toggle-all>Abrir todas</button></div>
+      <CombatRules rules={combat.actionTypes.slice(0, 1)} />
+      {actionGroups.map((group) => (
+        <section id={group.id} class="combat-group">
+          <h3>{group.title}</h3>
+          <div class="combat-text"><CombatText paragraphs={actionIntro(group.title)} /></div>
+          <CombatRules rules={group.rules} closed />
+          {group.id === 'acao-padrao' && <p class="combat-see">Também é ação padrão: <a href="#manobras">manobras de combate</a>.</p>}
+          {group.id === 'acoes-completas' && <p class="combat-see">Também é ação completa: <a href="#golpe-de-misericordia">golpe de misericórdia</a>.</p>}
+        </section>
+      ))}
+    </section>
+
+    <section id="manobras" class="rule-section">
+      <div class="section-heading"><h2>Manobras</h2></div>
+      <div class="combat-text combat-lead"><CombatText paragraphs={combat.maneuversIntro.paragraphs} /></div>
+      <CombatRules rules={combat.maneuvers} closed />
+    </section>
+
+    <section id="golpe-de-misericordia" class="rule-section">
+      <div class="section-heading"><h2>Golpe de misericórdia</h2></div>
+      <div class="combat-text combat-lead"><CombatText paragraphs={combat.mercyBlow.paragraphs} /></div>
+    </section>
+
+    <section id="oportunidade" class="rule-section">
+      <div class="section-heading"><h2>Ataque de oportunidade</h2></div>
+      <CombatRules rules={combat.opportunity} />
+    </section>
+
+    <section id="ataques" class="rule-section">
+      <div class="section-heading"><h2>Ataque e dano</h2><button class="class-toggle" type="button" data-toggle-all>Abrir todas</button></div>
+      <CombatRules rules={[...combat.attack, ...combat.damage, ...combat.critical, ...combat.abilityDamage, ...combat.nonlethal]} closed />
+    </section>
+
+    <section id="defesas" class="rule-section">
+      <div class="section-heading"><h2>Defesas</h2><button class="class-toggle" type="button" data-toggle-all>Abrir todas</button></div>
+      <CombatRules rules={[...combat.armorClass, ...combat.saves, ...combat.reductionResistance, ...combat.vulnerability]} closed />
+    </section>
+
+    <section id="ferimentos" class="rule-section">
+      <div class="section-heading"><h2>Ferimentos e cura</h2><button class="class-toggle" type="button" data-toggle-all>Abrir todas</button></div>
+      <CombatRules rules={[...combat.hitPoints, ...combat.wounds, ...combat.healing, ...combat.fastHealing, ...combat.sacrifice]} closed />
+    </section>
+
+    <section id="movimentacao" class="rule-section">
+      <div class="section-heading"><h2>Movimentação</h2><button class="class-toggle" type="button" data-toggle-all>Abrir todas</button></div>
+      <CombatRules rules={combat.movement} closed />
+    </section>
+
+    <section id="tamanhos" class="rule-section">
+      <div class="section-heading"><h2>Seres maiores ou menores</h2></div>
+      <div class="combat-text combat-lead"><CombatText paragraphs={combat.sizes.intro} /></div>
+      <div class="table-wrap">
+        <table class="rules-table combat-sizes">
+          <thead><tr>{combat.sizes.headers.map((header) => <th>{header}</th>)}</tr></thead>
+          <tbody>{combat.sizes.rows.map((row) => <tr>{row.map((cell) => <td>{cell}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+      {combat.sizes.footer.map((text) => <div class="notice">{text}</div>)}
+    </section>
+
+    <section id="montado" class="rule-section">
+      <div class="section-heading"><h2>Combate montado</h2></div>
+      <div class="combat-text combat-lead"><CombatText paragraphs={combat.mounted} /></div>
+    </section>
+
+    <section id="pontos-de-acao" class="rule-section">
+      <div class="section-heading"><h2>Pontos de Ação</h2></div>
+      <div class="combat-rules">
         <article>
-          <span>{String(index + 1).padStart(2, '0')}</span>
-          <p>{paragraph}</p>
+          <h3>Como ganhar</h3>
+          <div class="combat-text">
+            {named(actionPoints.gaining.slice(0, examplesAt)).map((item) => <p>{item.title && <strong>{item.title}. </strong>}{item.text}</p>)}
+            <ul>{actionPoints.gaining.slice(examplesAt).map((text) => <li>{text}</li>)}</ul>
+          </div>
         </article>
-      ))}
-    </div>
-  </section>
-
-  <section id="ataques" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Ofensiva</p><h2>Ataques e Dano</h2></div></div>
-
-    <div class="formula-grid">
-      <article><span>Ataque corpo-a-corpo ou arremesso</span><strong>1d20 + MdN + BBA + Mod. For</strong></article>
-      <article><span>Ataque à distância</span><strong>1d20 + MdN + BBA + Mod. Des</strong></article>
-      <article><span>Ataque de toque</span><strong>1d20 + MdN + BBA + Mod. Conjuração</strong></article>
-      <article><span>Dano corpo-a-corpo ou arremesso</span><strong>Arma + MdN + Mod. For</strong></article>
-      <article><span>Dano com arma de disparo</span><strong>Arma + MdN + Mod. Des</strong></article>
-    </div>
-
-    <div class="combat-topic-grid">
-      <article class="combat-topic">
-        <h3>Jogada de Ataque</h3>
-        {combat.attack.map((paragraph) => <p class:list={[paragraph.startsWith('* ') && 'rule-bullet']}>{renderParagraph(paragraph)}</p>)}
-      </article>
-      <article class="combat-topic">
-        <h3>Dano</h3>
-        {combat.damage.map((paragraph) => <p class:list={[paragraph.startsWith('* ') && 'rule-bullet']}>{renderParagraph(paragraph)}</p>)}
-      </article>
-      <article class="combat-topic">
-        <h3>Dano de Habilidade</h3>
-        {combat.abilityDamage.map((paragraph) => <p>{paragraph}</p>)}
-      </article>
-      <article class="combat-topic">
-        <h3>Acerto Crítico</h3>
-        {combat.critical.map((paragraph) => <p>{paragraph}</p>)}
-      </article>
-    </div>
-  </section>
-
-  <section id="defesas" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Sobrevivência</p><h2>Defesas e Resistências</h2></div></div>
-
-    <div class="formula-grid">
-      <article><span>Classe de Armadura</span><strong>10 + MdN + Mod. Des + armadura + escudo</strong></article>
-      <article><span>Teste de Resistência</span><strong>1d20 + MdN + Mod. de Habilidade</strong></article>
-      <article><span>CD padrão de habilidades</span><strong>10 + MdN + Mod. relevante</strong></article>
-    </div>
-
-    <div class="combat-topic-grid">
-      <article class="combat-topic"><h3>Classe de Armadura — CA</h3>{combat.armorClass.map((p) => <p>{p}</p>)}</article>
-      <article class="combat-topic"><h3>Pontos de Vida — PV</h3>{combat.hitPoints.map((p) => <p>{p}</p>)}</article>
-      <article class="combat-topic"><h3>Cura Acelerada</h3>{combat.fastHealing.map((p) => <p>{p}</p>)}</article>
-      <article class="combat-topic wide"><h3>Testes de Resistência</h3>{combat.saves.map((p) => <p class:list={[p.startsWith('* ') && 'rule-bullet']}>{p}</p>)}</article>
-      <article class="combat-topic wide"><h3>Redução e Resistência</h3>{combat.reductionResistance.map((p) => <p>{p}</p>)}</article>
-      <article class="combat-topic"><h3>Vulnerabilidade a Energia</h3>{combat.vulnerability.map((p) => <p>{p}</p>)}</article>
-      <article class="combat-topic"><h3>Sacrifício / Custo</h3>{combat.sacrifice.map((p) => <p class:list={[p.startsWith('* ') && 'rule-bullet']}>{p}</p>)}</article>
-    </div>
-  </section>
-
-  <section id="iniciativa" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Ordem do conflito</p><h2>Iniciativa</h2></div></div>
-    <div class="combat-prose">
-      {combat.initiative.map((paragraph) => <p class:list={[paragraph.startsWith('* ') && 'rule-bullet']}>{paragraph}</p>)}
-    </div>
-  </section>
-
-  <section id="rodada" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Economia de ações</p><h2>A Rodada de Combate</h2></div></div>
-    <div class="combat-prose">{combat.roundIntro.map((paragraph) => <p>{paragraph}</p>)}</div>
-
-    <div class="action-economy">
-      {combat.actionTypes.map((paragraph) => <p class:list={[paragraph.startsWith('* ') && 'rule-bullet']}>{paragraph}</p>)}
-    </div>
-
-    <nav class="action-nav" aria-label="Tipos de ação">
-      {actionGroups.map((group) => <a href={`#${group.id}`}>{group.title}</a>)}
-    </nav>
-
-    {actionGroups.map((group) => (
-      <section id={group.id} class="action-group">
-        <h3>{group.title}</h3>
-        <div class="action-grid">
-          {group.blocks.map((block) => (
-            <article class="action-card">
-              {block.title && <h4>{block.title}</h4>}
-              {block.paragraphs.map((paragraph) => <RuleText text={paragraph} />)}
-            </article>
-          ))}
-        </div>
-      </section>
-    ))}
-  </section>
-
-  <section id="ferimentos" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Queda e recuperação</p><h2>Ferimentos e Morte</h2></div></div>
-    <div class="combat-prose">{combat.wounds.map((paragraph) => <p>{paragraph}</p>)}</div>
-
-    <div class="two-column combat-two-column">
-      <div>
-        <h3 class="subheading">Cura</h3>
-        <div class="action-grid one-column">
-          {combat.healing.map((block) => (
-            <article class="action-card">
-              {block.title && <h4>{block.title}</h4>}
-              {block.paragraphs.map((p) => <RuleText text={p} />)}
-            </article>
-          ))}
-        </div>
-      </div>
-      <div>
-        <h3 class="subheading">Dano Não-Letal</h3>
-        <div class="combat-topic">{combat.nonlethal.map((p) => <p>{p}</p>)}</div>
-      </div>
-    </div>
-  </section>
-
-  <section id="movimentacao" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Posicionamento</p><h2>Movimentação</h2></div></div>
-    <div class="action-grid">
-      {combat.movement.map((block) => (
-        <article class="action-card">
-          {block.title && <h4>{block.title}</h4>}
-          {block.paragraphs.map((p) => <RuleText text={p} />)}
+        <article>
+          <h3>Como usar</h3>
+          <div class="combat-text">
+            <p>{actionPoints.using[0]}</p>
+            <ul>{actionPoints.using.slice(1).map((text) => <li>{text}</li>)}</ul>
+          </div>
         </article>
-      ))}
-    </div>
-  </section>
-
-  <section id="oportunidade" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Área ameaçada</p><h2>Ataques de Oportunidade</h2></div></div>
-    <div class="combat-prose">
-      {combat.opportunity.map((paragraph) => <p class:list={[paragraph.startsWith('* ') && 'rule-bullet']}>{paragraph}</p>)}
-    </div>
-  </section>
-
-  <section id="condicoes-especiais" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Modificadores de cena</p><h2>Condições Especiais</h2></div></div>
-    <div class="action-grid">
-      {combat.specialConditions.map((block) => (
-        <article class="action-card">
-          {block.title && <h4>{block.title}</h4>}
-          {block.paragraphs.map((p) => <RuleText text={p} />)}
-        </article>
-      ))}
-    </div>
-
-    <div class="two-column combat-tables">
-      <div class="table-wrap">
-        <table class="rules-table">
-          <thead><tr>{combat.attackerTable.headers.map((h) => <th>{h}</th>)}</tr></thead>
-          <tbody>{combat.attackerTable.rows.map((row) => <tr>{row.map((cell) => <td>{cell}</td>)}</tr>)}</tbody>
-        </table>
       </div>
       <div class="table-wrap">
-        <table class="rules-table">
-          <thead><tr>{combat.targetTable.headers.map((h) => <th>{h}</th>)}</tr></thead>
-          <tbody>{combat.targetTable.rows.map((row) => <tr>{row.map((cell) => <td>{cell}</td>)}</tr>)}</tbody>
+        <table class="rules-table combat-points">
+          <thead><tr>{actionPoints.recoveryTable.headers.map((header) => <th>{header}</th>)}</tr></thead>
+          <tbody>{actionPoints.recoveryTable.rows.map((row) => <tr>{row.map((cell) => <td>{cell}</td>)}</tr>)}</tbody>
         </table>
       </div>
-    </div>
-  </section>
-
-  <section id="tamanhos" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Escala</p><h2>Seres Maiores ou Menores</h2></div></div>
-    <div class="combat-prose">{combat.sizes.intro.map((p) => <p>{p}</p>)}</div>
-    <div class="table-wrap">
-      <table class="rules-table size-table">
-        <thead><tr>{combat.sizes.headers.map((h) => <th>{h}</th>)}</tr></thead>
-        <tbody>{combat.sizes.rows.map((row) => <tr>{row.map((cell) => <td>{cell}</td>)}</tr>)}</tbody>
-      </table>
-    </div>
-    {combat.sizes.footer.map((p) => <div class="notice">{p}</div>)}
-  </section>
-
-  <section id="montado" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Montarias</p><h2>Combate Montado</h2></div></div>
-    <div class="combat-prose">{combat.mounted.map((paragraph) => <p>{paragraph}</p>)}</div>
-  </section>
-  <section id="pontos-de-acao" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Recurso heroico</p><h2>Pontos de Ação</h2></div></div>
-
-    <div class="two-column combat-two-column action-points-columns">
-      <div>
-        <h3 class="subheading">Ganhando Pontos de Ação</h3>
-        <div class="action-point-prose">
-          {actionPoints.gaining.map((paragraph, index) => (
-            <p class:list={[index >= 5 && 'action-example']}>{paragraph}</p>
-          ))}
-        </div>
-      </div>
-
-      <div>
-        <h3 class="subheading">Usando Pontos de Ação</h3>
-        <div class="action-point-prose action-point-uses">
-          {actionPoints.using.map((paragraph, index) => (
-            index === 0 ? <p>{paragraph}</p> : <p class="action-use">{paragraph}</p>
-          ))}
-        </div>
-      </div>
-    </div>
-
-    <div class="table-wrap action-point-table-wrap">
-      <table class="rules-table action-point-table">
-        <thead><tr>{actionPoints.recoveryTable.headers.map((header) => <th>{header}</th>)}</tr></thead>
-        <tbody>{actionPoints.recoveryTable.rows.map((row) => <tr>{row.map((cell) => <td>{cell}</td>)}</tr>)}</tbody>
-      </table>
-    </div>
-  </section>
-
+    </section>
+  </PageGuide>
 </BaseLayout>
+
+<script is:inline>
+  (() => {
+    // Um link para uma regra fechada também a abre.
+    const openTarget = () => {
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target?.matches('details')) { target.open = true; target.scrollIntoView({ behavior: 'instant' }); }
+    };
+    window.addEventListener('hashchange', openTarget);
+    openTarget();
+
+    document.querySelectorAll('[data-toggle-all]').forEach((button) => {
+      const items = [...button.closest('.rule-section').querySelectorAll('details')];
+      const allOpen = () => items.every((item) => item.open);
+      items.forEach((item) => item.addEventListener('toggle', () => { button.textContent = allOpen() ? 'Fechar todas' : 'Abrir todas'; }));
+      button.addEventListener('click', () => { const open = !allOpen(); items.forEach((item) => { item.open = open; }); });
+    });
+
+    document.querySelectorAll('[data-copy-link]').forEach((link) => link.addEventListener('click', async (event) => {
+      event.preventDefault();
+      history.replaceState(null, '', link.hash);
+      let done = 'Link copiado';
+      try { await navigator.clipboard.writeText(link.href); } catch { done = 'Copie da barra de endereço'; }
+      link.textContent = done;
+      setTimeout(() => { link.textContent = 'Copiar link'; }, 2000);
+    }));
+  })();
+</script>

@@ -7,8 +7,9 @@ import '../../styles/gm-screen.css';
 
 const actionGroups = [
   { title: 'Ações padrão', blocks: combat.standardActions },
+  { title: 'Manobras', blocks: combat.maneuvers },
   { title: 'Ações de movimento', blocks: combat.moveActions },
-  { title: 'Ações completas', blocks: combat.fullActions },
+  { title: 'Ações completas', blocks: [...combat.fullActions, combat.mercyBlow] },
   { title: 'Ações livres', blocks: combat.freeActions },
   { title: 'Reações', blocks: combat.reactions }
 ];

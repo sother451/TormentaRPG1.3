@@ -516,7 +516,8 @@ export const classDetail = {
       "level": 4,
       "paragraphs": [
         "Pré-Requisitos: Tiro Especial, Olho Marcial, Golpe Fôlego Concentrado, Golpe Degolar, Postura Passo do Touro.",
-        "Enquanto estiver na postura Passo do Touro, a margem de ameaça com seus ataques a distância aumenta em +2 e toda rodada você pode gastar sua ação de movimento para aumentar seu alcance com armas de longo alcance em 9 metros."
+        "Enquanto estiver na postura Passo do Touro, a margem de ameaça com seus ataques a distância aumenta em +2 e toda rodada você pode gastar sua ação de movimento para aumentar seu alcance com armas de longo alcance em 9 metros.",
+        "Você pode atacar inimigos à distância sem provocar ataques de oportunidade, mesmo fora da postura Passo do Touro."
       ],
       "tables": []
     },

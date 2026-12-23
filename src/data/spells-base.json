@@ -3113,7 +3113,7 @@
         "Duração": "1d4 rodadas ou 1 rodada, veja texto",
         "Teste de Resistência": "Nenhum"
       },
-      "description": "O alvo fica apavorado. Caso seja bem-sucedido no teste de resistência, em vez\ndisso fca assustado por uma rodada.",
+      "description": "O alvo fica apavorado. Caso seja bem-sucedido no teste de resistência, em vez\ndisso fica abalado por uma rodada.",
       "source": "Manual Básico.165",
       "subtitle": "Necromancia/Medo de Nível 2",
       "levels": [
@@ -4487,7 +4487,7 @@
         "Duração": "1d4 rodadas ou 1 rodada (veja texto)",
         "Teste de Resistência": "Vontade Parcial"
       },
-      "description": "O alvo fca apavorado. Caso seja bem-sucedido no teste de resistência, em vez disso fca assustado por uma rodada",
+      "description": "O alvo fca apavorado. Caso seja bem-sucedido no teste de resistência, em vez disso fica abalado por uma rodada",
       "source": "Manual Básico.168",
       "subtitle": "Medo/Necromancia de Nível 1",
       "levels": [

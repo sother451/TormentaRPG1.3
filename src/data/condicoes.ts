@@ -92,7 +92,7 @@ export const conditions: ConditionEntry[] = [
   {
     "id": "lento",
     "name": "Lento",
-    "description": "o personagem só pode realizar uma ação padrão ou de movimento (não ambas) por rodada. Além disso, sofre –1 nas jogadas de ataque, na CA e nos testes de Reflexo, e move-se à metade do seu deslocamento."
+    "description": "o personagem só pode realizar uma ação padrão ou de movimento (não ambas) por rodada. Além disso, sofre –2 nas jogadas de ataque, na CA e nos testes de Reflexos, e move-se à metade do seu deslocamento."
   },
   {
     "id": "ofuscado",
@@ -130,11 +130,11 @@ export const actionPoints = {
   gaining: [
   "Você começa cada sessão de jogo com um ponto de ação.",
   "Durante a aventura, pode ganhar mais através de heroísmo, interpretação e intervenção do mestre (veja abaixo). Pontos de ação não gastos não permanecem para a próxima sessão; você recomeça com um ponto, mais uma vez.",
-  "Heroísmo. Você ganha pontos de ação por atos de heroísmo.O ato deve ser realmente valoroso e altruísta. Espancar um bando de goblins que não representa ameaça real não é heroísmo, mas escolher ser atingido no lugar de um amigo é. Resgatar pessoas de uma estalagem em chamas é heroísmo. Render-se para um vilão, a fim de salvar as vidas dos reféns, é heroísmo. Permitir que um vilão fuja enquanto você acalma uma fera enfurecida antes que ela ataque um inocente é heroísmo. O mestre decide se um ato específico é heroico o bastante.",
+  "Heroísmo. Você ganha pontos de ação por atos de heroísmo. O ato deve ser realmente valoroso e altruísta. Espancar um bando de goblins que não representa ameaça real não é heroísmo, mas escolher ser atingido no lugar de um amigo é. Resgatar pessoas de uma estalagem em chamas é heroísmo. Render-se para um vilão, a fim de salvar as vidas dos reféns, é heroísmo. Permitir que um vilão fuja enquanto você acalma uma fera enfurecida antes que ela ataque um inocente é heroísmo. O mestre decide se um ato específico é heroico o bastante.",
   "Interpretação. Quando você diz algo inspirado, que faz todos na mesa rirem ou aplaudirem, pode ganhar um ponto de ação. Isto não vale apenas para diálogos: se fizer uma descrição fantástica da ação de seu herói ou qualquer coisa que ajude a entreter o grupo de alguma outra forma você também pode merecer um ponto de ação.",
   "Intervenção do mestre. Você ganha pontos de ação quando o mestre “torce” as regras do jogo em favor dos vilões. O mestre essencialmente tem o direito de “roubar” em favor dos vilões, mas os jogadores ganham pontos de ação quando isso acontece. De modo geral, sempre que viola as regras para causar algum problema aos heróis, os jogadores ganham pontos de ação. Alguns exemplos de intervenção do mestre incluem:",
   "Permitir que um vilão escape automaticamente. As circunstâncias conspiram para permitir que o vilão fuja livre, destroços barram a perseguição, o vilão desaparece em uma explosão ou cai para uma “morte” misteriosa, e assim por diante.",
-  "• Fazer com que um personagem jogador falhe automáticamente em um teste de resistência contra um perigo específico (como a armadilha de um vilão) para ajudar a mover a trama adiante.",
+  "Fazer com que um personagem jogador falhe automaticamente em um teste de resistência contra um perigo específico (como a armadilha de um vilão) para ajudar a mover a trama adiante.",
   "Fazer com que os heróis sejam automaticamente surpreendidos por um oponente.",
   "Dar a um personagem não jogador o benefício de um ponto de ação. Isto é importante, já que apenas os heróis possuem e ganham pontos de ação."
 ],

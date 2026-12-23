@@ -1,0 +1,47 @@
+---
+/** Parágrafos de uma regra de combate, com link para a perícia, o talento ou a condição citada. */
+const { paragraphs, self } = Astro.props as { paragraphs: string[]; self?: string };
+const base = import.meta.env.BASE_URL;
+const links: Record<string, string> = {
+  'Ataque Desarmado Aprimorado': 'talentos/#combate-ataque-desarmado-aprimorado',
+  'Ataque Sagaz': 'talentos/#combate-ataque-sagaz',
+  'Especialização em Arma': 'talentos/#combate-especializacao-em-arma',
+  'Magias em Combate': 'talentos/#magia-magias-em-combate',
+  'Reflexos de Combate': 'talentos/#combate-reflexos-de-combate',
+  'Poder Latente': 'talentos/#destino-poder-latente',
+  'Comandar': 'talentos/#destino-comandar',
+  'Acrobacia': 'pericias/acrobacia/',
+  'Atletismo': 'pericias/atletismo/',
+  'Cavalgar': 'pericias/cavalgar/',
+  'Furtividade': 'pericias/furtividade/',
+  'perícia Iniciativa': 'pericias/iniciativa/',
+  'teste de Cura': 'pericias/cura/',
+  'testes de Percepção': 'pericias/percepcao/',
+  'teste de enganação': 'pericias/enganacao/',
+  'indefeso': 'condicoes/#indefeso',
+  'surpreendido': 'condicoes/#surpreendido',
+  'Conjurar defensivamente': 'combate/#conjurar-defensivamente'
+};
+const finder = new RegExp(`(?<!\\p{L})(${Object.keys(links).join('|')})(?!\\p{L})`, 'u');
+const seen = new Set<string>();
+// Só a primeira citação de cada nome vira link, para o texto não ficar todo sublinhado.
+const pieces = (text: string) => text.split(new RegExp(finder, 'gu')).map((part, index) => {
+  const linked = index % 2 === 1 && !seen.has(part) && part !== self;
+  if (linked) seen.add(part);
+  return { text: part, href: linked ? base + links[part] : null };
+});
+const parse = (line: string) => {
+  const bullet = line.startsWith('* ');
+  const clean = line.replace(/^\* /, '');
+  const label = clean.match(bullet ? /^([^:.]{3,64}[:.])\s+(?=\S)/ : /^(Por exemplo|Teste de resistência)(?=[,:])/)?.[0] ?? '';
+  return { bullet, label: bullet ? label : '', pieces: pieces(bullet ? clean.slice(label.length) : clean) };
+};
+const groups: ReturnType<typeof parse>[][] = [];
+for (const line of paragraphs.map(parse)) {
+  if (line.bullet && groups.at(-1)?.[0].bullet) groups.at(-1)!.push(line);
+  else groups.push([line]);
+}
+---
+{groups.map((group) => group[0].bullet
+  ? <ul>{group.map((line) => <li>{line.label && <strong>{line.label} </strong>}{line.pieces.map((piece) => piece.href ? <a href={piece.href}>{piece.text}</a> : piece.text)}</li>)}</ul>
+  : <p>{group[0].pieces.map((piece) => piece.href ? <a href={piece.href}>{piece.text}</a> : piece.text)}</p>)}

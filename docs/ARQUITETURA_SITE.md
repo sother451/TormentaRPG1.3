@@ -88,3 +88,8 @@ Ao criar uma nova página, a primeira decisão deve ser: isto pertence ao site i
 - `src/data/talentos.ts`: texto dos 352 talentos gerais, do documento oficial. O `count` de cada grupo é conferido na compilação.
 - `src/data/talentos-view.ts`: lê dos pré-requisitos o nível, a divindade, a raça e os links entre talentos.
 - `src/pages/talentos/index.astro`: página única; cada talento tem endereço próprio (`#id`) e o link o abre mesmo com filtro ativo.
+
+## Combate
+
+- `src/data/combate.ts`: uma entrada por regra, com `id` (endereço na página), `title`, `meta` e `paragraphs`. O Escudo do Mestre usa os mesmos dados.
+- `CombatRules.astro` mostra as regras abertas ou em lista que abre; `CombatText.astro` cria os links para perícias, talentos e condições.

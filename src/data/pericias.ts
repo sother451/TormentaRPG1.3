@@ -698,6 +698,12 @@ export const skills: SkillEntry[] = [
         ]
       },
       {
+        "title": "Sacar ou guardar arma (CD 20)",
+        "paragraphs": [
+          "você pode sacar ou guardar uma arma por rodada como uma ação livre (o normal é gastar uma ação de movimento)."
+        ]
+      },
+      {
         "title": "Evitar finta",
         "paragraphs": [
           "quando um oponente tentar fintar você em combate, você faz um teste de Iniciativa contra o teste de Enganação dele. Se você é bem-sucedido, a finta falha."
