@@ -1,3 +1,5 @@
+import type { CombatRule } from './combate';
+
 export interface SpellAlteration {
   id: string;
   name: string;
@@ -21,77 +23,152 @@ export interface NewSpell {
   description: string;
   lists: NewSpellList[];
 }
-export const magicRules = [
+export const magicRules: CombatRule[] = [
   {
-    "id": "geral",
-    "title": "Geral",
+    "id": "preparacao",
+    "title": "Preparação",
+    "meta": "1 + metade do nível + MdC",
     "paragraphs": [
-      "Magias de Nível 0: Recebem um bônus nos dados de dano igual ao maior nível de magia que o conjurador possa usar - 2.",
-      "Duração: Um conjurador sempre sabe a duração de suas magias.",
-      "Um alvo bem sucedido em um TdR sente uma força hostil ou um formigamento, mas não consegue deduzir a natureza nem direção do ataque.(exceto em casos óbvios, como um relâmpago) O conjurador sente quando criaturas falham em uma magia, mas não em magias de área. Magias benéficas podem ser resistidas, negando seu efeito. Um alvo sempre pode escolher falhar em TdR.",
-      "Qualquer habilidade que simule magia ou gere um efeito de uma magia está sujeita a efeitos que afetem magias, independente do que a habilidade original diga.",
-      "Um conjurador arcano que saiba utilizar armadura não é afetado pela chance de falha arcana.",
-      "Um conjurador arcano precisa de uma mão livre ou um item de poder (Varinhas, cajados, orbes, etc.) para conjurar. Você fica desprevenido quando lança uma magia.",
-      "Algumas magias receberam a propriedade Aprimorar, essas magias recebem efeitos adicionais de acordo com os PMs gastos em sua conjuração. O máximo de PMs que pode ser gasto desta maneira é igual ao maior nível de magia que o conjurador possa utilizar."
+      "Conjuradores que preparam magia não gastam PM ao fazê-lo.",
+      "Ao invés disso, escolhem um número igual a 1 + Metade do Nível + MdC de magias para preparar.",
+      "Essas magias podem ser conjuradas livremente durante o dia com os PMs do conjurador, podendo receber efeitos de talentos metamágicos e habilidades de classe.",
+      "Ex: Um Clérigo Nv 20 com Mod. Sab. 9 poderia preparar 120 magias.",
+      "Já um mago de Nível 20 e Mod. Int 11 poderia preparar 22 magias."
     ]
   },
   {
-    "id": "descritores",
-    "title": "Descritores",
+    "id": "aprimorar",
+    "title": "Aprimorar",
+    "meta": "Gastar mais PM por mais efeito",
     "paragraphs": [
-      "Em geral, magias que causam dano têm o mesmo descritor que o tipo de dano, caso a magia não tenha um descritor de dano, use a tabela a seguir:"
-    ]
-  },
-  {
-    "id": "escolas",
-    "title": "Escolas",
-    "paragraphs": [
-      "Abjuração: Uma magia que crie uma barreira que impeça a passagem de criaturas não pode ser utilizada para empurrar, tentar empurrar uma criatura faz com que a magia se encerre.  Conjuração: Criaturas e objetos invocados não podem aparecer dentro de objetos ou criaturas.  Evocação: Magias elementais (Fogo, Ar, Terra, Água, Sónico, Ácido, Eletricidade, Frio e etc) passam a ser da escola de Evocação"
-    ]
-  },
-  {
-    "id": "componentes-materiais",
-    "title": "Componentes Materiais",
-    "paragraphs": [
-      "Os componentes são consumidos do personagem no momento da conjuração(a não ser que algo contrário seja dito na magia), não sendo necessário ação para pegar o mesmo. Caso o componente esteja em algum lugar extradimensional(Mochila de carga, arca segura, etc) ele deve ser pego normalmente com qualquer ação que seja necessária, a não ser que tenham sido marcados com uma Marca Arcana."
-    ]
-  },
-  {
-    "id": "custo-de-xp",
-    "title": "Custo em ouro",
-    "paragraphs": [
-      "A mesa não usa XP: todo custo em XP é pago em ouro, e cada 1 XP equivale a 5 TO. Os custos das magias desta página já estão convertidos."
+      "Algumas magias receberam a propriedade Aprimorar, essas magias recebem efeitos adicionais de acordo com os PMs gastos em sua conjuração.",
+      "O máximo de PMs que pode ser gasto desta maneira é igual ao maior nível de magia que o conjurador possa utilizar."
     ]
   },
   {
     "id": "concentracao",
     "title": "Concentração",
+    "meta": "Vontade CD 10 + 2× o ciclo",
     "paragraphs": [
-      "Magias pessoais com duração diferente de instantânea ou com efeitos benéficos cujo a duração original sejam de 1 Minuto passam a ser magias de concentração, elas passam a durar 10 Minutos ou até terem sua concentração quebrada e recebem a Tag (D)  Magias que infrinjam efeitos negativos cujo a duração seja de 1 Minuto passam a ser magias de concentração ou até terem sua concentração quebrada e recebem a Tag (D).  É possível ter apenas uma única magia concentrada por vez originalmente e não é necessário gastar ações para mantê-la ativa. No caso do conjurador sofrer dano ou sofrer uma manobra (Agarrar, Derrubar ou Atropelar) ele deve fazer um teste de Vontade CD 10 + Duas vezes o ciclo da magia ou o efeito da magia se encerra."
+      "Magias pessoais com duração diferente de instantânea ou com efeitos benéficos cujo a duração original sejam de 1 Minuto passam a ser magias de concentração, elas passam a durar 10 Minutos ou até terem sua concentração quebrada e recebem a Tag (D)",
+      "Magias que infrinjam efeitos negativos cujo a duração seja de 1 Minuto passam a ser magias de concentração ou até terem sua concentração quebrada e recebem a Tag (D).",
+      "É possível ter apenas uma única magia concentrada por vez originalmente e não é necessário gastar ações para mantê-la ativa.",
+      "No caso do conjurador sofrer dano ou sofrer uma manobra (Agarrar, Derrubar ou Atropelar) ele deve fazer um teste de Vontade CD 10 + Duas vezes o ciclo da magia ou o efeito da magia se encerra."
+    ]
+  },
+  {
+    "id": "resistir",
+    "title": "Resistir a uma magia",
+    "meta": "TdR",
+    "paragraphs": [
+      "Um alvo bem sucedido em um TdR sente uma força hostil ou um formigamento, mas não consegue deduzir a natureza nem direção do ataque (exceto em casos óbvios, como um relâmpago).",
+      "O conjurador sente quando criaturas falham em uma magia, mas não em magias de área.",
+      "Magias benéficas podem ser resistidas, negando seu efeito.",
+      "Um alvo sempre pode escolher falhar em TdR."
     ]
   },
   {
     "id": "magias-de-cura",
     "title": "Magias de cura",
+    "meta": "50% na mesma rodada",
     "paragraphs": [
-      "Magias de cura sucessivas na mesma rodada perdem 50% de eficiência. Ou seja, se em uma rodada você receber uma cura de 4d6+8 e outra de 6d6+10, você irá curar um total de 7d6+13. Esta penalidade não se aplica a PVs temporários ou cura acelerada."
+      "Magias de cura sucessivas na mesma rodada perdem 50% de eficiência.",
+      "Ou seja, se em uma rodada você receber uma cura de 4d6+8 e outra de 6d6+10, você irá curar um total de 7d6+13.",
+      "Esta penalidade não se aplica a PVs temporários ou cura acelerada."
+    ]
+  },
+  {
+    "id": "nivel-0",
+    "title": "Magias de nível 0",
+    "meta": "Bônus no dano",
+    "paragraphs": [
+      "Recebem um bônus nos dados de dano igual ao maior nível de magia que o conjurador possa usar - 2."
+    ]
+  },
+  {
+    "id": "duracao",
+    "title": "Duração",
+    "paragraphs": [
+      "Um conjurador sempre sabe a duração de suas magias."
+    ]
+  },
+  {
+    "id": "mao-livre",
+    "title": "Mão livre e item de poder",
+    "meta": "Desprevenido ao conjurar",
+    "paragraphs": [
+      "Um conjurador arcano precisa de uma mão livre ou um item de poder (Varinhas, cajados, orbes, etc.) para conjurar.",
+      "Você fica desprevenido quando lança uma magia."
+    ]
+  },
+  {
+    "id": "armadura",
+    "title": "Conjurar de armadura",
+    "meta": "Arcanos",
+    "paragraphs": [
+      "Um conjurador arcano que saiba utilizar armadura não é afetado pela chance de falha arcana."
+    ]
+  },
+  {
+    "id": "habilidades-como-magia",
+    "title": "Habilidades que simulam magia",
+    "paragraphs": [
+      "Qualquer habilidade que simule magia ou gere um efeito de uma magia está sujeita a efeitos que afetem magias, independente do que a habilidade original diga."
+    ]
+  },
+  {
+    "id": "componentes-materiais",
+    "title": "Componentes materiais",
+    "paragraphs": [
+      "Os componentes são consumidos do personagem no momento da conjuração (a não ser que algo contrário seja dito na magia), não sendo necessário ação para pegar o mesmo.",
+      "Caso o componente esteja em algum lugar extradimensional (Mochila de carga, arca segura, etc) ele deve ser pego normalmente com qualquer ação que seja necessária, a não ser que tenham sido marcados com uma Marca Arcana."
+    ]
+  },
+  {
+    "id": "custo-em-ouro",
+    "title": "Custo em ouro",
+    "meta": "1 XP = 5 TO",
+    "paragraphs": [
+      "A mesa não usa XP: todo custo em XP é pago em ouro, e cada 1 XP equivale a 5 TO. Os custos das magias desta página já estão convertidos."
     ]
   },
   {
     "id": "substituir-magias",
-    "title": "Substituir Magias",
+    "title": "Substituir magias",
+    "meta": "Ao subir de nível",
     "paragraphs": [
       "Ao adquirir níveis em uma classe, se você fosse adquirir uma nova magia por conta deste nível, você pode além de adicionar novas magias à sua lista, trocar uma Magia qualquer de ciclo menor que possuía por uma magia nova do ciclo mais alto que possa conjurar."
     ]
   },
   {
-    "id": "preparacao",
-    "title": "Preparação",
+    "id": "escolas",
+    "title": "Escolas",
+    "meta": "Abjuração, Conjuração, Evocação",
     "paragraphs": [
-      "Conjuradores que preparam magia não gastam PM ao fazê-lo. Ao invés disso, escolhem um número igual a 1 + Metade do Nível + MdC de magias para preparar. Essas magias podem ser conjuradas livremente durante o dia com os PMs do conjurador, podendo receber efeitos de talentos metamágicos e habilidades de classe. Ex: Um Clérigo Nv 20 com Mod. Sab. 9 poderia preparar 120 magias. Já um mago de Nível 20 e Mod. Int 11 poderia preparar 22 magias."
+      "* Abjuração: Uma magia que crie uma barreira que impeça a passagem de criaturas não pode ser utilizada para empurrar, tentar empurrar uma criatura faz com que a magia se encerre.",
+      "* Conjuração: Criaturas e objetos invocados não podem aparecer dentro de objetos ou criaturas.",
+      "* Evocação: Magias elementais (Fogo, Ar, Terra, Água, Sônico, Ácido, Eletricidade, Frio e etc) passam a ser da escola de Evocação"
+    ]
+  },
+  {
+    "id": "descritores",
+    "title": "Descritores e tipo de dano",
+    "meta": "Tabela",
+    "paragraphs": [
+      "Em geral, magias que causam dano têm o mesmo descritor que o tipo de dano, caso a magia não tenha um descritor de dano, use a tabela a seguir:",
+      "* Luz: Eletricidade, Fogo ou Sagrado, de acordo com a magia",
+      "* Bem: Sagrado",
+      "* Transmutação, Invocação: Perfuração ou Esmagamento, de acordo com a magia",
+      "* Necromancia: Energia negativa",
+      "* Mal, Escuridão: Profano ou Energia negativa, de acordo com a magia",
+      "* Cura: Energia Positiva",
+      "* Ordem, Caos: Essência",
+      "* Terra: Esmagamento",
+      "* Ar: Sônico",
+      "* Água: Frio"
     ]
   }
-] as const;
+];
 export const spellAlterations: SpellAlteration[] = [
   {
     "id": "aprimorar-familiar",
@@ -235,7 +312,7 @@ export const spellAlterations: SpellAlteration[] = [
     "id": "determinacao",
     "name": "Determinação",
     "level": 2,
-    "text": "Esta magia faz com que o alvo renove sua determinação e confiança durante o combate. O alvo recebe 10 PV temporários e cura acelera 1.  Aprimorar (+2 PM): A criatura recebe 5 PVs temporários adicionais e aumenta a cura acelerada em 1."
+    "text": "Esta magia faz com que o alvo renove sua determinação e confiança durante o combate. O alvo recebe 10 PV temporários e cura acelerada 1.  Aprimorar (+2 PM): A criatura recebe 5 PVs temporários adicionais e aumenta a cura acelerada em 1."
   },
   {
     "id": "fogo-amigo",
@@ -296,10 +373,10 @@ export const newSpells: NewSpell[] = [
     "school": "Evocação",
     "action": "Um ataque",
     "range": "Pessoal",
-    "effect": "Voce",
+    "effect": "Você",
     "duration": "Instantânea",
     "resistance": "CA",
-    "description": "Diferente de magia comuns,a Lâmina fantasma pode ser conjurada livremente como parte de um ataque corpo-a-corpo, a lâmina fantasma causa 1d4 de dano sônico substituindo o dano original do golpe.",
+    "description": "Diferente de magias comuns, a Lâmina fantasma pode ser conjurada livremente como parte de um ataque corpo-a-corpo, a lâmina fantasma causa 1d4 de dano sônico substituindo o dano original do golpe.",
     "lists": [
       {
         "level": 0,
@@ -326,7 +403,7 @@ export const newSpells: NewSpell[] = [
   },
   {
     "id": "armadura-guardia",
-    "name": "Armadura Guardia",
+    "name": "Armadura Guardiã",
     "school": "Invocação",
     "action": "Padrão",
     "range": "9 Metros",
@@ -364,7 +441,7 @@ export const newSpells: NewSpell[] = [
     "school": "Transmutação",
     "action": "Movimento",
     "range": "Pessoal",
-    "effect": "-",
+    "effect": "—",
     "duration": "1 Minuto",
     "resistance": "Nenhum",
     "description": "Ao conjurar esta magia você recebe 1 Ponto de Dano em constituição, ao fazê-lo gera também os componentes materiais necessários para uma magia qualquer que conheça e tenha valor até 100 de ouro. Este ingrediente desaparece caso não seja utilizado, você recupera a constituição perdida através desta magia normalmente no valor de 1 ponto por dia.  Aprimorar (+1 PM): O valor máximo do componente aumenta em 100 de ouro.",

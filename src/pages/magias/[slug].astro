@@ -1,78 +1,106 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import { baseSpells, getSpellAlteration, getSpellLevels, type BaseSpell } from '../../data/magias';
-import { newSpells, type NewSpell } from '../../data/magias-t13';
+import ClassIcon from '../../components/ClassIcon.astro';
+import { spellClasses, spellViews, splitReference, type SpellView } from '../../data/magias-view';
+import '../../styles/classes.css';
 import '../../styles/spells.css';
 
-type SpellPage =
-  | { kind:'base'; spell:BaseSpell }
-  | { kind:'new'; spell:NewSpell };
-
 export function getStaticPaths() {
-  return [
-    ...baseSpells.map((spell) => ({ params:{slug:spell.id}, props:{page:{kind:'base',spell} as SpellPage} })),
-    ...newSpells.map((spell) => ({ params:{slug:spell.id}, props:{page:{kind:'new',spell} as SpellPage} }))
-  ];
+  return spellViews.map((spell) => ({ params: { slug: spell.id }, props: { spell } }));
 }
 
-interface Props { page: SpellPage; }
-const { page } = Astro.props;
-const alteration = page.kind === 'base' ? getSpellAlteration(page.spell.name) : undefined;
-const fields = page.kind === 'base'
-  ? Object.entries(page.spell.fields)
-  : [
-      ['Escola',page.spell.school],['Tempo de Execução',page.spell.action],['Alcance',page.spell.range],
-      ['Alvo ou Efeito',page.spell.effect],['Duração',page.spell.duration],['Teste de Resistência',page.spell.resistance]
-    ];
-const levels = page.kind === 'base' ? getSpellLevels(page.spell) : [...new Set(page.spell.lists.map((list)=>list.level))];
+const { spell } = Astro.props as { spell: SpellView };
+const base = import.meta.env.BASE_URL;
+const casters = spellClasses.filter((option) => spell.classes.includes(option.value)).map((option) => option.label);
+const facts = [...spell.facts, ...(casters.length ? [['Quem conjura', casters.join(', ')]] : [])];
+
+type Line = { bullet: boolean; label: string; text: string };
+const blocks: Line[][] = [];
+for (const text of spell.paragraphs) {
+  const bullet = text.startsWith('* ');
+  const clean = text.replace(/^\* /, '');
+  const label = clean.match(/^\p{Lu}[^:.;]{1,38}:(?= )/u)?.[0] ?? (bullet ? clean.match(/^[\d–-]+:/)?.[0] : '') ?? '';
+  const line = { bullet, label, text: clean.slice(label.length) };
+  if (bullet && blocks.at(-1)?.[0].bullet) blocks.at(-1)!.push(line);
+  else blocks.push([line]);
+}
+const reference = splitReference(spell.paragraphs[0], spell.id);
 ---
-<BaseLayout title={page.spell.name} activePath="/magias/">
-  <Breadcrumbs items={[{ label: 'Magias', href: '/magias/' }, { label: page.spell.name }]} />
+<BaseLayout title={spell.name} activePath="/magias/">
+  <Breadcrumbs items={[{ label: 'Grimório', href: '/magias/' }, { label: spell.name }]} />
 
-  <section class="section-hero spell-detail-hero">
-    <p class="eyebrow">{page.kind === 'new' ? 'Nova Magia · Tormenta 1.3' : alteration ? 'Alterada no Tormenta 1.3' : 'Catálogo-base'}</p>
-    <h1>{page.spell.name}</h1>
-    <div class="spell-detail-badges">
-      <span>Nível {levels.join(' / ')}</span>
-      {page.kind === 'base' && <span>{page.spell.subtitle}</span>}
-      {page.kind === 'new' && page.spell.lists.map((list)=><span>{list.tradition} {list.level}</span>)}
+  <section class="section-hero spell-hero">
+    <ClassIcon slug={spell.icon} />
+    <div>
+      <p class="eyebrow">{spell.levelText}</p>
+      <h1>{spell.name}</h1>
+      <p class="spell-types">{spell.schoolText}</p>
     </div>
   </section>
 
-  {alteration && (
-    <section class="spell-alteration-callout">
-      <span>Regra Tormenta 1.3</span>
-      <h2>Alteração desta magia</h2>
-      <p>{alteration.text}</p>
-    </section>
-  )}
-
-  <section class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Ficha</p><h2>Dados da Magia</h2></div></div>
-    <dl class="spell-field-grid">
-      {fields.map(([key,value]) => <div><dt>{key}</dt><dd>{value}</dd></div>)}
+  <article class="spell-page">
+    <dl class="spell-facts">
+      {facts.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}
     </dl>
-  </section>
 
-  <section class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Descrição</p><h2>Efeito</h2></div></div>
-    <div class="spell-description">
-      {(page.kind === 'base' ? page.spell.description : page.spell.description).split(/\n\s*\n/).map((paragraph)=><p>{paragraph}</p>)}
-    </div>
-  </section>
+    <section class="spell-text" aria-label="Efeito">
+      {spell.rewritten && <p class="spell-mark">Texto do Tormenta 1.3</p>}
+      {blocks.map((block, index) => block[0].bullet
+        ? <ul>{block.map((line) => <li>{line.label && <strong>{line.label}</strong>}{line.text}</li>)}</ul>
+        : index === 0 && reference
+          ? <p>{reference.before}<a href={`${base}magias/${reference.id}/`}>{reference.label}</a>{reference.after}</p>
+          : <p>{block[0].label && <strong>{block[0].label}</strong>}{block[0].text}</p>)}
+    </section>
 
-  <section class="spell-source-footer">
-    {page.kind === 'base' ? (
-      <>
-        <div><span>Fonte do catálogo-base</span><strong>{page.spell.source || 'Não informada'}</strong></div>
-        <p>Os dados-base foram importados do Grimório TRPG. Quando existe uma alteração no documento Tormenta 1.3, ela é exibida separadamente acima e prevalece para esta revisão.</p>
-      </>
-    ) : (
-      <>
-        <div><span>Fonte</span><strong>Documento Magias — Tormenta 1.3</strong></div>
-        <p>Esta magia foi adicionada diretamente pela revisão Tormenta 1.3.</p>
-      </>
+    {(spell.note || spell.upgrade) && (
+      <section class="spell-change">
+        <p class="spell-mark">Regra do Tormenta 1.3</p>
+        {spell.note && <p>{spell.note}</p>}
+        {spell.upgrade && <p><strong>Aprimorar ({spell.upgrade.cost}):</strong> {spell.upgrade.text}</p>}
+        {spell.upgrade && <p class="spell-more"><a href={`${base}magias/regras/#aprimorar`}>Como funciona Aprimorar</a></p>}
+      </section>
     )}
-  </section>
+
+    {spell.versions && (
+      <section class="spell-versions">
+        <h2>{spell.versions.kind === 'escolha' ? 'Versões' : 'Versões do sistema original'}</h2>
+        {spell.versions.kind === 'aprimorar' && <p>Antes eram magias separadas. No 1.3 você usa Aprimorar na mesma magia.</p>}
+        <div class="table-wrap" tabindex="0" role="region" aria-label={`Versões de ${spell.name}`}>
+          <table class="rules-table">
+            <thead><tr>{spell.versions.headers.map((header) => <th scope="col">{header}</th>)}</tr></thead>
+            <tbody>{spell.versions.rows.map((row) => <tr>{row.map((cell) => <td>{cell}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+        {spell.versions.notes?.map((note) => <p>{note}</p>)}
+      </section>
+    )}
+
+    <footer class="spell-footer">
+      <button class="spell-saved" type="button" data-save={spell.id} aria-pressed="false">☆ Guardar no Meu Grimório</button>
+      <p>Fonte: {spell.source}</p>
+    </footer>
+  </article>
 </BaseLayout>
+
+<script is:inline>
+  (() => {
+    const button = document.querySelector('[data-save]');
+    const key = 'tormenta13-spell-favorites';
+    const read = () => {
+      try { const stored = JSON.parse(localStorage.getItem(key) || '[]'); return new Set(Array.isArray(stored) ? stored : []); } catch { return new Set(); }
+    };
+    const draw = (on) => {
+      button.textContent = on ? '★ No Meu Grimório' : '☆ Guardar no Meu Grimório';
+      button.setAttribute('aria-pressed', String(on));
+    };
+    draw(read().has(button.dataset.save));
+    button.addEventListener('click', () => {
+      const favorites = read();
+      const on = !favorites.delete(button.dataset.save);
+      if (on) favorites.add(button.dataset.save);
+      try { localStorage.setItem(key, JSON.stringify([...favorites])); } catch { return; }
+      draw(on);
+    });
+  })();
+</script>

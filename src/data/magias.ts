@@ -11,9 +11,11 @@ export interface BaseSpell {
   source: string;
   subtitle: string;
   levels: number[];
+  /** Só nas magias cujo nível muda conforme a lista. */
+  listLevels?: { arcana?: number; divina?: number };
 }
 
-/** A mesa não usa XP: 1 XP de custo vale 5 TO. A extração original em spells-base.json fica intacta. */
+/** A mesa não usa XP: 1 XP de custo vale 5 TO. spells-base.json mantém os custos em XP, como na fonte. */
 const goldPerXp = 5;
 const toGold = (amount: string) => (Number(amount.replace(/\./g, '')) * goldPerXp).toLocaleString('pt-BR', { useGrouping: 'always' } as Intl.NumberFormatOptions) + ' TO';
 const costsInGold = (text: string) =>

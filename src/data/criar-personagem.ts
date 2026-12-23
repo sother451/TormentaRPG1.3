@@ -13,7 +13,7 @@ export const creationSteps = [
   {
     title: 'Escolha a classe',
     text: 'Anote os PV iniciais, somados ao modificador de Constituição, os talentos adicionais e as habilidades do 1º nível. Se a classe conjura, veja também seus PM e magias.',
-    links: [{ label: 'Ver classes', href: '/classes/' }, { label: 'Regras de magia', href: '/magias/' }]
+    links: [{ label: 'Ver classes', href: '/classes/' }, { label: 'Regras de magia', href: '/magias/regras/' }]
   },
   {
     title: 'Treine as perícias',

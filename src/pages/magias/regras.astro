@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CombatRules from '../../components/CombatRules.astro';
+import MagicTabs from '../../components/MagicTabs.astro';
+import { magicRules } from '../../data/magias-t13';
+import '../../styles/classes.css';
+import '../../styles/combat.css';
+import '../../styles/spells.css';
+---
+<BaseLayout title="Regras de magia" activePath="/magias/">
+  <section class="section-hero">
+    <p class="eyebrow">Magias</p>
+    <h1>Regras de magia</h1>
+    <p class="lede">Como o Tormenta 1.3 trata a conjuração. Toque em uma regra para abrir.</p>
+  </section>
+
+  <MagicTabs current="regras" />
+  <div class="magic-rules"><CombatRules rules={magicRules} closed /></div>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const openTarget = () => {
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (!target?.matches('details')) return;
+      target.open = true;
+      target.scrollIntoView({ behavior: 'instant' });
+    };
+    window.addEventListener('hashchange', openTarget);
+    document.querySelectorAll('[data-copy-link]').forEach((link) => link.addEventListener('click', async (event) => {
+      event.preventDefault();
+      history.replaceState(null, '', link.hash);
+      let done = 'Link copiado';
+      try { await navigator.clipboard.writeText(link.href); } catch { done = 'Copie da barra de endereço'; }
+      link.textContent = done;
+      setTimeout(() => { link.textContent = 'Copiar link'; }, 2000);
+    }));
+    openTarget();
+  })();
+</script>

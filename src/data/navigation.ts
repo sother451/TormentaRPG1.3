@@ -17,7 +17,7 @@ export const navigationGroups = [
     icon: 'jogar',
     items: [
       { label: 'Combate', href: '/combate/', description: 'Ataques, ações, manobras, ferimentos e movimentação.' },
-      { label: 'Magias', href: '/magias/', description: 'Grimório arcano e divino, com as alterações do 1.3.' },
+      { label: 'Magias', href: '/magias/', description: 'Grimório arcano e divino e as regras de magia do 1.3.' },
       { label: 'Condições', href: '/condicoes/', description: 'O que cada condição faz com o personagem.' },
       { label: 'Bônus e Níveis', href: '/bonus-e-niveis/', description: 'O que se acumula, níveis temporários e negativos.' },
       { label: 'Equipamentos', href: '/equipamentos/', description: 'Armas, armaduras, itens mágicos, navios e a Forja.' }

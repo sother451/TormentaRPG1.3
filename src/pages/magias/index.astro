@@ -1,278 +1,207 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import RuleText from '../../components/RuleText.astro';
-import { baseSpellCatalog, baseSpells, allSpellCount, getSpellAlteration, getSpellLevels, rawBaseSpellCount, consolidatedSpellVariantCount } from '../../data/magias';
-import { magicRules, spellAlterations, newSpells } from '../../data/magias-t13';
+import SpellRow from '../../components/SpellRow.astro';
+import MagicTabs from '../../components/MagicTabs.astro';
+import { spellClasses, spellDescriptors, spellViews } from '../../data/magias-view';
+import spellIcons from '../../data/spell-icons.json';
+import '../../styles/classes.css';
 import '../../styles/spells.css';
 
 const base = import.meta.env.BASE_URL;
-const href = (path: string) => `${base}${path.replace(/^\/+/, '')}`;
-
-const levelOptions = Array.from({ length: 10 }, (_, index) => index);
-const classFilter = baseSpellCatalog.filters.find((filter) => filter.id === 'classes');
-const descriptorFilter = baseSpellCatalog.filters.find((filter) => filter.id === 'descritor');
-
-const baseCards = baseSpells.map((spell) => ({
-  id: spell.id,
-  name: spell.name,
-  levels: getSpellLevels(spell),
-  subtitle: spell.subtitle,
-  source: spell.source,
-  description: spell.description,
-  tags: spell.tags,
-  status: getSpellAlteration(spell.name) ? 'alterada' : 'base',
-  tradition: spell.tags.includes('mago') && spell.tags.includes('clerigo') ? 'ambas' : spell.tags.includes('mago') ? 'arcana' : spell.tags.includes('clerigo') ? 'divina' : 'especial'
+// Magia de nível diferente por lista (arcana 3, divina 4) aparece nos dois níveis.
+const levels = Array.from({ length: 10 }, (_, level) => ({
+  level,
+  rows: spellViews.flatMap((spell) => spell.levels.filter((item) => item.level === level).map((item) => ({ spell, list: item.list })))
 }));
-
-const newCards = newSpells.map((spell) => ({
-  id: spell.id,
-  name: spell.name,
-  levels: [...new Set(spell.lists.map((list) => list.level))],
-  subtitle: `${spell.school} · Nova magia Tormenta 1.3`,
-  source: 'Tormenta 1.3',
-  description: spell.description,
-  tags: [
-    ...spell.lists.map((list) => list.tradition === 'Arcano' ? 'mago' : 'clerigo'),
-    spell.school.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-  ],
-  status: 'nova',
-  tradition: spell.lists.some((list) => list.tradition === 'Arcano') && spell.lists.some((list) => list.tradition === 'Divino')
-    ? 'ambas'
-    : spell.lists.some((list) => list.tradition === 'Arcano') ? 'arcana' : 'divina'
-}));
-
-const catalogCards = [...newCards, ...baseCards].sort((a,b) => a.name.localeCompare(b.name,'pt-BR'));
-const alterationsByLevel = levelOptions.map((level) => ({ level, entries: spellAlterations.filter((entry) => entry.level === level) })).filter((group) => group.entries.length);
 ---
-<BaseLayout title="Magias" activePath="/magias/">
+<BaseLayout title="Grimório" activePath="/magias/">
   <section class="section-hero">
-    <p class="eyebrow">Biblioteca arcana e divina</p>
-    <h1>Magias</h1>
-    <p class="lede">O catálogo-base veio do Grimório TRPG, mas as variantes antigas que agora são reproduzidas pelas regras de aprimoramento do Tormenta 1.3 foram consolidadas na magia-base. Assim, o catálogo de consulta não exibe essas magias redundantes como entradas separadas.</p>
-    <div class="spell-stats">
-      <span><strong>{rawBaseSpellCount}</strong> magias na fonte-base</span>
-      <span><strong>{consolidatedSpellVariantCount}</strong> variantes consolidadas</span>
-      <span><strong>{spellAlterations.length}</strong> alterações 1.3</span>
-      <span><strong>{newSpells.length}</strong> novas magias</span>
-      <span><strong>{allSpellCount}</strong> entradas no catálogo</span>
-    </div>
+    <p class="eyebrow">Magias</p>
+    <h1>Grimório</h1>
+    <p class="lede">Escolha a classe e o nível para ver o que o seu personagem pode aprender. Toque na estrela para guardar uma magia no Meu Grimório.</p>
   </section>
 
-  <nav class="local-nav spell-local-nav" aria-label="Nesta página">
-    <a href="#regras">Regras 1.3</a>
-    <a href="#alteracoes">Alterações</a>
-    <a href="#novas">Novas Magias</a>
-    <a href="#catalogo">Catálogo</a>
-  </nav>
+  <svg class="spell-sprite" aria-hidden="true">
+    {Object.entries(spellIcons).map(([id, icon]) => <symbol id={id} viewBox="0 0 512 512"><path d={icon.path} /></symbol>)}
+  </svg>
 
-  <section id="regras" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Tormenta 1.3</p><h2>Regras de Magia</h2></div></div>
-    <div class="magic-rules-grid">
-      {magicRules.map((rule) => (
-        <article>
-          <h3>{rule.title}</h3>
-          {rule.paragraphs.map((paragraph) => <RuleText text={paragraph} />)}
-        </article>
-      ))}
-    </div>
-  </section>
+  <MagicTabs current="grimorio" />
+  <section id="por-nivel" class="rule-section">
+    <div class="section-heading"><h2>Magias por nível</h2></div>
 
-  <section id="alteracoes" class="rule-section">
-    <div class="section-heading">
-      <div><p class="eyebrow">Camada Tormenta 1.3</p><h2>Alterações de Magias</h2></div>
-      <p>{spellAlterations.length} alterações</p>
-    </div>
-    <div class="alteration-levels">
-      {alterationsByLevel.map((group) => (
-        <section>
-          <h3>Nível {group.level}</h3>
-          <div class="alteration-grid">
-            {group.entries.map((entry) => (
-              <article>
-                <h4>{entry.name}</h4>
-                <p>{entry.text}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-      ))}
-    </div>
-  </section>
-
-  <section id="novas" class="rule-section">
-    <div class="section-heading">
-      <div><p class="eyebrow">Exclusivas da revisão</p><h2>Novas Magias</h2></div>
-      <p>{newSpells.length} magias</p>
-    </div>
-    <div class="new-spell-grid">
-      {newSpells.map((spell) => (
-        <a class="new-spell-card" href={href(`/magias/${spell.id}/`)}>
-          <div>
-            <span>{spell.lists.map((list) => `${list.tradition} ${list.level}`).join(' · ')}</span>
-            <h3>{spell.name}</h3>
-          </div>
-          <p>{spell.description}</p>
-          <small>{spell.school} · {spell.action} · {spell.range}</small>
-        </a>
-      ))}
-    </div>
-  </section>
-
-  <section id="catalogo" class="rule-section">
-    <div class="section-heading">
-      <div><p class="eyebrow">Consulta</p><h2>Catálogo de Magias</h2></div>
-      <button id="saved-only" class="spell-favorite-filter" type="button" aria-pressed="false">☆ Meu Grimório <span id="saved-count">0</span></button>
-    </div>
-
-    <section class="filter-panel spell-filter-panel" aria-label="Filtros de magias">
+    <section class="filter-panel spell-filters" aria-label="Filtros de magias">
       <label class="search-field">
-        <span>Buscar magia ou efeito</span>
-        <input id="spell-search" type="search" placeholder="Ex.: fogo, invisibilidade, cura..." autocomplete="off" />
+        <span>Buscar por nome, divindade ou texto</span>
+        <input id="spell-search" type="search" placeholder="Ex.: bola de fogo, Khalmyr, invisível..." autocomplete="off" />
       </label>
-
       <label class="select-field">
-        <span>Nível</span>
-        <select id="spell-level"><option value="all">Todos</option>{levelOptions.map((level)=><option value={String(level)}>{level}</option>)}</select>
-      </label>
-
-      <label class="select-field">
-        <span>Procedência</span>
-        <select id="spell-tradition">
-          <option value="all">Todas</option>
-          <option value="arcana">Arcana</option>
-          <option value="divina">Divina</option>
-          <option value="ambas">Arcana e Divina</option>
-          <option value="especial">Especial</option>
+        <span>Quem conjura</span>
+        <select id="spell-list">
+          <option value="">Todos</option>
+          <optgroup label="Classe">{spellClasses.map((option) => <option value={option.value}>{option.label}</option>)}</optgroup>
+          <optgroup label="Tipo de magia">
+            <option value="arcana">Arcana</option>
+            <option value="divina">Divina</option>
+            <option value="ambas">Arcana e divina</option>
+          </optgroup>
         </select>
       </label>
-
       <label class="select-field">
-        <span>Classe</span>
-        <select id="spell-class"><option value="all">Todas</option>{classFilter?.options.map((option)=><option value={option.value}>{option.label}</option>)}</select>
+        <span>Nível da magia</span>
+        <select id="spell-level">
+          <option value="">Todos</option>
+          {levels.map(({ level }) => <option value={level}>{level}</option>)}
+        </select>
       </label>
-
       <label class="select-field">
-        <span>Descritor</span>
-        <select id="spell-descriptor"><option value="all">Todos</option>{descriptorFilter?.options.map((option)=><option value={option.value}>{option.label}</option>)}</select>
+        <span>Escola ou descritor</span>
+        <select id="spell-type">
+          <option value="">Todos</option>
+          {spellDescriptors.map((item) => <option value={item.slug}>{item.label}</option>)}
+        </select>
       </label>
-
       <label class="select-field">
-        <span>Tormenta 1.3</span>
+        <span>No Tormenta 1.3</span>
         <select id="spell-status">
-          <option value="all">Todas</option>
-          <option value="alterada">Alteradas</option>
+          <option value="">Todas</option>
           <option value="nova">Novas</option>
-          <option value="base">Sem alteração registrada</option>
+          <option value="alterada">Alteradas</option>
+          <option value="base">Sem alteração</option>
         </select>
       </label>
+      <p class="results-count" role="status"><strong id="spell-count">{spellViews.length}</strong> <span id="spell-count-label">magias</span></p>
+      <div class="spell-filter-actions">
+        <button class="class-toggle" id="spell-clear" type="button" hidden>Limpar filtros</button>
+        <button class="spell-saved" id="spell-saved" type="button" aria-pressed="false">★ Meu Grimório (<span id="spell-saved-count">0</span>)</button>
+      </div>
     </section>
 
-    <div class="spell-result-bar">
-      <p><strong id="spell-count">{catalogCards.length}</strong> magias encontradas</p>
-      <label>Ordenar
-        <select id="spell-sort">
-          <option value="name">Nome A–Z</option>
-          <option value="level">Menor nível</option>
-          <option value="level-desc">Maior nível</option>
-        </select>
-      </label>
-    </div>
+    <p class="spell-legend">
+      <span><svg class="spell-status" viewBox="0 0 512 512" aria-hidden="true"><use href="#marca-nova" /></svg>Nova no Tormenta 1.3</span>
+      <span><svg class="spell-status" viewBox="0 0 512 512" aria-hidden="true"><use href="#marca-alterada" /></svg>Alterada no Tormenta 1.3</span>
+    </p>
 
-    <div class="spell-card-grid" id="spell-grid">
-      {catalogCards.map((spell) => (
-        <article
-          class="spell-card"
-          data-id={spell.id}
-          data-name={spell.name}
-          data-search={[spell.name,spell.subtitle,spell.source,spell.description,...spell.tags].join(' ').toLowerCase()}
-          data-levels={spell.levels.join(',')}
-          data-tradition={spell.tradition}
-          data-tags={spell.tags.join(',')}
-          data-status={spell.status}
-          data-min-level={Math.min(...spell.levels)}
-        >
-          <div class="spell-card-top">
-            <span>{spell.status === 'nova' ? 'Nova · Tormenta 1.3' : spell.status === 'alterada' ? 'Alterada · Tormenta 1.3' : spell.subtitle}</span>
-            <button class="spell-star" type="button" data-save={spell.id} aria-label={`Salvar ${spell.name}`}>☆</button>
-          </div>
-          <a href={href(`/magias/${spell.id}/`)}>
-            <h3>{spell.name}</h3>
-            <p class="spell-level-line">Nível {spell.levels.join(' / ')} · {spell.tradition === 'ambas' ? 'Arcana e Divina' : spell.tradition[0].toUpperCase()+spell.tradition.slice(1)}</p>
-            <p class="spell-excerpt">{spell.description}</p>
-            <small>{spell.source}</small>
-            <span class="card-link">Consultar magia →</span>
-          </a>
-        </article>
+    <div class="spell-levels">
+      {levels.map(({ level, rows }) => (
+        <details class="class-option spell-level" id={`nivel-${level}`} data-level={level}>
+          <summary><strong>Nível {level}</strong><span data-level-count>{rows.length} magias</span></summary>
+          <div class="spell-rows">{rows.map(({ spell, list }) => <SpellRow spell={spell} list={list} />)}</div>
+        </details>
       ))}
     </div>
-
-    <p class="empty-state" id="spell-empty" hidden>Nenhuma magia corresponde aos filtros atuais.</p>
+    <p class="empty-state" id="spell-empty" hidden>Nenhuma magia combina com esses filtros.</p>
   </section>
-
-  <script is:inline>
-    (() => {
-      const search=document.getElementById('spell-search');
-      const level=document.getElementById('spell-level');
-      const tradition=document.getElementById('spell-tradition');
-      const classFilter=document.getElementById('spell-class');
-      const descriptor=document.getElementById('spell-descriptor');
-      const status=document.getElementById('spell-status');
-      const sort=document.getElementById('spell-sort');
-      const grid=document.getElementById('spell-grid');
-      const cards=[...document.querySelectorAll('.spell-card')];
-      const count=document.getElementById('spell-count');
-      const empty=document.getElementById('spell-empty');
-      const savedOnly=document.getElementById('saved-only');
-      const savedCount=document.getElementById('saved-count');
-      const normalize=(v)=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-      let favorites=new Set();
-      try{const saved=JSON.parse(localStorage.getItem('tormenta13-spell-favorites')||'[]');if(Array.isArray(saved))favorites=new Set(saved);}catch{}
-
-      const refreshStars=()=>{
-        document.querySelectorAll('[data-save]').forEach((button)=>{
-          const selected=favorites.has(button.dataset.save);
-          button.textContent=selected?'★':'☆';
-          button.classList.toggle('selected',selected);
-        });
-        savedCount.textContent=String(favorites.size);
-      };
-
-      const apply=()=>{
-        const q=normalize(search.value.trim());
-        const savedMode=savedOnly.getAttribute('aria-pressed')==='true';
-        let visible=0;
-        cards.forEach((card)=>{
-          const levels=(card.dataset.levels||'').split(',');
-          const tags=(card.dataset.tags||'').split(',');
-          const matches=
-            (!q||normalize(card.dataset.search||'').includes(q)) &&
-            (level.value==='all'||levels.includes(level.value)) &&
-            (tradition.value==='all'||card.dataset.tradition===tradition.value||(tradition.value==='arcana'&&card.dataset.tradition==='ambas')||(tradition.value==='divina'&&card.dataset.tradition==='ambas')) &&
-            (classFilter.value==='all'||tags.includes(classFilter.value)) &&
-            (descriptor.value==='all'||tags.includes(descriptor.value)) &&
-            (status.value==='all'||card.dataset.status===status.value) &&
-            (!savedMode||favorites.has(card.dataset.id));
-          card.hidden=!matches;if(matches)visible++;
-        });
-        count.textContent=String(visible);empty.hidden=visible!==0;
-        const shown=cards.filter(card=>!card.hidden);
-        shown.sort((a,b)=>{
-          if(sort.value==='name')return (a.dataset.name||'').localeCompare(b.dataset.name||'','pt-BR');
-          const d=Number(a.dataset.minLevel)-Number(b.dataset.minLevel);
-          return (sort.value==='level-desc'?-d:d)||((a.dataset.name||'').localeCompare(b.dataset.name||'','pt-BR'));
-        }).forEach(card=>grid.appendChild(card));
-      };
-
-      [search,level,tradition,classFilter,descriptor,status,sort].forEach((control)=>control.addEventListener(control===search?'input':'change',apply));
-      savedOnly.addEventListener('click',()=>{const next=savedOnly.getAttribute('aria-pressed')!=='true';savedOnly.setAttribute('aria-pressed',String(next));savedOnly.classList.toggle('active',next);apply();});
-      document.querySelectorAll('[data-save]').forEach((button)=>button.addEventListener('click',(event)=>{
-        event.preventDefault();event.stopPropagation();
-        const id=button.dataset.save;
-        favorites.has(id)?favorites.delete(id):favorites.add(id);
-        try{localStorage.setItem('tormenta13-spell-favorites',JSON.stringify([...favorites]));}catch{}
-        refreshStars();apply();
-      }));
-      refreshStars();apply();
-    })();
-  </script>
 </BaseLayout>
+
+<script is:inline define:vars={{ searchUrl: `${base}magias/busca.json` }}>
+  (() => {
+    const byId = (id) => document.getElementById(id);
+    const input = byId('spell-search');
+    const list = byId('spell-list');
+    const level = byId('spell-level');
+    const type = byId('spell-type');
+    const status = byId('spell-status');
+    const saved = byId('spell-saved');
+    const clear = byId('spell-clear');
+    const groups = [...document.querySelectorAll('.spell-level')].map((el) => ({
+      el, count: el.querySelector('[data-level-count]'), rows: [...el.querySelectorAll('.spell-row')]
+    }));
+    const normalize = (value) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const plural = (count) => (count === 1 ? 'magia' : 'magias');
+
+    let favorites = new Set();
+    try {
+      const stored = JSON.parse(localStorage.getItem('tormenta13-spell-favorites') || '[]');
+      if (Array.isArray(stored)) favorites = new Set(stored);
+    } catch { /* sem armazenamento, o grimório vale só nesta visita */ }
+
+    // O texto completo das magias é pesado: só vem quando alguém busca.
+    let texts = null;
+    let loading = null;
+    const loadTexts = () => {
+      loading ??= fetch(searchUrl).then((response) => response.json()).then((data) => { texts = data; apply(); }).catch(() => { loading = null; });
+    };
+
+    const apply = () => {
+      const words = normalize(input.value).split(/\s+/).filter(Boolean);
+      const onlySaved = saved.getAttribute('aria-pressed') === 'true';
+      const filtering = Boolean(words.length || list.value || level.value || type.value || status.value || onlySaved);
+      const found = new Set();
+      for (const group of groups) {
+        let count = 0;
+        for (const row of group.rows) {
+          const { id, name, lists, types } = row.dataset;
+          const text = texts?.[id] ?? normalize(name);
+          const show = words.every((word) => text.includes(word))
+            && (!level.value || group.el.dataset.level === level.value)
+            && (!list.value || lists.split(' ').includes(list.value))
+            && (!type.value || types.split(' ').includes(type.value))
+            && (!status.value || row.dataset.status === status.value)
+            && (!onlySaved || favorites.has(id));
+          row.hidden = !show;
+          if (show) { count += 1; found.add(id); }
+        }
+        group.count.textContent = `${count} ${plural(count)}`;
+        group.el.hidden = count === 0;
+      }
+      byId('spell-count').textContent = found.size;
+      byId('spell-count-label').textContent = plural(found.size);
+      byId('spell-empty').hidden = found.size !== 0;
+      byId('spell-empty').textContent = onlySaved && !favorites.size
+        ? 'Seu grimório está vazio. Toque na estrela de uma magia para guardar.'
+        : 'Nenhuma magia combina com esses filtros.';
+      clear.hidden = !filtering;
+      return { filtering, total: found.size };
+    };
+    // Poucos resultados já aparecem abertos; listas grandes ficam por nível.
+    const filter = () => {
+      const { filtering, total } = apply();
+      groups.forEach(({ el }) => { el.open = filtering && !el.hidden && (total <= 60 || Boolean(level.value)); });
+    };
+    const reset = () => {
+      input.value = list.value = level.value = type.value = status.value = '';
+      saved.setAttribute('aria-pressed', 'false');
+      filter();
+    };
+    const drawStars = () => {
+      document.querySelectorAll('[data-save]').forEach((button) => {
+        const on = favorites.has(button.dataset.save);
+        button.textContent = on ? '★' : '☆';
+        button.setAttribute('aria-pressed', String(on));
+      });
+      byId('spell-saved-count').textContent = favorites.size;
+    };
+
+    input.addEventListener('focus', loadTexts);
+    input.addEventListener('input', () => { loadTexts(); filter(); loading?.then(filter); });
+    [list, level, type, status].forEach((control) => control.addEventListener('change', filter));
+    clear.addEventListener('click', () => { reset(); input.focus(); });
+    saved.addEventListener('click', () => {
+      saved.setAttribute('aria-pressed', String(saved.getAttribute('aria-pressed') !== 'true'));
+      filter();
+    });
+    document.querySelector('.spell-levels').addEventListener('click', (event) => {
+      const button = event.target.closest('[data-save]');
+      if (!button) return;
+      const id = button.dataset.save;
+      if (!favorites.delete(id)) favorites.add(id);
+      try { localStorage.setItem('tormenta13-spell-favorites', JSON.stringify([...favorites])); } catch { /* idem */ }
+      drawStars();
+      apply();
+    });
+
+    const openTarget = () => {
+      const target = byId(decodeURIComponent(location.hash.slice(1)));
+      if (!target) return;
+      if (target.hidden) reset();
+      if (target.matches('details')) target.open = true;
+      target.scrollIntoView({ behavior: 'instant' });
+    };
+    window.addEventListener('hashchange', openTarget);
+
+    drawStars();
+    // Ao voltar de uma magia, o navegador devolve os filtros preenchidos.
+    window.addEventListener('pageshow', () => { if (input.value) loadTexts(); if (apply().filtering) filter(); loading?.then(filter); });
+    if (location.hash) openTarget();
+  })();
+</script>

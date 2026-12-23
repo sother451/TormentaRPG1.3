@@ -1,0 +1,12 @@
+---
+/** Abas da seção Magias: cada uma é uma página, com endereço próprio. */
+const { current } = Astro.props as { current: 'grimorio' | 'regras' };
+const base = import.meta.env.BASE_URL;
+const tabs = [
+  { id: 'grimorio', label: 'Grimório', href: `${base}magias/` },
+  { id: 'regras', label: 'Regras de magia', href: `${base}magias/regras/` }
+];
+---
+<nav class="magic-tabs" aria-label="Seções de Magias">
+  {tabs.map((tab) => <a href={tab.href} aria-current={tab.id === current ? 'page' : undefined}>{tab.label}</a>)}
+</nav>
