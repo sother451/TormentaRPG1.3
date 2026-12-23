@@ -96,9 +96,14 @@ Ao criar uma nova página, a primeira decisão deve ser: isto pertence ao site i
 
 ## Magias
 
-- `src/data/spells-base.json`: 832 magias do sistema original, com texto limpo (letras perdidas, palavras grudadas e quebras de linha) e dados conferidos no Manual Revisado. A extração sem correções está no histórico do git. `listLevels` existe só quando o nível muda entre arcana e divina.
+- `src/data/spells-base.json`: 840 magias do sistema original (8 delas, fora do índice do Grimório TRPG, vieram do banco de dados do mesmo autor), com texto limpo (letras perdidas, palavras grudadas e quebras de linha) e dados conferidos no Manual Revisado. A extração sem correções está no histórico do git. `listLevels` existe só quando o nível muda entre arcana e divina.
 - `src/data/magias-t13.ts`: o que vem do documento do 1.3 (regras, alterações por magia e magias novas). É a fonte normativa.
 - `src/data/magias-view.ts`: junta as duas coisas para as páginas. Em `rewrittenIds` ficam as magias cujo texto o 1.3 substitui; nas outras, a alteração aparece junto do texto.
 - `src/data/magias-versoes.ts`: tabelas das versões que no sistema original eram magias separadas. `escolha` quando o 1.3 manda escolher a versão; `aprimorar` quando o mesmo efeito vem de gastar PM.
 - A seção tem duas abas (`MagicTabs.astro`), cada uma uma página: `/magias/` (Grimório) e `/magias/regras/`. O Grimório lista por nível, com os níveis fechados; magias novas e alteradas ficam junto das outras, com um símbolo depois do nome (`marca-nova`, `marca-alterada` em `spell-icons.json`). No filtro, uma magia nova vale para todas as classes do tipo dela (arcana ou divina). O texto usado pela busca vem de `magias/busca.json`, carregado só quando alguém busca. O grimório fica no navegador de cada pessoa (`tormenta13-spell-favorites`).
 - Símbolos por escola ou descritor: `spell-icons.json`.
+
+## Condições
+
+- `src/data/condicoes.ts`: texto da regra, grupo, resumo curto e o que cada condição afeta. O resumo também aparece no Escudo do Mestre.
+- `ConditionText.astro` separa a definição dos efeitos e cria os links. Invisível, a regra de acúmulo e os efeitos de habilidade 0 vêm do Manual Revisado, confirmados pela mesa.

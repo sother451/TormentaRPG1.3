@@ -1,61 +1,129 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { conditions } from '../../data/condicoes';
+import ClassIcon from '../../components/ClassIcon.astro';
+import ConditionText from '../../components/ConditionText.astro';
+import PageGuide from '../../components/PageGuide.astro';
+import { conditionAffects, conditionGroups, conditions, conditionStacking } from '../../data/condicoes';
+import '../../styles/classes.css';
 import '../../styles/conditions.css';
 
 const base = import.meta.env.BASE_URL;
-const href = (path:string) => `${base}${path.replace(/^\/+/, '')}`;
+const nameOf = (id: string) => conditions.find((condition) => condition.id === id)!.name;
+const groups = conditionGroups.map((group) => {
+  const rows = conditions.filter((condition) => condition.group === group.id);
+  // Onde uma condição leva à outra, a mais leve vem primeiro.
+  if (group.path) rows.sort((a, b) => group.path!.indexOf(a.id) - group.path!.indexOf(b.id));
+  return { ...group, rows };
+});
 ---
 <BaseLayout title="Condições" activePath="/condicoes/">
   <section class="section-hero">
-    <p class="eyebrow">Escudo do Mestre</p>
+    <p class="eyebrow">{conditions.length} condições</p>
     <h1>Condições</h1>
-    <p class="lede">As 24 condições reunidas no documento do Tormenta 1.3, organizadas para consulta rápida durante o jogo.</p>
-    <div class="notice">As regras de <a href={href('/combate/#pontos-de-acao')}>Pontos de Ação</a> estão reunidas na página de Combate.</div>
+    <p class="lede">O que cada condição faz com o personagem. Toque em uma para ver a regra completa.</p>
   </section>
 
-  <section class="filter-panel condition-filter-panel" aria-label="Buscar condições">
-    <label class="search-field">
-      <span>Buscar condição ou efeito</span>
-      <input id="condition-search" type="search" placeholder="Ex.: cego, -4 na CA, deslocamento..." autocomplete="off" />
-    </label>
-    <p class="results-count"><strong id="condition-count">{conditions.length}</strong> condições exibidas</p>
-  </section>
+  <PageGuide items={groups.map(({ id, label }) => ({ id: `grupo-${id}`, label }))}>
+    <section class="filter-panel condition-filters" aria-label="Filtros de condições">
+      <label class="search-field">
+        <span>Buscar condição ou efeito</span>
+        <input id="condition-search" type="search" placeholder="Ex.: cego, -4 na CA, deslocamento..." autocomplete="off" />
+      </label>
+      <label class="select-field">
+        <span>O que afeta</span>
+        <select id="condition-affects">
+          <option value="">Tudo</option>
+          {Object.entries(conditionAffects).map(([value, label]) => <option value={value}>{label}</option>)}
+        </select>
+      </label>
+      <p class="results-count" role="status"><strong id="condition-count">{conditions.length}</strong> <span id="condition-count-label">condições</span></p>
+    </section>
 
-  <section class="condition-grid" id="condition-grid">
-    {conditions.map((condition) => (
-      <article
-        class="condition-card"
-        id={condition.id}
-        data-search={[condition.name,condition.description].join(' ').toLowerCase()}
-      >
-        <div class="condition-card-head">
-          <h2>{condition.name}</h2>
-          <a href={`#${condition.id}`} aria-label={`Link para ${condition.name}`}>#</a>
+    <p class="condition-stacking"><strong>Mais de uma condição:</strong> {conditionStacking}</p>
+
+    {groups.map((group) => (
+      <section id={`grupo-${group.id}`} class="rule-section condition-group">
+        <div class="section-heading"><h2>{group.label}</h2></div>
+        {group.path && (
+          <p class="condition-path"><span>Se acontecer de novo, piora:</span> {group.path.map((id, index) => <>{index > 0 && ' → '}<a href={`#${id}`}>{nameOf(id)}</a></>)}</p>
+        )}
+        <div class="class-options">
+          {group.rows.map((condition) => (
+            <details
+              class="class-option condition-option"
+              id={condition.id}
+              data-search={[condition.name, condition.summary, condition.description].join(' ')}
+              data-affects={condition.affects.join(' ')}
+            >
+              <summary>
+                <ClassIcon slug={`condicao-${condition.id}`} />
+                <strong>{condition.name}</strong>
+                <span>{condition.summary}</span>
+              </summary>
+              <div class="class-option-body condition-text">
+                <ConditionText text={condition.description} self={condition.id} />
+                <p><a href={`#${condition.id}`} data-copy-link>Copiar link</a></p>
+              </div>
+            </details>
+          ))}
         </div>
-        <p>{condition.description}</p>
-      </article>
+      </section>
     ))}
-  </section>
-
-  <p class="empty-state" id="condition-empty" hidden>Nenhuma condição corresponde à busca.</p>
-
-  <script is:inline>
-    (() => {
-      const input=document.getElementById('condition-search');
-      const cards=[...document.querySelectorAll('.condition-card')];
-      const count=document.getElementById('condition-count');
-      const empty=document.getElementById('condition-empty');
-      const normalize=(v)=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-      const apply=()=>{
-        const q=normalize(input.value.trim());let visible=0;
-        cards.forEach((card)=>{
-          const show=!q||normalize(card.dataset.search||'').includes(q);
-          card.hidden=!show;if(show)visible++;
-        });
-        count.textContent=String(visible);empty.hidden=visible!==0;
-      };
-      input.addEventListener('input',apply);
-    })();
-  </script>
+    <p class="empty-state" id="condition-empty" hidden>Nenhuma condição combina com esses filtros.</p>
+    <p class="condition-more">Procurando Pontos de Ação? A regra está em <a href={`${base}combate/#pontos-de-acao`}>Combate</a>.</p>
+  </PageGuide>
 </BaseLayout>
+
+<script is:inline>
+  (() => {
+    const byId = (id) => document.getElementById(id);
+    const input = byId('condition-search');
+    const affects = byId('condition-affects');
+    const groups = [...document.querySelectorAll('.condition-group')].map((el) => ({ el, rows: [...el.querySelectorAll('.condition-option')] }));
+    // O texto usa travessão nos números negativos; quem busca digita hífen.
+    const normalize = (value) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2013\u2212]/g, '-').toLowerCase();
+
+    const apply = () => {
+      const query = normalize(input.value.trim());
+      let total = 0;
+      for (const group of groups) {
+        let count = 0;
+        for (const row of group.rows) {
+          const show = normalize(row.dataset.search).includes(query) && (!affects.value || row.dataset.affects.split(' ').includes(affects.value));
+          row.hidden = !show;
+          if (show) count += 1;
+        }
+        group.el.hidden = count === 0;
+        total += count;
+      }
+      byId('condition-count').textContent = total;
+      byId('condition-count-label').textContent = total === 1 ? 'condição' : 'condições';
+      byId('condition-empty').hidden = total !== 0;
+    };
+    input.addEventListener('input', apply);
+    affects.addEventListener('change', apply);
+
+    const openTarget = () => {
+      const target = byId(decodeURIComponent(location.hash.slice(1)));
+      if (!target) return;
+      if (target.closest('[hidden]')) { input.value = affects.value = ''; apply(); }
+      if (target.matches('details')) target.open = true;
+      target.scrollIntoView({ behavior: 'instant' });
+    };
+    window.addEventListener('hashchange', openTarget);
+    // Repetir o mesmo link não muda o endereço, mas deve abrir a condição de novo.
+    document.querySelectorAll('.guided a[href^="#"]:not([data-copy-link])').forEach((link) => link.addEventListener('click', () => {
+      if (link.hash === location.hash) setTimeout(openTarget);
+    }));
+    document.querySelectorAll('[data-copy-link]').forEach((link) => link.addEventListener('click', async (event) => {
+      event.preventDefault();
+      history.replaceState(null, '', link.hash);
+      let done = 'Link copiado';
+      try { await navigator.clipboard.writeText(link.href); } catch { done = 'Copie da barra de endereço'; }
+      link.textContent = done;
+      setTimeout(() => { link.textContent = 'Copiar link'; }, 2000);
+    }));
+    window.addEventListener('pageshow', apply);
+    if (location.hash) openTarget();
+  })();
+</script>

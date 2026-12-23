@@ -57,10 +57,6 @@ function descriptorsOf(subtitle: string, tags: string[]) {
   return found.some((item) => elemental.has(item.slug)) ? [evocation, ...found] : found;
 }
 
-const traditionsOf = (tags: string[]): Tradition[] => {
-  const has = (...names: string[]) => names.some((name) => tags.includes(name));
-  return [...(has('mago', 'feiticeiro', 'bardo') ? ['arcana' as const] : []), ...(has('clerigo', 'druida', 'paladino', 'ranger', 'abencoado') ? ['divina' as const] : [])];
-};
 const levelLine = (levels: SpellView['levels'], traditions: Tradition[]) => {
   const names = { arcana: 'Arcana', divina: 'Divina' };
   if (levels.some((item) => item.list)) return levels.map((item) => `${names[item.list!]} ${item.level}`).join(' · ');
@@ -75,7 +71,7 @@ function fromBase(spell: BaseSpell): SpellView {
   const levels: SpellView['levels'] = spell.listLevels
     ? (Object.entries(spell.listLevels) as [Tradition, number][]).map(([list, level]) => ({ level, list }))
     : getSpellLevels(spell).map((level) => ({ level }));
-  const traditions = traditionsOf(spell.tags);
+  const traditions: Tradition[] = spell.lists;
   const descriptors = tableSchools[spell.id]
     ? spellDescriptors.filter((item) => item.slug === tableSchools[spell.id])
     : descriptorsOf(spell.subtitle, spell.tags);

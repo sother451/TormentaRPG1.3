@@ -2,9 +2,9 @@
   "meta": {
     "source": "https://roenmidnight.github.io/grimorio-trpg/",
     "extractedAt": "2026-09-10T22:19:34.971Z",
-    "count": 832,
+    "count": 840,
     "indexSha256": "9bce687290f0641d51e4f3231bdeea28b15383a4a14c49fefa6fcfb9dd493ef3",
-    "notes": "Dados extraídos das páginas publicadas. Campos ausentes não foram inferidos. Regras de Tormenta RPG, não Tormenta20."
+    "notes": "Dados extraídos das páginas publicadas. Campos ausentes não foram inferidos. Regras de Tormenta RPG, não Tormenta20. Oito magias fora do índice do site vieram do banco de dados do mesmo autor."
   },
   "filters": [
     {
@@ -502,6 +502,9 @@
       "subtitle": "Cura de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -533,6 +536,9 @@
       "subtitle": "Frio de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -565,6 +571,9 @@
       "subtitle": "Frio de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -594,6 +603,9 @@
       "subtitle": "Transmutação de Nível 0",
       "levels": [
         0
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -628,6 +640,9 @@
       "subtitle": "Encantamento de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -663,6 +678,9 @@
       "subtitle": "Encantamento de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -691,6 +709,9 @@
       "subtitle": "Transmutação de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -724,6 +745,9 @@
       "subtitle": "Adivinhação de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -759,6 +783,10 @@
       "subtitle": "Transmutação de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -792,6 +820,10 @@
       "subtitle": "Transmutação de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -825,6 +857,9 @@
       "subtitle": "Cura de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -854,6 +889,9 @@
       "subtitle": "Abjuração de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -883,6 +921,9 @@
       "subtitle": "Abjuração de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -916,6 +957,9 @@
       "subtitle": "Invocação de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -948,6 +992,9 @@
       "subtitle": "Invocação de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -981,6 +1028,9 @@
       "subtitle": "Invocação de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -1011,6 +1061,10 @@
       "subtitle": "Transmutação de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -1044,6 +1098,9 @@
       "subtitle": "Invocação de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -1072,6 +1129,9 @@
       "subtitle": "Transmutação de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -1107,6 +1167,9 @@
       "subtitle": "Necromancia de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -1140,6 +1203,9 @@
       "subtitle": "Terra de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -1171,6 +1237,9 @@
       "subtitle": "Encantamento de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -1204,6 +1273,10 @@
       "subtitle": "Transmutação de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -1237,6 +1310,9 @@
       "subtitle": "Transmutação de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -1268,6 +1344,9 @@
       "subtitle": "Adivinhação de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -1304,6 +1383,10 @@
       "subtitle": "Abjuração de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -1336,6 +1419,9 @@
       "subtitle": "Essência/Terra de Nível 1",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -1367,6 +1453,9 @@
       "subtitle": "Invocação de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -1397,6 +1486,9 @@
       "subtitle": "Invocação de Nível 6",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -1428,6 +1520,9 @@
       "subtitle": "Invocação de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -1458,6 +1553,9 @@
       "subtitle": "Ilusão de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -1491,6 +1589,9 @@
       "subtitle": "Transmutação de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -1522,6 +1623,9 @@
       "subtitle": "Ilusão de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -1552,6 +1656,9 @@
       "subtitle": "Transmutação de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -1580,6 +1687,9 @@
       "subtitle": "Transmutação de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -1613,6 +1723,10 @@
       "subtitle": "Transmutação de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -1643,6 +1757,9 @@
       "subtitle": "Transmutação de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -1683,7 +1800,11 @@
       "listLevels": {
         "arcana": 8,
         "divina": 9
-      }
+      },
+      "lists": [
+        "arcana",
+        "divina"
+      ]
     },
     {
       "id": "ao-alcance-da-mao",
@@ -1718,6 +1839,10 @@
       "subtitle": "Terra de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -1748,6 +1873,9 @@
       "subtitle": "Transmutação de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -1780,6 +1908,9 @@
       "subtitle": "Caos/Mal de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -1810,6 +1941,9 @@
       "subtitle": "Ar de Nível 0",
       "levels": [
         0
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -1840,6 +1974,9 @@
       "subtitle": "Transmutação de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -1870,6 +2007,9 @@
       "subtitle": "Abjuração de Nível 8",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -1903,6 +2043,9 @@
       "subtitle": "Necromancia de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -1910,17 +2053,14 @@
       "name": "Arca Secreta",
       "tags": [
         "level5",
-        "bardo",
-        "clerigo",
-        "abencoado",
-        "druida",
-        "feiticeiro",
-        "mago",
         "invocacao",
         "minutos",
         "alvo",
         "mes",
-        "nenhum"
+        "nenhum",
+        "bardo",
+        "feiticeiro",
+        "mago"
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/arca-secreta",
       "fields": {
@@ -1935,6 +2075,9 @@
       "subtitle": "Invocação de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -1967,6 +2110,9 @@
       "subtitle": "Abjuração/Essência de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -1999,6 +2145,9 @@
       "subtitle": "Abjuração/Essência de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -2030,6 +2179,9 @@
       "subtitle": "Água de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -2058,6 +2210,9 @@
       "subtitle": "Transmutação de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -2089,6 +2244,9 @@
       "subtitle": "Transmutação de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -2121,6 +2279,9 @@
       "subtitle": "Eletricidade/Fogo/Frio de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -2153,6 +2314,9 @@
       "subtitle": "Fogo/Eletricidade/Frio de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -2189,6 +2353,9 @@
       "subtitle": "Transmutação de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -2225,6 +2392,9 @@
       "subtitle": "Transmutação de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -2259,6 +2429,9 @@
       "subtitle": "Transmutação de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -2292,6 +2465,9 @@
       "subtitle": "Essência de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -2321,6 +2497,9 @@
       "subtitle": "Bem/Encantamento de Nível 2",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -2356,6 +2535,10 @@
       "subtitle": "Transmutação de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -2397,7 +2580,11 @@
       "listLevels": {
         "arcana": 3,
         "divina": 4
-      }
+      },
+      "lists": [
+        "arcana",
+        "divina"
+      ]
     },
     {
       "id": "arma-magica-suprema",
@@ -2432,7 +2619,15 @@
       "levels": [
         5,
         6
-      ]
+      ],
+      "lists": [
+        "arcana",
+        "divina"
+      ],
+      "listLevels": {
+        "arcana": 5,
+        "divina": 6
+      }
     },
     {
       "id": "arma-vampirica",
@@ -2462,6 +2657,9 @@
       "subtitle": "Necromancia de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -2496,6 +2694,9 @@
       "subtitle": "Transmutação de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -2541,7 +2742,11 @@
       "listLevels": {
         "arcana": 4,
         "divina": 2
-      }
+      },
+      "lists": [
+        "arcana",
+        "divina"
+      ]
     },
     {
       "id": "armadilha-ilusoria",
@@ -2571,6 +2776,9 @@
       "subtitle": "Ilusão de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -2601,6 +2809,9 @@
       "subtitle": "Abjuração de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -2631,6 +2842,9 @@
       "subtitle": "Abjuração de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -2660,6 +2874,9 @@
       "subtitle": "Abjuração de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -2691,6 +2908,9 @@
       "subtitle": "Escuridão de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -2720,6 +2940,9 @@
       "subtitle": "Bem/Encantamento de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -2750,6 +2973,9 @@
       "subtitle": "Transmutação de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -2781,6 +3007,9 @@
       "subtitle": "Transmutação de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -2813,6 +3042,9 @@
       "subtitle": "Escuridão/Ilusão de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -2844,6 +3076,9 @@
       "subtitle": "Transmutação de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -2878,6 +3113,10 @@
       "subtitle": "Necromancia de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -2912,6 +3151,9 @@
       "subtitle": "Ilusão/Medo de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -2942,6 +3184,9 @@
       "subtitle": "Transmutação de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -2975,6 +3220,10 @@
       "subtitle": "Transmutação de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -3011,6 +3260,10 @@
       "subtitle": "Adivinhação de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -3041,6 +3294,9 @@
       "subtitle": "Adivinhação de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -3067,7 +3323,10 @@
       "source": "Manual do Arcano. 69",
       "subtitle": "Adivinhação de Nível 4",
       "levels": [
-        3
+        4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -3099,6 +3358,9 @@
       "subtitle": "Necromancia de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -3130,6 +3392,9 @@
       "subtitle": "Necromancia/Medo de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -3161,6 +3426,9 @@
       "subtitle": "Adivinhação de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -3191,6 +3459,9 @@
       "subtitle": "Transmutação de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -3221,6 +3492,9 @@
       "subtitle": "Transmutação de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -3249,6 +3523,9 @@
       "subtitle": "Necromancia de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -3280,6 +3557,9 @@
       "subtitle": "Ilusão de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -3310,6 +3590,9 @@
       "subtitle": "Mal de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -3339,6 +3622,9 @@
       "subtitle": "Bem de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -3370,6 +3656,9 @@
       "subtitle": "Transmutação de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -3406,6 +3695,10 @@
       "subtitle": "Caos de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -3442,6 +3735,10 @@
       "subtitle": "Caos de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -3476,6 +3773,10 @@
       "subtitle": "Caos de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -3506,6 +3807,9 @@
       "subtitle": "Essência de Nível 0",
       "levels": [
         0
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -3546,7 +3850,11 @@
       "listLevels": {
         "arcana": 7,
         "divina": 6
-      }
+      },
+      "lists": [
+        "arcana",
+        "divina"
+      ]
     },
     {
       "id": "banquete-de-herois",
@@ -3577,6 +3885,9 @@
       "subtitle": "Água de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -3604,6 +3915,9 @@
       "subtitle": "Transmutação de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -3635,6 +3949,9 @@
       "subtitle": "Divinha de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -3667,6 +3984,9 @@
       "subtitle": "Encantamento de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -3699,6 +4019,9 @@
       "subtitle": "Mal/Sônico de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -3730,6 +4053,9 @@
       "subtitle": "Ilusão de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -3762,6 +4088,9 @@
       "subtitle": "Fogo de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -3793,6 +4122,9 @@
       "subtitle": "Fogo de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -3826,6 +4158,10 @@
       "subtitle": "Ar de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -3859,6 +4195,9 @@
       "subtitle": "Transmutação de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -3891,6 +4230,9 @@
       "subtitle": "Transmutação de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -3925,6 +4267,10 @@
       "subtitle": "Luz de Nível 0",
       "levels": [
         0
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -3955,6 +4301,9 @@
       "subtitle": "Divina de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -3988,6 +4337,9 @@
       "subtitle": "Transmutação de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -4023,6 +4375,9 @@
       "subtitle": "Transmutação de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -4055,6 +4410,9 @@
       "subtitle": "Transmutação de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -4091,6 +4449,10 @@
       "subtitle": "Caos/Frio de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -4123,6 +4485,9 @@
       "subtitle": "Invocação de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -4156,6 +4521,9 @@
       "subtitle": "Água de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -4187,6 +4555,9 @@
       "subtitle": "Ar de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -4220,7 +4591,15 @@
       "levels": [
         6,
         8
-      ]
+      ],
+      "lists": [
+        "arcana",
+        "divina"
+      ],
+      "listLevels": {
+        "arcana": 6,
+        "divina": 8
+      }
     },
     {
       "id": "campo-de-forca",
@@ -4251,6 +4630,9 @@
       "subtitle": "Abjuração/Essência de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -4281,6 +4663,9 @@
       "subtitle": "Abjuração/Essência de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -4312,6 +4697,9 @@
       "subtitle": "Abjuração/Essência de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -4344,6 +4732,9 @@
       "subtitle": "Essência de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -4378,6 +4769,9 @@
       "subtitle": "Invocação de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -4409,6 +4803,9 @@
       "subtitle": "Transmutação de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -4440,6 +4837,9 @@
       "subtitle": "Transmutação de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -4472,6 +4872,9 @@
       "subtitle": "Encantamento de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -4508,6 +4911,10 @@
       "subtitle": "Medo/Necromancia de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -4540,6 +4947,9 @@
       "subtitle": "Caos/Mal de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -4576,6 +4986,9 @@
       "subtitle": "Necromancia/Sônico de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -4612,6 +5025,9 @@
       "subtitle": "Necromancia/Sônico de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -4648,6 +5064,9 @@
       "subtitle": "Necromancia/Sônico de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -4690,7 +5109,11 @@
       "listLevels": {
         "arcana": 2,
         "divina": 3
-      }
+      },
+      "lists": [
+        "arcana",
+        "divina"
+      ]
     },
     {
       "id": "celebracao-de-marah",
@@ -4723,6 +5146,9 @@
       "subtitle": "Encantamento de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -4753,6 +5179,9 @@
       "subtitle": "Abjuração de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -4796,7 +5225,11 @@
       "listLevels": {
         "arcana": 2,
         "divina": 3
-      }
+      },
+      "lists": [
+        "arcana",
+        "divina"
+      ]
     },
     {
       "id": "chamas-de-tauron",
@@ -4826,6 +5259,9 @@
       "subtitle": "Fogo de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -4855,6 +5291,9 @@
       "subtitle": "Fogo de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -4887,6 +5326,9 @@
       "subtitle": "Eletricidade de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -4920,6 +5362,9 @@
       "subtitle": "Eletricidade de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -4950,6 +5395,9 @@
       "subtitle": "Fogo de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -4979,6 +5427,9 @@
       "subtitle": "Necromancia de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -5010,6 +5461,9 @@
       "subtitle": "Água de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -5044,6 +5498,9 @@
       "subtitle": "Água/Bem/Cura de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -5075,6 +5532,9 @@
       "subtitle": "Ar de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -5108,6 +5568,9 @@
       "subtitle": "Necromancia de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -5139,6 +5602,9 @@
       "subtitle": "Invocação de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -5178,6 +5644,10 @@
       "subtitle": "Abjuração de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -5209,6 +5679,9 @@
       "subtitle": "Encantamento/Luz de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -5239,6 +5712,9 @@
       "subtitle": "Adivinhação de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -5270,6 +5746,9 @@
       "subtitle": "Necromancia de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -5305,6 +5784,9 @@
       "subtitle": "Ordem de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -5338,6 +5820,9 @@
       "subtitle": "Fogo de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -5372,6 +5857,9 @@
       "subtitle": "Encantamento de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -5404,6 +5892,9 @@
       "subtitle": "Encantamento de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -5411,19 +5902,16 @@
       "name": "Comandar Mortos-Vivos",
       "tags": [
         "level2",
-        "bardo",
-        "clerigo",
-        "abencoado",
-        "druida",
-        "ranger",
-        "paladino",
         "necromancia",
         "padrao",
         "metros",
         "alvo",
         "dia",
         "vontade",
-        "anula"
+        "anula",
+        "bardo",
+        "feiticeiro",
+        "mago"
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/comandar-mortos-vivos",
       "fields": {
@@ -5438,6 +5926,9 @@
       "subtitle": "Necromancia de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -5469,6 +5960,9 @@
       "subtitle": "Fogo de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -5500,6 +5994,9 @@
       "subtitle": "Fogo de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -5532,6 +6029,9 @@
       "subtitle": "Transmutação de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -5565,6 +6065,10 @@
       "subtitle": "Adivinhação de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -5598,6 +6102,9 @@
       "subtitle": "Adivinhação de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -5605,17 +6112,15 @@
       "name": "Comunhão com a Natureza",
       "tags": [
         "level5",
-        "bardo",
-        "clerigo",
-        "abencoado",
-        "druida",
-        "feiticeiro",
-        "mago",
         "adivinhacao",
         "minuto",
         "pessoal",
         "voce",
-        "instantanea"
+        "instantanea",
+        "abencoado",
+        "bardo",
+        "clerigo",
+        "druida"
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/comunhao-com-a-natureza",
       "fields": {
@@ -5629,6 +6134,9 @@
       "subtitle": "Adivinhação de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -5636,20 +6144,18 @@
       "name": "Condição",
       "tags": [
         "level2",
-        "bardo",
-        "clerigo",
-        "abencoado",
-        "druida",
-        "ranger",
-        "paladino",
-        "feiticeiro",
-        "mago",
         "adivinhacao",
         "padrao",
         "pessoal",
         "voce",
         "hora",
-        "nenhum"
+        "nenhum",
+        "abencoado",
+        "bardo",
+        "clerigo",
+        "druida",
+        "paladino",
+        "ranger"
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/condicao",
       "fields": {
@@ -5664,6 +6170,9 @@
       "subtitle": "Adivinhação de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -5696,6 +6205,9 @@
       "subtitle": "Frio de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -5703,12 +6215,6 @@
       "name": "Confundir Detecção",
       "tags": [
         "level2",
-        "bardo",
-        "clerigo",
-        "abencoado",
-        "druida",
-        "ranger",
-        "paladino",
         "ilusao",
         "padrao",
         "metros",
@@ -5716,7 +6222,10 @@
         "objeto",
         "dia",
         "vontade",
-        "anula"
+        "anula",
+        "bardo",
+        "feiticeiro",
+        "mago"
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/confundir-deteccao",
       "fields": {
@@ -5731,6 +6240,9 @@
       "subtitle": "Ilusão de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -5762,6 +6274,9 @@
       "subtitle": "Encantamento de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -5790,6 +6305,9 @@
       "subtitle": "Ilusão de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -5816,6 +6334,9 @@
       "subtitle": "Ilusão de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -5849,6 +6370,9 @@
       "subtitle": "Bem de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -5882,6 +6406,10 @@
       "subtitle": "Transmutação de Nível 0",
       "levels": [
         0
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -5914,6 +6442,9 @@
       "subtitle": "Mal de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -5948,6 +6479,9 @@
       "subtitle": "Transmutação de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -5977,6 +6511,9 @@
       "subtitle": "Abjuração/Essência de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -6005,6 +6542,9 @@
       "subtitle": "Adivinhação de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -6036,6 +6576,9 @@
       "subtitle": "Essência de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -6064,6 +6607,9 @@
       "subtitle": "Adivinhação de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -6096,6 +6642,10 @@
       "subtitle": "Abjuração de Nível 8",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -6135,7 +6685,11 @@
       "listLevels": {
         "arcana": 6,
         "divina": 4
-      }
+      },
+      "lists": [
+        "arcana",
+        "divina"
+      ]
     },
     {
       "id": "controlar-mortos-vivos",
@@ -6165,6 +6719,9 @@
       "subtitle": "Necromancia de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -6203,23 +6760,28 @@
       "listLevels": {
         "arcana": 6,
         "divina": 7
-      }
+      },
+      "lists": [
+        "arcana",
+        "divina"
+      ]
     },
     {
       "id": "controlar-os-ventos",
       "name": "Controlar os Ventos",
       "tags": [
         "level5",
-        "bardo",
-        "feiticeiro",
-        "mago",
         "ar",
         "padrao",
         "metros",
         "cilindro",
         "hora",
         "fortitude",
-        "anula"
+        "anula",
+        "abencoado",
+        "bardo",
+        "clerigo",
+        "druida"
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/controlar-os-ventos",
       "fields": {
@@ -6234,6 +6796,9 @@
       "subtitle": "Ar de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -6262,6 +6827,9 @@
       "subtitle": "Invocaçaõ de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -6297,6 +6865,9 @@
       "subtitle": "Eletricidade de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -6329,6 +6900,9 @@
       "subtitle": "Eletricidade de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -6360,6 +6934,9 @@
       "subtitle": "Encantamento de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -6390,6 +6967,9 @@
       "subtitle": "Encantamento de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -6422,6 +7002,9 @@
       "subtitle": "Medo/Necromancia de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -6449,6 +7032,9 @@
       "subtitle": "Transmutação de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -6480,6 +7066,9 @@
       "subtitle": "Eletricidade de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -6510,6 +7099,9 @@
       "subtitle": "Necromancia de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -6545,6 +7137,9 @@
       "subtitle": "Transmutação de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -6578,6 +7173,9 @@
       "subtitle": "Água de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -6611,6 +7209,9 @@
       "subtitle": "Água de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -6642,6 +7243,9 @@
       "subtitle": "Fogo de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -6674,6 +7278,9 @@
       "subtitle": "Necromancia de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -6704,6 +7311,9 @@
       "subtitle": "Necromancia de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -6739,6 +7349,9 @@
       "subtitle": "Terra de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -6769,6 +7382,9 @@
       "subtitle": "Terra de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -6799,6 +7415,9 @@
       "subtitle": "Terra de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -6832,6 +7451,10 @@
       "subtitle": "Necromancia de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -6866,6 +7489,10 @@
       "subtitle": "Necromancia de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -6905,7 +7532,15 @@
       "levels": [
         3,
         4
-      ]
+      ],
+      "lists": [
+        "arcana",
+        "divina"
+      ],
+      "listLevels": {
+        "arcana": 4,
+        "divina": 3
+      }
     },
     {
       "id": "criar-passagens",
@@ -6935,6 +7570,9 @@
       "subtitle": "Transmutação de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -6970,6 +7608,9 @@
       "subtitle": "Terra de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -6999,6 +7640,9 @@
       "subtitle": "Essência de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -7028,6 +7672,9 @@
       "subtitle": "Necromancia de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -7059,6 +7706,9 @@
       "subtitle": "Abjuração de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -7090,6 +7740,9 @@
       "subtitle": "Tempo de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -7121,6 +7774,9 @@
       "subtitle": "Tempo de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -7151,6 +7807,9 @@
       "subtitle": "Tempo de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -7181,6 +7840,9 @@
       "subtitle": "Cura de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -7211,6 +7873,9 @@
       "subtitle": "Cura de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -7244,6 +7909,9 @@
       "subtitle": "Cura de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -7274,6 +7942,9 @@
       "subtitle": "Cura de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -7307,6 +7978,9 @@
       "subtitle": "Cura de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -7337,6 +8011,9 @@
       "subtitle": "Cura de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -7370,6 +8047,9 @@
       "subtitle": "Cura de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -7401,6 +8081,9 @@
       "subtitle": "Cura de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -7434,6 +8117,9 @@
       "subtitle": "Cura de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -7465,6 +8151,9 @@
       "subtitle": "Cura de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -7502,6 +8191,10 @@
       "subtitle": "Encantamento/Caos de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -7531,6 +8224,9 @@
       "subtitle": "Encantamento de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -7563,6 +8259,9 @@
       "subtitle": "Divina de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -7595,6 +8294,9 @@
       "subtitle": "Divina de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -7626,6 +8328,9 @@
       "subtitle": "Necromancia de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -7656,6 +8361,9 @@
       "subtitle": "Adivinhação de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -7689,6 +8397,9 @@
       "subtitle": "Essência de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -7730,7 +8441,11 @@
       "listLevels": {
         "arcana": 3,
         "divina": 2
-      }
+      },
+      "lists": [
+        "arcana",
+        "divina"
+      ]
     },
     {
       "id": "desejo",
@@ -7760,6 +8475,9 @@
       "subtitle": "Essêncio de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -7789,6 +8507,9 @@
       "subtitle": "Essência de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -7823,6 +8544,9 @@
       "subtitle": "Medo de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -7854,6 +8578,9 @@
       "subtitle": "Encantamento de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -7885,6 +8612,9 @@
       "subtitle": "Transmutação de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -7915,6 +8645,9 @@
       "subtitle": "Ilusão de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -7947,6 +8680,9 @@
       "subtitle": "Abjuração/Necromancia de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -7984,6 +8720,10 @@
       "subtitle": "Sônico de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -8018,6 +8758,9 @@
       "subtitle": "Encantamento de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -8051,6 +8794,10 @@
       "subtitle": "Transmutação de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -8083,6 +8830,9 @@
       "subtitle": "Essência de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -8115,6 +8865,9 @@
       "subtitle": "Ilusão de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -8146,6 +8899,9 @@
       "subtitle": "Necromancia de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -8175,6 +8931,9 @@
       "subtitle": "Invocação de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -8210,6 +8969,9 @@
       "subtitle": "Bem de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -8246,6 +9008,10 @@
       "subtitle": "Necromancia de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -8282,6 +9048,10 @@
       "subtitle": "Adivinhação de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -8316,6 +9086,9 @@
       "subtitle": "Adivinhação de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -8349,6 +9122,9 @@
       "subtitle": "Adivinhação de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -8383,6 +9159,10 @@
       "subtitle": "Adivinhação de Nível 0",
       "levels": [
         0
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -8419,6 +9199,10 @@
       "subtitle": "Adivinhação de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -8453,6 +9237,9 @@
       "subtitle": "Adivinhação de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -8460,12 +9247,6 @@
       "name": "Detectar Pensamentos",
       "tags": [
         "level2",
-        "bardo",
-        "clerigo",
-        "abencoado",
-        "druida",
-        "ranger",
-        "paladino",
         "adivinhacao",
         "padrao",
         "metros",
@@ -8473,7 +9254,10 @@
         "concentracao",
         "rodadas",
         "vontade",
-        "anula"
+        "anula",
+        "bardo",
+        "feiticeiro",
+        "mago"
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/detectar-pensamentos",
       "fields": {
@@ -8488,6 +9272,9 @@
       "subtitle": "Adivinhação de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -8516,6 +9303,9 @@
       "subtitle": "Adivinhação de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -8550,6 +9340,10 @@
       "subtitle": "Adivinhação de Nível 0",
       "levels": [
         0
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -8557,17 +9351,14 @@
       "name": "Detectar Vidência",
       "tags": [
         "level4",
-        "bardo",
-        "clerigo",
-        "abencoado",
-        "druida",
-        "ranger",
-        "paladino",
         "adivinhacao",
         "padrao",
         "pessoal",
         "voce",
-        "dia"
+        "dia",
+        "bardo",
+        "feiticeiro",
+        "mago"
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/detectar-videncia",
       "fields": {
@@ -8581,6 +9372,9 @@
       "subtitle": "Adivinhação de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -8611,6 +9405,9 @@
       "subtitle": "Encantamento de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -8641,6 +9438,9 @@
       "subtitle": "Encantamento de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -8673,6 +9473,9 @@
       "subtitle": "Abjuração de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -8706,6 +9509,10 @@
       "subtitle": "Adivinhação de Nível 7",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -8741,6 +9548,9 @@
       "subtitle": "Adivinhação de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -8771,6 +9581,9 @@
       "subtitle": "Essência de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -8802,6 +9615,9 @@
       "subtitle": "Invocação/Essência de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -8830,6 +9646,9 @@
       "subtitle": "Ilusão de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -8861,6 +9680,9 @@
       "subtitle": "Abjuração de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -8894,6 +9716,9 @@
       "subtitle": "Abjuração de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -8931,6 +9756,10 @@
       "subtitle": "Abjuração de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -8965,6 +9794,10 @@
       "subtitle": "Abjuração de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -8999,6 +9832,9 @@
       "subtitle": "Bem/Mal/Ordem/Caos de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -9030,6 +9866,9 @@
       "subtitle": "Ordem/Sônico de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -9061,6 +9900,9 @@
       "subtitle": "Transmutação de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -9068,14 +9910,17 @@
       "name": "Doença Plena",
       "tags": [
         "level6",
-        "bardo",
         "necromancia",
         "padrao",
         "toque",
         "alvo",
         "instantanea",
         "vontade",
-        "metade"
+        "metade",
+        "abencoado",
+        "bardo",
+        "clerigo",
+        "druida"
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/doenca-plena",
       "fields": {
@@ -9090,6 +9935,9 @@
       "subtitle": "Necromancia de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -9122,6 +9970,9 @@
       "subtitle": "Encantamento de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -9156,6 +10007,9 @@
       "subtitle": "Encantamento de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -9186,6 +10040,9 @@
       "subtitle": "Encantamento de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -9217,6 +10074,9 @@
       "subtitle": "Encantamento de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -9248,6 +10108,9 @@
       "subtitle": "Água de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -9278,6 +10141,9 @@
       "subtitle": "Encantamento de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -9308,6 +10174,9 @@
       "subtitle": "Fogo de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -9338,6 +10207,9 @@
       "subtitle": "Ar de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -9368,6 +10240,9 @@
       "subtitle": "Fogo de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -9399,6 +10274,9 @@
       "subtitle": "Necromancia/Mal de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -9432,6 +10310,9 @@
       "subtitle": "Bem/Ordem de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -9464,6 +10345,10 @@
       "subtitle": "Necromancia de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -9499,6 +10384,9 @@
       "subtitle": "Necromancia de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -9529,6 +10417,9 @@
       "subtitle": "Necromancia de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -9556,6 +10447,9 @@
       "subtitle": "Bem/Encantamento de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -9584,6 +10478,9 @@
       "subtitle": "Transmutação de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -9614,6 +10511,9 @@
       "subtitle": "Fogo de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -9648,6 +10548,9 @@
       "subtitle": "Encantamento de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -9679,6 +10582,9 @@
       "subtitle": "Essência de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -9709,6 +10615,9 @@
       "subtitle": "Necromancia de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -9742,6 +10651,9 @@
       "subtitle": "Transmutação de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -9775,6 +10687,9 @@
       "subtitle": "Ilusão/Medo de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -9805,6 +10720,9 @@
       "subtitle": "Transmutação de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -9838,6 +10756,9 @@
       "subtitle": "Adivinhação de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -9869,6 +10790,9 @@
       "subtitle": "Adivinhação de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -9903,6 +10827,9 @@
       "subtitle": "Encantamento de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -9910,19 +10837,16 @@
       "name": "Enfeitiçar Monstro",
       "tags": [
         "level4",
-        "bardo",
-        "clerigo",
-        "abencoado",
-        "druida",
-        "ranger",
-        "paladino",
         "encantamento",
         "padrao",
         "metros",
         "criatura",
         "semana",
         "vontade",
-        "anula"
+        "anula",
+        "bardo",
+        "feiticeiro",
+        "mago"
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/enfeiticar-monstro",
       "fields": {
@@ -9937,6 +10861,9 @@
       "subtitle": "Encantamento de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -9944,18 +10871,15 @@
       "name": "Enfeitiçar Monstro em Massa",
       "tags": [
         "level8",
-        "clerigo",
-        "abencoado",
-        "druida",
-        "feiticeiro",
-        "mago",
         "adivinhacao",
         "padrao",
         "metros",
         "criatura",
         "semana",
         "vontade",
-        "anula"
+        "anula",
+        "feiticeiro",
+        "mago"
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/enfeiticar-monstro-em-massa",
       "fields": {
@@ -9970,6 +10894,9 @@
       "subtitle": "Encantamento de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -10001,6 +10928,9 @@
       "subtitle": "Encantamento de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -10033,6 +10963,9 @@
       "subtitle": "Encantamento de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -10066,6 +10999,9 @@
       "subtitle": "Transmutação de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -10099,6 +11035,9 @@
       "subtitle": "Encantamento/Mal de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -10130,6 +11069,9 @@
       "subtitle": "Tempo de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -10165,6 +11107,9 @@
       "subtitle": "Necromancia de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -10197,6 +11142,9 @@
       "subtitle": "Necromancia de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -10238,7 +11186,11 @@
       "listLevels": {
         "arcana": 5,
         "divina": 4
-      }
+      },
+      "lists": [
+        "arcana",
+        "divina"
+      ]
     },
     {
       "id": "erupcao-de-aleph",
@@ -10269,6 +11221,9 @@
       "subtitle": "Fogo de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -10300,6 +11255,9 @@
       "subtitle": "Ilusão de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -10328,6 +11286,9 @@
       "subtitle": "Abjuração de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -10356,6 +11317,9 @@
       "subtitle": "Abjuração de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -10384,6 +11348,9 @@
       "subtitle": "Abjuração de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -10417,6 +11384,9 @@
       "subtitle": "Abjuração de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -10446,6 +11416,9 @@
       "subtitle": "Ordem de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -10475,6 +11448,9 @@
       "subtitle": "Fogo de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -10506,6 +11482,9 @@
       "subtitle": "Abjuração de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -10537,6 +11516,9 @@
       "subtitle": "Transmutação de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -10572,6 +11554,10 @@
       "subtitle": "Escuridão de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -10605,6 +11591,9 @@
       "subtitle": "Escuridão de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -10635,6 +11624,9 @@
       "subtitle": "Ilusão de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -10667,6 +11659,9 @@
       "subtitle": "Fogo de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -10698,6 +11693,9 @@
       "subtitle": "Fogo de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -10729,6 +11727,9 @@
       "subtitle": "Frio de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -10758,6 +11759,9 @@
       "subtitle": "Abjuração de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -10789,6 +11793,9 @@
       "subtitle": "Essência de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -10819,6 +11826,9 @@
       "subtitle": "Essência de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -10853,6 +11863,9 @@
       "subtitle": "Frio de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -10883,6 +11896,9 @@
       "subtitle": "Essência de Nível 8",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -10913,6 +11929,9 @@
       "subtitle": "Divina de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -10943,6 +11962,9 @@
       "subtitle": "Divina de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -10973,6 +11995,9 @@
       "subtitle": "Divina de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -11003,6 +12028,9 @@
       "subtitle": "Divina de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -11033,6 +12061,9 @@
       "subtitle": "Divina de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -11067,6 +12098,10 @@
       "subtitle": "Transmutação de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -11100,6 +12135,10 @@
       "subtitle": "Transmutação de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -11134,6 +12173,9 @@
       "subtitle": "Fogo de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -11168,6 +12210,10 @@
       "subtitle": "Caos/Essência de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -11198,6 +12244,9 @@
       "subtitle": "Tempo de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -11228,6 +12277,9 @@
       "subtitle": "Tempo de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -11257,6 +12309,9 @@
       "subtitle": "Transmutação de Nível 8",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -11291,6 +12346,9 @@
       "subtitle": "Sônico de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -11321,6 +12379,9 @@
       "subtitle": "Essência de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -11351,6 +12412,9 @@
       "subtitle": "Essência de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -11382,6 +12446,9 @@
       "subtitle": "Necromancia de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -11412,6 +12479,9 @@
       "subtitle": "Transmutação de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -11442,6 +12512,9 @@
       "subtitle": "Arcana de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -11449,18 +12522,22 @@
       "name": "Explosão de Energia",
       "tags": [
         "level3",
-        "bardo",
-        "feiticeiro",
-        "mago",
         "paaldino",
-        "ranger",
         "sonico",
         "padrao",
         "explosao",
         "instantanea",
         "reflexos",
         "vontade",
-        "parcial"
+        "parcial",
+        "abencoado",
+        "bardo",
+        "clerigo",
+        "druida",
+        "feiticeiro",
+        "mago",
+        "paladino",
+        "ranger"
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/explosao-de-energia",
       "fields": {
@@ -11474,6 +12551,10 @@
       "subtitle": "Sônico de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -11506,6 +12587,9 @@
       "subtitle": "Luz de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -11540,6 +12624,9 @@
       "subtitle": "Sônica de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -11583,7 +12670,11 @@
       "listLevels": {
         "arcana": 5,
         "divina": 4
-      }
+      },
+      "lists": [
+        "arcana",
+        "divina"
+      ]
     },
     {
       "id": "extinguir-fogo",
@@ -11616,6 +12707,9 @@
       "subtitle": "Transmutação de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -11651,6 +12745,10 @@
       "subtitle": "Caos/Eletricidade de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -11684,6 +12782,9 @@
       "subtitle": "Adivinhação de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -11691,19 +12792,17 @@
       "name": "Falar com os Mortos",
       "tags": [
         "level3",
-        "bardo",
-        "clerigo",
-        "abencoado",
-        "druida",
-        "paladino",
-        "ranger",
-        "feiticeiro",
-        "mago",
         "necromancia",
         "padrao",
         "toque",
         "minuto",
-        "nenhum"
+        "nenhum",
+        "abencoado",
+        "bardo",
+        "clerigo",
+        "druida",
+        "paladino",
+        "ranger"
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/falar-com-os-mortos",
       "fields": {
@@ -11718,6 +12817,9 @@
       "subtitle": "Transmutação de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -11749,6 +12851,9 @@
       "subtitle": "Adivinhação de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -11779,6 +12884,9 @@
       "subtitle": "Encantamento de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -11813,6 +12921,9 @@
       "subtitle": "Bem/Fogo/Luz de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -11845,6 +12956,9 @@
       "subtitle": "Fogo/Terra de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -11875,6 +12989,9 @@
       "subtitle": "Necromancia de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -11908,6 +13025,10 @@
       "subtitle": "Transmutação de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -11940,6 +13061,10 @@
       "subtitle": "Transmutaçaõ de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -11969,6 +13094,9 @@
       "subtitle": "Ácido de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -11999,6 +13127,9 @@
       "subtitle": "Ácido de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -12029,6 +13160,9 @@
       "subtitle": "Fogo de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -12060,6 +13194,9 @@
       "subtitle": "Terra de Nível 0",
       "levels": [
         0
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -12090,6 +13227,9 @@
       "subtitle": "Abjuração de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -12122,6 +13262,9 @@
       "subtitle": "Luz de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -12157,6 +13300,10 @@
       "subtitle": "Transmutação de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -12190,6 +13337,10 @@
       "subtitle": "Transmutação de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -12219,6 +13370,9 @@
       "subtitle": "Transmutação de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -12249,6 +13403,9 @@
       "subtitle": "Transmutação de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -12282,6 +13439,9 @@
       "subtitle": "Transmutação de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -12315,6 +13475,10 @@
       "subtitle": "Transmutação de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -12345,6 +13509,9 @@
       "subtitle": "Transmutação de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -12382,6 +13549,10 @@
       "subtitle": "Ácido/Mal de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -12412,6 +13583,9 @@
       "subtitle": "Encantamento de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -12443,6 +13617,9 @@
       "subtitle": "Encantamento de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -12476,6 +13653,9 @@
       "subtitle": "Encantamento/Ilusão de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -12510,6 +13690,9 @@
       "subtitle": "Invocaçaõ de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -12541,6 +13724,9 @@
       "subtitle": "Escuridão/Ilusão de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -12576,6 +13762,9 @@
       "subtitle": "Água/Fogo de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -12604,6 +13793,9 @@
       "subtitle": "Abjuração de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -12611,18 +13803,15 @@
       "name": "Globos de Luz",
       "tags": [
         "level0",
-        "bardo",
-        "clerigo",
-        "abencoado",
-        "druida",
-        "feiticeiro",
-        "mago",
         "luz",
         "padrao",
         "metros",
         "outro",
         "minuto",
-        "nenhum"
+        "nenhum",
+        "bardo",
+        "feiticeiro",
+        "mago"
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/globos-de-luz",
       "fields": {
@@ -12637,6 +13826,9 @@
       "subtitle": "Luz de Nível 0",
       "levels": [
         0
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -12668,6 +13860,9 @@
       "subtitle": "Sônico de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -12699,6 +13894,9 @@
       "subtitle": "Necromancia/Sônico de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -12729,6 +13927,9 @@
       "subtitle": "Sônico de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -12736,11 +13937,6 @@
       "name": "Grupo de Elementais",
       "tags": [
         "level9",
-        "clerigo",
-        "abencoado",
-        "druida",
-        "feiticeiro",
-        "mago",
         "invocacao",
         "agua",
         "ar",
@@ -12749,7 +13945,10 @@
         "minutos",
         "metros",
         "dia",
-        "nenhum"
+        "nenhum",
+        "abencoado",
+        "clerigo",
+        "druida"
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/grupo-de-elementais",
       "fields": {
@@ -12763,6 +13962,9 @@
       "subtitle": "Invocação/Água, Ar, Fogo ou Terra de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -12793,6 +13995,9 @@
       "subtitle": "Ordem de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -12823,6 +14028,9 @@
       "subtitle": "Encantamento de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -12853,6 +14061,9 @@
       "subtitle": "Encantamento de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -12884,6 +14095,9 @@
       "subtitle": "Encantamento de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -12891,18 +14105,16 @@
       "name": "Homens Vegetais",
       "tags": [
         "level9",
-        "clerigo",
-        "abencoado",
-        "druida",
-        "feiticeiro",
-        "mago",
         "terra",
         "padrao",
         "metros",
         "outro",
         "dias",
         "meses",
-        "nenhum"
+        "nenhum",
+        "abencoado",
+        "clerigo",
+        "druida"
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/homens-vegetais",
       "fields": {
@@ -12917,6 +14129,9 @@
       "subtitle": "Terra de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -12947,6 +14162,9 @@
       "subtitle": "Adivinhação de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -12977,6 +14195,9 @@
       "subtitle": "Adivinhação de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -13018,7 +14239,11 @@
       "listLevels": {
         "arcana": 3,
         "divina": 4
-      }
+      },
+      "lists": [
+        "arcana",
+        "divina"
+      ]
     },
     {
       "id": "imagem-maior",
@@ -13049,6 +14274,9 @@
       "subtitle": "Ilusão de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -13081,6 +14309,9 @@
       "subtitle": "Ilusão de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -13114,6 +14345,9 @@
       "subtitle": "Ilusão de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -13148,6 +14382,9 @@
       "subtitle": "Ilusão de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -13180,6 +14417,9 @@
       "subtitle": "Ilusão de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -13213,6 +14453,9 @@
       "subtitle": "Cura de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -13244,6 +14487,9 @@
       "subtitle": "Cura de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -13274,6 +14520,9 @@
       "subtitle": "cura de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -13310,6 +14559,10 @@
       "subtitle": "Encantamento de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -13341,6 +14594,9 @@
       "subtitle": "Encantamento de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -13372,6 +14628,9 @@
       "subtitle": "Necromancia de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -13414,7 +14673,11 @@
       "listLevels": {
         "arcana": 3,
         "divina": 2
-      }
+      },
+      "lists": [
+        "arcana",
+        "divina"
+      ]
     },
     {
       "id": "imobilizar-pessoa-em-massa",
@@ -13444,6 +14707,9 @@
       "subtitle": "Encantamento de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -13476,6 +14742,9 @@
       "subtitle": "Fogo de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -13509,6 +14778,10 @@
       "subtitle": "Sônico de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -13542,6 +14815,9 @@
       "subtitle": "Abjuração de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -13572,6 +14848,9 @@
       "subtitle": "Abjuração de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -13606,6 +14885,9 @@
       "subtitle": "Necromancia de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -13640,6 +14922,9 @@
       "subtitle": "Necromancia de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -13671,6 +14956,9 @@
       "subtitle": "Necromancia de Nível 8",
       "levels": [
         7
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -13705,6 +14993,9 @@
       "subtitle": "Necromancia de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -13737,6 +15028,9 @@
       "subtitle": "Necromancia de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -13771,6 +15065,9 @@
       "subtitle": "Necromancia de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -13802,6 +15099,9 @@
       "subtitle": "Necromancia de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -13832,6 +15132,9 @@
       "subtitle": "Encantamento de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -13865,6 +15168,9 @@
       "subtitle": "Transmutação de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -13893,6 +15199,9 @@
       "subtitle": "Adivinhação de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -13926,6 +15235,10 @@
       "subtitle": "Adivinhação de Nível 0",
       "levels": [
         0
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -13955,6 +15268,9 @@
       "subtitle": "Transmutação de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -13986,6 +15302,9 @@
       "subtitle": "Ilusão de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -14019,6 +15338,9 @@
       "subtitle": "Abjuração de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -14052,6 +15374,9 @@
       "subtitle": "Abjuração de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -14081,6 +15406,9 @@
       "subtitle": "Ilusão de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -14111,6 +15439,9 @@
       "subtitle": "Ilusão de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -14143,6 +15474,9 @@
       "subtitle": "Ilusão de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -14175,6 +15509,9 @@
       "subtitle": "Caos/Invocação de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -14209,6 +15546,9 @@
       "subtitle": "Fogo/Mal/Necromancia de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -14242,6 +15582,9 @@
       "subtitle": "Invocação de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -14272,6 +15615,9 @@
       "subtitle": "Invocação de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -14307,6 +15653,10 @@
       "subtitle": "Invocação de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -14344,6 +15694,10 @@
       "subtitle": "Invocação de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -14381,6 +15735,10 @@
       "subtitle": "Invocação de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -14418,6 +15776,10 @@
       "subtitle": "Invocação de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -14453,6 +15815,10 @@
       "subtitle": "Invocação de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -14487,6 +15853,10 @@
       "subtitle": "Invocação de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -14522,6 +15892,10 @@
       "subtitle": "Invocação de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -14557,6 +15931,10 @@
       "subtitle": "Ilusão de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -14591,6 +15969,10 @@
       "subtitle": "Invocação de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -14625,6 +16007,10 @@
       "subtitle": "Invocação de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -14661,7 +16047,15 @@
       "levels": [
         5,
         6
-      ]
+      ],
+      "lists": [
+        "arcana",
+        "divina"
+      ],
+      "listLevels": {
+        "arcana": 5,
+        "divina": 6
+      }
     },
     {
       "id": "labirinto",
@@ -14690,6 +16084,9 @@
       "subtitle": "Transmutação de Nível 9",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -14725,6 +16122,9 @@
       "subtitle": "Fogo de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -14759,6 +16159,9 @@
       "subtitle": "Abjuração de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -14794,6 +16197,10 @@
       "subtitle": "Abjuração de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -14827,6 +16234,10 @@
       "subtitle": "Transmutação de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -14857,6 +16268,9 @@
       "subtitle": "Transmutação de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -14887,6 +16301,9 @@
       "subtitle": "Transmutação de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -14916,6 +16333,9 @@
       "subtitle": "Transmutaçaõ de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -14950,6 +16370,9 @@
       "subtitle": "Fogo de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -14981,6 +16404,9 @@
       "subtitle": "Ar de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -15012,6 +16438,9 @@
       "subtitle": "Ar de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -15042,6 +16471,9 @@
       "subtitle": "Ar de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -15072,6 +16504,9 @@
       "subtitle": "Adivinhação de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -15103,6 +16538,9 @@
       "subtitle": "Tempo de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -15135,6 +16573,9 @@
       "subtitle": "Ilusão de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -15166,6 +16607,10 @@
       "subtitle": "Adivinhação de Nível 0",
       "levels": [
         0
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -15197,6 +16642,9 @@
       "subtitle": "Transmutação de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -15228,6 +16676,9 @@
       "subtitle": "Transmutação de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -15257,6 +16708,9 @@
       "subtitle": "Abjuração de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -15287,6 +16741,9 @@
       "subtitle": "Adivinhação de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -15316,6 +16773,9 @@
       "subtitle": "Abjuração de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -15346,6 +16806,9 @@
       "subtitle": "Ilusão de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -15375,6 +16838,9 @@
       "subtitle": "Adivinhação de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -15416,7 +16882,11 @@
       "listLevels": {
         "arcana": 2,
         "divina": 3
-      }
+      },
+      "lists": [
+        "arcana",
+        "divina"
+      ]
     },
     {
       "id": "loquacidade",
@@ -15446,6 +16916,9 @@
       "subtitle": "Transmutação de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -15477,6 +16950,9 @@
       "subtitle": "Ar de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -15510,6 +16986,10 @@
       "subtitle": "Luz de Nível 0",
       "levels": [
         0
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -15543,6 +17023,9 @@
       "subtitle": "Luz de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -15574,6 +17057,9 @@
       "subtitle": "Luz de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -15609,6 +17095,10 @@
       "subtitle": "Luz de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -15640,6 +17130,9 @@
       "subtitle": "Transmutação de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -15665,6 +17158,9 @@
       "subtitle": "Descritor igual a magia imitada de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -15690,6 +17186,9 @@
       "subtitle": "Descritor igual a magia imitada de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -15715,6 +17214,9 @@
       "subtitle": "Descritor igual a magia imitada de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -15740,6 +17242,9 @@
       "subtitle": "Descritor igual a magia imitada de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -15765,6 +17270,9 @@
       "subtitle": "Descritor igual a magia imitada de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -15790,6 +17298,9 @@
       "subtitle": "Descritor igual a magia imitada de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -15815,6 +17326,9 @@
       "subtitle": "Descritor igual a magia imitada de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -15840,6 +17354,9 @@
       "subtitle": "Descritor igual a magia imitada de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -15870,6 +17387,9 @@
       "subtitle": "Escuridão de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -15912,7 +17432,11 @@
       "listLevels": {
         "arcana": 5,
         "divina": 4
-      }
+      },
+      "lists": [
+        "arcana",
+        "divina"
+      ]
     },
     {
       "id": "manopla-das-trevas",
@@ -15941,6 +17465,9 @@
       "subtitle": "Escuridão/Necromancia de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -15970,6 +17497,9 @@
       "subtitle": "Invocaçaõ de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -15999,6 +17529,9 @@
       "subtitle": "Caos de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -16028,6 +17561,9 @@
       "subtitle": "Essência de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -16058,6 +17594,9 @@
       "subtitle": "Necromancia de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -16088,6 +17627,9 @@
       "subtitle": "Essência de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -16121,6 +17663,9 @@
       "subtitle": "Adivinhação de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -16150,6 +17695,9 @@
       "subtitle": "Essência de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -16179,6 +17727,9 @@
       "subtitle": "Essência de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -16212,6 +17763,9 @@
       "subtitle": "Fogo de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -16242,6 +17796,9 @@
       "subtitle": "Transmutação de Nível 0",
       "levels": [
         0
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -16271,6 +17828,9 @@
       "subtitle": "Adivinhação de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -16302,6 +17862,9 @@
       "subtitle": "Caos/Ordem de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -16332,6 +17895,9 @@
       "subtitle": "Transmutação de Nível 0",
       "levels": [
         0
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -16363,6 +17929,9 @@
       "subtitle": "Necromancia de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -16395,6 +17964,9 @@
       "subtitle": "Encantamento de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -16430,6 +18002,9 @@
       "subtitle": "Caos de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -16463,6 +18038,9 @@
       "subtitle": "Necromancia/Mal de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -16494,6 +18072,9 @@
       "subtitle": "Fogo de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -16527,6 +18108,9 @@
       "subtitle": "Necromancia de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -16560,6 +18144,9 @@
       "subtitle": "Medo/Necromancia de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -16597,6 +18184,10 @@
       "subtitle": "Escuridão/Medo de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -16630,6 +18221,10 @@
       "subtitle": "Transmutação de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -16662,6 +18257,10 @@
       "subtitle": "Transmutação de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -16690,6 +18289,9 @@
       "subtitle": "Transmutação de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -16723,6 +18325,9 @@
       "subtitle": "Essência de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -16753,6 +18358,9 @@
       "subtitle": "Transmutação de Nível 0",
       "levels": [
         0
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -16786,6 +18394,10 @@
       "subtitle": "Transmutação de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -16818,6 +18430,10 @@
       "subtitle": "Transmutação de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -16849,6 +18465,9 @@
       "subtitle": "Transmutação de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -16881,6 +18500,9 @@
       "subtitle": "Essência de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -16911,6 +18533,9 @@
       "subtitle": "Transmutação de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -16941,6 +18566,9 @@
       "subtitle": "Transmutação de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -16974,6 +18602,9 @@
       "subtitle": "Transmutação de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -17002,6 +18633,9 @@
       "subtitle": "Transmutação de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -17033,6 +18667,9 @@
       "subtitle": "Invoação/Terra de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -17063,6 +18700,9 @@
       "subtitle": "Divina de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -17094,6 +18734,9 @@
       "subtitle": "Ilusão de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -17127,6 +18770,10 @@
       "subtitle": "Encantamento de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -17158,6 +18805,9 @@
       "subtitle": "Encantamento de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -17188,6 +18838,9 @@
       "subtitle": "Essência de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -17218,6 +18871,9 @@
       "subtitle": "Essência de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -17248,6 +18904,9 @@
       "subtitle": "Essência de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -17279,6 +18938,9 @@
       "subtitle": "Encantamento de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -17312,6 +18974,9 @@
       "subtitle": "Transmutaçaõ de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -17353,7 +19018,11 @@
       "listLevels": {
         "arcana": 4,
         "divina": 3
-      }
+      },
+      "lists": [
+        "arcana",
+        "divina"
+      ]
     },
     {
       "id": "momento-de-tormenta",
@@ -17389,6 +19058,9 @@
       "subtitle": "Transmutação de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -17416,6 +19088,9 @@
       "subtitle": "Bem/Encantamento de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -17446,6 +19121,9 @@
       "subtitle": "Invocação de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -17476,6 +19154,9 @@
       "subtitle": "Invocação de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -17505,6 +19186,9 @@
       "subtitle": "Transmutação de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -17536,6 +19220,9 @@
       "subtitle": "Transmutação de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -17569,6 +19256,9 @@
       "subtitle": "Abjuração de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -17601,6 +19291,9 @@
       "subtitle": "Ilusão de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -17636,6 +19329,9 @@
       "subtitle": "Abjuração/Escuridão/Necromancia de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -17666,6 +19362,9 @@
       "subtitle": "Essência de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -17697,6 +19396,9 @@
       "subtitle": "Terra de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -17729,6 +19431,9 @@
       "subtitle": "Terra de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -17772,7 +19477,11 @@
       "listLevels": {
         "arcana": 4,
         "divina": 5
-      }
+      },
+      "lists": [
+        "arcana",
+        "divina"
+      ]
     },
     {
       "id": "muralha-de-gelo",
@@ -17801,6 +19510,9 @@
       "subtitle": "Frio de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -17834,6 +19546,10 @@
       "subtitle": "Terra de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -17868,6 +19584,9 @@
       "subtitle": "Abjuração/Eletrícidade de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -17903,6 +19622,10 @@
       "subtitle": "Ar de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -17931,6 +19654,9 @@
       "subtitle": "Abjuração de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -17966,6 +19692,9 @@
       "subtitle": "Abjuração/Essência de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -18001,6 +19730,10 @@
       "subtitle": "Frio de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -18031,6 +19764,9 @@
       "subtitle": "Ar de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -18038,18 +19774,15 @@
       "name": "Névoa Ácida",
       "tags": [
         "level6",
-        "bardo",
-        "clerigo",
-        "abencoado",
-        "druida",
-        "feiticeiro",
-        "mago",
         "acido",
         "padrao",
         "metros",
         "outro",
         "minuto",
-        "nenhum"
+        "nenhum",
+        "bardo",
+        "feiticeiro",
+        "mago"
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/nevoa-acida",
       "fields": {
@@ -18064,6 +19797,9 @@
       "subtitle": "Ácido de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -18095,6 +19831,9 @@
       "subtitle": "Ar de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -18126,6 +19865,9 @@
       "subtitle": "Ar de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -18157,6 +19899,9 @@
       "subtitle": "Ar de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -18192,6 +19937,10 @@
       "subtitle": "Ar de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -18222,6 +19971,9 @@
       "subtitle": "Ilusão de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -18252,6 +20004,9 @@
       "subtitle": "Fogo de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -18286,6 +20041,9 @@
       "subtitle": "Mal de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -18322,6 +20080,10 @@
       "subtitle": "Caos/Invocação de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -18363,7 +20125,11 @@
       "listLevels": {
         "arcana": 2,
         "divina": 3
-      }
+      },
+      "lists": [
+        "arcana",
+        "divina"
+      ]
     },
     {
       "id": "olho-arcano",
@@ -18392,6 +20158,9 @@
       "subtitle": "Adivinhação de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -18399,18 +20168,15 @@
       "name": "Olhos Observadores",
       "tags": [
         "level5",
-        "bardo",
-        "clerigo",
-        "abencoado",
-        "druida",
-        "feiticeiro",
-        "mago",
         "adivinhacao",
         "padrao",
         "quilometro",
         "outro",
         "dia",
-        "nenhum"
+        "nenhum",
+        "bardo",
+        "feiticeiro",
+        "mago"
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/olhos-observadores",
       "fields": {
@@ -18425,6 +20191,9 @@
       "subtitle": "Adivinhação de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -18454,6 +20223,9 @@
       "subtitle": "Adivinhação de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -18483,6 +20255,9 @@
       "subtitle": "Necromancia de Nível 8",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -18513,6 +20288,9 @@
       "subtitle": "Necromancia de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -18546,6 +20324,9 @@
       "subtitle": "Encantamento de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -18576,6 +20357,9 @@
       "subtitle": "Encantamento de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -18608,6 +20392,9 @@
       "subtitle": "Adivinhação de Nível 0",
       "levels": [
         0
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -18638,6 +20425,9 @@
       "subtitle": "Ilusão de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -18671,6 +20461,9 @@
       "subtitle": "Ilusão de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -18703,6 +20496,9 @@
       "subtitle": "Ilusão de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -18733,6 +20529,9 @@
       "subtitle": "Transmutação de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -18761,6 +20560,9 @@
       "subtitle": "Encantamento de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -18788,6 +20590,9 @@
       "subtitle": "Encantamento de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -18817,6 +20622,9 @@
       "subtitle": "Encantamento de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -18849,6 +20657,9 @@
       "subtitle": "Invocação de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -18881,6 +20692,9 @@
       "subtitle": "Encantamento de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -18912,6 +20726,9 @@
       "subtitle": "Bem de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -18944,6 +20761,9 @@
       "subtitle": "Ordem de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -18973,6 +20793,9 @@
       "subtitle": "Tempo de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -19000,6 +20823,9 @@
       "subtitle": "Arcana de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -19033,6 +20859,9 @@
       "subtitle": "Ilusão de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -19064,6 +20893,9 @@
       "subtitle": "Encantamento de Nível 0",
       "levels": [
         0
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -19095,6 +20927,9 @@
       "subtitle": "Encantamento de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -19124,6 +20959,9 @@
       "subtitle": "Invocação de Nível 8",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -19154,6 +20992,10 @@
       "subtitle": "Transmutaçaõ de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -19185,6 +21027,9 @@
       "subtitle": "Transmutação de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -19218,6 +21063,9 @@
       "subtitle": "Transmutação de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -19253,6 +21101,10 @@
       "subtitle": "Transmutaçaõ de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -19286,6 +21138,10 @@
       "subtitle": "Caos de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -19316,6 +21172,9 @@
       "subtitle": "Transmutação de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -19349,6 +21208,10 @@
       "subtitle": "Transmutação de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -19382,6 +21245,9 @@
       "subtitle": "Terra de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -19416,6 +21282,9 @@
       "subtitle": "Luz/Terra de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -19450,6 +21319,9 @@
       "subtitle": "Transmutação de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -19483,6 +21355,9 @@
       "subtitle": "Transmutação de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -19525,7 +21400,11 @@
       "listLevels": {
         "arcana": 4,
         "divina": 5
-      }
+      },
+      "lists": [
+        "arcana",
+        "divina"
+      ]
     },
     {
       "id": "penitencia",
@@ -19557,6 +21436,9 @@
       "subtitle": "Abjuração de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -19564,20 +21446,15 @@
       "name": "Pequeno Refúgio",
       "tags": [
         "level3",
-        "bardo",
-        "clerigo",
-        "abencoado",
-        "druida",
-        "paladino",
-        "ranger",
-        "feiticeiro",
-        "mago",
         "invocacao",
         "completa",
         "metros",
         "domo",
         "dia",
-        "nenhum"
+        "nenhum",
+        "bardo",
+        "feiticeiro",
+        "mago"
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/pequeno-refugio",
       "fields": {
@@ -19592,6 +21469,9 @@
       "subtitle": "Invocação de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -19626,6 +21506,9 @@
       "subtitle": "Encantamento de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -19657,6 +21540,9 @@
       "subtitle": "Tempo de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -19690,6 +21576,10 @@
       "subtitle": "Transmutação de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -19720,6 +21610,9 @@
       "subtitle": "Tempo de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -19727,19 +21620,16 @@
       "name": "Pesadelo",
       "tags": [
         "level5",
-        "bardo",
-        "clerigo",
-        "abencoado",
-        "druida",
-        "feiticeiro",
-        "mago",
         "ilusao",
         "ilimitado",
         "minuto",
         "criatura",
         "instantanea",
         "vontade",
-        "anula"
+        "anula",
+        "bardo",
+        "feiticeiro",
+        "mago"
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/pesadelo",
       "fields": {
@@ -19754,6 +21644,9 @@
       "subtitle": "Ilusão de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -19786,6 +21679,9 @@
       "subtitle": "Cura de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -19818,6 +21714,9 @@
       "subtitle": "Fogo de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -19846,6 +21745,9 @@
       "subtitle": "Transmutação de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -19877,6 +21779,9 @@
       "subtitle": "Transmutação de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -19908,6 +21813,9 @@
       "subtitle": "Luz de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -19940,6 +21848,9 @@
       "subtitle": "Transmutação de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -19971,6 +21882,9 @@
       "subtitle": "Invocação de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -20001,6 +21915,9 @@
       "subtitle": "Invocação de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -20032,6 +21949,9 @@
       "subtitle": "Invocação de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -20060,6 +21980,9 @@
       "subtitle": "Arcana de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -20102,7 +22025,11 @@
       "listLevels": {
         "arcana": 4,
         "divina": 3
-      }
+      },
+      "lists": [
+        "arcana",
+        "divina"
+      ]
     },
     {
       "id": "praga-de-insetos",
@@ -20133,6 +22060,9 @@
       "subtitle": "Invocação de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -20167,6 +22097,10 @@
       "subtitle": "Necromancia de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -20200,6 +22134,9 @@
       "subtitle": "Transmutação de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -20207,20 +22144,18 @@
       "name": "Presa Mágica Maior",
       "tags": [
         "level3",
-        "bardo",
-        "clerigo",
-        "abencoado",
-        "druida",
-        "paladino",
-        "ranger",
-        "feiticeiro",
-        "mago",
         "transmutacao",
         "padrao",
         "toque",
         "criatura",
         "hora",
-        "nenhum"
+        "nenhum",
+        "abencoado",
+        "bardo",
+        "clerigo",
+        "druida",
+        "paladino",
+        "ranger"
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/presa-magica-maior",
       "fields": {
@@ -20235,6 +22170,9 @@
       "subtitle": "Transmutação de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -20267,7 +22205,10 @@
       "source": "Manual do Devoto.89",
       "subtitle": "Transmutação de Nível 3",
       "levels": [
-        3
+        5
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -20298,6 +22239,9 @@
       "subtitle": "Transmutação de Nível 0",
       "levels": [
         0
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -20328,6 +22272,9 @@
       "subtitle": "Encantamento de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -20361,6 +22308,9 @@
       "subtitle": "Tempo de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -20394,6 +22344,9 @@
       "subtitle": "Mal de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -20427,6 +22380,9 @@
       "subtitle": "Abjuração de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -20459,6 +22415,10 @@
       "subtitle": "Necromancia de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -20489,6 +22449,9 @@
       "subtitle": "Ilusão de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -20520,6 +22483,9 @@
       "subtitle": "Abjuração de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -20553,6 +22519,9 @@
       "subtitle": "Abjuração de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -20589,6 +22558,10 @@
       "subtitle": "Abjuração de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -20620,6 +22593,9 @@
       "subtitle": "Abjuração de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -20655,6 +22631,10 @@
       "subtitle": "Abjuração de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -20685,6 +22665,9 @@
       "subtitle": "Abjuração de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -20714,6 +22697,9 @@
       "subtitle": "Abjuração de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -20747,6 +22733,9 @@
       "subtitle": "Abjuração de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -20776,6 +22765,9 @@
       "subtitle": "Essência de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -20807,6 +22799,9 @@
       "subtitle": "Transmutação de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -20838,6 +22833,9 @@
       "subtitle": "Transmutação de Nível 0",
       "levels": [
         0
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -20869,6 +22867,9 @@
       "subtitle": "Cura de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -20902,6 +22903,10 @@
       "subtitle": "Ar de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -20932,6 +22937,9 @@
       "subtitle": "Transmutação de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -20963,6 +22971,9 @@
       "subtitle": "Fogo de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -20994,6 +23005,9 @@
       "subtitle": "Transmutação de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -21025,6 +23039,9 @@
       "subtitle": "Ácido de Nível 0",
       "levels": [
         0
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -21056,6 +23073,9 @@
       "subtitle": "Ácido de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -21087,6 +23107,9 @@
       "subtitle": "Ácido de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -21118,6 +23141,9 @@
       "subtitle": "Fogo de Nível 0",
       "levels": [
         0
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -21149,6 +23175,9 @@
       "subtitle": "Frio de Nível 0",
       "levels": [
         0
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -21181,6 +23210,9 @@
       "subtitle": "Luz de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -21211,6 +23243,9 @@
       "subtitle": "Necromancia de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -21241,6 +23276,9 @@
       "subtitle": "Arcana de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -21271,6 +23309,9 @@
       "subtitle": "Tempo de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -21300,6 +23341,9 @@
       "subtitle": "Frio de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -21331,6 +23375,9 @@
       "subtitle": "Arcana de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -21360,6 +23407,9 @@
       "subtitle": "Transmutação de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -21389,6 +23439,9 @@
       "subtitle": "Luz de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -21420,6 +23473,9 @@
       "subtitle": "Necromancia de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -21448,6 +23504,9 @@
       "subtitle": "Transmutação de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -21481,6 +23540,9 @@
       "subtitle": "Transmutação de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -21512,6 +23574,9 @@
       "subtitle": "Transmutação de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -21540,6 +23605,9 @@
       "subtitle": "Essência de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -21570,6 +23638,9 @@
       "subtitle": "Transmutação de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -21600,6 +23671,9 @@
       "subtitle": "Transmutação de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -21634,6 +23708,9 @@
       "subtitle": "Cura de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -21664,6 +23741,9 @@
       "subtitle": "Ilusão de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -21695,6 +23775,9 @@
       "subtitle": "Abjuração de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -21734,7 +23817,11 @@
       "listLevels": {
         "arcana": 9,
         "divina": 7
-      }
+      },
+      "lists": [
+        "arcana",
+        "divina"
+      ]
     },
     {
       "id": "refugio-seguro",
@@ -21764,6 +23851,9 @@
       "subtitle": "Invocaçaõ de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -21794,6 +23884,9 @@
       "subtitle": "Cura de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -21826,6 +23919,9 @@
       "subtitle": "Eletricidade de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -21858,6 +23954,9 @@
       "subtitle": "Eletricidade/Fogo de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -21891,6 +23990,9 @@
       "subtitle": "Cura de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -21922,6 +24024,9 @@
       "subtitle": "Tempo de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -21955,6 +24060,9 @@
       "subtitle": "Cura de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -21988,6 +24096,10 @@
       "subtitle": "Cura de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -22029,22 +24141,29 @@
       "listLevels": {
         "arcana": 4,
         "divina": 3
-      }
+      },
+      "lists": [
+        "arcana",
+        "divina"
+      ]
     },
     {
       "id": "remover-medo",
       "name": "Remover Medo",
       "tags": [
         "level1",
-        "bardo",
-        "feiticeiro",
-        "mago",
         "abjuracao",
         "padrao",
         "metros",
         "alvo",
         "instantanea",
-        "nenhum"
+        "nenhum",
+        "abencoado",
+        "bardo",
+        "clerigo",
+        "druida",
+        "paladino",
+        "ranger"
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/remover-medo",
       "fields": {
@@ -22059,6 +24178,9 @@
       "subtitle": "Abjuração de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -22092,6 +24214,9 @@
       "subtitle": "Cura de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -22125,6 +24250,9 @@
       "subtitle": "Cura de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -22155,6 +24283,9 @@
       "subtitle": "Transmutação de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -22184,6 +24315,9 @@
       "subtitle": "Transmutação de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -22214,6 +24348,9 @@
       "subtitle": "Abjuração de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -22244,6 +24381,9 @@
       "subtitle": "Abjuração de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -22273,6 +24413,9 @@
       "subtitle": "Abjuração de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -22312,7 +24455,11 @@
       "listLevels": {
         "arcana": 6,
         "divina": 7
-      }
+      },
+      "lists": [
+        "arcana",
+        "divina"
+      ]
     },
     {
       "id": "resistencia",
@@ -22345,6 +24492,10 @@
       "subtitle": "Abjuração de Nível 0",
       "levels": [
         0
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -22379,6 +24530,10 @@
       "subtitle": "Abjuração de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -22412,6 +24567,10 @@
       "subtitle": "Abjuração de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -22444,6 +24603,10 @@
       "subtitle": "Abjuração de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -22479,6 +24642,10 @@
       "subtitle": "Transmutação de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -22511,6 +24678,9 @@
       "subtitle": "Cura de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -22543,6 +24713,9 @@
       "subtitle": "Cura de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -22578,6 +24751,9 @@
       "subtitle": "Cura de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -22610,6 +24786,9 @@
       "subtitle": "Cura de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -22643,6 +24822,9 @@
       "subtitle": "Cura de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -22676,6 +24858,9 @@
       "subtitle": "Cura de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -22704,6 +24889,9 @@
       "subtitle": "Transmutação de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -22732,6 +24920,9 @@
       "subtitle": "Abjuração de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -22761,6 +24952,9 @@
       "subtitle": "Abjuração de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -22793,6 +24987,9 @@
       "subtitle": "Cura de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -22824,6 +25021,9 @@
       "subtitle": "Encantamento de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -22855,6 +25055,9 @@
       "subtitle": "Terra de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -22895,7 +25098,11 @@
       "listLevels": {
         "arcana": 4,
         "divina": 3
-      }
+      },
+      "lists": [
+        "arcana",
+        "divina"
+      ]
     },
     {
       "id": "rogar-maldicao-em-massa",
@@ -22930,7 +25137,15 @@
       "levels": [
         6,
         7
-      ]
+      ],
+      "lists": [
+        "arcana",
+        "divina"
+      ],
+      "listLevels": {
+        "arcana": 7,
+        "divina": 6
+      }
     },
     {
       "id": "romper-morto-vivo",
@@ -22963,6 +25178,10 @@
       "subtitle": "Abjuração de Nível 0",
       "levels": [
         0
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -22995,6 +25214,9 @@
       "subtitle": "Escuridão/Invocação de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -23026,6 +25248,9 @@
       "subtitle": "Necromancia/Invocação de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -23059,6 +25284,9 @@
       "subtitle": "Ácido/Invocação de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -23092,6 +25320,9 @@
       "subtitle": "Abjuração de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -23126,6 +25357,9 @@
       "subtitle": "Abjuração de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -23161,6 +25395,10 @@
       "subtitle": "Transmutação de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -23194,6 +25432,10 @@
       "subtitle": "Transmutação de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -23224,6 +25466,9 @@
       "subtitle": "Mal de Nível 4",
       "levels": [
         5
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -23254,6 +25499,9 @@
       "subtitle": "Transmutação de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -23285,6 +25533,9 @@
       "subtitle": "Transmutação de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -23319,6 +25570,9 @@
       "subtitle": "Essência/Transmutação de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -23353,6 +25607,9 @@
       "subtitle": "Essência/Transmutação de Nível 3",
       "levels": [
         6
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -23385,6 +25642,9 @@
       "subtitle": "Bem de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -23419,6 +25679,9 @@
       "subtitle": "Abjuração de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -23449,6 +25712,9 @@
       "subtitle": "Abjuração de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -23481,6 +25747,9 @@
       "subtitle": "Ordem de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -23515,6 +25784,9 @@
       "subtitle": "Abjuração de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -23551,6 +25823,9 @@
       "subtitle": "Fogo de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -23581,6 +25856,9 @@
       "subtitle": "Transmutação de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -23611,6 +25889,9 @@
       "subtitle": "Invocação de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -23640,6 +25921,9 @@
       "subtitle": "Arcana de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -23674,6 +25958,10 @@
       "subtitle": "Necromancia de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -23701,6 +25989,9 @@
       "subtitle": "Adivinhação de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -23708,16 +25999,19 @@
       "name": "Silêncio",
       "tags": [
         "level2",
-        "bardo",
-        "feiticeiro",
-        "mago",
         "ilusao",
         "padrao",
         "metros",
         "emanacao",
         "objeto",
         "minutos",
-        "nenhum"
+        "nenhum",
+        "abencoado",
+        "bardo",
+        "clerigo",
+        "druida",
+        "paladino",
+        "ranger"
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/silencio",
       "fields": {
@@ -23732,6 +26026,9 @@
       "subtitle": "Ilusão de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -23769,6 +26066,10 @@
       "subtitle": "Necromancia de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -23805,6 +26106,10 @@
       "subtitle": "Necromancia de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -23841,6 +26146,10 @@
       "subtitle": "Encantamento de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -23877,6 +26186,10 @@
       "subtitle": "Necromancia de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -23914,6 +26227,10 @@
       "subtitle": "Encantamento de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -23948,6 +26265,9 @@
       "subtitle": "Abjuração de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -23981,6 +26301,9 @@
       "subtitle": "Abjuração de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -24018,6 +26341,10 @@
       "subtitle": "Necromancia de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -24054,6 +26381,10 @@
       "subtitle": "Encantamento de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -24092,6 +26423,10 @@
       "subtitle": "Medo/Necromancia de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -24129,6 +26464,10 @@
       "subtitle": "Encantamento de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -24161,6 +26500,9 @@
       "subtitle": "Ilusão de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -24201,7 +26543,11 @@
       "listLevels": {
         "arcana": 8,
         "divina": 9
-      }
+      },
+      "lists": [
+        "arcana",
+        "divina"
+      ]
     },
     {
       "id": "simulacro",
@@ -24233,6 +26579,9 @@
       "subtitle": "Ilusão de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -24269,6 +26618,10 @@
       "subtitle": "Ar de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -24300,6 +26653,9 @@
       "subtitle": "Ilusao de Nível 0",
       "levels": [
         0
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -24327,6 +26683,9 @@
       "subtitle": "Ilusão de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -24356,6 +26715,9 @@
       "subtitle": "Ilusão de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -24386,6 +26748,9 @@
       "subtitle": "Ilusão de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -24417,6 +26782,9 @@
       "subtitle": "Encantamento de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -24448,6 +26816,9 @@
       "subtitle": "Encantamento de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -24485,6 +26856,10 @@
       "subtitle": "Caos de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -24516,6 +26891,9 @@
       "subtitle": "Encantamento de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -24547,6 +26925,9 @@
       "subtitle": "Encantamento de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -24576,6 +26957,9 @@
       "subtitle": "Transmutação de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -24611,6 +26995,10 @@
       "subtitle": "Abjuração de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -24642,6 +27030,9 @@
       "subtitle": "Terra de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -24673,6 +27064,9 @@
       "subtitle": "Transmutação de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -24702,6 +27096,9 @@
       "subtitle": "Invocação de Nível 8",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -24732,6 +27129,9 @@
       "subtitle": "Invocação de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -24763,6 +27163,9 @@
       "subtitle": "Ilusão de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -24792,6 +27195,9 @@
       "subtitle": "Invocaçaõ de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -24823,6 +27229,9 @@
       "subtitle": "Invocaçaõ de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -24856,6 +27265,9 @@
       "subtitle": "Ácido/Ar/Eletricidade/Frio de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -24887,6 +27299,9 @@
       "subtitle": "Fogo de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -24923,6 +27338,10 @@
       "subtitle": "Frio de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -24959,6 +27378,9 @@
       "subtitle": "Bem/Mal/Caos/Ordem de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -24990,6 +27412,9 @@
       "subtitle": "Terra de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -24997,16 +27422,14 @@
       "name": "Terremoto",
       "tags": [
         "level8",
-        "clerigo",
-        "abencoado",
-        "druida",
-        "feiticeiro",
-        "mago",
         "terra",
         "padrao",
         "metros",
         "disperssao",
-        "rodada"
+        "rodada",
+        "abencoado",
+        "clerigo",
+        "druida"
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/terremoto",
       "fields": {
@@ -25021,6 +27444,9 @@
       "subtitle": "Terra de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -25052,6 +27478,9 @@
       "subtitle": "Ilusão de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -25083,6 +27512,9 @@
       "subtitle": "Eletricidade de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -25114,6 +27546,9 @@
       "subtitle": "Eletricidade de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -25148,6 +27583,9 @@
       "subtitle": "Caos/Necromancia/Mal de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -25178,6 +27616,9 @@
       "subtitle": "Necromancia de Nível 0",
       "levels": [
         0
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -25208,6 +27649,9 @@
       "subtitle": "Encantamento de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -25215,16 +27659,19 @@
       "name": "Toque da Loucura",
       "tags": [
         "level2",
-        "bardo",
-        "feiticeiro",
-        "mago",
         "encantamento",
         "padrao",
         "toque",
         "alvo",
         "minuto",
         "vontade",
-        "anula"
+        "anula",
+        "abencoado",
+        "bardo",
+        "clerigo",
+        "druida",
+        "paladino",
+        "ranger"
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/toque-da-loucura",
       "fields": {
@@ -25239,6 +27686,9 @@
       "subtitle": "Encantamento de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -25269,6 +27719,9 @@
       "subtitle": "Necromancia de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -25300,6 +27753,9 @@
       "subtitle": "Necromancia de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -25329,6 +27785,9 @@
       "subtitle": "Necromancia de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -25360,6 +27819,9 @@
       "subtitle": "Encantamento de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -25394,6 +27856,9 @@
       "subtitle": "Transmutação de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -25422,6 +27887,9 @@
       "subtitle": "Necromancia de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -25453,6 +27921,9 @@
       "subtitle": "Necromancia de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -25460,20 +27931,18 @@
       "name": "Torcer Madeira",
       "tags": [
         "level2",
-        "bardo",
-        "clerigo",
-        "abencoado",
-        "druida",
-        "paladino",
-        "ranger",
-        "feiticeiro",
-        "mago",
         "transmutacao",
         "padrao",
         "metros",
         "objeto",
         "instantanea",
-        "nenhum"
+        "nenhum",
+        "abencoado",
+        "bardo",
+        "clerigo",
+        "druida",
+        "paladino",
+        "ranger"
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/torcer-madeira",
       "fields": {
@@ -25488,6 +27957,9 @@
       "subtitle": "Transmutação de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -25521,6 +27993,9 @@
       "subtitle": "Transmutação de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -25552,6 +28027,9 @@
       "subtitle": "Caos/Essência de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -25582,6 +28060,9 @@
       "subtitle": "Abjuração de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -25615,6 +28096,10 @@
       "subtitle": "Abjuração de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -25645,6 +28130,9 @@
       "subtitle": "Encantamento de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -25678,6 +28166,9 @@
       "subtitle": "Encantamento de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -25712,6 +28203,9 @@
       "subtitle": "Transmutação de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -25743,6 +28237,9 @@
       "subtitle": "Encantamento de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -25771,6 +28268,9 @@
       "subtitle": "Transmutação de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -25805,6 +28305,9 @@
       "subtitle": "Transmutação de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -25835,6 +28338,9 @@
       "subtitle": "Transmutação de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -25865,6 +28371,9 @@
       "subtitle": "Transmutação de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -25898,6 +28407,9 @@
       "subtitle": "Água/Frio de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -25927,6 +28439,9 @@
       "subtitle": "Encantamento de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -25959,6 +28474,9 @@
       "subtitle": "Água/Frio de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -25989,6 +28507,9 @@
       "subtitle": "Tempo de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -26020,6 +28541,9 @@
       "subtitle": "Invocação/Eletrícidade de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -26052,6 +28576,9 @@
       "subtitle": "Ar de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -26082,6 +28609,9 @@
       "subtitle": "Ar de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -26113,6 +28643,9 @@
       "subtitle": "Ilusão de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -26143,6 +28676,9 @@
       "subtitle": "Adivinhação de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -26175,6 +28711,9 @@
       "subtitle": "Ilusão de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -26206,6 +28745,9 @@
       "subtitle": "Tempo de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -26240,6 +28782,10 @@
       "subtitle": "Invocação de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -26279,7 +28825,11 @@
       "listLevels": {
         "arcana": 4,
         "divina": 5
-      }
+      },
+      "lists": [
+        "arcana",
+        "divina"
+      ]
     },
     {
       "id": "videncia-maior",
@@ -26310,6 +28860,10 @@
       "subtitle": "Adivinhaçaõ de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -26345,6 +28899,10 @@
       "subtitle": "Transmutação de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -26378,6 +28936,10 @@
       "subtitle": "Transmutação de Nível 6",
       "levels": [
         6
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -26409,6 +28971,9 @@
       "subtitle": "Essência de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -26440,6 +29005,9 @@
       "subtitle": "Transmutação de Nível 0",
       "levels": [
         0
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -26447,16 +29015,13 @@
       "name": "Visão",
       "tags": [
         "level7",
-        "clerigo",
-        "abencoado",
-        "druida",
-        "feiticeiro",
-        "mago",
         "adivinhacao",
         "padrao",
         "dia",
         "custo",
-        "nenhum"
+        "nenhum",
+        "feiticeiro",
+        "mago"
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/visao",
       "fields": {
@@ -26472,6 +29037,9 @@
       "subtitle": "Adivinhação de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -26500,6 +29068,9 @@
       "subtitle": "Adivinhação de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -26527,6 +29098,9 @@
       "subtitle": "Adivinhação de Nível 7",
       "levels": [
         7
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -26534,15 +29108,18 @@
       "name": "Visão da Morte",
       "tags": [
         "level1",
-        "bardo",
-        "feiticeiro",
-        "mago",
         "necromancia",
         "padrao",
         "pessoal",
         "voce",
         "hora",
-        "nenhum"
+        "nenhum",
+        "abencoado",
+        "bardo",
+        "clerigo",
+        "druida",
+        "paladino",
+        "ranger"
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/visao-da-morte",
       "fields": {
@@ -26557,6 +29134,9 @@
       "subtitle": "Necromancia de Nível 1",
       "levels": [
         1
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -26596,7 +29176,11 @@
       "listLevels": {
         "arcana": 6,
         "divina": 5
-      }
+      },
+      "lists": [
+        "arcana",
+        "divina"
+      ]
     },
     {
       "id": "visao-do-cacador",
@@ -26624,6 +29208,9 @@
       "subtitle": "Transmutação de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -26656,6 +29243,9 @@
       "subtitle": "Ilusão de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -26686,6 +29276,9 @@
       "subtitle": "Transmutação de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -26714,6 +29307,9 @@
       "subtitle": "Transmutação de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -26746,6 +29342,10 @@
       "subtitle": "Adivinhação de Nível 8",
       "levels": [
         8
+      ],
+      "lists": [
+        "arcana",
+        "divina"
       ]
     },
     {
@@ -26776,6 +29376,9 @@
       "subtitle": "Necromancia de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -26808,6 +29411,9 @@
       "subtitle": "Encantamento de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -26840,6 +29446,9 @@
       "subtitle": "Tempo de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -26872,6 +29481,9 @@
       "subtitle": "Tempo de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -26902,6 +29514,9 @@
       "subtitle": "Transmutação de Nível 3",
       "levels": [
         3
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -26932,6 +29547,9 @@
       "subtitle": "Transmutação de Nível 5",
       "levels": [
         5
+      ],
+      "lists": [
+        "arcana"
       ]
     },
     {
@@ -26964,6 +29582,9 @@
       "subtitle": "MUITO CAOS de Nível 9",
       "levels": [
         9
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -26998,6 +29619,9 @@
       "subtitle": "Encantamento de Nível 2",
       "levels": [
         2
+      ],
+      "lists": [
+        "divina"
       ]
     },
     {
@@ -27026,6 +29650,232 @@
       "subtitle": "Ilusão de Nível 4",
       "levels": [
         4
+      ],
+      "lists": [
+        "arcana"
+      ]
+    },
+    {
+      "id": "globo-de-invulnerabilidade-menor",
+      "name": "Globo de Invulnerabilidade Menor",
+      "tags": [
+        "level4",
+        "bardo",
+        "feiticeiro",
+        "mago",
+        "abjuracao"
+      ],
+      "url": "https://roenmidnight.github.io/grimorio-trpg/",
+      "fields": {
+        "Tempo de Execução": "Ação Padrão",
+        "Alcance": "Pessoal",
+        "Alvo": "Você",
+        "Duração": "1 minuto"
+      },
+      "description": "Você é envolto por uma esfera mágica brilhante com 3m de raio, que detém qualquer magia de 3º nível ou menor. Nenhuma magia pode ser lançada contra um alvo dentro do globo, e magias de área ou efeito não o penetram. No entanto, magias ainda podem ser lançadas de dentro para fora.\nO globo pode ser neutralizado por dissipar magia, mas não quando esta é lançada sobre a área. Efeitos mágicos não são anulados quando entram na esfera, apenas suprimidos (voltam a funcionar fora do globo, caso sua duração não tenha acabado).\nO globo é imóvel, e não tem efeito sobre criaturas ou objetos. Após lançá-lo, você pode entrar ou sair livremente.",
+      "source": "Manual Básico.185",
+      "subtitle": "Abjuração de Nível 4",
+      "levels": [
+        4
+      ],
+      "lists": [
+        "arcana"
+      ]
+    },
+    {
+      "id": "imagem-persistente",
+      "name": "Imagem Persistente",
+      "tags": [
+        "level5",
+        "bardo",
+        "feiticeiro",
+        "mago",
+        "ilusao"
+      ],
+      "url": "https://roenmidnight.github.io/grimorio-trpg/",
+      "fields": {
+        "Tempo de Execução": "Ação Padrão",
+        "Alcance": "30 metros",
+        "Efeito": "Ilusão visual que se estende a até 4 cubos de 1,5 metros",
+        "Duração": "10 minutos",
+        "Teste de Resistência": "Vontade anula"
+      },
+      "description": "Como imagem silenciosa, mas inclui ilusões sonoras, olfativas e térmicas. Além disso, a ilusão segue um roteiro determinado por você, que pode incluir diálogos, sem necessidade de concentração. Por exemplo, dois mercadores negociando e discutindo, até que um saca uma adaga e ataca o outro.",
+      "source": "Manual Básico.186",
+      "subtitle": "Ilusão de Nível 5",
+      "levels": [
+        5
+      ],
+      "lists": [
+        "arcana"
+      ]
+    },
+    {
+      "id": "imobilizar-monstro-em-massa",
+      "name": "Imobilizar Monstro em Massa",
+      "tags": [
+        "level9",
+        "feiticeiro",
+        "mago",
+        "encantamento"
+      ],
+      "url": "https://roenmidnight.github.io/grimorio-trpg/",
+      "fields": {
+        "Tempo de Execução": "Ação Padrão",
+        "Alcance": "30 metros",
+        "Alvo": "Até 5 criaturas vivas",
+        "Duração": "1 minuto (D)",
+        "Teste de Resistência": "Vontade anula"
+      },
+      "description": "Como imobilizar pessoa, mas afeta até cinco criaturas vivas.",
+      "source": "Manual Básico.186",
+      "subtitle": "Encantamento de Nível 9",
+      "levels": [
+        9
+      ],
+      "lists": [
+        "arcana"
+      ]
+    },
+    {
+      "id": "infligir-ferimentos-criticos-em-massa",
+      "name": "Infligir Ferimentos Críticos em Massa",
+      "tags": [
+        "level8",
+        "abencoado",
+        "clerigo",
+        "druida",
+        "necromancia"
+      ],
+      "url": "https://roenmidnight.github.io/grimorio-trpg/",
+      "fields": {
+        "Tempo de Execução": "Ação Padrão",
+        "Alcance": "9 metros",
+        "Alvo": "Até 5 criaturas",
+        "Duração": "Instantânea",
+        "Teste de Resistência": "Nenhum"
+      },
+      "description": "Como infligir ferimentos leves em massa, mas causa 4d8+15 pontos de dano em cada uma das criaturas-alvo.",
+      "source": "Manual Básico.187",
+      "subtitle": "Necromancia de Nível 8",
+      "levels": [
+        8
+      ],
+      "lists": [
+        "divina"
+      ]
+    },
+    {
+      "id": "magia-perdida",
+      "name": "Magia Perdida",
+      "tags": [
+        "level5",
+        "bardo",
+        "feiticeiro",
+        "mago",
+        "transmutacao"
+      ],
+      "url": "https://roenmidnight.github.io/grimorio-trpg/",
+      "fields": {
+        "Tempo de Execução": "1 minuto",
+        "Alcance": "Toque",
+        "Alvo": "1 conjurador arcano",
+        "Duração": "Permanente",
+        "Teste de Resistência": "Vontade anula"
+      },
+      "description": "Esta magia apaga da mente do alvo o conhecimento necessário para lançar uma magia específica. Na prática, ele perde uma de suas magias conhecidas.\nRemover magias perigosas das mentes de magos criminosos é prática comum na Academia Arcana e em tribunais do Reinado (embora o Império de Tauron reserve punições mais severas para magos encrenqueiros). Além de perder o conhecimento sobre determinada magia, a vítima nunca mais será capaz de aprendê-la outra vez.",
+      "source": "Manual Básico.191",
+      "subtitle": "Transmutação de Nível 5",
+      "levels": [
+        5
+      ],
+      "lists": [
+        "arcana"
+      ]
+    },
+    {
+      "id": "nevoa-solida",
+      "name": "Névoa Sólida",
+      "tags": [
+        "level4",
+        "bardo",
+        "feiticeiro",
+        "mago",
+        "ar"
+      ],
+      "url": "https://roenmidnight.github.io/grimorio-trpg/",
+      "fields": {
+        "Tempo de Execução": "Ação Padrão",
+        "Alcance": "30 metros",
+        "Efeito": "Nuvem com 6 metros de raio e 6 metros de altura",
+        "Duração": "1 hora",
+        "Teste de Resistência": "Nenhum"
+      },
+      "description": "Como névoa, mas além de obscurecer a visão, a névoa sólida é tão grossa que impede o movimento de criaturas. Qualquer criatura dentro da névoa sólida tem seu deslocamento reduzido a 1,5m (independente de seu deslocamento normal) e sofre penalidade de –2 nas jogadas de ataque e dano.\nVento forte não dispersa a névoa sólida, mas um vendaval sim.",
+      "source": "Manual Básico.198",
+      "subtitle": "Ar de Nível 4",
+      "levels": [
+        4
+      ],
+      "lists": [
+        "arcana"
+      ]
+    },
+    {
+      "id": "dominio-do-gelo",
+      "name": "Domínio do Gelo",
+      "tags": [
+        "level9",
+        "feiticeiro",
+        "mago",
+        "frio"
+      ],
+      "url": "https://roenmidnight.github.io/grimorio-trpg/",
+      "fields": {
+        "Tempo de Execução": "1 semana",
+        "Alcance": "10 km",
+        "Área": "Raio de 10km ao redor da fortaleza do conjurador",
+        "Duração": "1 ano",
+        "Teste de Resistência": "Fortitude parcial (veja texto)",
+        "Componente Material": "Cristal arcano no valor de 10.000 TO. Este cristal não é consumido, mas, se for destruído, todos os efeitos do domínio acabam imediatamente."
+      },
+      "description": "Esta magia transforma a região em volta da fortaleza do arcano, criando nevascas contínuas e diminuindo a temperatura. Todas as superfícies ficam cobertas de gelo, e todas as grandes concentrações de água congelam. Estas transformações são graduais, completando-se um mês após a magia ser lançada. O domínio do gelo cria um deserto gelado sob neve constante de 9km de raio ao redor da fortaleza, e uma faixa de transição de 1km de raio ao redor do deserto. Qualquer criatura atravessando o deserto gelado a pé tem seu deslocamento reduzido à metade. O arcano pode invocar uma onda de frio muito intenso, que força todas as criaturas que não sejam imunes a frio a fazer um teste de Fortitude contra CD 25 por hora.\nUma falha deixa uma criatura fatigada, uma segunda falha deixa-a exausta e uma terceira falha deixa-a inconsciente. Além disso, uma vez por dia, o arcano pode, com uma ação padrão, invocar uma torrente de neve e gelo, como a magia cone glacial, mas com CD para resistir como se fosse esta magia. Finalmente, uma vez por semana, como uma ação completa, o arcano pode invocar e comandar um gigante do gelo (Bestiário de Arton, página 72), desde que ele permaneça dentro do seu domínio. Um arcano pode comandar até três gigantes do gelo em seu domínio ao mesmo tempo.",
+      "source": "Manual do Arcano. 74",
+      "subtitle": "Frio de Nível 9",
+      "levels": [
+        9
+      ],
+      "lists": [
+        "arcana"
+      ]
+    },
+    {
+      "id": "estase-parcial",
+      "name": "Estase Parcial",
+      "tags": [
+        "level3",
+        "bardo",
+        "feiticeiro",
+        "mago",
+        "necromancia",
+        "tempo"
+      ],
+      "url": "https://roenmidnight.github.io/grimorio-trpg/",
+      "fields": {
+        "Tempo de Execução": "1 minuto",
+        "Alcance": "Toque",
+        "Alvo": "1 criatura em repouso ou você",
+        "Duração": "1 mês ou até ser despertada (veja texto)",
+        "Teste de Resistência": "Vontade anula"
+      },
+      "description": "Esta magia desacelera drasticamente o metabolismo do alvo. A criatura entra em um estado de torpor, no qual irá dormir um mês. Contudo, seus ferimentos se curam como se ela houvesse dormido apenas um dia. A criatura pode ser acordada por meios normais. Se isso ocorrer, a magia termina.",
+      "source": "Manual do Arcano. 77",
+      "subtitle": "Necromancia / Tempo de Nível 3",
+      "levels": [
+        3
+      ],
+      "lists": [
+        "arcana"
       ]
     }
   ]

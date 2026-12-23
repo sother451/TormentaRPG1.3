@@ -411,7 +411,7 @@ export const combat: Record<RuleKey, CombatRule[]> & {
       ],
       [
         "Invisível",
-        "+4 (apenas para ataques corpo-a-corpo)"
+        "Alvo desprevenido: -4 na CA dele, também à distância"
       ],
       [
         "Ofuscado",

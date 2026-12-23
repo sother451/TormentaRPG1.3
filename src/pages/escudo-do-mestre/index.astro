@@ -325,10 +325,10 @@ const skillSearchText = (skill: (typeof skills)[number]) => [
         <article
           class="gm-condition-card"
           data-shield-item
-          data-search={[condition.name, condition.description].join(' ').toLowerCase()}
+          data-search={[condition.name, condition.summary, condition.description].join(' ')}
         >
-          <h3>{condition.name}</h3>
-          <p>{condition.description}</p>
+          <h3><a href={`${import.meta.env.BASE_URL}condicoes/#${condition.id}`}>{condition.name}</a></h3>
+          <p>{condition.summary}</p>
         </article>
       ))}
     </div>
@@ -349,6 +349,7 @@ const skillSearchText = (skill: (typeof skills)[number]) => [
       const normalize = (value) => String(value || '')
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[\u2013\u2212]/g, '-')
         .toLowerCase();
 
       const showActiveTab = () => {

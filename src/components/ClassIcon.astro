@@ -1,11 +1,12 @@
 ---
-/** Símbolo de classe, perícia, grupo de talentos ou magia. Desenhos de Lorc, Delapouite e Carl Olsen (game-icons.net, CC BY 3.0), creditados em Sobre. */
+/** Símbolo de classe, perícia, grupo de talentos, magia ou condição. Desenhos de Lorc, Delapouite, Carl Olsen, Skoll e sbed (game-icons.net, CC BY 3.0), creditados em Sobre. */
 import classIcons from '../data/class-icons.json';
 import skillIcons from '../data/skill-icons.json';
 import talentIcons from '../data/talent-icons.json';
+import conditionIcons from '../data/condition-icons.json';
 import spellIcons from '../data/spell-icons.json';
 
 const { slug } = Astro.props as { slug: string };
-const icon = ({ ...classIcons, ...skillIcons, ...talentIcons, ...spellIcons } as Record<string, { path: string }>)[slug];
+const icon = ({ ...classIcons, ...skillIcons, ...talentIcons, ...spellIcons, ...conditionIcons } as Record<string, { path: string }>)[slug];
 ---
 {icon && <svg class="class-icon" viewBox="0 0 512 512" aria-hidden="true"><path d={icon.path} /></svg>}

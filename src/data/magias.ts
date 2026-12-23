@@ -11,6 +11,8 @@ export interface BaseSpell {
   source: string;
   subtitle: string;
   levels: number[];
+  /** Tipo da magia. Não dá para deduzir pelas classes: bardos conjuram dos dois tipos. */
+  lists: ('arcana' | 'divina')[];
   /** Só nas magias cujo nível muda conforme a lista. */
   listLevels?: { arcana?: number; divina?: number };
 }

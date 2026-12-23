@@ -68,7 +68,7 @@ export const spellVersions: Record<string, SpellVersions> = {
   'arma-magica': {
     kind: 'aprimorar',
     headers: ['Versão', 'Nível', 'Bônus', 'Duração'],
-    rows: [['Arma Mágica', '1', '+1', '1 minuto'], ['Maior', '3 arcana, 4 divina', '+2', '1 hora'], ['Suprema', '5 e 6', '+3', '@arma-magica-suprema']]
+    rows: [['Arma Mágica', '1', '+1', '1 minuto'], ['Maior', '3 arcana, 4 divina', '+2', '1 hora'], ['Suprema', '5 arcana, 6 divina', '+3', '@arma-magica-suprema']]
   },
   'armadura-arcana': {
     kind: 'aprimorar',
@@ -84,7 +84,7 @@ export const spellVersions: Record<string, SpellVersions> = {
   'ataque-certeiro': {
     kind: 'aprimorar',
     headers: ['Versão', 'Nível', 'Ataques'],
-    rows: [['Ataque Certeiro', '1', 'O próximo ataque'], ['Maior', '3', 'Três ataques (ou até um minuto se passar, o que acontecer primeiro)']]
+    rows: [['Ataque Certeiro', '1', 'O próximo ataque'], ['Maior', '4', 'Três ataques (ou até um minuto se passar, o que acontecer primeiro)']]
   },
   'curar-ferimentos-leves': {
     kind: 'aprimorar',
@@ -99,7 +99,7 @@ export const spellVersions: Record<string, SpellVersions> = {
   'presa-magica': {
     kind: 'aprimorar',
     headers: ['Versão', 'Nível', 'Bônus', 'Duração'],
-    rows: [['Presa Mágica', '1', '+1', '@presa-magica'], ['Maior', '3', '+2', '1 hora'], ['Suprema', '3', '+3', '1 hora']]
+    rows: [['Presa Mágica', '1', '+1', '@presa-magica'], ['Maior', '3', '+2', '1 hora'], ['Suprema', '5', '+3', '1 hora']]
   },
   'choque-estatico': {
     kind: 'aprimorar',
