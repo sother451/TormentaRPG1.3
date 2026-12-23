@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import RuleText from '../../components/RuleText.astro';
+import { stackingIntro, stackingRules, temporaryLevelRules } from '../../data/personagem';
+---
+<BaseLayout title="Bônus e Níveis" activePath="/bonus-e-niveis/">
+  <section class="section-hero">
+    <p class="eyebrow">Dúvidas de mesa</p>
+    <h1>Bônus e Níveis</h1>
+    <p class="lede">Quais bônus se somam e o que acontece ao ganhar níveis temporários, receber níveis negativos ou perder um nível.</p>
+  </section>
+
+  <section id="acumulo" class="rule-section">
+    <div class="section-heading"><div><p class="eyebrow">Fontes diferentes</p><h2>Acúmulo de Bônus</h2></div></div>
+    <div class="notice">{stackingIntro}</div>
+    <div class="definition-list stacking-list">
+      {stackingRules.map((block) => (
+        <article>
+          <h3>{block.title}</h3>
+          {block.paragraphs.map((paragraph) => <RuleText text={paragraph} />)}
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section id="niveis-temporarios" class="rule-section">
+    <div class="section-heading"><div><p class="eyebrow">Positivos, negativos e perda</p><h2>Níveis Temporários</h2></div></div>
+    <div class="definition-list">
+      {temporaryLevelRules.map((block) => (
+        <article>
+          <h3>{block.title}</h3>
+          {block.paragraphs.map((paragraph) => <RuleText text={paragraph} />)}
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

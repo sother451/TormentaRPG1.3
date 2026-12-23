@@ -1,192 +1,133 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { classEntries, classFamilies } from '../../data/classes';
-import { classDetails } from '../../data/class-details/index';
-
-const knownSlugs = new Set(classEntries.map((entry) => entry.slug));
-const officialEditorClasses = classDetails.filter(
-  (entry) => entry.origin === 'tormenta-1.3' && !knownSlugs.has(entry.slug)
-);
-
-const familyNames = [...new Set([
-  ...classFamilies,
-  ...officialEditorClasses
-    .filter((entry) => entry.family !== 'Classes de Prestígio')
-    .map((entry) => entry.family)
-])];
-
-const prestigeClasses = classDetails.filter(
-  (entry) => entry.kind === 'prestige' &&
-    entry.origin !== 'homebrew' &&
-    entry.family === 'Classes de Prestígio'
-);
-
-const homebrewBasicClasses = classDetails.filter(
-  (entry) => entry.origin === 'homebrew' && entry.kind !== 'prestige'
-);
-
-const homebrewPrestigeClasses = classDetails.filter(
-  (entry) => entry.origin === 'homebrew' && entry.kind === 'prestige'
-);
+import ClassIcon from '../../components/ClassIcon.astro';
+import { classDetails, type ClassDetail } from '../../data/class-details/index';
+import { buildClassView } from '../../data/class-view';
+import { classPitch, classTags, tagsOf } from '../../data/classes-resumo';
+import '../../styles/classes.css';
 
 const base = import.meta.env.BASE_URL;
 const href = (path: string) => `${base}${path.replace(/^\/+/, '')}`;
+const byName = (a: string, b: string) => a.localeCompare(b, 'pt-BR');
 
-const bbaLabel = (type?: string) => {
-  if (type === 'full') return 'BBA cheio';
-  if (type === 'half') return 'BBA 1/2';
-  if (type === 'three-quarters') return 'BBA 3/4';
-  return null;
-};
+// Variações ficam lado a lado, com a classe que dá nome à família na frente.
+const sorted = [...classDetails].sort((a, b) =>
+  byName(a.family, b.family) || Number(b.name === b.family) - Number(a.name === a.family) || byName(a.name, b.name)
+);
+const groups = [
+  { id: 'basicas', title: 'Classes básicas', text: 'Do 1º ao 20º nível.', items: sorted.filter((item) => item.origin !== 'homebrew' && item.kind !== 'prestige') },
+  { id: 'prestigio', title: 'Classes de prestígio', text: 'Dez níveis, só para quem cumpre os requisitos.', items: sorted.filter((item) => item.origin !== 'homebrew' && item.kind === 'prestige') },
+  { id: 'homebrew', title: 'Homebrew', text: 'Criadas pela comunidade e revisadas antes de entrar aqui.', items: sorted.filter((item) => item.origin === 'homebrew') }
+];
 
-const detailSummary = (entry: (typeof classDetails)[number]) => {
-  const titles = entry.sections.map((section) => section.title).filter(Boolean).slice(0, 3);
-  return titles.length ? titles.join(' · ') : 'Classe oficial adicionada pelo editor.';
+const familySize = (item: ClassDetail) => groups[0].items.filter((other) => other.family === item.family).length;
+const label = (item: ClassDetail) => {
+  if (item.origin === 'homebrew') return item.kind === 'prestige' ? 'Prestígio' : 'Classe básica';
+  return item.kind !== 'prestige' && familySize(item) > 1 ? `Família ${item.family}` : null;
 };
+const searchText = (item: ClassDetail) =>
+  [item.name, item.family, classPitch[item.slug], ...item.sections.filter((section) => section.level !== 4).map((section) => section.title)].filter(Boolean).join(' ');
 ---
 <BaseLayout title="Classes" activePath="/classes/">
   <section class="section-hero">
-    <p class="eyebrow">Classes básicas, variações, prestígio e comunidade</p>
+    <p class="eyebrow">{groups[0].items.length} básicas e {groups[1].items.length} de prestígio</p>
     <h1>Classes</h1>
-    <p class="lede">Cada página reúne a própria progressão, sistemas exclusivos e talentos de classe. Talentos exclusivos não são misturados à biblioteca geral de Talentos.</p>
-    <div class="hero-actions">
-      <a class="button" href={href('/criar-classe/')}>Criar classe</a>
-    </div>
+    <p class="lede">Escolha quem o seu personagem é. As regras de cada classe estão na página dela.</p>
   </section>
 
-  {familyNames.map((family) => {
-    const entries = classEntries.filter((entry) => entry.family === family);
-    const addedOfficial = officialEditorClasses.filter(
-      (entry) => entry.family === family && entry.family !== 'Classes de Prestígio'
-    );
-    const total = entries.length + addedOfficial.length;
-
-    return (
-      <section class="family-block">
-        <div class="section-heading">
-          <div><p class="eyebrow">Família</p><h2>{family}</h2></div>
-          <p>{total} {total === 1 ? 'página' : 'páginas'}</p>
-        </div>
-
-        <div class="class-grid">
-          {entries.map((entry) => (
-            <a class="class-card" href={href(`/classes/${entry.slug}/`)}>
-              <small>{entry.family}</small>
-              <h2>{entry.name}</h2>
-              <p>{entry.systems.slice(0, 3).join(' · ')}</p>
-              {entry.status && entry.status !== 'mapeada' && (
-                <div class="class-meta"><span class="pill">revisar fonte</span></div>
-              )}
-            </a>
-          ))}
-
-          {addedOfficial.map((entry) => (
-            <a class="class-card" href={href(`/classes/${entry.slug}/`)}>
-              <small>{entry.family}</small>
-              <h2>{entry.name}</h2>
-              <p>{detailSummary(entry)}</p>
-              <div class="class-meta">
-                <span class="pill">{entry.kind === 'prestige' ? 'Classe de Prestígio' : 'Classe Base'}</span>
-                {bbaLabel(entry.bbaType) && <span class="pill">{bbaLabel(entry.bbaType)}</span>}
-              </div>
-            </a>
-          ))}
-        </div>
-      </section>
-    );
-  })}
-
-  <section class="family-block prestige-block">
-    <div class="section-heading">
-      <div><p class="eyebrow">Categoria</p><h2>Classes de Prestígio</h2></div>
-      <p>{prestigeClasses.length} páginas</p>
+  <section class="filter-panel class-filters" aria-label="Filtros de classes">
+    <label class="search-field">
+      <span>Buscar classe ou habilidade</span>
+      <input id="class-search" type="search" placeholder="Ex.: mago, fúria, armadilhas..." autocomplete="off" />
+    </label>
+    <label class="select-field">
+      <span>BBA</span>
+      <select id="class-bba">
+        <option value="">Todos</option>
+        <option>Completo</option><option>Intermediário</option><option>Baixo</option>
+      </select>
+    </label>
+    <div class="filter-actions" role="group" aria-label="O que a classe tem">
+      {Object.entries(classTags).map(([tag, text]) => <button class="filter-chip" type="button" aria-pressed="false" data-tag={tag}>{text}</button>)}
     </div>
-    <div class="class-grid">
-      {prestigeClasses.map((entry) => (
-        <a class="class-card" href={href(`/classes/${entry.slug}/`)}>
-          <small>Classe de Prestígio</small>
-          <h2>{entry.name}</h2>
-          <p>{entry.requirements?.join(' · ') || 'Requisitos na página da classe.'}</p>
-          <div class="class-meta">
-            <span class="pill">{entry.progression.rows.length} níveis</span>
-            {bbaLabel(entry.bbaType) && <span class="pill">{bbaLabel(entry.bbaType)}</span>}
-          </div>
-        </a>
-      ))}
-    </div>
+    <p class="results-count" role="status"><strong id="class-count">{classDetails.length}</strong> <span id="class-count-label">classes</span></p>
   </section>
 
-  <section class="family-block homebrew-block">
-    <div class="section-heading">
-      <div>
-        <p class="eyebrow">Conteúdo da comunidade</p>
-        <h2>Homebrew</h2>
+  {groups.map((group) => (
+    <section class="class-list" id={group.id}>
+      <div class="section-heading">
+        <div><h2>{group.title}</h2><p>{group.text}</p></div>
+        {group.id === 'homebrew' && <a class="button" href={href('/criar-classe/')}>Criar uma classe</a>}
       </div>
-      <p>{homebrewBasicClasses.length} {homebrewBasicClasses.length === 1 ? 'classe aprovada' : 'classes aprovadas'}</p>
-    </div>
-
-    <div class="homebrew-intro">
-      <div>
-        <strong>Família Homebrew — 20 níveis</strong>
-        <p>Classes Base criadas como Homebrew entram nesta família após revisão e aprovação.</p>
-      </div>
-      <a class="button primary" href={href('/criar-classe/')}>Criar uma classe</a>
-    </div>
-
-    {homebrewBasicClasses.length > 0 ? (
       <div class="class-grid">
-        {homebrewBasicClasses.map((entry) => (
-          <a class="class-card homebrew-card" href={href(`/classes/${entry.slug}/`)}>
-            <small>Homebrew</small>
-            <h2>{entry.name}</h2>
-            <p>{entry.author ? `por ${entry.author}` : 'Autor não informado'}</p>
-            <div class="class-meta">
-              <span class="pill">Classe Base</span>
-              <span class="pill">{entry.progression.rows.length} níveis</span>
-              {bbaLabel(entry.bbaType) && <span class="pill">{bbaLabel(entry.bbaType)}</span>}
+        {group.items.map((item) => (
+          <a
+            class="class-card"
+            href={href(`/classes/${item.slug}/`)}
+            data-bba={buildClassView(item).bba}
+            data-tags={tagsOf(item).join(' ')}
+            data-search={searchText(item)}
+          >
+            <ClassIcon slug={item.slug} />
+            <div>
+              {label(item) && <small>{label(item)}</small>}
+              <h3>{item.name}</h3>
+              {classPitch[item.slug] && <p>{classPitch[item.slug]}</p>}
             </div>
           </a>
         ))}
       </div>
-    ) : (
-      <div class="notice">Ainda não há Classes Base Homebrew aprovadas.</div>
-    )}
-  </section>
+    </section>
+  ))}
 
-  <section class="family-block homebrew-block homebrew-prestige-block">
-    <div class="section-heading">
-      <div>
-        <p class="eyebrow">Conteúdo da comunidade</p>
-        <h2>Homebrew de Prestígio</h2>
-      </div>
-      <p>{homebrewPrestigeClasses.length} {homebrewPrestigeClasses.length === 1 ? 'classe aprovada' : 'classes aprovadas'}</p>
-    </div>
+  <div class="empty-state" id="class-empty" hidden>
+    <p>Nenhuma classe combina com esses filtros.</p>
+    <button class="button" id="class-clear" type="button">Limpar filtros</button>
+  </div>
 
-    <div class="homebrew-intro">
-      <div>
-        <strong>Família Homebrew de Prestígio — 10 níveis</strong>
-        <p>Classes de Prestígio criadas como Homebrew entram separadamente nesta família.</p>
-      </div>
-      <a class="button" href={href('/criar-classe/')}>Criar uma classe</a>
-    </div>
+  <script is:inline>
+    (() => {
+      const byId = (id) => document.getElementById(id);
+      const input = byId('class-search');
+      const bba = byId('class-bba');
+      const lists = [...document.querySelectorAll('.class-list')];
+      const cards = [...document.querySelectorAll('.class-list .class-card')];
+      const chips = [...document.querySelectorAll('.class-filters .filter-chip')];
+      const normalize = (value) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const texts = new Map(cards.map((card) => [card, normalize(card.dataset.search)]));
 
-    {homebrewPrestigeClasses.length > 0 ? (
-      <div class="class-grid">
-        {homebrewPrestigeClasses.map((entry) => (
-          <a class="class-card homebrew-card" href={href(`/classes/${entry.slug}/`)}>
-            <small>Homebrew de Prestígio</small>
-            <h2>{entry.name}</h2>
-            <p>{entry.author ? `por ${entry.author}` : 'Autor não informado'}</p>
-            <div class="class-meta">
-              <span class="pill">Classe de Prestígio</span>
-              <span class="pill">{entry.progression.rows.length} níveis</span>
-              {bbaLabel(entry.bbaType) && <span class="pill">{bbaLabel(entry.bbaType)}</span>}
-            </div>
-          </a>
-        ))}
-      </div>
-    ) : (
-      <div class="notice">Ainda não há Classes de Prestígio Homebrew aprovadas.</div>
-    )}
-  </section>
+      const apply = () => {
+        const words = normalize(input.value).split(/\s+/).filter(Boolean);
+        const tags = chips.filter((chip) => chip.getAttribute('aria-pressed') === 'true').map((chip) => chip.dataset.tag);
+        let visible = 0;
+        for (const card of cards) {
+          const own = card.dataset.tags.split(' ');
+          const show = words.every((word) => texts.get(card).includes(word))
+            && (!bba.value || card.dataset.bba === bba.value)
+            && tags.every((tag) => own.includes(tag));
+          card.hidden = !show;
+          if (show) visible += 1;
+        }
+        lists.forEach((list) => { list.hidden = !list.querySelector('.class-card:not([hidden])'); });
+        byId('class-count').textContent = visible;
+        byId('class-count-label').textContent = visible === 1 ? 'classe' : 'classes';
+        byId('class-empty').hidden = visible !== 0;
+      };
+      const press = (chip, on) => {
+        chip.setAttribute('aria-pressed', String(on));
+        chip.classList.toggle('is-selected', on);
+      };
+
+      input.addEventListener('input', apply);
+      bba.addEventListener('change', apply);
+      chips.forEach((chip) => chip.addEventListener('click', () => { press(chip, chip.getAttribute('aria-pressed') !== 'true'); apply(); }));
+      byId('class-clear').addEventListener('click', () => {
+        input.value = bba.value = '';
+        chips.forEach((chip) => press(chip, false));
+        apply();
+        input.focus();
+      });
+      apply();
+    })();
+  </script>
 </BaseLayout>

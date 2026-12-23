@@ -646,6 +646,26 @@ export const classDetail = {
       "prerequisiteLevel": 20,
       "paragraphs": [
         "Quando usar a habilidade “Forma Pura” você pode escolher a forma que seu elemental toma independente do ambiente, além disso adiciona duas formas a lista."
+      ],
+      "forms": [
+        {
+          "name": "Luz",
+          "traits": [
+            "Imunidade a Energia Negativa",
+            "Deslocamento: 18m em Terra e Vôo",
+            "Restauração: Aliados a até 9m do elemental recebem cura Acelerada 10.",
+            "Carrasco da Morte: O primeiro ataque Corpo-a-Corpo ou Distância na rodada do Elemental Cura ao invés de causar dano."
+          ]
+        },
+        {
+          "name": "Trevas",
+          "traits": [
+            "Cura com Energia Negativa e Positiva",
+            "Deslocamento: 18m em Terra e Vôo",
+            "Sentença: Inimigos até 9m do elemental recebem -4 em Testes de Resistência.",
+            "Fome de Vida: O primeiro ataque Corpo-a-Corpo ou Distância na rodada do Elemental causa 5d8+15 de dano Profano Adicional."
+          ]
+        }
       ]
     }
   ]

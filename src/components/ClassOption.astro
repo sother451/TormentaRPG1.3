@@ -1,0 +1,37 @@
+---
+/** Item de uma lista da classe (golpe, grito, talento...): nome e custo à vista, texto ao abrir. */
+import RuleText from './RuleText.astro';
+import ClassTables from './ClassTables.astro';
+import type { ClassTalentForm, ClassSection } from '../data/class-details/schema';
+
+interface Props {
+  id: string;
+  title: string;
+  meta?: string[];
+  paragraphs: string[];
+  tables?: ClassSection['tables'];
+  forms?: ClassTalentForm[];
+}
+
+const { id, title, meta = [], paragraphs, tables = [], forms } = Astro.props;
+---
+<details class="class-option" id={id}>
+  <summary>
+    <strong>{title}</strong>
+    {meta.length > 0 && <span>{meta.join(' · ')}</span>}
+  </summary>
+  <div class="class-option-body">
+    {paragraphs.map((paragraph) => <RuleText text={paragraph} />)}
+    <ClassTables tables={tables} />
+    {forms && (
+      <div class="class-forms">
+        {forms.map((form) => (
+          <section>
+            <h4>{form.name}</h4>
+            {form.traits.map((trait) => <RuleText text={trait} />)}
+          </section>
+        ))}
+      </div>
+    )}
+  </div>
+</details>

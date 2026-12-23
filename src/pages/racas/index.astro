@@ -1,86 +1,127 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { races } from '../../data/racas';
+import { commonAbilityRule, raceSummaries, raceTags } from '../../data/racas-resumo';
+import '../../styles/races.css';
 
-const base = import.meta.env.BASE_URL;
-const href = (path: string) => `${base}${path.replace(/^\/+/, '')}`;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const rows = races.map((race) => ({ ...race, ...raceSummaries[race.slug] }));
+const vision = (value: string | null) => /escuro/i.test(value ?? '') ? 'Escuro' : /penumbra/i.test(value ?? '') ? 'Penumbra' : '';
 ---
 <BaseLayout title="Raças" activePath="/racas/">
   <section class="section-hero">
-    <p class="eyebrow">40 opções mapeadas</p>
+    <p class="eyebrow">{races.length} raças</p>
     <h1>Raças</h1>
-    <p class="lede">Todas as raças presentes no documento de Raças do Tormenta 1.3, convertidas para páginas individuais sem adicionar regras externas à fonte.</p>
+    <p class="lede">Compare o que cada raça oferece e abra a que combina com o seu personagem.</p>
   </section>
 
-  <section class="filter-panel" aria-label="Filtros de raças">
+  <section class="race-common" aria-labelledby="race-common-title">
+    <h2 id="race-common-title">Ajuste de habilidade</h2>
+    <p><strong>+4, +2 e –2</strong> ou <strong>+2 e +2</strong>, nas habilidades que você escolher, sem repetir a mesma. Vale para todas as raças, menos <a href={`${base}/racas/moreaus/`}>Moreaus</a> e <a href={`${base}/racas/nimbus/`}>Nimbus</a>.</p>
+  </section>
+
+  <section class="filter-panel race-filters" aria-label="Filtros de raças">
     <label class="search-field">
       <span>Buscar raça ou característica</span>
-      <input id="race-search" type="search" placeholder="Ex.: elfo, visão no escuro, voo..." autocomplete="off" />
+      <input id="race-search" type="search" placeholder="Ex.: elfo, veneno, talento..." autocomplete="off" />
     </label>
-    <div class="filter-actions" role="group" aria-label="Filtrar por visão">
-      <button class="filter-chip is-selected" type="button" data-filter="all">Todas</button>
-      <button class="filter-chip" type="button" data-filter="escuro">Visão no Escuro</button>
-      <button class="filter-chip" type="button" data-filter="penumbra">Visão na Penumbra</button>
+    <label class="select-field">
+      <span>Tamanho</span>
+      <select id="race-size">
+        <option value="">Todos</option>
+        <option>Mínimo</option><option>Pequeno</option><option>Médio</option><option>Grande</option>
+      </select>
+    </label>
+    <label class="select-field">
+      <span>Visão</span>
+      <select id="race-vision">
+        <option value="">Todas</option>
+        <option value="Escuro">No escuro</option><option value="Penumbra">Na penumbra</option>
+      </select>
+    </label>
+    <div class="filter-actions" role="group" aria-label="O que a raça oferece">
+      {Object.entries(raceTags).map(([tag, label]) => <button class="filter-chip" type="button" aria-pressed="false" data-tag={tag}>{label}</button>)}
     </div>
-    <p class="results-count"><strong id="race-count">{races.length}</strong> raças exibidas</p>
+    <p class="results-count" role="status"><strong id="race-count">{races.length}</strong> <span id="race-count-label">raças</span></p>
   </section>
 
-  <section class="race-grid" id="race-grid">
-    {races.map((race) => (
-      <a
-        class="race-card"
-        href={href(`/racas/${race.slug}/`)}
-        data-name={race.name.toLowerCase()}
-        data-search={[race.name, race.abilityRule ?? '', ...race.traits].join(' ').toLowerCase()}
-        data-vision={race.vision?.toLowerCase().includes('escuro') ? 'escuro' : race.vision?.toLowerCase().includes('penumbra') ? 'penumbra' : 'none'}
-      >
-        <div class="race-card-head">
-          <h2>{race.name}</h2>
-        </div>
-        {race.size && <p class="race-summary">{race.size}</p>}
-        {race.abilityRule && <p class="race-ability">{race.abilityRule}</p>}
-        <span class="card-link">Abrir raça →</span>
-      </a>
-    ))}
-  </section>
+  <table class="race-table" id="race-table">
+    <thead><tr><th>Raça</th><th>Tamanho</th><th>Deslocamento</th><th>Visão</th><th>Destaques</th></tr></thead>
+    <tbody>
+      {rows.map((race) => (
+        <tr
+          data-search={[race.name, race.slug.replace(/-/g, ' '), race.abilityRule === commonAbilityRule ? '' : race.abilityRule, ...race.highlights, race.weakness ?? '', ...race.traits].join(' ').toLowerCase()}
+          data-size={race.size}
+          data-vision={vision(race.vision)}
+          data-tags={race.tags.join(' ')}
+        >
+          <th scope="row"><a href={`${base}/racas/${race.slug}/`}>{race.name}</a></th>
+          <td data-label="Tamanho">{race.size}</td>
+          <td data-label="Deslocamento">{race.move}</td>
+          <td data-label="Visão">{vision(race.vision) || <span aria-label="sem visão especial">–</span>}</td>
+          <td class="race-highlights">
+            <ul>
+              {race.highlights.map((item) => <li>{item}</li>)}
+              {race.weakness && <li class="race-weakness">{race.weakness}</li>}
+            </ul>
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
 
-  <p class="empty-state" id="race-empty" hidden>Nenhuma raça corresponde aos filtros atuais.</p>
+  <div class="empty-state" id="race-empty" hidden>
+    <p>Nenhuma raça tem tudo isso.</p>
+    <button class="filter-chip" type="button" id="race-clear">Limpar filtros</button>
+  </div>
 
   <script is:inline>
     (() => {
-      const input = document.getElementById('race-search');
-      const cards = [...document.querySelectorAll('.race-card')];
-      const chips = [...document.querySelectorAll('.filter-chip')];
-      const count = document.getElementById('race-count');
-      const empty = document.getElementById('race-empty');
-      let filter = 'all';
-
-      const normalize = (value) => value
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase();
+      const byId = (id) => document.getElementById(id);
+      const input = byId('race-search');
+      const size = byId('race-size');
+      const vision = byId('race-vision');
+      const empty = byId('race-empty');
+      const table = byId('race-table');
+      const rows = [...table.querySelectorAll('tbody tr')];
+      const chips = [...document.querySelectorAll('.race-filters .filter-chip')];
+      const normalize = (value) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const texts = new Map(rows.map((row) => [row, normalize(row.dataset.search)]));
 
       const apply = () => {
-        const query = normalize(input.value.trim());
+        const words = normalize(input.value).split(/\s+/).filter(Boolean);
+        const tags = chips.filter((chip) => chip.getAttribute('aria-pressed') === 'true').map((chip) => chip.dataset.tag);
         let visible = 0;
-        cards.forEach((card) => {
-          const haystack = normalize(card.dataset.search || '');
-          const matchesQuery = !query || haystack.includes(query);
-          const matchesFilter = filter === 'all' || card.dataset.vision === filter;
-          const show = matchesQuery && matchesFilter;
-          card.hidden = !show;
+        for (const row of rows) {
+          const own = row.dataset.tags.split(' ');
+          const show = words.every((word) => texts.get(row).includes(word))
+            && row.dataset.size.includes(size.value)
+            && (!vision.value || row.dataset.vision === vision.value)
+            && tags.every((tag) => own.includes(tag));
+          row.hidden = !show;
           if (show) visible += 1;
-        });
-        count.textContent = String(visible);
+        }
+        byId('race-count').textContent = visible;
+        byId('race-count-label').textContent = visible === 1 ? 'raça' : 'raças';
+        table.hidden = visible === 0;
         empty.hidden = visible !== 0;
+      };
+      const press = (chip, on) => {
+        chip.setAttribute('aria-pressed', String(on));
+        chip.classList.toggle('is-selected', on);
       };
 
       input.addEventListener('input', apply);
-      chips.forEach((chip) => chip.addEventListener('click', () => {
-        filter = chip.dataset.filter;
-        chips.forEach((item) => item.classList.toggle('is-selected', item === chip));
+      size.addEventListener('change', apply);
+      vision.addEventListener('change', apply);
+      chips.forEach((chip) => chip.addEventListener('click', () => { press(chip, chip.getAttribute('aria-pressed') !== 'true'); apply(); }));
+      byId('race-clear').addEventListener('click', () => {
+        input.value = size.value = vision.value = '';
+        chips.forEach((chip) => press(chip, false));
         apply();
-      }));
+        input.focus();
+      });
+      apply();
     })();
   </script>
 </BaseLayout>

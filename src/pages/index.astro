@@ -1,44 +1,40 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { navigation } from '../data/navigation';
-import { classEntries } from '../data/classes';
+import dragon from '../assets/marca/dragao.webp';
+import wordmark from '../assets/marca/letreiro.webp';
+import criar from '../assets/marca/criar.webp';
+import jogar from '../assets/marca/jogar.webp';
+import mestrar from '../assets/marca/mestrar.webp';
+import { navigationGroups } from '../data/navigation';
 
+const icons = { criar, jogar, mestrar };
 const base = import.meta.env.BASE_URL;
-const href = (path: string) => `${base}${path.replace(/^\/+/, '')}`;
-const sections = navigation.filter((item) => item.href !== '/');
+const href = (path: string) => `${base.replace(/\/$/, '')}/${path.replace(/^\/+/, '')}`;
 ---
 <BaseLayout title="Início" activePath="/">
-  <section class="hero-panel">
-    <p class="eyebrow">Regras comunitárias</p>
-    <h1>Tormenta RPG 1.3</h1>
-    <p class="lede">Um compêndio navegável para consultar rapidamente as regras do projeto SugarVerse: personagem, raças, perícias, combate, equipamentos, classes, talentos, magias e condições.</p>
-    <div class="hero-actions">
-      <a class="button primary" href={href('/escudo-do-mestre/')}>Abrir Escudo do Mestre</a>
-      <a class="button" href={href('/classes/')}>Explorar classes</a>
-      <a class="button" href={href('/talentos/')}>Ver talentos gerais</a>
+  <section class="poster">
+    <img class="poster-art" src={dragon.src} width={dragon.width} height={dragon.height} alt="" fetchpriority="high" />
+    <div class="poster-text">
+      <h1>
+        <img src={wordmark.src} width={wordmark.width} height={wordmark.height} alt="Tormenta" />
+        <span>RPG 1.3 <i>•</i> <b>SugarVerse</b></span>
+      </h1>
+      <p class="lede">As regras da mesa em um só lugar, para montar a ficha com calma ou tirar uma dúvida no meio do combate.</p>
+      <div class="hero-actions">
+        <a class="button primary" href={href('/criar-personagem/')}>Criar personagem</a>
+        <a class="button" href={href('/escudo-do-mestre/')}>Escudo do Mestre</a>
+      </div>
     </div>
   </section>
 
-  <section class="stats" aria-label="Escopo já mapeado">
-    <div class="stat"><strong>40</strong><span>raças mapeadas</span></div>
-    <div class="stat"><strong>20</strong><span>perícias</span></div>
-    <div class="stat"><strong>342</strong><span>talentos gerais</span></div>
-    <div class="stat"><strong>{classEntries.length}</strong><span>classes e variantes</span></div>
-  </section>
-
-  <div class="section-heading">
-    <div>
-      <p class="eyebrow">Navegação</p>
-      <h2>Compêndio</h2>
-    </div>
-  </div>
-
-  <section class="card-grid">
-    {sections.map((item) => (
-      <a class="content-card" href={href(item.href)}>
-        <h2>{item.label}</h2>
-        <p>Abra a seção de {item.label.toLowerCase()} do Tormenta 1.3.</p>
-      </a>
-    ))}
-  </section>
+  {navigationGroups.map((group) => (
+    <section class="shelf">
+      <h2><img src={icons[group.icon].src} width={icons[group.icon].width} height={icons[group.icon].height} alt="" />{group.title}</h2>
+      <ul>
+        {group.items.map((item) => (
+          <li><a href={href(item.href)}><strong>{item.label}</strong><span>{item.description}</span></a></li>
+        ))}
+      </ul>
+    </section>
+  ))}
 </BaseLayout>

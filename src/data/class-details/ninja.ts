@@ -307,7 +307,14 @@ export const classDetail = {
       "level": 4,
       "paragraphs": [
         "Pré-requisito: 8º Nível de Ninja",
-        "Você pode fazer uma cópia perfeita de um livro, pergaminho, tabuleta ou outro tipo de documento escrito. A única diferença desta cópia para o original é a inclusão de uma mensagem no meio do texto. Esta é uma maneira segura de se comunicar com alguém, sem risco de ser detectado por meios mundanos ou mágicos, a não ser que um espião leia todo o documento para notar a mensagem fora de lugar. Também é eficiente como meio de ameaçar alguém você pode fazer um teste de Intimidação sem estar presente e com bônus de +5 através deste truque. Diferente de todos os outros, este truque requer um dia para ser utilizado. Este tempo representa o tempo necessário para obter a mensagem e criar uma cópia da mesma.Invisibilidade Ninja",
+        "Você pode fazer uma cópia perfeita de um livro, pergaminho, tabuleta ou outro tipo de documento escrito. A única diferença desta cópia para o original é a inclusão de uma mensagem no meio do texto. Esta é uma maneira segura de se comunicar com alguém, sem risco de ser detectado por meios mundanos ou mágicos, a não ser que um espião leia todo o documento para notar a mensagem fora de lugar. Também é eficiente como meio de ameaçar alguém você pode fazer um teste de Intimidação sem estar presente e com bônus de +5 através deste truque. Diferente de todos os outros, este truque requer um dia para ser utilizado. Este tempo representa o tempo necessário para obter a mensagem e criar uma cópia da mesma.Invisibilidade Ninja"
+      ],
+      "tables": []
+    },
+    {
+      "title": "Invisibilidade Ninja",
+      "level": 4,
+      "paragraphs": [
         "Pré-requisito: 8º Nível de Ninja",
         "O ninja cobre a si mesmo com um tecido com as mesmas cores e desenhos que o cenário ao seu redor, mesclando-se como um camaleão. Para usar este truque, você deve estar adjacente a uma parede ou objeto que tenha tamanho maior ou igual ao seu. Para todos os efeitos, você fica invisível enquanto existir uma parede ou objeto próximo na qual você possa se mesclar."
       ],

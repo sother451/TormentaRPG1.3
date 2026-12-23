@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PointBuy from '../../components/PointBuy.astro';
+import { abilityMethods, creationSteps, finalValues } from '../../data/criar-personagem';
+import '../../styles/creation.css';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const last = creationSteps.length - 1;
+---
+<BaseLayout title="Passo a passo" activePath="/criar-personagem/">
+  <section class="section-hero">
+    <p class="eyebrow">Criar personagem</p>
+    <h1>Passo a passo</h1>
+    <p class="lede">Da folha em branco ao 1º nível em sete etapas. Cada uma leva à página com as regras completas.</p>
+  </section>
+
+  <ol class="creation-steps">
+    {creationSteps.map((step, index) => (
+      <li>
+        <h2>{step.title}</h2>
+        <p>{step.text}</p>
+        {index === 0 && (
+          <>
+            <div class="table-wrap creation-methods">
+              <table class="rules-table">
+                <thead><tr><th>Método</th><th>Como gera</th><th>Faixa</th></tr></thead>
+                <tbody>{abilityMethods.map((method) => <tr><td>{method.name}</td><td>{method.rule}</td><td>{method.range}</td></tr>)}</tbody>
+              </table>
+            </div>
+            <PointBuy />
+          </>
+        )}
+        {index === last && (
+          <dl class="creation-values">
+            {finalValues.map((item) => <div><dt>{item.name}</dt><dd>{item.formula}</dd></div>)}
+          </dl>
+        )}
+        <p class="creation-links">
+          {step.links.map((link) => <a href={base + link.href}>{link.label}</a>)}
+        </p>
+      </li>
+    ))}
+  </ol>
+
+  <section class="creation-next">
+    <h2>Passou de nível?</h2>
+    <p>A tabela de progressão mostra o que se ganha do 1º ao 20º.</p>
+    <a class="button primary" href={`${base}/personagem/#beneficios`}>Ver a progressão</a>
+  </section>
+</BaseLayout>

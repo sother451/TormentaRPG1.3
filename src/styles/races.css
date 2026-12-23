@@ -1,0 +1,61 @@
+/* ---------- lista ---------- */
+.race-common{margin:0 0 24px;padding-left:18px;border-left:3px solid var(--gold)}
+.race-common h2{margin:0;font-size:1.35rem}
+.race-common p{margin:2px 0 0;max-width:80ch;color:var(--text-2)}
+.race-common strong{color:var(--gold)}
+.race-common a{color:var(--accent2)}
+.race-filters{grid-template-columns:minmax(220px,1fr) 150px 150px}
+.race-filters .filter-actions{grid-column:1/-2}
+.race-filters .results-count{justify-self:end;align-self:center;font-size:1rem}
+.race-table{width:100%;border-collapse:collapse}
+.race-table[hidden],.race-table tr[hidden]{display:none}
+.race-table thead th{padding:0 14px 8px;color:var(--muted);font-size:.9rem;font-weight:400;text-align:left}
+.race-table tbody tr{position:relative;border-top:1px solid var(--border)}
+.race-table tbody tr:last-child{border-bottom:1px solid var(--border)}
+.race-table tbody tr:hover{background:var(--surface)}
+.race-table tbody :is(th,td){padding:13px 14px;text-align:left;vertical-align:top;line-height:1.4}
+.race-table tbody th{width:19%;font:600 1.3rem/1.15 var(--font-title)}
+.race-table tbody th a{color:var(--text);text-decoration:none}
+.race-table tbody th a::after{content:"";position:absolute;inset:0}
+.race-table tbody tr:hover th a{color:var(--gold)}
+.race-table tbody th a:focus-visible{outline:none}
+.race-table tbody th a:focus-visible::after{outline:2px solid var(--gold);outline-offset:-2px}
+.race-table td{color:var(--text-2)}
+.race-table td:not(.race-highlights){width:13%}
+.race-highlights ul{margin:0;padding:0;list-style:none;color:var(--text)}
+.race-highlights li{display:inline}
+.race-highlights li:not(:last-child)::after{content:"  ·  ";white-space:pre-wrap;color:var(--muted)}
+.race-highlights .race-weakness{color:var(--warn)}
+.race-highlights abbr{position:relative;z-index:1}
+#race-empty p{margin:0 0 12px}
+
+/* ---------- página da raça ---------- */
+.race-facts{display:flex;flex-wrap:wrap;gap:14px 56px;margin:0 0 40px}
+.race-facts dt{color:var(--muted)}
+.race-facts dd{margin:0;color:var(--gold);font-size:1.3rem;font-weight:700;line-height:1.3}
+.race-traits{max-width:860px;margin:0;padding:0;list-style:none}
+.race-traits li{padding:14px 0;border-top:1px solid var(--border)}
+.race-traits h3{margin:0;font:700 1.08rem/1.4 var(--font-body);color:var(--text)}
+.race-traits p{margin:0;max-width:72ch;color:var(--text-2)}
+.race-traits p:first-child{color:var(--text)}
+.race-pager{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:44px;padding-top:18px;border-top:1px solid var(--border)}
+.race-pager a{text-decoration:none;text-align:center}
+.race-pager a:first-child{text-align:left}
+.race-pager a:last-child{text-align:right}
+.race-pager span{display:block;color:var(--muted)}
+.race-pager strong{color:var(--accent2)}
+.race-pager a:hover strong{text-decoration:underline;text-underline-offset:4px}
+
+@media(max-width:900px){
+  .race-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .race-filters .search-field,.race-filters .filter-actions,.race-filters .results-count{grid-column:1/-1}
+  .race-filters .results-count{justify-self:start}
+  .race-filters .filter-actions{flex-wrap:wrap;overflow:visible}
+  .race-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .race-table,.race-table tbody{display:block}
+  .race-table tbody tr{display:flex;flex-wrap:wrap;gap:4px 22px;padding:14px 0}
+  .race-table tbody th,.race-table tbody .race-highlights{flex:0 0 100%}
+  .race-table tbody :is(th,td),.race-table td:not(.race-highlights){width:auto;padding:0}
+  .race-table td[data-label]{color:var(--text)}
+  .race-table td[data-label]::before{content:attr(data-label);display:block;color:var(--muted);font-size:.88rem}
+}

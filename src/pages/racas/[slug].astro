@@ -2,13 +2,39 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import { races, type RaceEntry } from '../../data/racas';
+import { raceSummaries } from '../../data/racas-resumo';
+import '../../styles/races.css';
 
 export function getStaticPaths() {
-  return races.map((race) => ({ params: { slug: race.slug }, props: { race } }));
+  return races.map((race, index) => ({
+    params: { slug: race.slug },
+    props: { race, previous: races.at(index - 1), next: races[(index + 1) % races.length] }
+  }));
 }
 
-interface Props { race: RaceEntry; }
-const { race } = Astro.props;
+interface Props { race: RaceEntry; previous: RaceEntry; next: RaceEntry; }
+const { race, previous, next } = Astro.props;
+const summary = raceSummaries[race.slug];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+// Só repete o que já está no resumo do topo? Fica de fora da lista.
+const plain = (text: string) => text.replace(/\.$/, '').trim();
+const inSummary = new Set([race.size, race.movement].filter(Boolean).map((text) => plain(text!)));
+
+const traits: { title: string; text: string }[] = [];
+for (const trait of race.traits) {
+  if (inSummary.has(plain(trait))) continue;
+  const last = traits.at(-1);
+  // Nome solto (as deformidades dos Lefou) dá título à linha seguinte.
+  if (last && last.title && !last.text) {
+    last.text = trait;
+    continue;
+  }
+  const parts = trait.match(/^([^.:]{2,60}[.:])\s+([\s\S]+)/);
+  if (parts) traits.push({ title: parts[1].replace(/\s*[.:]$/, ''), text: parts[2] });
+  else if (/^[^\d.:]{3,30}$/.test(trait)) traits.push({ title: trait, text: '' });
+  else traits.push({ title: '', text: trait });
+}
 ---
 <BaseLayout title={race.name} activePath="/racas/">
   <Breadcrumbs items={[{ label: 'Raças', href: '/racas/' }, { label: race.name }]} />
@@ -16,33 +42,35 @@ const { race } = Astro.props;
   <section class="section-hero race-detail-hero">
     <p class="eyebrow">Raça</p>
     <h1>{race.name}</h1>
-    {race.abilityRule ? (
+    {race.abilityRule && (
       <div class="ability-rule">
-        <span>Ajustes de habilidade</span>
+        <span>Ajuste de habilidade</span>
         <p>{race.abilityRule}</p>
       </div>
-    ) : (
-      <div class="notice">A fonte desta raça não apresenta uma linha separada de ajustes de habilidade. O compêndio mantém essa ausência sem preencher por inferência.</div>
     )}
   </section>
 
-  <section class="race-facts" aria-label="Resumo racial">
-    {race.size && <article><span>Tamanho</span><strong>{race.size.replace(/^Tamanho\s*/i, '').replace(/\.$/,'')}</strong></article>}
-    {race.movement && <article><span>Deslocamento</span><strong>{race.movement}</strong></article>}
-    {race.vision && <article><span>Visão</span><strong>{race.vision}</strong></article>}
-  </section>
+  <dl class="race-facts">
+    <div><dt>Tamanho</dt><dd>{summary.size}</dd></div>
+    <div><dt>Deslocamento</dt><dd>{summary.move}</dd></div>
+    <div><dt>Visão</dt><dd>{race.vision ? race.vision.replace(/^Visão\s+(no|na)/i, (_, word) => word[0].toUpperCase() + word.slice(1).toLowerCase()) : 'Sem visão especial'}</dd></div>
+  </dl>
 
   <section class="rule-section">
-    <div class="section-heading">
-      <div><p class="eyebrow">Regras raciais</p><h2>Características</h2></div>
-    </div>
-    <div class="race-traits">
-      {race.traits.map((trait, index) => (
-        <article class="race-trait">
-          <span class="trait-number">{String(index + 1).padStart(2, '0')}</span>
-          <p>{trait}</p>
-        </article>
+    <div class="section-heading"><div><p class="eyebrow">Regras raciais</p><h2>Características</h2></div></div>
+    <ul class="race-traits">
+      {traits.map((trait) => (
+        <li>
+          {trait.title && <h3>{trait.title}</h3>}
+          {trait.text && <p>{trait.text}</p>}
+        </li>
       ))}
-    </div>
+    </ul>
   </section>
+
+  <nav class="race-pager" aria-label="Outras raças">
+    <a href={`${base}/racas/${previous.slug}/`} rel="prev"><span>Anterior</span><strong>{previous.name}</strong></a>
+    <a href={`${base}/racas/`}><span>Comparar</span><strong>Todas as raças</strong></a>
+    <a href={`${base}/racas/${next.slug}/`} rel="next"><span>Próxima</span><strong>{next.name}</strong></a>
+  </nav>
 </BaseLayout>

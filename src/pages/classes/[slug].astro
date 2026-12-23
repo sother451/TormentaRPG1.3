@@ -1,217 +1,194 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PageGuide from '../../components/PageGuide.astro';
 import RuleText from '../../components/RuleText.astro';
-import { classEntries, type ClassEntry } from '../../data/classes';
+import ClassOption from '../../components/ClassOption.astro';
+import ClassIcon from '../../components/ClassIcon.astro';
+import ClassTables from '../../components/ClassTables.astro';
 import { classDetails, type ClassDetail } from '../../data/class-details/index';
+import { buildClassView } from '../../data/class-view';
 import '../../styles/classes.css';
 
 export function getStaticPaths() {
-  return classDetails.map((detail) => ({
-    params: { slug: detail.slug },
-    props: {
-      detail,
-      entry: classEntries.find((item) => item.slug === detail.slug)
-    }
-  }));
+  return classDetails.map((detail) => ({ params: { slug: detail.slug }, props: { detail } }));
 }
 
 interface Props {
   detail: ClassDetail;
-  entry?: ClassEntry;
 }
 
-const { detail, entry } = Astro.props;
-const headerLabel = (header: string, index: number) => header || (index === 2 ? 'Habilidades' : '—');
-const talentLevels = [4, 8, 12, 16, 20];
-const orphanTalents = detail.classTalents.filter((talent) => !talent.prerequisiteLevel || !talentLevels.includes(talent.prerequisiteLevel));
+const { detail } = Astro.props;
+const prestige = detail.kind === 'prestige';
+const homebrew = detail.origin === 'homebrew';
+const { abilities, systems, rows, columns, bba, hpStart, hpLevel } = buildClassView(detail);
+
+const facts = [
+  hpStart && { label: 'PV no 1º nível', value: hpStart, note: '+ mod. Con' },
+  hpLevel && { label: 'PV por nível', value: hpLevel, note: '+ mod. Con' },
+  { label: 'BBA', value: bba, note: `${rows.at(-1)?.bba} no ${rows.length}º nível` }
+].filter((fact) => !!fact);
+
+const basics = prestige
+  ? []
+  : [
+      { label: 'Perícias treinadas', value: detail.basics.trainedSkills },
+      { label: 'Perícias de classe', value: detail.basics.classSkills },
+      { label: 'Talentos adicionais', value: detail.basics.bonusTalents }
+    ];
+
+const talentLevels = [...new Set(detail.classTalents.map((talent) => talent.prerequisiteLevel))].sort((a, b) => (a ?? 99) - (b ?? 99));
+// O nível já está no título do grupo; só aparece aqui o que for além dele.
+const talentMeta = (text: string | null) => (text && !/^\d+º\s+n[ií]vel d[eoa]s? [^,;]+$/i.test(text) ? [text] : []);
+
+const guide = [
+  { id: 'resumo', label: 'Resumo' },
+  { id: 'progressao', label: 'Progressão' },
+  { id: 'habilidades', label: 'Habilidades' },
+  ...systems.map((system) => ({ id: system.id, label: system.title })),
+  ...(detail.classTalents.length ? [{ id: 'talentos', label: 'Talentos de classe' }] : [])
+];
+
+const levelText = (levels: string[]) => levels.slice(1).join(', ');
 ---
 <BaseLayout title={detail.name} activePath="/classes/">
-  <Breadcrumbs items={[
-    { label: 'Classes', href: '/classes/' },
-    { label: detail.family },
-    { label: detail.name }
-  ]} />
+  <Breadcrumbs items={[{ label: 'Classes', href: '/classes/' }, { label: detail.name }]} />
 
-  <section class="section-hero class-detail-hero">
-    <div class="class-head">
-      <div>
-        <p class="eyebrow">{detail.origin === 'homebrew' ? 'Homebrew · Conteúdo da Comunidade' : detail.family}</p>
-        <h1>{detail.name}</h1>
-        <p class="class-source-title">
-          {detail.origin === 'homebrew'
-            ? `Autor: ${detail.author ?? 'não informado'}`
-            : `Fonte: ${detail.sourceTitle}`}
-        </p>
-      </div>
-      <span class:list={['status-badge', detail.status !== 'complete' && 'warn', detail.origin === 'homebrew' && 'homebrew']}>
-        {detail.origin === 'homebrew'
-          ? 'Homebrew'
-          : detail.status === 'incomplete_source'
-            ? 'Fonte incompleta'
-            : detail.status === 'wip'
-              ? 'WIP'
-              : 'Convertida'}
-      </span>
-    </div>
-
-    {detail.origin === 'homebrew' && (
-      <div class="notice">Esta classe é <strong>Homebrew</strong>: foi criada pela comunidade, revisada antes da publicação e não faz parte das classes originais do Tormenta 1.3.</div>
-    )}
-    {detail.editorialNotes.map((note) => <div class="notice">{note}</div>)}
+  <section class="section-hero class-hero">
+    <ClassIcon slug={detail.slug} />
+    <p class="eyebrow">{homebrew ? 'Homebrew' : prestige ? 'Classe de prestígio' : detail.family === detail.name ? 'Classe básica' : `Família ${detail.family}`}</p>
+    <h1>{detail.name}</h1>
+    {homebrew && <p class="lede">Criada pela comunidade, por {detail.author ?? 'autor não informado'}. Não faz parte das classes originais do Tormenta 1.3.</p>}
   </section>
 
-  <nav class="local-nav class-local-nav" aria-label="Nesta página">
-    <a href="#visao-geral">Visão Geral</a>
-    <a href="#progressao">Progressão</a>
-    <a href="#habilidades">Habilidades e Sistemas</a>
-    {detail.classTalents.length > 0 && <a href="#talentos">Talentos de Classe</a>}
-  </nav>
+  {detail.editorialNotes.map((note) => <div class="notice">{note}</div>)}
 
-  <section id="visao-geral" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Classe</p><h2>Visão Geral</h2></div></div>
-
-    {detail.kind === 'prestige' ? (
-      <>
-        <div class="class-basics-grid prestige-basics">
-          <article>
-            <span>Pontos de Vida</span>
-            <p>{detail.basics.hitPoints ?? 'Não indicado na fonte.'}</p>
-          </article>
-          <article>
-            <span>Requisitos</span>
-            {detail.requirements && detail.requirements.length > 0
-              ? detail.requirements.map((requirement) => <p>{requirement}</p>)
-              : <p>Não indicados na fonte.</p>}
-          </article>
-        </div>
-      </>
-    ) : (
-      <>
-        <div class="class-basics-grid">
-          <article>
-            <span>Pontos de Vida</span>
-            <p>{detail.basics.hitPoints ?? 'Não indicado na fonte.'}</p>
-          </article>
-          <article>
-            <span>Perícias Treinadas</span>
-            <p>{detail.basics.trainedSkills ?? 'Não indicado na fonte.'}</p>
-          </article>
-          <article>
-            <span>Perícias de Classe</span>
-            <p>{detail.basics.classSkills ?? 'Não indicado na fonte.'}</p>
-          </article>
-          <article>
-            <span>Talentos Adicionais</span>
-            <p>{detail.basics.bonusTalents ?? 'Não indicado na fonte.'}</p>
-          </article>
-        </div>
-
-        {entry && (
-          <div class="class-quick-facts">
-            <span><strong>BBA:</strong> {entry.bba}</span>
-            <span><strong>Sistemas mapeados:</strong> {entry.systems.join(' · ')}</span>
+  <PageGuide items={guide}>
+    <section id="resumo" class="rule-section" aria-label="Resumo">
+      <dl class="class-facts">
+        {facts.map((fact) => <div><dt>{fact.label}</dt><dd>{fact.value} <small>{fact.note}</small></dd></div>)}
+      </dl>
+      <dl class="class-basics">
+        {prestige && (
+          <div>
+            <dt>Requisitos</dt>
+            {detail.requirements?.length ? detail.requirements.map((item) => <dd><RuleText text={item} /></dd>) : <dd>Não indicados na fonte.</dd>}
           </div>
         )}
-      </>
-    )}
-  </section>
+        {basics.map((item) => <div><dt>{item.label}</dt><dd>{item.value ?? 'Não indicado na fonte.'}</dd></div>)}
+      </dl>
+    </section>
 
-  <section id="progressao" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">{detail.kind === 'prestige' ? 'Níveis 1–10' : 'Níveis 1–20'}</p><h2>Progressão</h2></div></div>
-    <div class="table-wrap class-progression-wrap">
-      <table class="rules-table class-progression-table">
-        <thead>
-          <tr>{detail.progression.headers.map((header, index) => <th>{headerLabel(header, index)}</th>)}</tr>
-        </thead>
-        <tbody>
-          {detail.progression.rows.map((row) => (
-            <tr>{row.map((cell) => <td>{cell}</td>)}</tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="habilidades" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Conteúdo da classe</p><h2>Habilidades e Sistemas</h2></div></div>
-
-    <div class="class-sections">
-      {detail.sections.map((section, index) => (
-        section.level === 1 ? (
-          <div class="class-system-divider" id={section.title ? section.title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') : undefined}>
-            {section.title && <h3>{section.title}</h3>}
-            {section.paragraphs.map((paragraph) => <RuleText text={paragraph} />)}
-            {section.tables.map((table) => (
-              <div class="table-wrap class-inline-table">
-                <table class="rules-table">
-                  <thead><tr>{table.headers.map((header) => <th>{header}</th>)}</tr></thead>
-                  <tbody>{table.rows.map((row) => <tr>{row.map((cell) => <td>{cell}</td>)}</tr>)}</tbody>
-                </table>
-              </div>
+    <section id="progressao" class="rule-section">
+      <div class="section-heading"><h2>Progressão</h2></div>
+      <p class="class-hint">Toque em uma habilidade para ler o que ela faz.</p>
+      <div class="table-wrap">
+        <table class="rules-table class-levels">
+          <thead>
+            <tr>
+              <th>Nível</th><th>BBA</th><th>Habilidades</th>
+              {columns.map((column) => <th>{column.id ? <a href={`#${column.id}`}>{column.label}</a> : column.label}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr>
+                <td>{row.level}</td>
+                <td>{row.bba}</td>
+                <td>
+                  {row.features.length === 0 && <span class="class-empty">—</span>}
+                  {row.features.map((piece, index) => (
+                    <>{index > 0 && ', '}{piece.id ? <a href={`#${piece.id}`}>{piece.text}</a> : piece.text}</>
+                  ))}
+                </td>
+                {row.extra.map((cell) => <td>{cell}</td>)}
+              </tr>
             ))}
-          </div>
-        ) : (
-          <article class="class-feature-card">
-            {section.title && <h3>{section.title}</h3>}
-            {section.paragraphs.map((paragraph) => <RuleText text={paragraph} />)}
-            {section.tables.map((table) => (
-              <div class="table-wrap class-inline-table">
-                <table class="rules-table">
-                  <thead><tr>{table.headers.map((header) => <th>{header}</th>)}</tr></thead>
-                  <tbody>{table.rows.map((row) => <tr>{row.map((cell) => <td>{cell}</td>)}</tr>)}</tbody>
-                </table>
-              </div>
-            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="habilidades" class="rule-section">
+      <div class="section-heading"><h2>Habilidades</h2></div>
+      <div class="class-abilities">
+        {abilities.map((ability) => (
+          <article id={ability.id}>
+            <p class="class-ability-level">
+              {ability.levels.length > 0 && <><strong>{ability.levels[0]} nível</strong>{ability.levels.length > 1 && <span>e {levelText(ability.levels)}</span>}</>}
+            </p>
+            <div>
+              <h3>{ability.title}</h3>
+              {ability.section.paragraphs.map((paragraph) => <RuleText text={paragraph} />)}
+              <ClassTables tables={ability.section.tables} />
+              {ability.lists.map((system) => <a class="class-list-link" href={`#${system.id}`}>Ver {system.title}</a>)}
+            </div>
           </article>
-        )
-      ))}
-    </div>
-  </section>
+        ))}
+      </div>
+    </section>
 
-  {detail.classTalents.length > 0 && (
-  <section id="talentos" class="rule-section">
-    <div class="section-heading">
-      <div><p class="eyebrow">Exclusivos</p><h2>Talentos de {detail.name}</h2></div>
-      <span class="section-count">{detail.classTalents.length} talentos</span>
-    </div>
-
-    <div class="notice">Estes talentos pertencem à própria classe. Eles não são misturados com a biblioteca de Talentos Gerais do compêndio.</div>
-
-    {talentLevels.map((level) => {
-      const talents = detail.classTalents.filter((talent) => talent.prerequisiteLevel === level);
-      if (talents.length === 0) return null;
-      return (
-        <section class="class-talent-level">
-          <h3>{level}º nível</h3>
-          <div class="class-talent-grid">
-            {talents.map((talent) => (
-              <article class="class-talent-card" id={talent.id}>
-                <header>
-                  <h4>{talent.name}</h4>
-                  {talent.prerequisite && <span>{talent.prerequisite}</span>}
-                </header>
-                {talent.paragraphs.map((paragraph) => <RuleText text={paragraph} />)}
-              </article>
-            ))}
-          </div>
-        </section>
-      );
-    })}
-
-    {orphanTalents.length > 0 && (
-      <section class="class-talent-level">
-        <h3>Outros pré-requisitos</h3>
-        <div class="class-talent-grid">
-          {orphanTalents.map((talent) => (
-            <article class="class-talent-card" id={talent.id}>
-              <header><h4>{talent.name}</h4>{talent.prerequisite && <span>{talent.prerequisite}</span>}</header>
-              {talent.paragraphs.map((paragraph) => <RuleText text={paragraph} />)}
-            </article>
-          ))}
+    {systems.map((system) => (
+      <section id={system.id} class="rule-section">
+        <div class="section-heading">
+          <h2>{system.title}</h2>
+          {system.options.length > 3 && <button class="class-toggle" type="button" data-toggle-all>Abrir todos</button>}
         </div>
+        {system.intro.paragraphs.length > 0 && <div class="class-intro">{system.intro.paragraphs.map((paragraph) => <RuleText text={paragraph} />)}</div>}
+        <ClassTables tables={system.intro.tables} />
+        {system.options.length > 3
+          ? <div class="class-options">{system.options.map((option) => <ClassOption {...option} />)}</div>
+          : system.options.map((option) => (
+              <div class="class-intro" id={option.id}>
+                <h3>{option.title}</h3>
+                {option.meta.length > 0 && <p>{option.meta.join(' · ')}</p>}
+                {option.paragraphs.map((paragraph) => <RuleText text={paragraph} />)}
+                <ClassTables tables={option.tables} />
+              </div>
+            ))}
+      </section>
+    ))}
+
+    {detail.classTalents.length > 0 && (
+      <section id="talentos" class="rule-section">
+        <div class="section-heading">
+          <h2>Talentos de classe</h2>
+          <button class="class-toggle" type="button" data-toggle-all>Abrir todos</button>
+        </div>
+        <p class="class-hint">Só quem tem níveis de {detail.name} pode escolher estes talentos.</p>
+        {talentLevels.map((level) => (
+          <div class="class-talent-group">
+            <h3>{level ? `${level}º nível` : 'Outros pré-requisitos'}</h3>
+            <div class="class-options">
+              {detail.classTalents.filter((talent) => talent.prerequisiteLevel === level).map((talent) => (
+                <ClassOption id={talent.id} title={talent.name} meta={talentMeta(talent.prerequisite)} paragraphs={talent.paragraphs} forms={talent.forms} />
+              ))}
+            </div>
+          </div>
+        ))}
       </section>
     )}
-  </section>
-  )}
+  </PageGuide>
 </BaseLayout>
+
+<script is:inline>
+  (() => {
+    // Um link para um item fechado também o abre.
+    const openTarget = () => {
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target?.matches('details')) { target.open = true; target.scrollIntoView(); }
+    };
+    window.addEventListener('hashchange', openTarget);
+    openTarget();
+
+    document.querySelectorAll('[data-toggle-all]').forEach((button) => {
+      const items = [...button.closest('section').querySelectorAll('details')];
+      const sync = () => { button.textContent = items.every((item) => item.open) ? 'Fechar todos' : 'Abrir todos'; };
+      items.forEach((item) => item.addEventListener('toggle', sync));
+      button.addEventListener('click', () => {
+        const open = !items.every((item) => item.open);
+        items.forEach((item) => { item.open = open; });
+      });
+    });
+  })();
+</script>

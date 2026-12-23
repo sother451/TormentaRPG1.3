@@ -208,8 +208,14 @@ export const classDetail = {
       "level": 4,
       "paragraphs": [
         "Custo: 2 de Energia",
-        "Use este golpe como uma reação quando um oponente acerta um ataque corpo-a-corpo em você. Faça uma jogada de ataque. Se o resultado da sua jogada for maior que o do oponente, você evita o ataque e pode fazer um ataque contra o oponente como parte da mesma reação.",
-        "Bloqueio de Escudo",
+        "Use este golpe como uma reação quando um oponente acerta um ataque corpo-a-corpo em você. Faça uma jogada de ataque. Se o resultado da sua jogada for maior que o do oponente, você evita o ataque e pode fazer um ataque contra o oponente como parte da mesma reação."
+      ],
+      "tables": []
+    },
+    {
+      "title": "Bloqueio de Escudo",
+      "level": 4,
+      "paragraphs": [
         "Custo: 1 de Energia",
         "Use este golpe como uma ação livre durante sua rodada. Se estiver utilizando um escudo, você recebe +4 de CA até o início de sua próxima rodada."
       ],
@@ -247,8 +253,14 @@ export const classDetail = {
       "level": 4,
       "paragraphs": [
         "Custo: 4 de Energia",
-        "Escolha até quatro criaturas dentro de sua margem de ameaça. Seu próximo ataque corpo-a-corpo é realizado contra todas estas criaturas.",
-        "Finalizar",
+        "Escolha até quatro criaturas dentro de sua margem de ameaça. Seu próximo ataque corpo-a-corpo é realizado contra todas estas criaturas."
+      ],
+      "tables": []
+    },
+    {
+      "title": "Finalizar",
+      "level": 4,
+      "paragraphs": [
         "Custo: 2 de Energia",
         "Seu próximo ataque com uma arma. Se você acertar e a criatura estiver com ¼ de seus pontos de vida máximo causa 6d6 de dano adicional"
       ],
@@ -385,8 +397,14 @@ export const classDetail = {
       "level": 4,
       "paragraphs": [
         "Custo: 1 de Energia",
-        "Seu próximo ataque. Se você acertar e causar dano, o oponente deve ser bem-sucedido em um teste de Fortitude (CD 10+MdN+Mod For) ou ficará enjoado (só pode realizar uma ação padrão ou de movimento por rodada) durante 1d3 rodadas.",
-        "Investida do Touro",
+        "Seu próximo ataque. Se você acertar e causar dano, o oponente deve ser bem-sucedido em um teste de Fortitude (CD 10+MdN+Mod For) ou ficará enjoado (só pode realizar uma ação padrão ou de movimento por rodada) durante 1d3 rodadas."
+      ],
+      "tables": []
+    },
+    {
+      "title": "Investida do Touro",
+      "level": 4,
+      "paragraphs": [
         "Custo: 1 de Energia",
         "Até o fim da sua próxima rodada, se voce realizar uma investida causa 2d6 de dano adicional com seu golpe e não gera ataques de oportunidade por se mover."
       ],
@@ -496,13 +514,8 @@ export const classDetail = {
     {
       "title": "Escola a Distância:",
       "level": 4,
-      "paragraphs": [],
-      "tables": []
-    },
-    {
-      "title": "Pré-Requisitos: Tiro Especial, Olho Marcial, Golpe Fôlego Concentrado, Golpe Degolar, Postura Passo do Touro.",
-      "level": 3,
       "paragraphs": [
+        "Pré-Requisitos: Tiro Especial, Olho Marcial, Golpe Fôlego Concentrado, Golpe Degolar, Postura Passo do Touro.",
         "Enquanto estiver na postura Passo do Touro, a margem de ameaça com seus ataques a distância aumenta em +2 e toda rodada você pode gastar sua ação de movimento para aumentar seu alcance com armas de longo alcance em 9 metros."
       ],
       "tables": []
@@ -510,13 +523,8 @@ export const classDetail = {
     {
       "title": "Escola da Finta:",
       "level": 4,
-      "paragraphs": [],
-      "tables": []
-    },
-    {
-      "title": "Pré-Requisitos: Flerte Estratégico, Ataque Sagaz, Golpe Ripostar, Golpe Aparar, Postura Aposta De Hyninn.",
-      "level": 3,
       "paragraphs": [
+        "Pré-Requisitos: Flerte Estratégico, Ataque Sagaz, Golpe Ripostar, Golpe Aparar, Postura Aposta De Hyninn.",
         "Enquanto estiver na postura Aposta de Hyninn, suas fintas bem sucedidas fazem com que o oponente fique enjoado, podendo realizar apenas uma ação padrão ou de movimento no próximo turno.",
         "Além disso, você pode utilizar 1 ponto de energia adicional e rolar novamente o teste de Ripostar ou Aparar."
       ],
@@ -525,13 +533,8 @@ export const classDetail = {
     {
       "title": "Escola das Armas de Haste:",
       "level": 4,
-      "paragraphs": [],
-      "tables": []
-    },
-    {
-      "title": "Pré-Requisitos: Manobra Aprimorada (Investida), Estocada Cruel, Golpe Estocada Penetrante, Golpe Estocada no Abdômen, Postura Espírito Tenaz.",
-      "level": 3,
       "paragraphs": [
+        "Pré-Requisitos: Manobra Aprimorada (Investida), Estocada Cruel, Golpe Estocada Penetrante, Golpe Estocada no Abdômen, Postura Espírito Tenaz.",
         "Enquanto estiver na postura Espírito Tenaz, Você ignora até 10 pontos de Redução de Dano de outras criaturas quando atacá-las com uma arma de Haste, além disso todas suas armas de Haste recebem a propriedade Arremesso (18m)."
       ],
       "tables": []
@@ -539,13 +542,8 @@ export const classDetail = {
     {
       "title": "Escola das Duas Mãos:",
       "level": 4,
-      "paragraphs": [],
-      "tables": []
-    },
-    {
-      "title": "Pré-Requisitos: Empunhadura Poderosa, Erosão, Golpe Pancada Pesada, Golpe Pancada com o Pomo, Postura Abraço Da Montanha.",
-      "level": 3,
       "paragraphs": [
+        "Pré-Requisitos: Empunhadura Poderosa, Erosão, Golpe Pancada Pesada, Golpe Pancada com o Pomo, Postura Abraço Da Montanha.",
         "Enquanto estiver na postura Abraço da montanha, seus golpes corpo a corpo adicionam o dobro do seu modificador de força ao dano. Além disso, você pode utilizar uma ação de movimento para rolar novamente uma jogada de ataque que tenha recém realizado."
       ],
       "tables": []
@@ -553,13 +551,8 @@ export const classDetail = {
     {
       "title": "Escola de Duas Armas:",
       "level": 4,
-      "paragraphs": [],
-      "tables": []
-    },
-    {
-      "title": "Pré-Requisitos: Combater com Duas Armas Aprimorado, Desviar Objetos, Golpe em V, Ataque em Arco, Postura Pata do Leopardo.",
-      "level": 3,
       "paragraphs": [
+        "Pré-Requisitos: Combater com Duas Armas Aprimorado, Desviar Objetos, Golpe em V, Ataque em Arco, Postura Pata do Leopardo.",
         "Você pode utilizar duas Armas de Uma Mão. Além disso, enquanto estiver na postura Pata do Leopardo, o primeiro Ataque bem sucedido com sua mão secundária toda rodada causa 1 ponto de dano em constituição."
       ],
       "tables": []
@@ -567,13 +560,8 @@ export const classDetail = {
     {
       "title": "Escola de Escudos:",
       "level": 4,
-      "paragraphs": [],
-      "tables": []
-    },
-    {
-      "title": "Pré-Requisitos: Especialização em Escudo, Ataque com Escudo Aprimorado, Golpe Sobrepujar, Golpe Racha Crânio, Postura Fôlego de Tauron.",
-      "level": 3,
       "paragraphs": [
+        "Pré-Requisitos: Especialização em Escudo, Ataque com Escudo Aprimorado, Golpe Sobrepujar, Golpe Racha Crânio, Postura Fôlego de Tauron.",
         "Enquanto estiver na postura Fôlego de Tauron, A primeira vez que realizar uma jogada de ataque com escudo na rodada, você pode fazer um ataque adicional com sua arma na mão principal."
       ],
       "tables": []
@@ -581,13 +569,8 @@ export const classDetail = {
     {
       "title": "Escola dos Movimentos:",
       "level": 4,
-      "paragraphs": [],
-      "tables": []
-    },
-    {
-      "title": "Pré-Requisitos: Mobilidade Perfeita, Torcida, Golpe Ferir a Perna, Golpe Ferir o Braço, Postura Corrida Do Avestruz",
-      "level": 3,
       "paragraphs": [
+        "Pré-Requisitos: Mobilidade Perfeita, Torcida, Golpe Ferir a Perna, Golpe Ferir o Braço, Postura Corrida Do Avestruz",
         "Enquanto estiver na postura Corrida Selvagem , a primeira vez em cada rodada que você atacar um oponente após se locomover, pode fazer um teste oposto de acrobacia como ação livre, caso bem sucedido, o oponente sofre uma penalidade de -3m de deslocamento e -1 de Reflexos até o final do combate. A penalidade aplicada aos testes de reflexo é cumulativa, mas pode ser removida com uma ação padrão.",
         "Além disso, os golpes Ferir a perna e ferir o braço podem utilizar destreza no lugar de força para cálculos de CD."
       ],

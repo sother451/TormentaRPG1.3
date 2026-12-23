@@ -3,7 +3,7 @@
   "origin": "homebrew",
   "bbaType": "full",
   "slug": "herdeiro-draconico",
-  "name": "HERDEIRO DRACÔNICO",
+  "name": "Herdeiro Dracônico",
   "family": "Homebrew",
   "author": "Sother",
   "sourceDocId": "github-issue-1",
@@ -208,7 +208,7 @@
     {
       "id": "talento-couraca-ancestral-1",
       "name": "Couraça Ancestral",
-      "prerequisite": "4º Nível de HERDEIRO DRACÔNICO.",
+      "prerequisite": "4º Nível de Herdeiro Dracônico.",
       "prerequisiteLevel": 4,
       "paragraphs": [
         "Sua habilidade Escamas evolui além do normal. O bônus de CA concedido por ela aumenta em +1. Quando passar a conceder RD e RE, esses valores aumentam em +1 de RD e +5 de RE, respectivamente.\nQuando Escamas passar a conceder fortificação 50%, você se torna imune a acertos críticos."
@@ -217,7 +217,7 @@
     {
       "id": "talento-vigor-ancestral-2",
       "name": "Vigor Ancestral",
-      "prerequisite": "4º Nível de HERDEIRO DRACÔNICO.",
+      "prerequisite": "4º Nível de Herdeiro Dracônico.",
       "prerequisiteLevel": 4,
       "paragraphs": [
         "Uma vez por combate, na primeira vez em que sofrer dano e ficar com metade ou menos de seus pontos de vida máximos, você recebe uma quantidade de PV temporários igual ao seu nível nesta classe + seu modificador de Constituição.\nEsses PV temporários duram até o fim do combate."
@@ -226,7 +226,7 @@
     {
       "id": "talento-tenacidade-ancestral-3",
       "name": "Tenacidade Ancestral",
-      "prerequisite": "4º Nível de HERDEIRO DRACÔNICO.",
+      "prerequisite": "4º Nível de Herdeiro Dracônico.",
       "prerequisiteLevel": 4,
       "paragraphs": [
         "Uma vez por dia, após falhar em um teste de Fortitude, Reflexos ou Vontade, você pode repetir esse teste. Você deve aceitar o resultado da segunda rolagem.\nNo 12º nível, pode utilizar esta habilidade duas vezes por dia e, no 20º nível, três vezes por dia."
@@ -235,7 +235,7 @@
     {
       "id": "talento-instinto-predatorio-4",
       "name": "Instinto Predatório",
-      "prerequisite": "8º Nível de HERDEIRO DRACÔNICO.",
+      "prerequisite": "8º Nível de Herdeiro Dracônico.",
       "prerequisiteLevel": 8,
       "paragraphs": [
         "Uma vez por rodada, quando você acerta uma criatura com sua Cauda, pode iniciar uma manobra de agarrar contra ela como parte do mesmo ataque."
@@ -244,7 +244,7 @@
     {
       "id": "talento-exalacao-moldada-5",
       "name": "Exalação Moldada",
-      "prerequisite": "8º Nível de HERDEIRO DRACÔNICO.",
+      "prerequisite": "8º Nível de Herdeiro Dracônico.",
       "prerequisiteLevel": 8,
       "paragraphs": [
         "Ao utilizar seu Sopro, você pode substituir sua área normal por uma das formas abaixo:\n\nExplosão: uma explosão de 3m de raio centrada em um ponto a até 18m de você. No 14º nível, o alcance aumenta para 36m e o raio da explosão aumenta para 6m.\n\nRajada: uma única criatura dentro do alcance normal de seu Sopro é afetada.\nO dano, a CD e as demais propriedades do Sopro permanecem inalterados. Esta habilidade pode ser utilizada tanto com Sopro Pleno quanto com Sopro Ressonante."
@@ -253,7 +253,7 @@
     {
       "id": "talento-predacao-arcana-6",
       "name": "Predação Arcana",
-      "prerequisite": "8º Nível de HERDEIRO DRACÔNICO.",
+      "prerequisite": "8º Nível de Herdeiro Dracônico.",
       "prerequisiteLevel": 8,
       "paragraphs": [
         "Quando realiza o ataque concedido por Arcano Encarnado, ele causa um número de dados adicionais de dano igual à metade do ciclo da magia conjurada, arredondado para baixo, mínimo 1 dado.\nCada dado adicional é igual ao dado de dano da arma natural utilizada e causa dano do mesmo tipo da energia escolhida em Sangue Ancestral.\n\nExemplo: se Arcano Encarnado for ativado por uma magia de 6º ciclo e você usar uma mordida que cause 2d8, Predação Arcana acrescenta +3d8 da energia de Sangue Ancestral."
@@ -262,7 +262,7 @@
     {
       "id": "talento-predador-supremo-7",
       "name": "Predador Supremo",
-      "prerequisite": "12º Nível de HERDEIRO DRACÔNICO.",
+      "prerequisite": "12º Nível de Herdeiro Dracônico.",
       "prerequisiteLevel": 12,
       "paragraphs": [
         "A margem de ameaça das armas naturais concedidas por Arsenal Ancestral aumenta em 1, e seu multiplicador de crítico aumenta em 1."
@@ -271,7 +271,7 @@
     {
       "id": "talento-sopro-concentrado-8",
       "name": "Sopro Concentrado",
-      "prerequisite": "12º Nível de HERDEIRO DRACÔNICO.",
+      "prerequisite": "12º Nível de Herdeiro Dracônico.",
       "prerequisiteLevel": 12,
       "paragraphs": [
         "Ao utilizar um Sopro Pleno, você pode concentrar toda a sua energia em uma única criatura dentro do alcance normal do Sopro, em vez de atingir sua área.\n\nQuando utilizado desta forma, a quantidade de dados de dano do Sopro aumenta em 50%, arredondada para baixo.\n\nO alvo ainda pode realizar normalmente o teste de Reflexos para reduzir o dano à metade.\n\n\nCaso possua Exalação Moldada, você pode aplicar os efeitos de Sopro Concentrado ao utilizar a opção Rajada."
@@ -280,7 +280,7 @@
     {
       "id": "talento-magia-ancestral-9",
       "name": "Magia Ancestral",
-      "prerequisite": "12º Nível de HERDEIRO DRACÔNICO.",
+      "prerequisite": "12º Nível de Herdeiro Dracônico.",
       "prerequisiteLevel": 12,
       "paragraphs": [
         "Quando você conjura uma magia que cause dano e possua um dos descritores correspondentes à natureza escolhida em Sangue Ancestral, adicione seu modificador de Carisma ao dano da magia."
@@ -289,7 +289,7 @@
     {
       "id": "talento-egide-draconica-10",
       "name": "Égide Dracônica",
-      "prerequisite": "16º Nível de HERDEIRO DRACÔNICO.",
+      "prerequisite": "16º Nível de Herdeiro Dracônico.",
       "prerequisiteLevel": 16,
       "paragraphs": [
         "Sua presença protege aqueles que lutam ao seu lado. Aliados a até 9m de você recebem RD igual ao bônus de CA concedido por sua habilidade Escamas.\nVocê não recebe este benefício."
@@ -298,7 +298,7 @@
     {
       "id": "talento-marca-do-predador-11",
       "name": "Marca do Predador",
-      "prerequisite": "16º Nível de HERDEIRO DRACÔNICO.",
+      "prerequisite": "16º Nível de Herdeiro Dracônico.",
       "prerequisiteLevel": 16,
       "paragraphs": [
         "Quando seu Sopro causa dano a uma criatura, ela fica marcada até o início de seu próximo turno.\nDurante esse período, a primeira vez que cada aliado acertar a criatura marcada com uma arma ou arma natural, o ataque causa dois dados adicionais de dano do mesmo tipo de dado da arma utilizada.\nVocê não recebe este benefício."
@@ -307,7 +307,7 @@
     {
       "id": "talento-convergencia-draconica-12",
       "name": "Convergência Dracônica",
-      "prerequisite": "16º Nível de HERDEIRO DRACÔNICO.",
+      "prerequisite": "16º Nível de Herdeiro Dracônico.",
       "prerequisiteLevel": 16,
       "paragraphs": [
         "Sua essência dracônica se projeta sobre aqueles ao seu redor. Você e seus aliados a até 9m recebem +2 em testes de Resistência.\nAlém disso, seus aliados dentro dessa área recebem a mesma RE concedida por sua habilidade Escamas, contra a energia escolhida em Sangue Ancestral.\nVocê não se beneficia do bônus de RE."
@@ -316,7 +316,7 @@
     {
       "id": "talento-ascensao-ancestral-13",
       "name": "Ascensão Ancestral",
-      "prerequisite": "20º Nível de HERDEIRO DRACÔNICO.",
+      "prerequisite": "20º Nível de Herdeiro Dracônico.",
       "prerequisiteLevel": 20,
       "paragraphs": [
         "Sua transformação finalmente alcança a forma de um verdadeiro dragão. \n\nComo uma ação de movimento, você pode assumir sua forma dracônica ou retornar à sua forma normal.\n\nEnquanto estiver em sua forma dracônica, seu tamanho aumenta em três categorias, até o máximo de Colossal.\n\nVocê recebe +4 em Força e +4 em Constituição enquanto permanecer nesta forma.\n\nAlém disso, o bônus de CA concedido por Escamas aumenta em +4, você se torna imune a sono e paralisia, e as armas naturais concedidas por Arsenal Ancestral passam a ser consideradas armas mágicas de aura poderosa para atravessar RD.\n\nVocê pode permanecer nesta forma por tempo indeterminado."
@@ -325,7 +325,7 @@
     {
       "id": "talento-coracao-primordial-14",
       "name": "Coração Primordial",
-      "prerequisite": "20º Nível de HERDEIRO DRACÔNICO.",
+      "prerequisite": "20º Nível de Herdeiro Dracônico.",
       "prerequisiteLevel": 20,
       "paragraphs": [
         "A energia de sua linhagem atinge sua forma absoluta. Você se torna imune à energia escolhida em Sangue Ancestral.\nO dado de dano de seu Sopro aumenta para d12, e o dano causado por ele ignora Resistência a Energia.\n\nCriaturas imunes à energia escolhida em Sangue Ancestral ainda podem ser feridas por seu Sopro. Contra essas criaturas, a imunidade reduz o dano do Sopro à metade, em vez de anulá-lo. Essa redução é aplicada após o teste de Reflexos.\n\nAlém disso, seu Sopro Pleno não possui mais limite de utilizações diárias. Sempre que uma habilidade permitir que você gaste uma utilização diária de Sopro para utilizar um Sopro Pleno, você pode fazê-lo sem custo."
@@ -334,7 +334,7 @@
     {
       "id": "talento-mente-ancestral-15",
       "name": "Mente Ancestral",
-      "prerequisite": "20º Nível de HERDEIRO DRACÔNICO.",
+      "prerequisite": "20º Nível de Herdeiro Dracônico.",
       "prerequisiteLevel": 20,
       "paragraphs": [
         "Sua herança desperta todo o potencial arcano presente no sangue dos verdadeiros dragões.\n\nSeu Carisma aumenta em +4 e você recebe 2 PM adicionais por nível nesta classe.\nUma vez por rodada, quando conjurar uma magia que possua um dos descritores correspondentes à natureza escolhida em Sangue Ancestral, você pode aplicar a ela um talento metamágico que conheça cujo custo adicional seja de até 3 PM, sem pagar esse custo adicional.\n\nAlém disso, você aprende a magia exclusiva Reverberação Ancestral. Esta magia está sempre preparada e não conta em seu limite de magias conhecidas ou preparadas.\n\nReverberação Ancestral\n - Arcana 6\n - Execução: ação de movimento\n - Alcance: pessoal\n - Alvo: você\n - Duração: 1 minuto\n - Limitação: 1/dia\n\nSua magia passa a deixar reverberações da energia ancestral de sua linhagem.\nUma vez por rodada, quando você conjura uma magia que cause dano e possua um dos descritores correspondentes à natureza escolhida em Sangue Ancestral, você pode criar uma reverberação dessa magia.\n\nNo início de seu próximo turno, a reverberação manifesta-se novamente sobre os mesmos alvos ou na mesma área da magia original. Cada criatura afetada sofre dano igual à metade do dano que sofreu da magia original, arredondado para baixo.\n\nA reverberação possui o mesmo tipo de dano e os mesmos descritores da magia que a originou, mas não reproduz quaisquer outros efeitos da magia. O dano da reverberação é aplicado diretamente, sem um novo teste de resistência.\nA reverberação não consome PM, não é considerada uma nova conjuração e não ativa habilidades ou talentos desencadeados pela conjuração de uma magia."

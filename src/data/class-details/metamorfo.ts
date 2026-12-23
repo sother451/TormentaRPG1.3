@@ -127,10 +127,9 @@ export const classDetail = {
   },
   "sections": [
     {
-      "title": null,
+      "title": "Mente Selvagem",
       "level": 3,
       "paragraphs": [
-        "Mente Selvagem",
         "Você não pode aprender a utilizar Armas ou Armaduras ou Conjurar Magias, caso adquira níveis em outra classe ou talentos que fossem lhe garantir habilidade para uso dos mesmos, esta habilidade sobrescreve seus efeitos. Seu tipo muda para monstro e por fim seus testes de intimidação passam a ser feitos utilizando de Força ao invés de Carisma."
       ],
       "tables": []
@@ -620,6 +619,47 @@ export const classDetail = {
       "paragraphs": [
         "Você não tem mais um limite de usos diários para a habilidade “Forma Selvagem”. Além disso, o número máximo de formas selvagens que você pode ter ativado simultaneamente aumenta para 15. Por fim, você adiciona a seguinte habilidade a lista de “Forma Selvagem”",
         "Forma Elemental, seu corpo se torna feito de água, ar, fogo ou terra. Você recebe redução de dano 10/mágica e imunidade a atordoamento, paralisia, sono e veneno. Além disso, recebe dois ataques naturais de pancada (1d6 para criaturas médias). Além disso, recebe os benefícios abaixo de acordo com o elemento escolhido."
+      ],
+      "forms": [
+        {
+          "name": "Água",
+          "traits": [
+            "Imunidade a frio.",
+            "Deslocamento: natação 27m",
+            "Corpo Amorfo: Você pode atravessar qualquer barreira que não seja hermeticamente fechada.",
+            "Agarrar aprimorado: Pode, como ação livre, realizar uma manobra de agarrar contra oponentes que forem acertados por seus golpes de pancada. Se começar o turno agarrando um inimigo pode engolir o mesmo. Um inimigo engolido começa a sufocar, e automaticamente recebe o dano de pancada no começo de cada turno. Para escapar ele deve ser bem sucedido num teste de manobra. O inimigo recebe todas as penalidades e possíveis benefícios de estar submergido na água enquanto engolido.",
+            "Vórtice: Enquanto estiver na água, pode se tornar um redemoinho, enquanto nesta forma não pode realizar ataques, mas, pode se mover por espaços ocupados por criaturas de tamanho igual ou menor. Criaturas dentro do redemoinho devem ser bem sucedidas num teste de Reflexos(CD igual sua CD de magia) ou ficará agarrada(como na manobra), e recebe o dano da pancada automaticamente no início de seu turno. A cada turno a vítima tem direito a um novo teste para escapar do efeito."
+          ]
+        },
+        {
+          "name": "Ar",
+          "traits": [
+            "Imunidade a sônico.",
+            "Deslocamento: Voo 30m",
+            "Controle do ar: Você possui uma aura de 9m que concede cobertura total contra projéteis. Inimigos dentro desta aura recebem uma penalidade de -2 em jogadas de ataque e dano.",
+            "Muralha de vento: Pode criar uma muralha de vento. Como a magia de mesmo nome.",
+            "Vendaval: Pode se transformar num forte vento, que derruba todos em uma área de 3m ao redor do elemental e causa o dano de uma pancada. Um teste de reflexos reduz o dano à metade e evita a queda."
+          ]
+        },
+        {
+          "name": "Fogo",
+          "traits": [
+            "Imunidade a Fogo.",
+            "Deslocamento: 18m",
+            "Calor Vulcânico: Inimigos até 9m de você recebem -4 em Testes de Resistência.",
+            "Aura de Calor: Esquenta o metal ao seu redor. Qualquer usuário de armadura de metal até 9m de você recebe -2 de CA.",
+            "Ataques incendiários: No final de seu turno, inimigos atingidos por você devem fazer um teste de Destreza, ou ficam em chamas, recebendo 1d6 de dano por rodada até se apagarem. Inimigos que receberam múltiplos golpes não fazem vários testes, ao invés disso, a CD aumenta em +1 para cada golpe adicional. Um inimigo que já esteja em chamas ao invés disso explode, causando 6d6 de dano de fogo adicional em uma área de 6m. Criaturas ao redor podem fazer um teste de reflexos para reduzir o dano à metade."
+          ]
+        },
+        {
+          "name": "Terra",
+          "traits": [
+            "RD igual ao dobro do nível de seu nível.",
+            "Deslocamento: 18m",
+            "Tremores: Você causa constantes tremores ao seu redor, inimigos até 9m do elemental recebem -1 de CA e JdA",
+            "Derrubar Aprimorado: Pode, como ação livre, realizar uma manobra de derrubar contra oponentes que forem acertados por seus golpes de pancada. Inimigos já caídos devem ser bem sucedidos em um teste de fortitude, ou ficam atordoados por 1d4 rodadas."
+          ]
+        }
       ]
     }
   ]

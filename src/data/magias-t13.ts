@@ -58,9 +58,9 @@ export const magicRules = [
   },
   {
     "id": "custo-de-xp",
-    "title": "Custo de XP",
+    "title": "Custo em ouro",
     "paragraphs": [
-      "Caso não esteja utilizando XP, a conversão de XP para ouro é 1 por 5."
+      "A mesa não usa XP: todo custo em XP é pago em ouro, e cada 1 XP equivale a 5 TO. Os custos das magias desta página já estão convertidos."
     ]
   },
   {

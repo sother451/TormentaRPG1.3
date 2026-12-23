@@ -377,8 +377,6 @@ export const classDetail = {
       "level": 4,
       "paragraphs": [
         "Requisito: 20º Nível de Samurai",
-        "Ação Necessária:",
-        "Duração:",
         "Seu próximo Ataque que acertar, causa o dano do Golpe 3 vezes ao invés de uma única (Em caso de acerto crítico, primeiro aplique os efeitos do crítico e depois ative os efeitos desta habilidade). Você só pode utilizar esta técnica uma única vez por dia."
       ],
       "tables": []

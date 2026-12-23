@@ -1,14 +1,22 @@
+/** Siglas do sistema. Alimenta a Legenda e a explicação que aparece sobre as siglas no site todo. */
 export const glossary = [
-  { abbreviation: 'RD', meaning: 'Redução de Dano' },
-  { abbreviation: 'RE(s)', meaning: 'Resistência à Energia(s)' },
-  { abbreviation: 'TdR', meaning: 'Teste de Resistência' },
+  { abbreviation: 'BBA', meaning: 'Bônus Base de Ataque' },
+  { abbreviation: 'CA', meaning: 'Classe de Armadura' },
+  { abbreviation: 'CD', meaning: 'Classe de Dificuldade' },
+  { abbreviation: 'DdH', meaning: 'Dano de Habilidade' },
   { abbreviation: 'JdA', meaning: 'Jogada de Ataque' },
   { abbreviation: 'JeT', meaning: 'Jogadas e Testes' },
   { abbreviation: 'MdC', meaning: 'Modificador de Conjuração' },
-  { abbreviation: 'NdM', meaning: 'Nível da Magia' },
-  { abbreviation: 'DdH', meaning: 'Dano de Habilidade' },
   { abbreviation: 'MdN', meaning: 'Metade do Nível' },
-  { abbreviation: 'MdNdC', meaning: 'Metade do Nível de Conjurador' }
+  { abbreviation: 'MdNdC', meaning: 'Metade do Nível de Conjurador' },
+  { abbreviation: 'ND', meaning: 'Nível de Desafio' },
+  { abbreviation: 'NdM', meaning: 'Nível da Magia' },
+  { abbreviation: 'PM', meaning: 'Pontos de Magia' },
+  { abbreviation: 'PV', meaning: 'Pontos de Vida' },
+  { abbreviation: 'RD', meaning: 'Redução de Dano' },
+  { abbreviation: 'RE', meaning: 'Resistência à Energia' },
+  { abbreviation: 'TdR', meaning: 'Teste de Resistência' },
+  { abbreviation: 'TO', meaning: 'Tibar de ouro' }
 ] as const;
 
 export const classTalentRules = [

@@ -125,10 +125,9 @@ export const classDetail = {
   },
   "sections": [
     {
-      "title": null,
+      "title": "Conhecimentos de Bardo",
       "level": 3,
       "paragraphs": [
-        "Conhecimentos de Bardo",
         "Com seu acervo de histórias e lendas, o bardo é um arquivo vivo de assuntos ligados a aventuras. Você pode fazer testes de qualquer perícia de Conhecimento como se fosse treinado nela, com um bônus igual a seu nível + modificador de Inteligência."
       ],
       "tables": []

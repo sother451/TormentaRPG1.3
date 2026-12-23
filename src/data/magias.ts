@@ -13,10 +13,29 @@ export interface BaseSpell {
   levels: number[];
 }
 
-export const baseSpellCatalog = catalog as {
+/** A mesa não usa XP: 1 XP de custo vale 5 TO. A extração original em spells-base.json fica intacta. */
+const goldPerXp = 5;
+const toGold = (amount: string) => (Number(amount.replace(/\./g, '')) * goldPerXp).toLocaleString('pt-BR', { useGrouping: 'always' } as Intl.NumberFormatOptions) + ' TO';
+const costsInGold = (text: string) =>
+  text.replace(/(\d[\d.]*)\s*XP\b/g, (_, amount) => toGold(amount)).replace(/custo (?:de|em) XP/g, 'custo em ouro');
+
+const baseCatalog = catalog as {
   meta: Record<string, unknown>;
   filters: Array<{id:string;options:Array<{value:string;label:string}>}>;
   spells: BaseSpell[];
+};
+
+export const baseSpellCatalog = {
+  ...baseCatalog,
+  spells: baseCatalog.spells.map((spell) => ({
+    ...spell,
+    description: costsInGold(spell.description),
+    fields: Object.fromEntries(Object.entries(spell.fields).map(([name, value]) =>
+      /^Custo (de|em) XP$/.test(name)
+        ? ['Custo em ouro', /^\d+$/.test(value) ? toGold(value) : costsInGold(value)]
+        : [name, value]
+    ))
+  }))
 };
 
 export const consolidatedSpellVariants = [

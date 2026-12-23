@@ -1,0 +1,35 @@
+<div class="sigla-tip" role="tooltip" hidden></div>
+
+<script is:inline>
+  (() => {
+    const tip = document.querySelector('.sigla-tip');
+    let owner = null;
+    const hide = () => {
+      if (!owner) return;
+      owner.title = tip.textContent;
+      owner = null;
+      tip.hidden = true;
+    };
+    const show = (abbr) => {
+      if (abbr === owner) return;
+      hide();
+      owner = abbr;
+      tip.textContent = abbr.title;
+      abbr.removeAttribute('title');
+      tip.hidden = false;
+      const box = abbr.getBoundingClientRect();
+      const left = Math.min(Math.max(12, box.left + box.width / 2 - tip.offsetWidth / 2), innerWidth - tip.offsetWidth - 12);
+      const above = box.top - tip.offsetHeight - 8;
+      tip.style.left = left + 'px';
+      tip.style.top = (above > 8 ? above : box.bottom + 8) + 'px';
+    };
+    const react = (event) => {
+      const abbr = event.target.closest?.('abbr.sigla');
+      if (abbr) show(abbr);
+      else hide();
+    };
+    document.addEventListener('pointerover', react);
+    document.addEventListener('click', react);
+    window.addEventListener('scroll', hide, { passive: true });
+  })();
+</script>

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageGuide from '../../components/PageGuide.astro';
 import RuleText from '../../components/RuleText.astro';
 import {
   abilities,
@@ -8,39 +9,30 @@ import {
   characterLevelBenefits,
   multiclassRules,
   abilityRules,
-  stackingIntro,
-  stackingRules,
-  temporaryLevelRules
+  levelProgression
 } from '../../data/personagem';
 import { glossary } from '../../data/glossario';
+
+const guide = [
+  { id: 'habilidades', label: 'Habilidades' },
+  { id: 'regras-habilidades', label: 'Aplicação e limites' },
+  { id: 'beneficios', label: 'Progressão por nível' },
+  { id: 'multiclasse', label: 'Multiclasse' },
+  { id: 'legenda', label: 'Legenda' }
+];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const href = (path: string) => base + path;
 ---
 <BaseLayout title="Personagem" activePath="/personagem/">
   <section class="section-hero">
     <p class="eyebrow">Regras gerais</p>
     <h1>Personagem</h1>
-    <p class="lede">Habilidades, benefícios por nível, multiclasse, acúmulo de bônus e níveis temporários conforme o documento Personagem do Tormenta 1.3.</p>
+    <p class="lede">As seis habilidades, o que se ganha em cada nível e como funciona ter mais de uma classe.</p>
   </section>
 
-  <nav class="local-nav" aria-label="Nesta página">
-    <a href="#habilidades">Habilidades</a>
-    <a href="#beneficios">Benefícios por nível</a>
-    <a href="#multiclasse">Multiclasse</a>
-    <a href="#regras-habilidades">Regras de habilidades</a>
-    <a href="#acumulo">Acúmulo de bônus</a>
-    <a href="#niveis-temporarios">Níveis temporários</a>
-  </nav>
-
-  <section class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Referência rápida</p><h2>Legenda</h2></div></div>
-    <div class="glossary-grid">
-      {glossary.map((item) => (
-        <div class="glossary-item"><strong>{item.abbreviation}</strong><span>{item.meaning}</span></div>
-      ))}
-    </div>
-  </section>
-
+  <PageGuide items={guide}>
   <section id="habilidades" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Base do personagem</p><h2>Habilidade e Modificador</h2></div></div>
+    <div class="section-heading"><div><p class="eyebrow">Base do personagem</p><h2>Habilidades</h2></div></div>
     <div class="prose">
       {personagemIntro.map((paragraph) => <p>{paragraph}</p>)}
     </div>
@@ -69,10 +61,39 @@ import { glossary } from '../../data/glossario';
         </div>
       </div>
     </div>
+
+    <div id="regras-habilidades" class="rule-section rule-subsection">
+      <h3 class="subheading">Aplicação e limites</h3>
+      <div class="definition-list">
+        {abilityRules.map((block) => (
+          <article>
+            <h3>{block.title}</h3>
+            {block.paragraphs.map((paragraph) => <RuleText text={paragraph} />)}
+          </article>
+        ))}
+      </div>
+    </div>
   </section>
 
   <section id="beneficios" class="rule-section">
     <div class="section-heading"><div><p class="eyebrow">Progressão geral</p><h2>Benefícios por Nível de Personagem</h2></div></div>
+    <div class="table-wrap level-table-wrap">
+      <table class="rules-table level-table">
+        <thead>
+          <tr><th>Nível</th><th>Perícia treinada</th><th>Outras perícias</th><th>CA, resistência e dano</th><th>Habilidade</th><th>Talentos</th></tr>
+        </thead>
+        <tbody>
+          {levelProgression.map((row) => (
+            <tr>
+              <td>{row.level}</td><td>{row.trained}</td><td>{row.untrained}</td><td>{row.half}</td><td>{row.ability || <span aria-label="nenhum">–</span>}</td>
+              <td>{row.talents.length ? row.talents.map((talent) => <span>{talent}</span>) : <span aria-label="nenhum">–</span>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">Some a isto o que a sua <a href={href('/classes/')}>classe</a> dá em cada nível. As habilidades não podem receber o ponto duas vezes seguidas.</p>
+
     <div class="definition-list">
       {characterLevelBenefits.map((block) => (
         <article>
@@ -95,41 +116,14 @@ import { glossary } from '../../data/glossario';
     </div>
   </section>
 
-  <section id="regras-habilidades" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Limites e aplicação</p><h2>Habilidades</h2></div></div>
-    <div class="definition-list">
-      {abilityRules.map((block) => (
-        <article>
-          <h3>{block.title}</h3>
-          {block.paragraphs.map((paragraph) => <RuleText text={paragraph} />)}
-        </article>
+  <section id="legenda" class="rule-section">
+    <div class="section-heading"><div><p class="eyebrow">Siglas do sistema</p><h2>Legenda</h2></div></div>
+    <p class="table-note">Em qualquer página, passe o mouse ou toque em uma sigla para ver o significado.</p>
+    <div class="glossary-grid">
+      {glossary.map((item) => (
+        <div class="glossary-item"><dfn>{item.abbreviation}</dfn><span>{item.meaning}</span></div>
       ))}
     </div>
   </section>
-
-  <section id="acumulo" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Fontes diferentes</p><h2>Acúmulo de Bônus</h2></div></div>
-    <div class="notice">{stackingIntro}</div>
-    <div class="definition-list stacking-list">
-      {stackingRules.map((block) => (
-        <article>
-          <h3>{block.title}</h3>
-          {block.paragraphs.map((paragraph) => <RuleText text={paragraph} />)}
-        </article>
-      ))}
-    </div>
-  </section>
-
-  <section id="niveis-temporarios" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Positivos, negativos e perda</p><h2>Níveis Temporários</h2></div></div>
-    <div class="definition-list">
-      {temporaryLevelRules.map((block) => (
-        <article>
-          <h3>{block.title}</h3>
-          {block.paragraphs.map((paragraph) => <RuleText text={paragraph} />)}
-        </article>
-      ))}
-    </div>
-  </section>
-
+  </PageGuide>
 </BaseLayout>

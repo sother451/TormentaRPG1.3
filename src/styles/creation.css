@@ -1,0 +1,53 @@
+.creation-steps{list-style:none;margin:0;padding:0;counter-reset:passo;max-width:900px}
+.creation-steps>li{counter-increment:passo;position:relative;padding:0 0 38px 78px}
+.creation-steps>li::before{content:counter(passo);position:absolute;left:0;top:-4px;display:grid;place-items:center;width:50px;height:50px;border:2px solid var(--gold);border-radius:50%;background:var(--surface);color:var(--gold);font:600 1.7rem/1 var(--font-title)}
+.creation-steps>li:not(:last-child)::after{content:"";position:absolute;left:25px;top:54px;bottom:12px;width:2px;background:var(--border)}
+.creation-steps h2{font-size:1.9rem;margin:0 0 6px}
+.creation-steps p{margin:0;color:var(--text-2);max-width:66ch}
+.creation-links{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:8px!important}
+.creation-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent2);font-weight:700;text-underline-offset:4px}
+.creation-values{margin:14px 0 4px;border-top:1px solid var(--border)}
+.creation-values div{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:4px 20px;padding:9px 0;border-bottom:1px solid var(--border)}
+.creation-values dt{color:var(--muted)}
+.creation-values dd{margin:0;color:var(--gold);font-weight:700}
+.creation-next{max-width:900px;margin-top:10px;padding:26px 28px;border-radius:var(--radius);background:var(--surface2)}
+.creation-next h2{margin:0}
+.creation-next p{margin:4px 0 16px;color:var(--text-2)}
+.creation-methods{margin:16px 0}
+.creation-methods td:last-child{white-space:nowrap}
+
+/* Calculadora de compra de pontos */
+.point-buy{position:relative;z-index:1;padding:18px 20px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+.point-buy header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 20px;margin-bottom:8px}
+.point-buy h3{margin:0;font-size:1.35rem}
+.point-buy-left strong{color:var(--gold);font-size:1.7rem;line-height:1}
+.point-buy-left.is-over,.point-buy-left.is-over strong{color:var(--warn);font-weight:700}
+.point-buy table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.point-buy th,.point-buy td{padding:6px 8px;text-align:center;border-bottom:1px solid var(--border)}
+.point-buy th:first-child{padding-left:0;text-align:left}
+.point-buy thead th{color:var(--muted);font-size:.9rem;font-weight:400}
+.point-buy tbody th abbr{display:none;text-decoration:none}
+.point-buy [data-total]{font-weight:700}
+.point-buy [data-mod]{color:var(--gold);font-weight:700}
+.point-buy-stepper{display:inline-grid;grid-template-columns:40px 34px 40px;align-items:center}
+.point-buy-stepper output{font-weight:700}
+.point-buy-stepper button{height:40px;padding:0;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface2);color:var(--text);font-size:1.25rem;line-height:1;cursor:pointer}
+.point-buy-stepper button:hover:not(:disabled){border-color:var(--gold);color:var(--gold)}
+.point-buy-stepper button:disabled{opacity:.35;cursor:default}
+.point-buy input{width:58px;height:40px;padding:0 4px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface2);color:var(--text);font:inherit;text-align:center}
+.point-buy footer{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:14px}
+.point-buy footer p{flex:1 1 260px;color:var(--muted);font-size:.95rem}
+.point-buy footer a{color:var(--accent2)}
+@media(max-width:620px){
+  .point-buy{margin-left:-56px;padding:14px 10px}
+  .point-buy th,.point-buy td{padding:5px 2px}
+  .point-buy tbody th span{display:none}
+  .point-buy tbody th abbr{display:inline}
+  .point-buy thead th span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .point-buy-stepper{grid-template-columns:40px 28px 40px}
+  .point-buy input{width:48px}
+  .creation-steps>li{padding-left:56px}
+  .creation-steps>li::before{width:40px;height:40px;font-size:1.4rem}
+  .creation-steps>li:not(:last-child)::after{left:20px;top:44px}
+  .creation-values div{grid-template-columns:minmax(0,1fr)}
+}

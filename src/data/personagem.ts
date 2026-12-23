@@ -76,8 +76,8 @@ export const characterLevelBenefits: RuleBlock[] = [
     paragraphs: ['Este é o nível do personagem, às vezes chamado de "nível de experiência".']
   },
   {
-    title: 'Pontos de Experiência',
-    paragraphs: ['A quantidade de pontos de experiência que você deve acumular para chegar a este nível. Naturalmente, um personagem de 1º nível começa com 0 XP.']
+    title: 'Subir de Nível',
+    paragraphs: ['O grupo sobe de nível quando o mestre decide. A mesa não usa pontos de experiência.']
   },
   {
     title: 'Graduação em Perícias',
@@ -200,15 +200,17 @@ export const temporaryLevelRules: RuleBlock[] = [
     title: 'Negativos',
     paragraphs: [
       'Cada nível negativo impõe uma penalidade cumulativa de -1 em jogadas e testes para cada nível negativo. Em personagens que possuem PMs, além dos efeitos anteriores, Níveis negativos reduzem 1 PM e aumentam a redução em 1 PM a cada nível negativo seguinte. Por exemplo, um personagem que tenha recebido 3 níveis negativos, perderia 6 PMs(1 PM no primeiro nível, 2 no segundo e 3 no terceiro).',
+      'Níveis negativos são temporários: cada dia de descanso recupera 1 nível. A exceção é o efeito que diz que a perda é permanente ou que define outra duração.',
       'Personagens que recebem Níveis negativos igual ao seu Nível morrem.',
       'A remoção de níveis negativos não recupera o PM perdido, mas qualquer outra fonte(poções, descanso, habilidades etc) recupera normalmente.'
     ]
   },
   {
-    title: 'Perda de níveis',
+    title: 'Perda permanente de níveis',
     paragraphs: [
-      'Um personagem que perde um nível permanente volta para o nível anterior com metade da XP necessária para o próximo nível. Além disso, níveis perdidos podem ser recuperados com treinamento de uma semana x nível que foi perdido.',
-      'Ex: Um guerreiro 10 perde um nível se tornando um personagem de nível 9. Ele pode passar 10 semanas em treinamento para voltar ao nível anterior.'
+      'Só acontece quando o efeito diz que a perda é permanente. O personagem volta para o nível anterior e pode recuperar o nível perdido com treinamento de uma semana x nível que foi perdido.',
+      'Ex: Um guerreiro 10 perde um nível se tornando um personagem de nível 9. Ele pode passar 10 semanas em treinamento para voltar ao nível anterior.',
+      'Quando o efeito diz que nada restaura a perda, como em Reviver os Mortos, Reencarnação e Ressurreição, o nível não volta nem com treinamento.'
     ]
   }
 ];
@@ -221,3 +223,22 @@ export const personagemIntro = [
 ];
 
 export const stackingIntro = 'Bônus se acumulam desde que sejam de fontes diferentes.';
+
+/** Progressão do 1º ao 20º nível, calculada pelas regras de characterLevelBenefits. */
+export const levelProgression = Array.from({ length: 20 }, (_, i) => {
+  const level = i + 1;
+  const half = Math.floor(level / 2);
+  const talents: string[] = [];
+  if (level % 2 === 1) talents.push(level === 1 ? '2 talentos à escolha' : '1 talento à escolha');
+  if (level === 4 || level === 12) talents.push('1 de combate, magia, Tormenta ou poder concedido');
+  if (level === 6 || level === 14) talents.push('1 de perícia');
+  if ([4, 8, 12, 16].includes(level)) talents.push('1 de destino ou de classe');
+  return {
+    level: `${level}º`,
+    trained: `+${level + 3}`,
+    untrained: `+${half}`,
+    half: `+${half}`,
+    ability: level % 2 === 0 ? '+1' : '',
+    talents
+  };
+});

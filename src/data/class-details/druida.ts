@@ -269,8 +269,14 @@ export const classDetail = {
       "title": "Armadura Natural",
       "level": 4,
       "paragraphs": [
-        "Você recebe couro, escamas ou carapaças que fornecem CA igual seu Mod Sab ou seu nível nesta classe, o que for menor.",
-        "Agarrar Instantâneo",
+        "Você recebe couro, escamas ou carapaças que fornecem CA igual seu Mod Sab ou seu nível nesta classe, o que for menor."
+      ],
+      "tables": []
+    },
+    {
+      "title": "Agarrar Instantâneo",
+      "level": 4,
+      "paragraphs": [
         "Quando você acerta um ataque corpo-a-corpo, pode começar uma manobra de agarrar contra a criatura atingida, como uma ação livre. A partir do 11º Nível você recebe um bônus de +4 para agarrar."
       ],
       "tables": []
@@ -279,8 +285,14 @@ export const classDetail = {
       "title": "Bote",
       "level": 4,
       "paragraphs": [
-        "Quando você faz uma investida, pode atacar com todas as suas armas naturais.",
-        "Guerreiro",
+        "Quando você faz uma investida, pode atacar com todas as suas armas naturais."
+      ],
+      "tables": []
+    },
+    {
+      "title": "Guerreiro",
+      "level": 4,
+      "paragraphs": [
         "Você adiciona seu Mod. Sab a suas jogadas de ataque e dano ou seu nível nesta classe, o que for menor."
       ],
       "tables": []
@@ -313,14 +325,32 @@ export const classDetail = {
       "title": "Mudança de Tamanho",
       "level": 4,
       "paragraphs": [
-        "Você aumenta ou diminui seu tamanho em uma categoria. A partir do 11º Nível você pode aumentar ou diminuir duas categorias de tamanho ao invés de uma.",
-        "Astúcia",
+        "Você aumenta ou diminui seu tamanho em uma categoria. A partir do 11º Nível você pode aumentar ou diminuir duas categorias de tamanho ao invés de uma."
+      ],
+      "tables": []
+    },
+    {
+      "title": "Astúcia",
+      "level": 4,
+      "paragraphs": [
         "Pré-requisito: 7º Nível de Druida",
-        "Você recebe +4 em  Destreza ou Sabedoria. A partir do 11º Nível o bônus fornecido aumenta para +6.",
-        "Feérico",
+        "Você recebe +4 em  Destreza ou Sabedoria. A partir do 11º Nível o bônus fornecido aumenta para +6."
+      ],
+      "tables": []
+    },
+    {
+      "title": "Feérico",
+      "level": 4,
+      "paragraphs": [
         "Pré-requisito: 7º Nível de Druida",
-        "Usar um feitiço de cura em uma outra criatura restaura metade do valor curado em PVs para você. A partir do 11º Nível quando usa uma magia de cura em si mesmo, ela é maximizada.",
-        "Planta",
+        "Usar um feitiço de cura em uma outra criatura restaura metade do valor curado em PVs para você. A partir do 11º Nível quando usa uma magia de cura em si mesmo, ela é maximizada."
+      ],
+      "tables": []
+    },
+    {
+      "title": "Planta",
+      "level": 4,
+      "paragraphs": [
         "Pré-requisito: 7º Nível de Druida",
         "Você recebe imunidade a sono, paralisia e atordoamento. Além disso, recebe dois ataques naturais de pancada, que causam dano equivalente a uma clava própria para seu tamanho (1d6 para uma criatura Média). A partir do 11º Nível o dano de suas clavas aumentam para 1d10."
       ],
@@ -340,8 +370,14 @@ export const classDetail = {
       "level": 4,
       "paragraphs": [
         "Pré-requisito: 7º Nível de Druida",
-        "Uma criatura atingida por seu ataque natural deve fazer um teste de Fortitude (CD 10 + MdN + modificador de Constituição). Se falhar, sofre 1d2 pontos de dano na constituição. A partir do 11º Nível este valor aumenta para 2d2.",
-        "Resiliência",
+        "Uma criatura atingida por seu ataque natural deve fazer um teste de Fortitude (CD 10 + MdN + modificador de Constituição). Se falhar, sofre 1d2 pontos de dano na constituição. A partir do 11º Nível este valor aumenta para 2d2."
+      ],
+      "tables": []
+    },
+    {
+      "title": "Resiliência",
+      "level": 4,
+      "paragraphs": [
         "Pré-requisito: 7º Nível de Druida",
         "Você recebe +4 em Constituição ou Força. A partir do 11º Nível o bônus fornecido aumenta para +6."
       ],
@@ -541,6 +577,47 @@ export const classDetail = {
       "paragraphs": [
         "Você não tem mais um limite de usos diários para a habilidade “Forma Selvagem”. Além disso, o número máximo de formas selvagens que você pode ter ativado simultaneamente aumenta para 8. Por fim, você adiciona a seguinte habilidade a lista de “Forma Selvagem”",
         "Forma Elemental, seu corpo se torna feito de água, ar, fogo ou terra. Você recebe redução de dano 10/mágica e imunidade a atordoamento, paralisia, sono e veneno. Além disso, recebe dois ataques naturais de pancada (1d6 para criaturas médias). Além disso, recebe os benefícios abaixo de acordo com o elemento escolhido."
+      ],
+      "forms": [
+        {
+          "name": "Água",
+          "traits": [
+            "Imunidade a frio.",
+            "Deslocamento: natação 27m",
+            "Corpo Amorfo: Você pode atravessar qualquer barreira que não seja hermeticamente fechada.",
+            "Agarrar aprimorado: Pode, como ação livre, realizar uma manobra de agarrar contra oponentes que forem acertados por seus golpes de pancada. Se começar o turno agarrando um inimigo pode engolir o mesmo. Um inimigo engolido começa a sufocar, e automaticamente recebe o dano de pancada no começo de cada turno. Para escapar ele deve ser bem sucedido num teste de manobra. O inimigo recebe todas as penalidades e possíveis benefícios de estar submergido na água enquanto engolido.",
+            "Vórtice: Enquanto estiver na água, pode se tornar um redemoinho, enquanto nesta forma não pode realizar ataques, mas, pode se mover por espaços ocupados por criaturas de tamanho igual ou menor. Criaturas dentro do redemoinho devem ser bem sucedidas num teste de Reflexos(CD igual sua CD de magia) ou ficará agarrada(como na manobra), e recebe o dano da pancada automaticamente no início de seu turno. A cada turno a vítima tem direito a um novo teste para escapar do efeito."
+          ]
+        },
+        {
+          "name": "Ar",
+          "traits": [
+            "Imunidade a sônico.",
+            "Deslocamento: Voo 30m",
+            "Controle do ar: Você possui uma aura de 9m que concede cobertura total contra projéteis. Inimigos dentro desta aura recebem uma penalidade de -2 em jogadas de ataque e dano.",
+            "Muralha de vento: Pode criar uma muralha de vento. Como a magia de mesmo nome.",
+            "Vendaval: Pode se transformar num forte vento, que derruba todos em uma área de 3m ao redor do elemental e causa o dano de uma pancada. Um teste de reflexos reduz o dano à metade e evita a queda."
+          ]
+        },
+        {
+          "name": "Fogo",
+          "traits": [
+            "Imunidade a Fogo.",
+            "Deslocamento: 18m",
+            "Calor Vulcânico: Inimigos até 9m de você recebem -4 em Testes de Resistência.",
+            "Aura de Calor: Esquenta o metal ao seu redor. Qualquer usuário de armadura de metal até 9m de você recebe -2 de CA.",
+            "Ataques incendiários: No final de seu turno, inimigos atingidos por você devem fazer um teste de Destreza, ou ficam em chamas, recebendo 1d6 de dano por rodada até se apagarem. Inimigos que receberam múltiplos golpes não fazem vários testes, ao invés disso, a CD aumenta em +1 para cada golpe adicional. Um inimigo que já esteja em chamas ao invés disso explode, causando 6d6 de dano de fogo adicional em uma área de 6m. Criaturas ao redor podem fazer um teste de reflexos para reduzir o dano à metade."
+          ]
+        },
+        {
+          "name": "Terra",
+          "traits": [
+            "RD igual ao dobro do nível de seu nível.",
+            "Deslocamento: 18m",
+            "Tremores: Você causa constantes tremores ao seu redor, inimigos até 9m do elemental recebem -1 de CA e JdA",
+            "Derrubar Aprimorado: Pode, como ação livre, realizar uma manobra de derrubar contra oponentes que forem acertados por seus golpes de pancada. Inimigos já caídos devem ser bem sucedidos em um teste de fortitude, ou ficam atordoados por 1d4 rodadas."
+          ]
+        }
       ]
     }
   ]

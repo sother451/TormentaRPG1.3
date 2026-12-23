@@ -1,0 +1,13 @@
+---
+import type { ClassSection } from '../data/class-details/schema';
+interface Props { tables: ClassSection['tables'] }
+const { tables } = Astro.props;
+---
+{tables.map((table) => (
+  <div class="table-wrap class-inline-table">
+    <table class="rules-table">
+      <thead><tr>{table.headers.map((header) => <th>{header}</th>)}</tr></thead>
+      <tbody>{table.rows.map((row) => <tr>{row.map((cell) => <td>{cell}</td>)}</tr>)}</tbody>
+    </table>
+  </div>
+))}

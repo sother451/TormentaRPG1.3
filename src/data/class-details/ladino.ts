@@ -125,10 +125,9 @@ export const classDetail = {
   },
   "sections": [
     {
-      "title": null,
+      "title": "Encontrar Armadilhas",
       "level": 3,
       "paragraphs": [
-        "Encontrar Armadilhas",
         "Você pode usar a perícia Percepção para encontrar armadilhas."
       ],
       "tables": []
@@ -285,7 +284,7 @@ export const classDetail = {
       "prerequisite": "8º Nível de Ladino",
       "prerequisiteLevel": 8,
       "paragraphs": [
-        "Quando você realiza uma finta em combate e tem sucesso seu alvo fica desprevenido contra todos os seus ataques até o fim da próxima rodada ao invés da rodada atualde apenas o próximo."
+        "Quando você realiza uma finta em combate e tem sucesso seu alvo fica desprevenido contra todos os seus ataques até o fim da próxima rodada ao invés de apenas o próximo."
       ]
     },
     {

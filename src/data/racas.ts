@@ -28,7 +28,7 @@ export const races: RaceEntry[] = [
   },
   {
     "slug": "anao",
-    "name": "Anão",
+    "name": "Anões",
     "abilityRule": "Escolha entre: +4,+2 e -2, ou, +2 e +2. Distribua em habilidades a sua escolha. Você não pode escolher a mesma habilidade duas vezes.",
     "size": "Tamanho Médio.",
     "movement": "Deslocamento 6m.",
@@ -46,7 +46,7 @@ export const races: RaceEntry[] = [
   },
   {
     "slug": "bugbear",
-    "name": "Bugbear",
+    "name": "Bugbears",
     "abilityRule": "Escolha entre: +4,+2 e -2, ou, +2 e +2. Distribua em habilidades a sua escolha. Você não pode escolher a mesma habilidade duas vezes.",
     "size": "Tamanho Grande.",
     "movement": "Deslocamento 9m.",
@@ -79,7 +79,7 @@ export const races: RaceEntry[] = [
   },
   {
     "slug": "centauro",
-    "name": "Centauro",
+    "name": "Centauros",
     "abilityRule": "Escolha entre: +4,+2 e -2, ou, +2 e +2. Distribua em habilidades a sua escolha. Você não pode escolher a mesma habilidade duas vezes.",
     "size": "Tamanho Grande.",
     "movement": "Deslocamento 12m.",
@@ -217,7 +217,7 @@ export const races: RaceEntry[] = [
   },
   {
     "slug": "gnoll",
-    "name": "Gnoll",
+    "name": "Gnolls",
     "abilityRule": "Escolha entre: +4,+2 e -2, ou, +2 e +2. Distribua em habilidades a sua escolha. Você não pode escolher a mesma habilidade duas vezes.",
     "size": "Tamanho Médio.",
     "movement": "Deslocamento 9m.",
@@ -250,7 +250,7 @@ export const races: RaceEntry[] = [
   },
   {
     "slug": "goblin",
-    "name": "Goblin",
+    "name": "Goblins",
     "abilityRule": "Escolha entre: +4,+2 e -2, ou, +2 e +2. Distribua em habilidades a sua escolha. Você não pode escolher a mesma habilidade duas vezes.",
     "size": "Tamanho Pequeno: Goblins recebem classe de armadura +1, +1 nas jogadas de ataque e +4 em testes de Furtividade, mas precisam us...",
     "movement": "Deslocamento 9m.",
@@ -265,7 +265,7 @@ export const races: RaceEntry[] = [
   },
   {
     "slug": "halfling",
-    "name": "Halfling",
+    "name": "Halflings",
     "abilityRule": "Escolha entre: +4,+2 e -2, ou, +2 e +2. Distribua em habilidades a sua escolha. Você não pode escolher a mesma habilidade duas vezes.",
     "size": "Tamanho Pequeno.",
     "movement": "Deslocamento 6m.",
@@ -281,7 +281,7 @@ export const races: RaceEntry[] = [
   },
   {
     "slug": "hengeyokai",
-    "name": "Hengeyokai",
+    "name": "Hengeyokais",
     "abilityRule": "Escolha entre: +4,+2 e -2, ou, +2 e +2. Distribua em habilidades a sua escolha. Você não pode escolher a mesma habilidade duas vezes.",
     "size": "Tamanho Médio ou Pequeno.",
     "movement": "Hengeyokais de tamanho Médio têm deslocamento 9m; hengeyokais de tamanho Pequeno têm deslocamento 6m.",
@@ -293,12 +293,12 @@ export const races: RaceEntry[] = [
       "Visão no Escuro. Hengeyokais enxergam no escuro a até 18m, mas apenas em preto e branco. Hengeyokais ignoram camuflagem (incluindo camuflagem total) por escuridão.",
       "Forma-base. Um hengeyokai deve escolher um animal para sua forma-base. A aparência da forma-base é a do animal escolhido com características fantásticas, exóticas ou assustadoras, mas sempre chamativas. Ele pode assumir sua forma-base com uma ação padrão. Se estiver em sua forma-base, possui todas as suas estatísticas normais, mais uma habilidade da forma selvagem do druida, esta forma selvagem é considerada como uma habilidade de classe para propósitos de acúmulos. Forma híbrida. A aparência padrão do hengeyokai é a de um humanoide com traços animais de sua forma-base. Ele pode assumir sua forma híbrida com uma ação padrão. Essa é sua forma natural para magias como desmetamorfosear ou visão da verdade .",
       "O hengeyokai pode lançar a magia alterar-se sem gastar PM. Porém, a duração da magia muda para concentração.",
-      "Um hengeyokai pode alterar sua forma-base, mas isso exige eventos traumáticos ou de grande peso. Em termos de regras, o mestre pode aceitar a mudança em um momento apropriado, ao custo de 200 XP por nível do personagem. A critério do mestre, esse custo pode ser cancelado se o jogador aceitar uma nova tendência aleatória (duas rolagens de 1d6: 1–2 Bondoso ou Leal, 3–4 Neutro, 5–6 Maligno ou Caótico)."
+      "Um hengeyokai pode alterar sua forma-base, mas isso exige eventos traumáticos ou de grande peso. Em termos de regras, o mestre pode aceitar a mudança em um momento apropriado, ao custo de 1.000 TO por nível do personagem. A critério do mestre, esse custo pode ser cancelado se o jogador aceitar uma nova tendência aleatória (duas rolagens de 1d6: 1–2 Bondoso ou Leal, 3–4 Neutro, 5–6 Maligno ou Caótico)."
     ]
   },
   {
     "slug": "hobgoblin",
-    "name": "Hobgoblin",
+    "name": "Hobgoblins",
     "abilityRule": "Escolha entre: +4,+2 e -2, ou, +2 e +2. Distribua em habilidades a sua escolha. Você não pode escolher a mesma habilidade duas vezes.",
     "size": "Tamanho Médio.",
     "movement": "Deslocamento 9m.",
@@ -313,7 +313,7 @@ export const races: RaceEntry[] = [
   },
   {
     "slug": "humano",
-    "name": "Humano",
+    "name": "Humanos",
     "abilityRule": "Escolha entre: +4,+2 e -2, ou, +2 e +2. Distribua em habilidades a sua escolha. Você não pode escolher a mesma habilidade duas vezes.",
     "size": "Tamanho Médio.",
     "movement": "Deslocamento 9m.",
@@ -327,7 +327,7 @@ export const races: RaceEntry[] = [
   },
   {
     "slug": "kobold",
-    "name": "Kobold",
+    "name": "Kobolds",
     "abilityRule": "Escolha entre: +4,+2 e -2, ou, +2 e +2. Distribua em habilidades a sua escolha. Você não pode escolher a mesma habilidade duas vezes.",
     "size": "Tamanho Pequeno.",
     "movement": "Deslocamento 9m.",
@@ -343,8 +343,8 @@ export const races: RaceEntry[] = [
     ]
   },
   {
-    "slug": "lefeu",
-    "name": "Lefeu",
+    "slug": "lefou",
+    "name": "Lefou",
     "abilityRule": "Escolha entre: +4,+2 e -2, ou, +2 e +2. Distribua em habilidades a sua escolha. Você não pode escolher a mesma habilidade duas vezes.",
     "size": "Tamanho Médio.",
     "movement": "Deslocamento 9m.",
@@ -373,7 +373,7 @@ export const races: RaceEntry[] = [
   },
   {
     "slug": "medusa",
-    "name": "Medusa",
+    "name": "Medusas",
     "abilityRule": "Escolha entre: +4,+2 e -2, ou, +2 e +2. Distribua em habilidades a sua escolha. Você não pode escolher a mesma habilidade duas vezes.",
     "size": "Tamanho Médio.",
     "movement": "Deslocamento 9m.",
@@ -391,7 +391,7 @@ export const races: RaceEntry[] = [
   },
   {
     "slug": "meio-driade",
-    "name": "Meio-Dríade",
+    "name": "Meio-Dríades",
     "abilityRule": "Escolha entre: +4,+2 e -2, ou, +2 e +2. Distribua em habilidades a sua escolha. Você não pode escolher a mesma habilidade duas vezes.",
     "size": "Tamanho Médio.",
     "movement": "Deslocamento 9m.",
@@ -407,7 +407,7 @@ export const races: RaceEntry[] = [
   },
   {
     "slug": "meio-elfo",
-    "name": "Meio-Elfo",
+    "name": "Meio-Elfos",
     "abilityRule": "Escolha entre: +4,+2 e -2, ou, +2 e +2. Distribua em habilidades a sua escolha. Você não pode escolher a mesma habilidade duas vezes.",
     "size": "Tamanho Médio.",
     "movement": "Deslocamento 9m",
@@ -424,7 +424,7 @@ export const races: RaceEntry[] = [
   },
   {
     "slug": "meio-elfo-do-mar",
-    "name": "Meio Elfo do Mar",
+    "name": "Meio-Elfos do Mar",
     "abilityRule": "Escolha entre: +4,+2 e -2, ou, +2 e +2. Distribua em habilidades a sua escolha. Você não pode escolher a mesma habilidade duas vezes.",
     "size": "Tamanho Médio.",
     "movement": "Deslocamento 9m",
@@ -442,7 +442,7 @@ export const races: RaceEntry[] = [
   },
   {
     "slug": "meio-orc",
-    "name": "Meio Orc",
+    "name": "Meio-Orcs",
     "abilityRule": "Escolha entre: +4,+2 e -2, ou, +2 e +2. Distribua em habilidades a sua escolha. Você não pode escolher a mesma habilidade duas vezes.",
     "size": "Tamanho Médio.",
     "movement": "Deslocamento 9m",
@@ -458,7 +458,7 @@ export const races: RaceEntry[] = [
   },
   {
     "slug": "minauro",
-    "name": "Minauro",
+    "name": "Minauros",
     "abilityRule": "Escolha entre: +4,+2 e -2, ou, +2 e +2. Distribua em habilidades a sua escolha. Você não pode escolher a mesma habilidade duas vezes.",
     "size": "Tamanho Médio.",
     "movement": "Deslocamento 9m",
@@ -520,15 +520,14 @@ export const races: RaceEntry[] = [
   },
   {
     "slug": "nagah",
-    "name": "Nagah",
+    "name": "Nagahs",
     "abilityRule": "Escolha entre: +4,+2 e -2, ou, +2 e +2. Distribua em habilidades a sua escolha. Você não pode escolher a mesma habilidade duas vezes.",
-    "size": "Tamanho Médio.",
+    "size": "Tamanho Grande (comprida).",
     "movement": "Deslocamento 9m",
     "vision": "Visão na Penumbra",
     "traits": [
-      "Tamanho Médio.",
       "Deslocamento 9m",
-      "Embora tenham uma metade humana, por sua estrutura poderosa, nagahs são consideradas criaturas Grandes (ataques -1, CA -1, Furtividade -4, usam armas maiores, recebem +4 em testes de manobra contra oponentes Médios).",
+      "Tamanho Grande (comprida). Embora tenham uma metade humana, nagahs são consideradas criaturas Grandes e compridas devido à cauda (alcance natural de 3m, ataques -1, CA -1, Furtividade -4, usam armas maiores, recebem +4 em testes de manobra contra oponentes Médios).",
       "Cauda. Nagahs têm uma arma natural de cauda (dano 1d6, esmagamento).",
       "Classe de armadura +2. Nagahs têm couro rígido.",
       "Visão na Penumbra. Uma nagah ignora camuflagem (mas não camuflagem total) por escuridão.",
@@ -561,7 +560,7 @@ export const races: RaceEntry[] = [
   },
   {
     "slug": "orc",
-    "name": "Orc",
+    "name": "Orcs",
     "abilityRule": "Escolha entre: +4,+2 e -2, ou, +2 e +2. Distribua em habilidades a sua escolha. Você não pode escolher a mesma habilidade duas vezes.",
     "size": "Tamanho Médio.",
     "movement": "Deslocamento 9m.",
@@ -636,7 +635,7 @@ export const races: RaceEntry[] = [
   },
   {
     "slug": "sprite",
-    "name": "Sprite",
+    "name": "Sprites",
     "abilityRule": "Escolha entre: +4,+2 e -2, ou, +2 e +2. Distribua em habilidades a sua escolha. Você não pode escolher a mesma habilidade duas vezes.",
     "size": "Tamanho Mínimo, Sprites recebem classe de armadura +2, +2 nas jogadas de ataque e +8 em testes de Furtividade, mas precisam usa...",
     "movement": "Deslocamento 3m, voo 12m com boa capacidade de manobra.",
@@ -646,7 +645,7 @@ export const races: RaceEntry[] = [
       "Deslocamento 3m, voo 12m com boa capacidade de manobra.",
       "Língua da Natureza. As Sprites podem se comunicar com animais, como se estivessem constantemente sob efeito da magia falar com animais.",
       "Magias de Fada. Um sprite com Carisma 10 ou mais pode lançar globos de luz, som fantasma e prestidigitação livremente.",
-      "Sprites podem, com uma ação de movimento, mudar livremente entre tamanho Miúdo (natural para sprites) e Pequeno. Quando estão em tamanho pequeno. Seus bônus mudam para CA+1, +1 nas jogadas de ataque e +4 em testes de furtividade. Suas asas desaparecem quando você muda para tamanho Pequeno, e você não pode voar enquanto não retornar ao tamanho Miúdo. Roupas e itens comportam-se da mesma forma que na magia alterar-se."
+      "Sprites podem, com uma ação de movimento, mudar livremente entre tamanho Mínimo (natural para sprites) e Pequeno. Quando estão em tamanho pequeno. Seus bônus mudam para CA+1, +1 nas jogadas de ataque e +4 em testes de furtividade. Suas asas desaparecem quando você muda para tamanho Pequeno, e você não pode voar enquanto não retornar ao tamanho Mínimo. Roupas e itens comportam-se da mesma forma que na magia alterar-se."
     ]
   },
   {
@@ -669,7 +668,7 @@ export const races: RaceEntry[] = [
   },
   {
     "slug": "troglodita",
-    "name": "Troglodita",
+    "name": "Trogloditas",
     "abilityRule": "Escolha entre: +4,+2 e -2, ou, +2 e +2. Distribua em habilidades a sua escolha. Você não pode escolher a mesma habilidade duas vezes.",
     "size": "Tamanho Médio.",
     "movement": "Deslocamento 9m",

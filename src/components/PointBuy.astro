@@ -1,0 +1,84 @@
+---
+/** Calculadora de compra de pontos. Os custos vêm de src/data/criar-personagem.ts. */
+import { pointBudget, pointCosts } from '../data/criar-personagem';
+import { abilities } from '../data/personagem';
+---
+<section class="point-buy" id="compra-de-pontos" aria-labelledby="point-buy-title" data-budget={pointBudget} data-costs={JSON.stringify(pointCosts)}>
+  <header>
+    <h3 id="point-buy-title">Calculadora de compra de pontos</h3>
+    <p class="point-buy-left" role="status"><strong>{pointBudget}</strong> <span>pontos restantes</span></p>
+  </header>
+  <table>
+    <thead><tr><th><span>Habilidade</span></th><th>Valor</th><th>Raça</th><th>Total</th><th>Mod.</th><th>Custo</th></tr></thead>
+    <tbody>
+      {abilities.map((ability) => (
+        <tr data-value="10">
+          <th scope="row"><span>{ability.name}</span><abbr title={ability.name}>{ability.abbreviation}</abbr></th>
+          <td>
+            <div class="point-buy-stepper">
+              <button type="button" data-step="-1" aria-label={`Diminuir ${ability.name}`}>−</button>
+              <output>10</output>
+              <button type="button" data-step="1" aria-label={`Aumentar ${ability.name}`}>+</button>
+            </div>
+          </td>
+          <td><input type="number" min="-10" max="10" value="0" inputmode="text" aria-label={`Ajuste racial de ${ability.name}`} /></td>
+          <td data-total>10</td>
+          <td data-mod>0</td>
+          <td data-cost>0</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <footer>
+    <button class="button" type="button" data-reset>Recomeçar</button>
+    <p>Valores de 7 a 18 antes da raça. Baseada na <a href="https://trpg.orcnroll.com/habilidadeporpontos/" target="_blank" rel="noopener">calculadora de Lucas Barreto</a>.</p>
+  </footer>
+</section>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector('.point-buy');
+    const budget = Number(root.dataset.budget);
+    const costs = JSON.parse(root.dataset.costs);
+    const rows = [...root.querySelectorAll('tbody tr')];
+    const left = root.querySelector('.point-buy-left');
+    const signed = (n) => (n < 0 ? '−' + -n : n > 0 ? '+' + n : '0');
+
+    const render = () => {
+      let spent = 0;
+      for (const row of rows) {
+        const value = Number(row.dataset.value);
+        const total = value + (Number(row.querySelector('input').value) || 0);
+        spent += costs[value];
+        row.querySelector('output').textContent = value;
+        row.querySelector('[data-total]').textContent = total;
+        row.querySelector('[data-mod]').textContent = signed(Math.floor((total - 10) / 2));
+        row.querySelector('[data-cost]').textContent = costs[value] < 0 ? '−' + -costs[value] : costs[value];
+        row.querySelector('[data-step="-1"]').disabled = !(value - 1 in costs);
+        row.querySelector('[data-step="1"]').disabled = !(value + 1 in costs);
+      }
+      const rest = budget - spent;
+      const count = Math.abs(rest);
+      left.classList.toggle('is-over', rest < 0);
+      left.querySelector('strong').textContent = count;
+      left.querySelector('span').textContent = (count === 1 ? 'ponto ' : 'pontos ') + (rest < 0 ? 'acima do limite' : count === 1 ? 'restante' : 'restantes');
+    };
+
+    root.addEventListener('click', (event) => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      if (button.dataset.step) {
+        const row = button.closest('tr');
+        row.dataset.value = Number(row.dataset.value) + Number(button.dataset.step);
+      } else {
+        for (const row of rows) {
+          row.dataset.value = 10;
+          row.querySelector('input').value = 0;
+        }
+      }
+      render();
+    });
+    root.addEventListener('input', render);
+    render();
+  })();
+</script>

@@ -122,7 +122,7 @@ export const classDetail = {
       "title": "Milagre Alquímico",
       "level": 3,
       "paragraphs": [
-        "No 3º nível, uma vez por dia, o Alquimista pode produzir Mod. Sab ou Metade de seu nível nesta classe (o que for menor) Poções sem gastar recursos. Preparar as poções por esta habilidade exige 10 min e elas possuem o mesmo requisito de criação que os itens gerados pela habilidade “Produzir Extrato”. Poções de Alquimista criadas por esta habilidade perdem seu efeito se não consumidas em 24 horas. A partir do 6º nível o Alquimista pode consumir poções criadas por esta habilidade como uma Ação Livre uma vez por rodada. A partir do 9º nível sempre que o Alquimista consome uma Poção criada por esta habilidade um aliado a até 6 metros (Escolhido pela própria Alquimista) recebe os mesmos benefícios da poção."
+        "No 3º nível, uma vez por dia, o Alquimista pode produzir Mod. Sab ou Metade de seu nível nesta classe (o que for menor) Poções sem gastar recursos. Preparar as poções por esta habilidade exige 10 min e elas possuem o mesmo requisito de criação que os itens gerados pela habilidade “Produzir Extrato”. Poções de Alquimista criadas por esta habilidade perdem seu efeito se não consumidas em 24 horas. A partir do 6º nível o Alquimista pode consumir poções criadas por esta habilidade como uma Ação Livre. A partir do 9º nível sempre que o Alquimista consome uma Poção criada por esta habilidade um aliado a até 6 metros (Escolhido pela própria Alquimista) recebe os mesmos benefícios da poção."
       ],
       "tables": []
     },

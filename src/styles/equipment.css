@@ -1,79 +1,79 @@
 
 .equipment-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .equipment-card{display:flex;flex-direction:column;gap:10px;min-height:180px;padding:20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);text-decoration:none}
-.equipment-card:hover{border-color:rgba(200,91,66,.65);transform:translateY(-2px);transition:.18s ease}
-.equipment-card p{margin:0;color:var(--muted)}.equipment-card span{margin-top:auto;color:var(--accent2);font-weight:700;font-size:.82rem}
+.equipment-card:hover{border-color:color-mix(in srgb,var(--accent) 65%,transparent);transform:translateY(-2px);transition:.18s ease}
+.equipment-card p{margin:0;color:var(--muted)}.equipment-card span{margin-top:auto;color:var(--accent2);font-weight:700;font-size:.88rem}
 .equipment-formulas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
-.equipment-formulas article{padding:15px;background:linear-gradient(135deg,rgba(200,91,66,.08),rgba(215,182,106,.04)),var(--surface);border:1px solid var(--border);border-radius:13px}
-.equipment-formulas span{display:block;color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em}
+.equipment-formulas article{padding:15px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 8%,transparent),color-mix(in srgb,var(--gold) 4%,transparent)),var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
+.equipment-formulas span{display:block;color:var(--muted);font-size:.88rem;}
 .equipment-formulas strong{display:block;margin-top:5px;color:var(--gold);font-size:.9rem}
 .equipment-table{margin-top:14px}.equipment-table-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
 .equipment-table-grid h3{margin-bottom:10px;color:var(--gold)}.notice-stack{display:grid;gap:8px;margin-top:14px}
 .equipment-columns{margin-top:14px}.equipment-filter-panel{grid-template-columns:minmax(240px,1fr) minmax(170px,.4fr) minmax(170px,.4fr) auto}
 .weapon-table-wrap{max-height:70vh}.equipment-list-table{min-width:980px}.equipment-list-table thead{position:sticky;top:0;z-index:2;background:var(--surface2)}
-.weapon-row[hidden],.armor-row[hidden]{display:none}.tech-warning{font-weight:700;text-transform:uppercase;letter-spacing:.02em}
+.weapon-row[hidden],.armor-row[hidden]{display:none}.tech-warning{font-weight:700;}
 .armor-filter-panel{grid-template-columns:minmax(240px,1fr) minmax(200px,.5fr) auto}
 .material-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.material-card{padding:18px;background:var(--surface);border:1px solid var(--border);border-radius:14px}
-.material-card h3{color:var(--gold);margin-bottom:8px}.material-card p{margin:0;color:#ddcfbf}
-.material-costs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.material-costs span{display:flex;flex-direction:column;gap:2px;padding:7px 9px;border:1px solid var(--border);border-radius:9px;color:var(--muted);font-size:.72rem}.material-costs strong{color:var(--accent2);font-size:.68rem;text-transform:uppercase}
-.ship-rule-list{display:grid;gap:10px}.ship-rule-list article{padding:15px 17px;background:var(--surface);border:1px solid var(--border);border-radius:13px}.ship-rule-list p{margin:0;color:#ddcfbf}
-.ship-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ship-card{padding:18px;background:var(--surface);border:1px solid var(--border);border-radius:14px}.ship-card h3{color:var(--gold);margin-bottom:8px}.ship-card p{margin:0;color:#ddcfbf}
+.material-card{padding:18px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
+.material-card h3{color:var(--gold);margin-bottom:8px}.material-card p{margin:0;color:var(--text-2)}
+.material-costs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.material-costs span{display:flex;flex-direction:column;gap:2px;padding:7px 9px;border:1px solid var(--border);border-radius:var(--radius);color:var(--muted);font-size:.88rem}.material-costs strong{color:var(--accent2);font-size:.88rem;}
+.ship-rule-list{display:grid;gap:10px}.ship-rule-list article{padding:15px 17px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}.ship-rule-list p{margin:0;color:var(--text-2)}
+.ship-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ship-card{padding:18px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}.ship-card h3{color:var(--gold);margin-bottom:8px}.ship-card p{margin:0;color:var(--text-2)}
 .equipment-list-table td:last-child{font-weight:400}
 @media(max-width:1000px){.equipment-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.equipment-table-grid{grid-template-columns:1fr}.equipment-filter-panel{grid-template-columns:1fr 1fr}.armor-filter-panel{grid-template-columns:1fr 1fr}}
 @media(max-width:700px){.equipment-grid,.material-grid,.ship-grid,.equipment-formulas{grid-template-columns:1fr}.equipment-filter-panel,.armor-filter-panel{grid-template-columns:1fr}}
 
-.combat-prose{max-width:92ch;padding:18px;background:var(--surface);border:1px solid var(--border);border-radius:14px}.combat-prose p{margin:.6rem 0 0;color:#ddcfbf}.combat-prose p:first-child{margin-top:0}
+.combat-prose{max-width:92ch;padding:18px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}.combat-prose p{margin:.6rem 0 0;color:var(--text-2)}.combat-prose p:first-child{margin-top:0}
 
 .section-copy{max-width:88ch;color:var(--muted);margin:0 0 18px}
-.section-count{align-self:end;color:var(--muted);font-size:.82rem}
+.section-count{align-self:end;color:var(--muted);font-size:.88rem}
 .magic-rule-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.magic-rule-grid article{padding:18px;background:var(--surface);border:1px solid var(--border);border-radius:14px}
+.magic-rule-grid article{padding:18px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
 .magic-rule-grid h3{color:var(--gold);margin-bottom:8px}
-.magic-rule-grid p{margin:0;color:#ddcfbf}
+.magic-rule-grid p{margin:0;color:var(--text-2)}
 .magic-tier-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.magic-tier-card{padding:20px;background:linear-gradient(135deg,rgba(215,182,106,.08),rgba(200,91,66,.05)),var(--surface);border:1px solid var(--border);border-radius:15px}
-.magic-tier-card span{display:block;color:var(--accent2);font-size:.75rem;text-transform:uppercase;letter-spacing:.1em}
-.magic-tier-card strong{display:block;margin-top:6px;color:var(--gold);font:700 1.55rem Cinzel,Georgia,serif}
+.magic-tier-card{padding:20px;background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 8%,transparent),color-mix(in srgb,var(--accent) 5%,transparent)),var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
+.magic-tier-card span{display:block;color:var(--accent2);font-size:.88rem;}
+.magic-tier-card strong{display:block;margin-top:6px;color:var(--gold);font:700 1.55rem var(--font-body)}
 .magic-tier-card p{margin:4px 0 0;color:var(--muted)}
-.slot-rule-panel{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:14px;align-items:stretch;padding:18px;background:var(--surface);border:1px solid var(--border);border-radius:15px}
+.slot-rule-panel{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:14px;align-items:stretch;padding:18px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
 .slot-rule-panel h3{color:var(--gold);margin-bottom:8px}
-.slot-rule-panel p{margin:0;color:#ddcfbf}
-.slot-cap{display:grid;place-items:center;align-content:center;padding:14px;border-radius:12px;background:rgba(215,182,106,.07);border:1px solid rgba(215,182,106,.22)}
-.slot-cap span,.slot-cap small{color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em}
-.slot-cap strong{color:var(--gold);font:700 2rem Cinzel,Georgia,serif}
+.slot-rule-panel p{margin:0;color:var(--text-2)}
+.slot-cap{display:grid;place-items:center;align-content:center;padding:14px;border-radius:var(--radius);background:color-mix(in srgb,var(--gold) 7%,transparent);border:1px solid color-mix(in srgb,var(--gold) 22%,transparent)}
+.slot-cap span,.slot-cap small{color:var(--muted);font-size:.88rem;}
+.slot-cap strong{color:var(--gold);font:700 2rem var(--font-body)}
 .magic-system-example{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
-.magic-system-example>div{padding:16px 18px;background:rgba(255,255,255,.025);border:1px dashed var(--border);border-radius:13px}
-.example-label{display:block;color:var(--accent2);font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.magic-system-example>div{padding:16px 18px;background:color-mix(in srgb,var(--text) 3%,transparent);border:1px dashed var(--border);border-radius:var(--radius)}
+.example-label{display:block;color:var(--accent2);font-size:.88rem;font-weight:700;}
 .magic-system-example strong{display:block;margin-top:5px;color:var(--text)}
 .magic-system-example p{margin:6px 0 0;color:var(--muted)}
 .progressive-enchant-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.progressive-enchant-card{overflow:hidden;background:var(--surface);border:1px solid var(--border);border-radius:16px}
-.progressive-enchant-card>header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:17px 18px;border-bottom:1px solid var(--border);background:linear-gradient(135deg,rgba(200,91,66,.09),transparent)}
+.progressive-enchant-card{overflow:hidden;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
+.progressive-enchant-card>header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:17px 18px;border-bottom:1px solid var(--border);background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 9%,transparent),transparent)}
 .progressive-enchant-card h3{margin:3px 0 0;color:var(--gold);font-size:1.1rem}
-.magic-kind{color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.08em}
-.range-badge{padding:5px 9px;border:1px solid rgba(215,182,106,.35);border-radius:999px;color:var(--gold);font-weight:800;font-size:.75rem}
-.enchant-intro{margin:0;padding:14px 18px;color:#ddcfbf;border-bottom:1px solid var(--border)}
+.magic-kind{color:var(--muted);font-size:.88rem;}
+.range-badge{padding:5px 9px;border:1px solid color-mix(in srgb,var(--gold) 35%,transparent);border-radius:999px;color:var(--gold);font-weight:800;font-size:.88rem}
+.enchant-intro{margin:0;padding:14px 18px;color:var(--text-2);border-bottom:1px solid var(--border)}
 .enchant-levels{display:grid}
-.enchant-level{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;padding:13px 18px;border-bottom:1px solid rgba(58,46,40,.75)}
+.enchant-level{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;padding:13px 18px;border-bottom:1px solid var(--border)}
 .enchant-level:last-child{border-bottom:0}
-.enchant-level p{margin:0;color:#ddcfbf}
+.enchant-level p{margin:0;color:var(--text-2)}
 .slot-rank{display:flex;flex-direction:column;gap:2px}
-.slot-rank span{color:var(--accent2);font-weight:800;letter-spacing:.04em}
-.slot-rank small{color:var(--muted);font-size:.68rem}
+.slot-rank span{color:var(--accent2);font-weight:800;}
+.slot-rank small{color:var(--muted);font-size:.88rem}
 .fixed-cost-group{margin-top:24px}
 .fixed-cost-group>h3,.subsection-title{margin-bottom:12px;color:var(--accent2)}
 .fixed-title{margin-top:30px}
 .fixed-power-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.fixed-power-card{padding:16px 17px;background:var(--surface);border:1px solid var(--border);border-radius:14px}
+.fixed-power-card{padding:16px 17px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
 .fixed-power-card>header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
-.fixed-power-card h4{margin:0;color:var(--gold);font:700 .95rem Cinzel,Georgia,serif}
-.fixed-power-card>header>span{display:grid;place-items:center;min-width:36px;height:28px;padding:0 8px;border-radius:999px;background:rgba(200,91,66,.12);border:1px solid rgba(200,91,66,.4);color:var(--accent2);font-weight:800;font-size:.75rem}
-.fixed-power-card>p{margin:0;color:#ddcfbf}
+.fixed-power-card h4{margin:0;color:var(--gold);font:700 .95rem var(--font-title)}
+.fixed-power-card>header>span{display:grid;place-items:center;min-width:36px;height:28px;padding:0 8px;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,transparent);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);color:var(--accent2);font-weight:800;font-size:.88rem}
+.fixed-power-card>p{margin:0;color:var(--text-2)}
 .tier-effects{display:grid;gap:7px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
 .tier-effects>div{display:grid;grid-template-columns:56px minmax(0,1fr);gap:9px}
-.tier-effects strong{color:var(--accent2);font-size:.72rem;text-transform:uppercase}
-.tier-effects p{margin:0;color:var(--muted);font-size:.84rem}
+.tier-effects strong{color:var(--accent2);font-size:.88rem;}
+.tier-effects p{margin:0;color:var(--muted);font-size:.88rem}
 @media(max-width:900px){.magic-rule-grid,.progressive-enchant-grid,.fixed-power-grid,.magic-system-example{grid-template-columns:1fr}}
 @media(max-width:700px){.magic-tier-grid{grid-template-columns:1fr}.slot-rule-panel{grid-template-columns:1fr}.slot-cap{min-height:110px}.enchant-level{grid-template-columns:62px minmax(0,1fr)}}
 
@@ -82,26 +82,26 @@
 
 /* Cardápio de itens mágicos */
 .magic-item-favorite-filter{padding:8px 11px;border:1px solid var(--border);border-radius:999px;background:transparent;color:var(--muted);cursor:pointer}
-.magic-item-favorite-filter.active{border-color:rgba(215,182,106,.55);background:rgba(215,182,106,.08);color:var(--gold)}
+.magic-item-favorite-filter.active{border-color:color-mix(in srgb,var(--gold) 55%,transparent);background:color-mix(in srgb,var(--gold) 8%,transparent);color:var(--gold)}
 .magic-item-filter-panel{width:100%;grid-template-columns:minmax(300px,1.5fr) minmax(170px,.55fr) minmax(190px,.65fr);align-items:end;overflow:visible}
 .magic-item-filter-panel>*{min-width:0}
 .magic-item-result-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:18px 0 12px;color:var(--muted)}
 .magic-item-result-bar p{margin:0}.magic-item-result-bar strong{color:var(--gold)}
-.magic-item-result-bar label{display:flex;align-items:center;gap:8px;font-size:.78rem}
-.magic-item-result-bar select{min-height:36px;border:1px solid var(--border);border-radius:9px;background:#0f0d0c;color:var(--text);padding:0 10px}
+.magic-item-result-bar label{display:flex;align-items:center;gap:8px;font-size:.88rem}
+.magic-item-result-bar select{min-height:36px;border:1px solid var(--border);border-radius:var(--radius);background:var(--field);color:var(--text);padding:0 10px}
 .magic-item-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
-.magic-item-card{background:var(--surface);border:1px solid var(--border);border-radius:15px;overflow:hidden}
+.magic-item-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
 .magic-item-card[hidden]{display:none}
-.magic-item-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:15px 17px;border-bottom:1px solid var(--border);background:linear-gradient(135deg,rgba(215,182,106,.07),rgba(200,91,66,.04))}
-.magic-item-card-top>div>span{display:block;color:var(--accent2);font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em}
+.magic-item-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:15px 17px;border-bottom:1px solid var(--border);background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 7%,transparent),color-mix(in srgb,var(--accent) 4%,transparent))}
+.magic-item-card-top>div>span{display:block;color:var(--accent2);font-size:.88rem;font-weight:700;}
 .magic-item-card-top h3{margin:4px 0 0;color:var(--gold);font-size:1.05rem}
 .magic-item-star{flex:0 0 auto;display:grid;place-items:center;width:30px;height:30px;border:0;background:transparent;color:var(--muted);font-size:1.1rem;cursor:pointer}
 .magic-item-star.selected{color:var(--gold)}
-.magic-item-card-meta{display:flex;flex-wrap:wrap;gap:7px;padding:11px 17px;border-bottom:1px solid rgba(58,46,40,.7)}
-.magic-item-card-meta span{display:flex;gap:5px;align-items:baseline;padding:5px 8px;border:1px solid var(--border);border-radius:999px;color:var(--muted);font-size:.72rem}
-.magic-item-card-meta strong{color:var(--accent2);font-size:.66rem;text-transform:uppercase;letter-spacing:.04em}
+.magic-item-card-meta{display:flex;flex-wrap:wrap;gap:7px;padding:11px 17px;border-bottom:1px solid var(--border)}
+.magic-item-card-meta span{display:flex;gap:5px;align-items:baseline;padding:5px 8px;border:1px solid var(--border);border-radius:999px;color:var(--muted);font-size:.88rem}
+.magic-item-card-meta strong{color:var(--accent2);font-size:.88rem;}
 .magic-item-card-body{padding:13px 17px 16px}
-.magic-item-card-body p{margin:.65rem 0 0;color:#ddcfbf;font-size:.84rem;line-height:1.52}
+.magic-item-card-body p{margin:.65rem 0 0;color:var(--text-2);font-size:.88rem;line-height:1.52}
 .magic-item-card-body p:first-child{margin-top:0}
 @media(max-width:1000px){.magic-item-filter-panel{grid-template-columns:repeat(2,minmax(0,1fr))}.magic-item-filter-panel .search-field{grid-column:1/-1}}
 @media(max-width:850px){.magic-item-card-grid{grid-template-columns:1fr}}
@@ -109,73 +109,73 @@
 
 
 /* Forja de Equipamentos */
-.forge-hero{max-width:960px}
+
 .forge-source-note{display:grid;gap:8px}
 .forge-source-note>span{display:flex;flex-wrap:wrap;gap:12px}
 .forge-source-note a{color:var(--accent2);font-weight:700;text-decoration:none}
 .forge-source-note a:hover{text-decoration:underline}
-.forge-tabs{display:flex;gap:8px;margin:0 0 26px;padding:8px;background:rgba(255,255,255,.025);border:1px solid var(--border);border-radius:14px}
-.forge-tab{flex:1;min-height:44px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--muted);font:700 .86rem Inter,sans-serif;cursor:pointer}
+.forge-tabs{display:flex;gap:8px;margin:0 0 26px;padding:8px;background:color-mix(in srgb,var(--text) 3%,transparent);border:1px solid var(--border);border-radius:var(--radius)}
+.forge-tab{flex:1;min-height:44px;border:1px solid transparent;border-radius:var(--radius);background:transparent;color:var(--muted);font:700 .88rem var(--font-body);cursor:pointer}
 .forge-tab:hover,.forge-tab.is-active{color:var(--text);background:var(--surface2);border-color:var(--border)}
 .forge-panel[hidden],.forge-option-card[hidden],.forge-protection-power[hidden]{display:none!important}
 .forge-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,.65fr);gap:18px;align-items:start}
 .forge-builder{display:grid;gap:16px}
-.forge-step{padding:18px;background:var(--surface);border:1px solid var(--border);border-radius:16px}
+.forge-step{padding:18px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
 .forge-step-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
-.forge-step-head>span{display:grid;place-items:center;flex:0 0 34px;height:34px;border:1px solid rgba(215,182,106,.28);border-radius:50%;color:var(--gold);font-weight:800;font-size:.75rem}
-.forge-step-head .eyebrow{margin-bottom:3px;font-size:.67rem}
+.forge-step-head>span{display:grid;place-items:center;flex:0 0 34px;height:34px;border:1px solid color-mix(in srgb,var(--gold) 28%,transparent);border-radius:50%;color:var(--gold);font-weight:800;font-size:.88rem}
+.forge-step-head .eyebrow{margin-bottom:3px;font-size:.88rem}
 .forge-step-head h2{margin:0;font-size:1.08rem}
 .forge-fields{display:grid;gap:12px}
 .forge-fields.two{grid-template-columns:repeat(2,minmax(0,1fr))}
-.forge-step label,.forge-field-full{display:grid;gap:7px;color:var(--muted);font-size:.78rem;font-weight:700}
-.forge-step input[type="text"],.forge-step select{width:100%;min-height:42px;border:1px solid var(--border);border-radius:10px;background:#0f0d0c;color:var(--text);padding:0 12px;font:inherit;outline:none}
-.forge-step input[type="text"]:focus,.forge-step select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(200,91,66,.12)}
-.forge-selection-effect{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:rgba(215,182,106,.045);color:var(--muted);font-size:.8rem;line-height:1.45}
+.forge-step label,.forge-field-full{display:grid;gap:7px;color:var(--muted);font-size:.88rem;font-weight:700}
+.forge-step input[type="text"],.forge-step select{width:100%;min-height:42px;border:1px solid var(--border);border-radius:var(--radius);background:var(--field);color:var(--text);padding:0 12px;font:inherit;outline:none}
+.forge-step input[type="text"]:focus,.forge-step select:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 12%,transparent)}
+.forge-selection-effect{margin:10px 0 0;padding:10px 12px;border-radius:var(--radius);background:color-mix(in srgb,var(--gold) 4.5%,transparent);color:var(--muted);font-size:.88rem;line-height:1.45}
 .forge-option-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.forge-option-card{position:relative;display:grid!important;grid-template-columns:20px minmax(0,1fr);gap:9px;align-items:start;padding:11px 12px;border:1px solid var(--border);border-radius:11px;background:rgba(255,255,255,.018);cursor:pointer}
-.forge-option-card:hover{border-color:rgba(200,91,66,.45)}
-.forge-option-card:has(input:checked){border-color:rgba(215,182,106,.5);background:rgba(215,182,106,.055)}
+.forge-option-card{position:relative;display:grid!important;grid-template-columns:20px minmax(0,1fr);gap:9px;align-items:start;padding:11px 12px;border:1px solid var(--border);border-radius:var(--radius);background:color-mix(in srgb,var(--text) 3%,transparent);cursor:pointer}
+.forge-option-card:hover{border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.forge-option-card:has(input:checked){border-color:color-mix(in srgb,var(--gold) 50%,transparent);background:color-mix(in srgb,var(--gold) 5.5%,transparent)}
 .forge-option-card input{margin:3px 0 0;accent-color:var(--accent)}
 .forge-option-card>span{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px}
-.forge-option-card strong{color:var(--text);font-size:.82rem}
-.forge-option-card small{color:var(--gold);font-size:.7rem}
-.forge-option-card em{grid-column:1/-1;color:var(--muted);font-size:.74rem;font-style:normal;font-weight:400;line-height:1.4}
+.forge-option-card strong{color:var(--text);font-size:.88rem}
+.forge-option-card small{color:var(--gold);font-size:.88rem}
+.forge-option-card em{grid-column:1/-1;color:var(--muted);font-size:.88rem;font-style:normal;font-weight:400;line-height:1.4}
 .forge-magic-head{display:grid;grid-template-columns:minmax(220px,.7fr) minmax(210px,.45fr);gap:12px;align-items:stretch;margin-bottom:14px}
-.forge-slot-meter{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:10px 13px;border:1px solid var(--border);border-radius:10px;background:rgba(215,182,106,.035)}
-.forge-slot-meter span{color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em}
-.forge-slot-meter strong{color:var(--gold);font:700 1rem Cinzel,Georgia,serif}
-.forge-slot-meter small{grid-column:1/-1;color:var(--muted);font-size:.68rem}
+.forge-slot-meter{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:10px 13px;border:1px solid var(--border);border-radius:var(--radius);background:color-mix(in srgb,var(--gold) 3.5%,transparent)}
+.forge-slot-meter span{color:var(--muted);font-size:.88rem;}
+.forge-slot-meter strong{color:var(--gold);font:700 1rem var(--font-body)}
+.forge-slot-meter small{grid-column:1/-1;color:var(--muted);font-size:.88rem}
 .forge-enchantment-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.forge-enchantment{padding:12px;border:1px solid var(--border);border-radius:11px;background:rgba(255,255,255,.018)}
+.forge-enchantment{padding:12px;border:1px solid var(--border);border-radius:var(--radius);background:color-mix(in srgb,var(--text) 3%,transparent)}
 .forge-enchantment header{display:flex;align-items:start;justify-content:space-between;gap:8px;margin-bottom:7px}
-.forge-enchantment header strong{color:var(--gold);font-size:.83rem}
-.forge-enchantment header span{color:var(--muted);font-size:.65rem;text-transform:uppercase}
-.forge-enchantment>p{margin:0 0 9px;color:var(--muted);font-size:.73rem;line-height:1.4}
+.forge-enchantment header strong{color:var(--gold);font-size:.88rem}
+.forge-enchantment header span{color:var(--muted);font-size:.88rem;}
+.forge-enchantment>p{margin:0 0 9px;color:var(--muted);font-size:.88rem;line-height:1.4}
 .forge-enchantment select{min-height:36px}
 .forge-subtitle{margin:18px 0 10px;color:var(--accent2);font-size:.9rem}
-.forge-validation{margin:12px 0 0;padding:9px 11px;border-radius:9px;background:rgba(215,182,106,.055);color:var(--gold);font-size:.78rem}
-.forge-validation.is-error{background:rgba(200,91,66,.1);color:#ffb09e}
+.forge-validation{margin:12px 0 0;padding:9px 11px;border-radius:var(--radius);background:color-mix(in srgb,var(--gold) 5.5%,transparent);color:var(--gold);font-size:.88rem}
+.forge-validation.is-error{background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--danger)}
 .forge-summary{min-width:0}
-.forge-summary-sticky{position:sticky;top:calc(var(--site-header-height) + 18px);padding:18px;background:linear-gradient(145deg,rgba(215,182,106,.055),rgba(200,91,66,.04)),var(--surface);border:1px solid var(--border);border-radius:16px}
+.forge-summary-sticky{position:sticky;top:calc(var(--site-header-height) + 18px);padding:18px;background:linear-gradient(145deg,color-mix(in srgb,var(--gold) 5.5%,transparent),color-mix(in srgb,var(--accent) 4%,transparent)),var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
 .forge-summary-sticky>h2{margin-bottom:14px;color:var(--gold);font-size:1.2rem}
 .forge-result-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.forge-result-stats article{padding:10px;border:1px solid var(--border);border-radius:10px;background:rgba(0,0,0,.12)}
-.forge-result-stats span{display:block;color:var(--muted);font-size:.65rem;text-transform:uppercase;letter-spacing:.05em}
-.forge-result-stats strong{display:block;margin-top:3px;color:var(--text);font-size:.86rem;overflow-wrap:anywhere}
-.forge-result-base{margin-top:9px;color:var(--muted);font-size:.74rem;line-height:1.4}
+.forge-result-stats article{padding:10px;border:1px solid var(--border);border-radius:var(--radius);background:rgba(0,0,0,.12)}
+.forge-result-stats span{display:block;color:var(--muted);font-size:.88rem;}
+.forge-result-stats strong{display:block;margin-top:3px;color:var(--text);font-size:.88rem;overflow-wrap:anywhere}
+.forge-result-base{margin-top:9px;color:var(--muted);font-size:.88rem;line-height:1.4}
 .forge-summary-section{margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
-.forge-summary-section h3,.forge-price h3{margin-bottom:8px;color:var(--accent2);font-size:.86rem}
-.forge-summary-section ul{margin:0;padding-left:1.05rem;color:var(--muted);font-size:.76rem;line-height:1.45}
+.forge-summary-section h3,.forge-price h3{margin-bottom:8px;color:var(--accent2);font-size:.88rem}
+.forge-summary-section ul{margin:0;padding-left:1.05rem;color:var(--muted);font-size:.88rem;line-height:1.45}
 .forge-summary-section li+li{margin-top:5px}
 .forge-price{margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
 .forge-price dl{display:grid;gap:5px;margin:0}
-.forge-price dl>div{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:.76rem}
+.forge-price dl>div{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:.88rem}
 .forge-price dt,.forge-price dd{margin:0}
 .forge-price dd{color:var(--text);font-weight:700;text-align:right}
 .forge-total{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--border)}
-.forge-total span{color:var(--muted);font-size:.76rem;text-transform:uppercase}
-.forge-total strong{color:var(--gold);font:700 1.25rem Cinzel,Georgia,serif;text-align:right}
-.forge-price>small{display:block;margin-top:7px;color:var(--muted);font-size:.68rem;line-height:1.35}
+.forge-total span{color:var(--muted);font-size:.88rem;}
+.forge-total strong{color:var(--gold);font:700 1.25rem var(--font-body);text-align:right}
+.forge-price>small{display:block;margin-top:7px;color:var(--muted);font-size:.88rem;line-height:1.35}
 .forge-power-grid{max-height:520px;overflow:auto;padding-right:3px}
 #forge-shield-weapon-enchants{margin-top:18px;padding-top:4px}
 @media(max-width:1000px){.forge-layout{grid-template-columns:1fr}.forge-summary-sticky{position:static}.forge-summary{order:-1}.forge-option-grid,.forge-enchantment-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

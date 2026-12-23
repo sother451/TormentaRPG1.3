@@ -24,12 +24,18 @@ export interface ClassSection {
 
 export type ClassBbaType = 'full' | 'half' | 'three-quarters';
 
+export interface ClassTalentForm {
+  name: string;
+  traits: string[];
+}
+
 export interface ClassTalent {
   id: string;
   name: string;
   prerequisite: string | null;
   prerequisiteLevel: number | null;
   paragraphs: string[];
+  forms?: ClassTalentForm[];
 }
 
 export type ClassOrigin = 'tormenta-1.3' | 'homebrew';

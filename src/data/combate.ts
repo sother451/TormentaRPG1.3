@@ -18,10 +18,10 @@ export const combat = {
   ],
   "attack": [
     "Quando você ataca, faz uma jogada de ataque, isto é, rola um d20 e soma seu bônus de ataque. Se o resultado é igual ou maior que a classe de armadura do alvo, você acerta e causa dano.",
-    "* Jogada de ataque corpo-a-corpo ou arremesso: 1d20 + Nível de Personagem + modificador de Força.",
-    "* Jogada de ataque à distância: 1d20 + Nível de Personagem + modificador de Destreza.",
-    "* Jogadas de ataque de toque: 1d20 + Nível de Personagem + modificador de Conjuração.",
-    "Por exemplo, um ladino de 5º nível com Força 12 (+1) e Destreza 16 (+3) tem bônus de ataque corpo-a-corpo +6 e a distância +8. Ele rolará 1d20 e somará 6 ao resultado para atacar corpo-a-corpo, ou 8 para atacar à distância.",
+    "* Jogada de ataque corpo-a-corpo ou arremesso: 1d20 + metade do nível + BBA + modificador de Força.",
+    "* Jogada de ataque à distância: 1d20 + metade do nível + BBA + modificador de Destreza.",
+    "* Jogadas de ataque de toque: 1d20 + metade do nível + BBA + modificador de Conjuração.",
+    "Por exemplo, um ladino de 5º nível (metade do nível +2, BBA +3) com Força 12 (+1) e Destreza 16 (+3) tem bônus de ataque corpo-a-corpo +6 e a distância +8. Ele rolará 1d20 e somará 6 ao resultado para atacar corpo-a-corpo, ou 8 para atacar à distância.",
     "Pode haver ainda outros modificadores, oferecidos por bônus raciais (como o bônus dos halflings para atacar à distância), talentos (como Especialização em Arma), magias, armas mágicas e etc. Ataques de toque e toque a distância não podem ser impedidos por habilidades como aparar,  ripostar e desviar objetos. Armas leves e armas que permitam o uso de “Acuidade com arma” podem utilizar destreza como habilidade para ataques em Jogadas de ataque corpo-a-corpo ou arremesso. Dados escolhidos não geram efeitos dependente de rolagem, como, por exemplo, acertos críticos."
   ],
   "damage": [

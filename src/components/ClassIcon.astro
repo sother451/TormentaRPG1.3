@@ -1,0 +1,8 @@
+---
+/** Símbolo da classe. Desenhos de Lorc e Delapouite (game-icons.net, CC BY 3.0), creditados em Sobre. */
+import icons from '../data/class-icons.json';
+
+const { slug } = Astro.props as { slug: string };
+const icon = (icons as Record<string, { path: string }>)[slug];
+---
+{icon && <svg class="class-icon" viewBox="0 0 512 512" aria-hidden="true"><path d={icon.path} /></svg>}
