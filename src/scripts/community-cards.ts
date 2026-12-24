@@ -1,9 +1,10 @@
-import { h } from './dom';
+import { classIcon, h } from './dom';
 import { loadClasses, rememberedClasses, type WikiSummary } from './wiki';
 
 /** Põe as classes da comunidade na lista de Classes, junto da família de cada uma. */
 const status = document.getElementById('wiki-status')!;
 const page = status.dataset.page!;
+const icons: Record<string, string> = JSON.parse(status.dataset.icons!);
 const bba = { full: 'Completo', 'three-quarters': 'Intermediário', half: 'Baixo' };
 
 const card = (item: WikiSummary) => {
@@ -14,7 +15,7 @@ const card = (item: WikiSummary) => {
     'data-bba': bba[item.bba] ?? '', 'data-tags': '', 'data-family': item.familia,
     'data-search': [item.nome, item.familia, item.frase, item.autor, 'comunidade'].join(' ')
   },
-  h('span', { class: 'class-letter', 'aria-hidden': 'true' }, item.nome.charAt(0)),
+  icons[item.id] ? classIcon(icons[item.id]) : h('span', { class: 'class-letter', 'aria-hidden': 'true' }, item.nome.charAt(0)),
   h('div', {}, h('small', {}, [homebrew ? null : 'Comunidade', kind].filter(Boolean).join(' · ')), h('h3', {}, item.nome),
     h('p', {}, item.frase || `Criada por ${item.autor}.`)));
 };

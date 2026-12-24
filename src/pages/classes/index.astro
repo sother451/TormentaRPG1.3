@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ClassIcon from '../../components/ClassIcon.astro';
 import { classDetails, type ClassDetail } from '../../data/class-details/index';
 import { buildClassView } from '../../data/class-view';
+import { communityIcons } from '../../data/community-icons';
 import { classPitch, classTags, tagsOf } from '../../data/classes-resumo';
 import '../../styles/classes.css';
 
@@ -81,7 +82,7 @@ const searchText = (item: ClassDetail) =>
     </section>
   ))}
 
-  <p class="wiki-status" id="wiki-status" role="status" data-page={href('/classes/comunidade/')}></p>
+  <p class="wiki-status" id="wiki-status" role="status" data-page={href('/classes/comunidade/')} data-icons={JSON.stringify(communityIcons)}></p>
 
   <div class="empty-state" id="class-empty" hidden>
     <p>Nenhuma classe combina com esses filtros.</p>
@@ -116,7 +117,9 @@ const searchText = (item: ClassDetail) =>
           card.hidden = !show;
           if (show) visible += 1;
         }
-        lists.forEach((list) => { list.hidden = !list.querySelector('.class-card:not([hidden])'); });
+        // Sem filtro, Homebrew aparece mesmo vazio, por causa do botão de criar.
+        const filtering = words.length > 0 || bba.value || tags.length > 0;
+        lists.forEach((list) => { list.hidden = !list.querySelector('.class-card:not([hidden])') && (filtering || list.id !== 'homebrew'); });
         byId('class-count').textContent = visible;
         byId('class-count-label').textContent = visible === 1 ? 'classe' : 'classes';
         byId('class-empty').hidden = visible !== 0;

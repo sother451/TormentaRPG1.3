@@ -6,6 +6,8 @@ export default defineConfig({
   trailingSlash: 'always',
   redirects: {
     // Endereço antigo, já publicado com o nome errado.
-    '/racas/lefeu': '/TormentaRPG1.3/racas/lefou/'
+    '/racas/lefeu': '/TormentaRPG1.3/racas/lefou/',
+    // Virou classe da comunidade.
+    '/classes/herdeiro-draconico': '/TormentaRPG1.3/classes/comunidade/?id=herdeiro-draconico'
   }
 });

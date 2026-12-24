@@ -1,5 +1,16 @@
 type Child = Node | string | null | false | undefined;
 
+/** O mesmo desenho de ClassIcon.astro. */
+export const classIcon = (path: string) => {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'class-icon');
+  svg.setAttribute('viewBox', '0 0 512 512');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.append(document.createElementNS('http://www.w3.org/2000/svg', 'path'));
+  svg.firstElementChild!.setAttribute('d', path);
+  return svg;
+};
+
 /** Cria um elemento. Todo texto entra como texto puro, nunca como HTML. */
 export const h = (tag: string, props: Record<string, unknown> = {}, ...children: (Child | Child[])[]): HTMLElement => {
   const el = document.createElement(tag);

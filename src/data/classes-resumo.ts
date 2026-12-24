@@ -33,8 +33,7 @@ export const classPitch: Record<string, string> = {
   'cavaleiro-da-morte': 'Guerreiro reerguido, montado em um corcel morto-vivo.',
   'cavaleiro-do-corvo': 'Batedor que age atrás das linhas inimigas.',
   'mestre-das-bonecas': 'Conjuradora que luta por meio de bonecas arcanas.',
-  'medico-de-salistick': 'Cirurgião que dispensa os deuses para salvar vidas.',
-  'herdeiro-draconico': 'Portador do sangue de um dragão, que desperta no corpo.'
+  'medico-de-salistick': 'Cirurgião que dispensa os deuses para salvar vidas.'
 };
 
 export const classTags = {

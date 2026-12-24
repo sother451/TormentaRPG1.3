@@ -1,6 +1,6 @@
 import { readDraft, toDetail } from '../data/class-draft';
 import { renderClass } from './class-page';
-import { h } from './dom';
+import { classIcon, h } from './dom';
 import { loadClass, loadHistory } from './wiki';
 
 const root = document.getElementById('community-class')!;
@@ -33,6 +33,8 @@ const start = async () => {
   const { rascunho, versao } = await loadClass(id);
   const detail = toDetail(readDraft(rascunho), (name) => skillLabels[name] ?? name);
   const page = renderClass(detail);
+  const icon = JSON.parse(root.dataset.icons!)[id];
+  if (icon) page.querySelector('.section-hero')!.prepend(classIcon(icon));
   page.querySelector('.section-hero')!.append(h('p', { class: 'community-actions' },
     h('a', { class: 'button', href: `${root.dataset.editor}?editar=${encodeURIComponent(id)}` }, 'Editar classe'), h('span', {}, `Versão ${versao}`)));
   page.append(history());

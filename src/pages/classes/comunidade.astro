@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { communityIcons } from '../../data/community-icons';
 import { skillLabels } from '../../data/skill-labels';
 import '../../styles/classes.css';
 
@@ -8,7 +9,7 @@ const base = import.meta.env.BASE_URL;
 ---
 <BaseLayout title="Classe da comunidade" activePath="/classes/">
   <Breadcrumbs items={[{ label: 'Classes', href: '/classes/' }, { label: 'Classe da comunidade' }]} />
-  <div id="community-class" data-skills={JSON.stringify(skillLabels)} data-editor={`${base}criar-classe/`}></div>
+  <div id="community-class" data-skills={JSON.stringify(skillLabels)} data-icons={JSON.stringify(communityIcons)} data-editor={`${base}criar-classe/`}></div>
   <p class="empty-state" id="community-status" role="status">Abrindo a classe...</p>
   <noscript><p class="empty-state">Ative o JavaScript para ver as classes da comunidade.</p></noscript>
   <script>
