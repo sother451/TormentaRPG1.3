@@ -10,6 +10,8 @@ const marks = { nova: 'Magia nova do Tormenta 1.3', alterada: 'Alterada no Torme
 const mark = spell.status === 'base' ? null : marks[spell.status];
 const traditions = list ? [list] : spell.traditions;
 const classes = spell.status === 'nova' ? traditions.flatMap((item) => casters[item]) : list ? spell.classes.filter((item) => casters.divina.includes(item) === (list === 'divina')) : spell.classes;
+const highest = Math.max(0, ...spell.upgrades.flatMap((version) => traditions.map((item) => version.levels[item] ?? 0)));
+const upgrade = highest ? `Aprimorar até ${highest} PM` : spell.upgrade || spell.versions ? 'Aprimorar' : '';
 const action = spell.facts.find(([name]) => name === 'Tempo de Execução')?.[1];
 ---
 <div
@@ -18,12 +20,12 @@ const action = spell.facts.find(([name]) => name === 'Tempo de Execução')?.[1]
   data-name={spell.name}
   data-lists={[...traditions, ...(traditions.length > 1 ? ['ambas'] : []), ...classes].join(' ')}
   data-types={spell.descriptors.map((item) => item.slug).join(' ')}
-  data-status={spell.status}
+  data-status={[spell.status, ...(upgrade ? ['aprimorar'] : [])].join(' ')}
 >
   <a href={`${base}magias/${spell.id}/`}>
     <svg class="class-icon" viewBox="0 0 512 512" aria-hidden="true"><use href={`#${spell.icon}`} /></svg>
     <strong>{spell.name}{mark && <svg class="spell-status" viewBox="0 0 512 512" role="img" aria-label={mark}><title>{mark}</title><use href={`#marca-${spell.status}`} /></svg>}</strong>
-    <small>{[spell.schoolText, action].filter(Boolean).join(' · ')}</small>
+    <small>{[spell.schoolText, action, upgrade].filter(Boolean).join(' · ')}</small>
   </a>
   <button class="spell-star" type="button" data-save={spell.id} aria-pressed="false" aria-label={`Guardar ${spell.name} no Meu Grimório`}>☆</button>
 </div>

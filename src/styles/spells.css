@@ -40,21 +40,22 @@
 .spell-facts div{padding:12px 16px 12px 0;border-bottom:1px solid var(--border)}
 .spell-facts dt{color:var(--muted);font-size:.9rem}
 .spell-facts dd{margin:2px 0 0;font-weight:700;overflow-wrap:anywhere}
-.spell-text p,.spell-text ul,.spell-change p,.spell-versions>p{max-width:74ch;margin:0 0 .8rem;color:var(--text-2)}
+.spell-text p,.spell-text ul,.spell-change p,:is(.spell-versions,.spell-upgrades)>p,.spell-upgrades .class-option-body :is(p,ul){max-width:74ch;margin:0 0 .8rem;color:var(--text-2)}
 .spell-text ul{padding-left:1.1em}
 .spell-text li{margin:.25rem 0}
 .spell-text li::marker{color:var(--gold)}
 :is(.spell-text,.spell-change) strong{color:var(--text)}
-:is(.spell-text,.spell-change) a{color:var(--accent2);text-underline-offset:3px}
+:is(.spell-text,.spell-change,.spell-upgrades) a{color:var(--accent2);text-underline-offset:3px}
 .spell-change{padding:16px 18px;border-left:3px solid var(--gold);background:var(--surface)}
 .spell-change p:last-child{margin-bottom:0}
 :is(.spell-text,.spell-change) .spell-mark{margin-bottom:.4rem;color:var(--gold);font-weight:700}
-.spell-versions h2{margin:0 0 10px;font-size:1.4rem}
+:is(.spell-versions,.spell-upgrades) h2{margin:0 0 10px;font-size:1.4rem}
 .spell-versions .rules-table{min-width:0}
 .spell-versions .rules-table :is(th,td){white-space:nowrap}
 .spell-versions .rules-table td:last-child{font-weight:400;white-space:normal}
 .spell-versions .rules-table :is(th,td){padding-inline:12px}
 .spell-versions .table-wrap+p{margin-top:12px}
+.spell-upgrades .spell-facts{margin-bottom:14px}
 .spell-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-top:18px;border-top:1px solid var(--border)}
 .spell-footer p{margin:0;color:var(--muted)}
 

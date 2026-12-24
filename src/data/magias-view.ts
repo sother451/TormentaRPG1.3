@@ -1,8 +1,19 @@
-import { baseSpellCatalog, baseSpells, consolidatedSpellVariants, getSpellAlteration, getSpellLevels, type BaseSpell } from './magias';
+import { baseSpellCatalog, baseSpells, consolidatedSpellVariants, getSpellAlteration, spellBaseOf, getSpellLevels, type BaseSpell } from './magias';
 import { newSpells, spellAlterations, type NewSpell } from './magias-t13';
+import { spellFamilies, tableChangedSpells } from './magias-familias';
 import { spellVersions, type SpellVersions } from './magias-versoes';
 
 export type Tradition = 'arcana' | 'divina';
+/** Uma versão mais forte da magia, conjurada com Aprimorar. */
+export interface SpellUpgrade {
+  id: string;
+  name: string;
+  levels: Partial<Record<Tradition, number>>;
+  cost: string;
+  /** Só o que muda em relação à magia-base. */
+  facts: [string, string][];
+  paragraphs: string[];
+}
 export interface SpellView {
   id: string;
   name: string;
@@ -24,6 +35,7 @@ export interface SpellView {
   /** O texto da magia foi trocado pelo do 1.3. */
   rewritten: boolean;
   versions?: SpellVersions;
+  upgrades: SpellUpgrade[];
   source: string;
   search: string;
 }
@@ -62,21 +74,52 @@ const levelLine = (levels: SpellView['levels'], traditions: Tradition[]) => {
   if (levels.some((item) => item.list)) return levels.map((item) => `${names[item.list!]} ${item.level}`).join(' · ');
   return `Nível ${levels.map((item) => item.level).join(' ou ')} · ${traditions.map((item, index) => (index ? names[item].toLowerCase() : names[item])).join(' e ')}`;
 };
-const sourceLine = (source: string) => source.trim().replace(/\.?\s*(\d+)[,.]*$/, ', p. $1').replace('Triloga', 'Trilogia');
+const sourceLine = (source: string) => source === 'Tormenta 1.3' ? source : source.trim().replace(/\.?\s*(\d+)[,.]*$/, ', p. $1').replace('Triloga', 'Trilogia');
 
 const rewrittenIds = new Set(['reduzir-pessoa', 'determinacao', 'vitalidade-ilusoria', 'ataque-certeiro']);
 
+const levelIn = (spell: BaseSpell, list: Tradition) => (spell.lists.includes(list) ? spell.listLevels?.[list] ?? spell.levels[0] : undefined);
+const toParagraphs = (text: string) => text.replace(/;\n+(?=(?:Fort|Ref|For|CA|PV|Foco|hab\.) )/g, '; ').split(/\n+/).filter(Boolean);
+const classesOf = (spell: BaseSpell) => spellClasses.filter((option) => spell.tags.includes(option.value));
+/** Classes que chegam ao 9º nível: se uma delas falta numa versão, é porque a magia não é dela. */
+const fullCasters = ['mago', 'feiticeiro', 'clerigo', 'abencoado', 'druida'];
+
+function toUpgrade(version: BaseSpell, spell: BaseSpell, traditions: Tradition[]): SpellUpgrade {
+  const levels = Object.fromEntries(version.lists.map((list) => [list, levelIn(version, list)])) as SpellUpgrade['levels'];
+  const values = Object.entries(levels);
+  const cost = new Set(Object.values(levels)).size > 1
+    ? values.map(([list, level]) => `${list} ${level} PM`).join(' · ').replace(/^a/, 'A')
+    : `${values[0][1]} PM${version.lists.length < traditions.length ? ` · só ${version.lists[0]}` : ''}`;
+  const plain = (value = '') => fold(value).replace(/[^a-z0-9]+/g, '');
+  const facts = Object.entries(version.fields).filter(([name, value]) => {
+    const before = spell.fields[name] ?? (/^(Alvo|Área|Efeito)$/.test(name) ? spell.fields['Alvo'] ?? spell.fields['Efeito'] ?? spell.fields['Área'] : undefined);
+    return plain(before) !== plain(value);
+  }) as [string, string][];
+  const own = classesOf(version);
+  const known = classesOf(spell).map((option) => option.value);
+  if (own.some((option) => !known.includes(option.value)) || fullCasters.some((item) => known.includes(item) && !own.some((option) => option.value === item))) {
+    facts.push(['Quem conjura', own.map((option) => option.label).join(', ')]);
+  }
+  return { id: version.id, name: version.name, levels, cost, facts, paragraphs: toParagraphs(version.description) };
+}
+
 function fromBase(spell: BaseSpell): SpellView {
   const alteration = getSpellAlteration(spell.name);
-  const levels: SpellView['levels'] = spell.listLevels
+  let levels: SpellView['levels'] = spell.listLevels
     ? (Object.entries(spell.listLevels) as [Tradition, number][]).map(([list, level]) => ({ level, list }))
     : getSpellLevels(spell).map((level) => ({ level }));
-  const traditions: Tradition[] = spell.lists;
+  const family = (spellFamilies.get(spell.id) ?? []).map((id) => baseSpellCatalog.spells.find((other) => other.id === id)!);
+  const traditions: Tradition[] = [...new Set([spell, ...family].flatMap((item) => item.lists))].sort();
+  if (family.length) {
+    // Cada lista começa na versão mais fraca que ela tem.
+    const lowest = traditions.map((list) => ({ level: Math.min(...[spell, ...family].flatMap((item) => levelIn(item, list) ?? [])), list }));
+    levels = new Set(lowest.map((item) => item.level)).size > 1 ? lowest : [{ level: lowest[0].level }];
+  }
   const descriptors = tableSchools[spell.id]
     ? spellDescriptors.filter((item) => item.slug === tableSchools[spell.id])
     : descriptorsOf(spell.subtitle, spell.tags);
   // Fichas de criatura vêm quebradas em linhas: juntas, ficam legíveis.
-  let paragraphs = spell.description.replace(/;\n+(?=(?:Fort|Ref|For|CA|PV|Foco|hab\.) )/g, '; ').split(/\n+/).filter(Boolean);
+  let paragraphs = toParagraphs(spell.description);
   let note: string | undefined;
   let upgrade: SpellView['upgrade'];
   if (alteration) {
@@ -97,15 +140,15 @@ function fromBase(spell: BaseSpell): SpellView {
       ? baseSpellCatalog.spells.find((other) => other.id === cell.slice(1))!.fields['Duração']
       : cell))
   };
-  if (variants.length && versions?.rows.length !== variants.length + 1) throw new Error(`Versões de ${spell.name} não conferem`);
+  if (variants.length && !versions?.title && versions?.rows.length !== variants.length + 1) throw new Error(`Versões de ${spell.name} não conferem`);
   return {
     id: spell.id,
     name: spell.name.replace(/ I$/, ''),
-    status: alteration ? 'alterada' : 'base',
+    status: alteration || tableChangedSpells.has(spell.id) ? 'alterada' : 'base',
     levels,
     levelText: levelLine(levels, traditions),
     traditions,
-    classes: spell.tags.filter((tag) => spellClasses.some((option) => option.value === tag)),
+    classes: spellClasses.map((option) => option.value).filter((item) => [spell, ...family].some((version) => version.tags.includes(item))),
     descriptors,
     icon: `magia-${(descriptors.find((item) => item.slug !== 'evocacao') ?? descriptors[0])?.slug ?? 'sem-escola'}`,
     schoolText: descriptors.map((item) => item.label).join(', ') || (spell.id === 'magia-curinga-i' ? 'Escola da magia imitada' : 'Sem escola'),
@@ -115,8 +158,9 @@ function fromBase(spell: BaseSpell): SpellView {
     upgrade,
     rewritten: rewrittenIds.has(spell.id),
     versions,
+    upgrades: family.map((version) => toUpgrade(version, spell, traditions)),
     source: sourceLine(spell.source),
-    search: fold([spell.name, ...variants.map((item) => item.name), ...descriptors.map((item) => item.label),
+    search: fold([spell.name, ...[...variants, ...family].map((item) => item.name), ...family.map((item) => item.description), ...descriptors.map((item) => item.label),
       ...deities.filter((option) => spell.tags.includes(option.value)).map((option) => option.label), spell.source, ...paragraphs, note ?? '', upgrade?.text ?? ''].join(' '))
   };
 }
@@ -144,6 +188,7 @@ function fromNew(spell: NewSpell): SpellView {
     paragraphs: [description],
     upgrade: upgradeText ? { cost: '+1 PM', text: upgradeText } : undefined,
     rewritten: false,
+    upgrades: [],
     source: 'Tormenta 1.3',
     search: fold([spell.name, spell.school, spell.description].join(' '))
   };
@@ -157,13 +202,16 @@ for (const alteration of spellAlterations) {
 }
 
 /** "Como bola de fogo, mas...": acha a magia citada no começo do texto. */
-const byLength = [...spellViews].sort((a, b) => b.name.length - a.name.length).map((spell) => ({ spell, key: fold(spell.name) }));
+const byLength = [
+  ...spellViews.map((spell) => ({ id: spell.id, name: spell.name, path: `${spell.id}/` })),
+  ...[...spellBaseOf].map(([id, base]) => ({ id: base, name: baseSpellCatalog.spells.find((spell) => spell.id === id)!.name, path: spellFamilies.get(base)?.includes(id) ? `${base}/#${id}` : `${base}/` }))
+].map((item) => ({ ...item, key: fold(item.name) })).sort((a, b) => b.key.length - a.key.length);
 export function splitReference(text: string, selfId: string) {
   const start = text.match(/^Como (?:a magia )?/)?.[0];
   if (!start) return null;
   const rest = fold(text.slice(start.length));
-  const found = byLength.find((item) => item.spell.id !== selfId && rest.startsWith(item.key) && !/^[a-z]/.test(rest.slice(item.key.length)));
-  if (!found) return null;
+  const found = byLength.find((item) => rest.startsWith(item.key) && !/^[a-z]/.test(rest.slice(item.key.length)));
+  if (!found || found.path === `${selfId}/`) return null;
   const end = start.length + found.key.length;
-  return { before: start, label: text.slice(start.length, end), after: text.slice(end), id: found.spell.id };
+  return { before: start, label: text.slice(start.length, end), after: text.slice(end), path: found.path };
 }

@@ -5,6 +5,9 @@ export interface SpellVersions {
   headers: string[];
   rows: string[][];
   notes?: string[];
+  /** Tabela por PM gasto, que não tem uma linha para cada versão antiga. */
+  title?: string;
+  intro?: string;
 }
 
 const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -79,12 +82,23 @@ export const spellVersions: Record<string, SpellVersions> = {
     kind: 'aprimorar',
     headers: ['Versão', 'Nível', 'Bônus na CA'],
     rows: [['Escudo Arcano', '1', '+4'], ['Maior', '3', '+5'], ['Supremo', '5', '+6']],
-    notes: ['Maior: também dá imunidade total a mísseis mágicos maior.']
+    notes: ['A imunidade vale para mísseis mágicos conjurados com até os mesmos PM do escudo.']
   },
   'ataque-certeiro': {
     kind: 'aprimorar',
     headers: ['Versão', 'Nível', 'Ataques'],
     rows: [['Ataque Certeiro', '1', 'O próximo ataque'], ['Maior', '4', 'Três ataques (ou até um minuto se passar, o que acontecer primeiro)']]
+  },
+  'misseis-magicos': {
+    kind: 'aprimorar',
+    title: 'Dardos por PM',
+    intro: 'Cada PM a mais dispara um dardo adicional. Com 3 PM os dardos passam a causar o dano de Mísseis Mágicos Maior, e com 5 PM o de Mísseis Mágicos Supremo.',
+    headers: ['PM', 'Dardos', 'Dano de cada um', 'Todos no mesmo alvo'],
+    rows: Array.from({ length: 9 }, (_, index) => {
+      const pm = index + 1;
+      const [die, bonus] = pm >= 5 ? [8, 3] : pm >= 3 ? [6, 2] : [4, 1];
+      return [String(pm), String(pm + 1), `1d${die}+${bonus}`, `${pm + 1}d${die}+${(pm + 1) * bonus}`];
+    })
   },
   'curar-ferimentos-leves': {
     kind: 'aprimorar',

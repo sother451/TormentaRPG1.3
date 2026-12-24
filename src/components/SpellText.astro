@@ -1,0 +1,24 @@
+---
+/** Texto de uma magia: parágrafos, listas e o link de "Como bola de fogo, mas...". */
+import { splitReference } from '../data/magias-view';
+
+const { paragraphs, selfId } = Astro.props as { paragraphs: string[]; selfId: string };
+const base = import.meta.env.BASE_URL;
+
+type Line = { bullet: boolean; label: string; text: string };
+const blocks: Line[][] = [];
+for (const text of paragraphs) {
+  const bullet = text.startsWith('* ');
+  const clean = text.replace(/^\* /, '');
+  const label = clean.match(/^\p{Lu}[^:.;]{1,38}:(?= )/u)?.[0] ?? (bullet ? clean.match(/^[\d–-]+:/)?.[0] : '') ?? '';
+  const line = { bullet, label, text: clean.slice(label.length) };
+  if (bullet && blocks.at(-1)?.[0].bullet) blocks.at(-1)!.push(line);
+  else blocks.push([line]);
+}
+const reference = splitReference(paragraphs[0], selfId);
+---
+{blocks.map((block, index) => block[0].bullet
+  ? <ul>{block.map((line) => <li>{line.label && <strong>{line.label}</strong>}{line.text}</li>)}</ul>
+  : index === 0 && reference
+    ? <p>{reference.before}<a href={`${base}magias/${reference.path}`}>{reference.label}</a>{reference.after}</p>
+    : <p>{block[0].label && <strong>{block[0].label}</strong>}{block[0].text}</p>)}

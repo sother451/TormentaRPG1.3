@@ -43,7 +43,12 @@ export const magicRules: CombatRule[] = [
     "paragraphs": [
       "Algumas magias receberam a propriedade Aprimorar, essas magias recebem efeitos adicionais de acordo com os PMs gastos em sua conjuração.",
       "O máximo de PMs que pode ser gasto desta maneira é igual ao maior nível de magia que o conjurador possa utilizar.",
-      "Em magias com versões, como Invocar Monstro, o custo em PM é igual ao nível da versão escolhida."
+      "Em magias com versões, como Invocar Monstro, o custo em PM é igual ao nível da versão escolhida.",
+      "O mesmo vale para as magias que têm versões mais fortes: Imobilizar Pessoa vira Imobilizar Monstro por 5 PM, e Imobilizar Pessoa em Massa por 7 PM. Você só precisa aprender a magia uma vez.",
+      "A magia conta como sendo do ciclo igual aos PM gastos nela, sem somar os PM de talentos metamágicos. Uma magia conjurada com 7 PM é de 7º ciclo, e a CD dela é a de uma magia de 7º ciclo.",
+      "Versões arcanas só podem ser usadas por conjuradores arcanos, e versões divinas, por conjuradores divinos. Se a sua lista só tem a versão mais forte, a magia aparece para você no nível dela.",
+      "Quando a magia tem um Aprimorar próprio e também uma versão em massa, você pode somar os dois pagando tudo: Aumentar Pessoa em Massa (4 PM) com uma categoria a mais (+4 PM) custa 8 PM.",
+      "Componentes materiais e custos em ouro só são pagos na versão que os exige."
     ]
   },
   {
@@ -230,7 +235,7 @@ export const spellAlterations: SpellAlteration[] = [
     "id": "escudo-arcano",
     "name": "Escudo Arcano",
     "level": 1,
-    "text": "Aprimorar (+2 PM): O bônus da magia aumenta em +1. Esta magia pode ser aprimorada duas vezes (Para um total de +5 e +6 respectivamente no quinto ciclo)"
+    "text": "O escudo só anula mísseis mágicos conjurados com até os mesmos PM gastos nele. Aprimorar (+2 PM): O bônus da magia aumenta em +1. Esta magia pode ser aprimorada duas vezes (Para um total de +5 e +6 respectivamente no quinto ciclo)"
   },
   {
     "id": "escudo-da-fe",
@@ -266,7 +271,7 @@ export const spellAlterations: SpellAlteration[] = [
     "id": "misseis-magicos",
     "name": "Mísseis Mágicos",
     "level": 1,
-    "text": "Aprimorar (+1 PM): Você dispara um dardo adicional."
+    "text": "Aprimorar (+1 PM): Você dispara um dardo adicional. O dano dos dardos aumenta com 3 PM e com 5 PM (veja a tabela)."
   },
   {
     "id": "pedra-encantada",

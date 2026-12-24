@@ -1,5 +1,6 @@
 import catalog from './spells-base.json';
 import { newSpells, spellAlterations, type NewSpell } from './magias-t13';
+import { removedSpells, spellFamilies, spellPatches, tableSpells } from './magias-familias';
 
 export interface BaseSpell {
   id: string;
@@ -29,9 +30,20 @@ const baseCatalog = catalog as {
   spells: BaseSpell[];
 };
 
+/** Catálogo da fonte com as trocas da mesa: magias retiradas, textos novos e versões criadas. */
+const patched = baseCatalog.spells.filter((spell) => !removedSpells[spell.id]).map((spell): BaseSpell => {
+  if (!spellPatches[spell.id]) return spell;
+  const { replaceFields, fields, addTags = [], ...patch } = spellPatches[spell.id];
+  return { ...spell, ...patch, tags: [...spell.tags, ...addTags], fields: replaceFields ? fields! : { ...spell.fields, ...fields } };
+});
+const created = tableSpells.map(({ like, fields, ...spell }): BaseSpell => {
+  const model = patched.find((other) => other.id === like)!;
+  return { ...model, ...spell, listLevels: undefined, fields: { ...model.fields, ...fields }, source: 'Tormenta 1.3' };
+});
+
 export const baseSpellCatalog = {
   ...baseCatalog,
-  spells: baseCatalog.spells.map((spell) => ({
+  spells: [...patched, ...created].map((spell) => ({
     ...spell,
     description: costsInGold(spell.description),
     fields: Object.fromEntries(Object.entries(spell.fields).map(([name, value]) =>
@@ -81,14 +93,23 @@ export const consolidatedSpellVariants = [
   { id:'presa-magica-maior', baseId:'presa-magica' },
   { id:'presa-magica-suprema', baseId:'presa-magica' },
   { id:'choque-estatico-maior', baseId:'choque-estatico' },
-  { id:'combustao-em-massa', baseId:'combustao' }
-] as const;
+  { id:'combustao-em-massa', baseId:'combustao' },
+  { id:'misseis-magicos-maior', baseId:'misseis-magicos' },
+  { id:'misseis-magicos-supremo', baseId:'misseis-magicos' }
+];
 
-const consolidatedSpellIds = new Set(consolidatedSpellVariants.map((entry) => entry.id));
+/** Todas as magias que viraram versão de outra: id antigo → magia-base. */
+export const spellBaseOf = new Map([
+  ...consolidatedSpellVariants.map((entry) => [entry.id, entry.baseId] as const),
+  ...[...spellFamilies].flatMap(([base, versions]) => versions.map((id) => [id, base] as const))
+]);
+for (const id of [...spellFamilies.keys(), ...spellBaseOf.keys()]) {
+  if (!baseSpellCatalog.spells.some((spell) => spell.id === id)) throw new Error(`Família com magia desconhecida: ${id}`);
+}
 
 export const rawBaseSpellCount = baseSpellCatalog.spells.length;
-export const consolidatedSpellVariantCount = consolidatedSpellVariants.length;
-export const baseSpells = baseSpellCatalog.spells.filter((spell) => !consolidatedSpellIds.has(spell.id));
+export const consolidatedSpellVariantCount = spellBaseOf.size;
+export const baseSpells = baseSpellCatalog.spells.filter((spell) => !spellBaseOf.has(spell.id));
 
 const normalizeSpellName = (value: string) =>
   value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();

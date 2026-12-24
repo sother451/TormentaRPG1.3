@@ -3,6 +3,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import SpellRow from '../../components/SpellRow.astro';
 import MagicTabs from '../../components/MagicTabs.astro';
 import { spellClasses, spellDescriptors, spellViews } from '../../data/magias-view';
+import { spellBaseOf } from '../../data/magias';
+import { removedSpells, renamedSpells } from '../../data/magias-familias';
 import spellIcons from '../../data/spell-icons.json';
 import '../../styles/classes.css';
 import '../../styles/spells.css';
@@ -13,6 +15,8 @@ const levels = Array.from({ length: 10 }, (_, level) => ({
   level,
   rows: spellViews.flatMap((spell) => spell.levels.filter((item) => item.level === level).map((item) => ({ spell, list: item.list })))
 }));
+// Magias guardadas antes de virarem versão de outra.
+const moved = Object.fromEntries([...spellBaseOf, ...Object.entries({ ...renamedSpells, ...removedSpells }).map(([id, target]) => [id, spellBaseOf.get(target) ?? target])]);
 ---
 <BaseLayout title="Grimório" activePath="/magias/">
   <section class="section-hero">
@@ -67,6 +71,7 @@ const levels = Array.from({ length: 10 }, (_, level) => ({
           <option value="nova">Novas</option>
           <option value="alterada">Alteradas</option>
           <option value="base">Sem alteração</option>
+          <option value="aprimorar">Com Aprimorar</option>
         </select>
       </label>
       <p class="results-count" role="status"><strong id="spell-count">{spellViews.length}</strong> <span id="spell-count-label">magias</span></p>
@@ -93,7 +98,7 @@ const levels = Array.from({ length: 10 }, (_, level) => ({
   </section>
 </BaseLayout>
 
-<script is:inline define:vars={{ searchUrl: `${base}magias/busca.json` }}>
+<script is:inline define:vars={{ searchUrl: `${base}magias/busca.json`, moved }}>
   (() => {
     const byId = (id) => document.getElementById(id);
     const input = byId('spell-search');
@@ -112,7 +117,7 @@ const levels = Array.from({ length: 10 }, (_, level) => ({
     let favorites = new Set();
     try {
       const stored = JSON.parse(localStorage.getItem('tormenta13-spell-favorites') || '[]');
-      if (Array.isArray(stored)) favorites = new Set(stored);
+      if (Array.isArray(stored)) favorites = new Set(stored.map((id) => moved[id] ?? id));
     } catch { /* sem armazenamento, o grimório vale só nesta visita */ }
 
     // O texto completo das magias é pesado: só vem quando alguém busca.
@@ -136,7 +141,7 @@ const levels = Array.from({ length: 10 }, (_, level) => ({
             && (!level.value || group.el.dataset.level === level.value)
             && (!list.value || lists.split(' ').includes(list.value))
             && (!type.value || types.split(' ').includes(type.value))
-            && (!status.value || row.dataset.status === status.value)
+            && (!status.value || row.dataset.status.split(' ').includes(status.value))
             && (!onlySaved || favorites.has(id));
           row.hidden = !show;
           if (show) { count += 1; found.add(id); }

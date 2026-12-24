@@ -162,8 +162,8 @@ export const stackingRules: RuleBlock[] = [
   {
     title: 'Magias',
     paragraphs: [
-      'Exemplo de acúmulo: Escudo arcano(+4 de CA) e Agilidade do gato(+2 de CA pelo +4 de Des).',
-      'Exemplo de não acúmulo: Agilidade do gato(+4 de Des) e Físico do leão (+4 de For, Con e Des). O bônus em Des não acumula, mas os outros bônus de físico do leão continuam com seu efeito normal.'
+      'Exemplo de acúmulo: Escudo arcano(+4 de CA) e Aprimorar Atributo em Destreza(+2 de CA pelo +4 de Des).',
+      'Exemplo de não acúmulo: Aprimorar Atributo em Destreza(+4 de Des) e Físico do leão (+4 de For, Con e Des). O bônus em Des não acumula, mas os outros bônus de físico do leão continuam com seu efeito normal.'
     ]
   },
   {
