@@ -19,7 +19,7 @@ export const forgeSources = {
 export const weaponForgeImprovements: ForgeImprovement[] = [
   { id:'precisa', name:'Precisa', effect:'+1 na margem de ameaça.', price:1500, appliesTo:'weapon' },
   { id:'obra-prima', name:'Obra-prima', effect:'+1 nas jogadas de ataque.', price:300, appliesTo:'weapon' },
-  { id:'magistral', name:'Magistral', effect:'+2 nas jogadas de ataque.', price:900, appliesTo:'weapon' },
+  { id:'magistral', name:'Magistral', effect:'+2 nas jogadas de ataque. Substitui Obra-prima.', price:900, appliesTo:'weapon' },
   { id:'macica', name:'Maciça', effect:'+1 no multiplicador de crítico.', price:3000, appliesTo:'weapon' },
   { id:'macabra', name:'Macabra', effect:'+2 em Intimidar, –2 em Diplomacia.', price:300, appliesTo:'weapon' },
   { id:'equilibrada', name:'Equilibrada', effect:'+2 em testes de manobras.', price:600, appliesTo:'weapon' },
@@ -33,7 +33,7 @@ export const armorForgeImprovements: ForgeImprovement[] = [
   { id:'espinhos-armadura', name:'Espinhos na Armadura', effect:'Causa dano com a manobra agarrar.', price:300, appliesTo:'armor' },
   { id:'obra-prima', name:'Obra-prima', effect:'Diminui a penalidade de armadura em 1.', price:300, appliesTo:'protection' },
   { id:'reforcada', name:'Reforçada', effect:'+1 na CA e aumenta a penalidade de armadura em 2.', price:600, appliesTo:'protection' },
-  { id:'sob-medida', name:'Sob Medida', effect:'Diminui a penalidade de armadura em 2.', price:900, appliesTo:'protection' },
+  { id:'sob-medida', name:'Sob Medida', effect:'Diminui a penalidade de armadura em 2. Substitui Obra-prima.', price:900, appliesTo:'protection' },
   { id:'delicada', name:'Delicada', effect:'Aumenta o bônus máximo de Destreza em 2.', price:1500, appliesTo:'protection' },
   { id:'polida', name:'Polida', effect:'+2 na CA durante a primeira rodada.', price:1500, appliesTo:'protection' },
   { id:'selada', name:'Selada', effect:'+1 nos testes de resistência.', price:3000, appliesTo:'protection' },

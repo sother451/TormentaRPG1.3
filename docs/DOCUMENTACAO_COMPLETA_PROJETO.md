@@ -827,20 +827,16 @@ Exemplos:
 
 Poderes marcados como removidos na fonte não devem reaparecer como opções ativas.
 
-### Pendência conhecida da Forja
+### Regras da Forja
 
-No estado documentado, a interface da Forja cobre Armas e Armaduras/Escudos.
+- O bônus mágico é uma reserva: cada +1 vira bônus direto ou ocupa um slot (máximo de 5 slots, +5 de bônus direto e +10 no total).
+- Obra-prima e Magistral (ou Sob Medida) não somam entre si nem com o bônus direto; vale o maior. Todo item mágico inclui os 300 TO de obra-prima.
+- Precisa, mitral e Afiado somam na margem de ameaça.
+- Itens de Poder usam a tabela de preços do bônus mágico de armas.
+- Primal custa +500 TO em armas; no Ataque Desarmado, só ele pode ser aplicado.
+- O cardápio de itens mágicos é adaptado aos encantamentos do 1.3 em `src/data/equipamentos/cardapio-adaptacoes.ts`.
 
-Ainda falta uma interface completa de **Item de Poder** para:
-- Arcano;
-- Focalizador;
-- Magia Poderosa.
-
-Também revisar o comportamento especial do encantamento **Primal**, principalmente:
-- +500 TO em armas quando aplicável;
-- suporte a partes do corpo/armas naturais.
-
-Não declarar a Forja como 100% completa enquanto essas pendências existirem.
+- Material especial em escudos, aprovado pelo mestre: o leve custa metade do pesado e o de corpo, o dobro (matéria vermelha leve mantém 500 TO).
 
 ---
 

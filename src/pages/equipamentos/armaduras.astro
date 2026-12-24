@@ -76,6 +76,7 @@ const parsedMaterials = specialMaterials.map((material) => {
             <th>Armadura Pesada</th>
             <th>Escudo Leve</th>
             <th>Escudo Pesado</th>
+            <th>Escudo de Corpo</th>
           </tr>
         </thead>
         <tbody>
@@ -88,6 +89,7 @@ const parsedMaterials = specialMaterials.map((material) => {
               <td>{material.costs.heavyArmor || '—'}</td>
               <td>{material.costs.lightShield || '—'}</td>
               <td>{material.costs.heavyShield || '—'}</td>
+              <td>{material.costs.bodyShield || '—'}</td>
             </tr>
           ))}
         </tbody>

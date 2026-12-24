@@ -221,7 +221,8 @@ export const specialMaterials = [
       "mediumArmor": "-",
       "heavyArmor": "-",
       "lightShield": "-",
-      "heavyShield": "-"
+      "heavyShield": "-",
+      "bodyShield": "-"
     }
   },
   {
@@ -231,8 +232,9 @@ export const specialMaterials = [
       "lightArmor": "1.500 TO",
       "mediumArmor": "3.000",
       "heavyArmor": "7.000",
-      "lightShield": "-",
-      "heavyShield": "1.500"
+      "lightShield": "750",
+      "heavyShield": "1.500",
+      "bodyShield": "3.000"
     }
   },
   {
@@ -242,8 +244,9 @@ export const specialMaterials = [
       "lightArmor": "500",
       "mediumArmor": "1.000",
       "heavyArmor": "2.000",
-      "lightShield": "-",
-      "heavyShield": "500"
+      "lightShield": "250",
+      "heavyShield": "500",
+      "bodyShield": "1.000"
     }
   },
   {
@@ -254,7 +257,8 @@ export const specialMaterials = [
       "mediumArmor": "-",
       "heavyArmor": "-",
       "lightShield": "1.000",
-      "heavyShield": "-"
+      "heavyShield": "-",
+      "bodyShield": "-"
     }
   },
   {
@@ -265,7 +269,8 @@ export const specialMaterials = [
       "mediumArmor": "750",
       "heavyArmor": "1.000",
       "lightShield": "500",
-      "heavyShield": "500"
+      "heavyShield": "500",
+      "bodyShield": "1.000"
     }
   },
   {
@@ -275,8 +280,9 @@ export const specialMaterials = [
       "lightArmor": "1.000",
       "mediumArmor": "2.000",
       "heavyArmor": "4.000",
-      "lightShield": "",
-      "heavyShield": "1.000"
+      "lightShield": "500",
+      "heavyShield": "1.000",
+      "bodyShield": "2.000"
     }
   },
   {
@@ -287,7 +293,8 @@ export const specialMaterials = [
       "mediumArmor": "",
       "heavyArmor": "",
       "lightShield": "",
-      "heavyShield": ""
+      "heavyShield": "",
+      "bodyShield": "-"
     }
   }
 ];

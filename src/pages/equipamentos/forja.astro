@@ -34,11 +34,16 @@ const materialData = specialMaterials.map((material) => {
     mediumArmor: parsePrice(material.costs.mediumArmor),
     heavyArmor: parsePrice(material.costs.heavyArmor),
     lightShield: parsePrice(material.costs.lightShield),
-    heavyShield: parsePrice(material.costs.heavyShield)
+    heavyShield: parsePrice(material.costs.heavyShield),
+    bodyShield: parsePrice(material.costs.bodyShield)
   };
 });
 
 const weaponEnchantments = progressiveEnchantments.filter((item) => item.appliesTo === 'Arma');
+const powerItemEnchantments = progressiveEnchantments.filter((item) => item.appliesTo === 'Item de Poder');
+const powerItemPowers = fixedMagicPowers.filter((power) => power.appliesTo === 'Item de Poder');
+const powerItemBases = ['Varinha', 'Cajado', 'Orbe', 'Cetro', 'Símbolo sagrado'];
+const forgeWeapons = weapons.filter((weapon) => weapon.category !== 'Armas Alquimicas');
 const protectionPowers = fixedMagicPowers.filter((power) =>
   power.appliesTo === 'Armadura' ||
   power.appliesTo === 'Escudo' ||
@@ -53,9 +58,9 @@ const roman = ['','I','II','III','IV','V'];
   <section class="section-hero forge-hero">
     <p class="eyebrow">Equipamentos personalizados</p>
     <h1>Forja</h1>
-    <p class="lede">Monte armas, armaduras e escudos combinando os equipamentos, materiais e encantamentos do Tormenta 1.3 com os aprimoramentos físicos usados pelas forjas de referência.</p>
+    <p class="lede">Monte armas, armaduras, escudos e itens de poder combinando os equipamentos, materiais e encantamentos do Tormenta 1.3 com os aprimoramentos físicos usados pelas forjas de referência.</p>
     <div class="notice forge-source-note">
-      <strong>Fontes separadas:</strong> equipamento-base, materiais, bônus mágico e encantamentos usam os dados do Tormenta 1.3 deste compêndio. Os <strong>aprimoramentos físicos e suas sobretaxas</strong> seguem as referências da ORC &amp; Roll.
+      <p><strong>Fontes separadas:</strong> equipamento-base, materiais, bônus mágico e encantamentos usam os dados do Tormenta 1.3 deste compêndio. Os <strong>aprimoramentos físicos e suas sobretaxas</strong> seguem as referências da ORC &amp; Roll.</p>
       <span>
         <a href={forgeSources.weaponImprovements} target="_blank" rel="noreferrer">Forja de Armas ↗</a>
         <a href={forgeSources.armorImprovements} target="_blank" rel="noreferrer">Forja de Armaduras ↗</a>
@@ -66,6 +71,7 @@ const roman = ['','I','II','III','IV','V'];
   <div class="forge-tabs" role="tablist" aria-label="Tipo de equipamento">
     <button class="forge-tab is-active" type="button" role="tab" aria-selected="true" data-forge-tab="weapon">Forjar Arma</button>
     <button class="forge-tab" type="button" role="tab" aria-selected="false" data-forge-tab="armor">Forjar Armadura / Escudo</button>
+    <button class="forge-tab" type="button" role="tab" aria-selected="false" data-forge-tab="power">Forjar Item de Poder</button>
   </div>
 
   <section class="forge-panel" data-forge-panel="weapon">
@@ -77,7 +83,7 @@ const roman = ['','I','II','III','IV','V'];
             <label>Nome personalizado<input id="forge-weapon-name" type="text" placeholder="Ex.: Presa do Dragão" /></label>
             <label>Arma-base
               <select id="forge-weapon-base">
-                {weapons.map((weapon, index) => (
+                {forgeWeapons.map((weapon, index) => (
                   <option
                     value={String(index)}
                     data-name={weapon.name}
@@ -133,7 +139,9 @@ const roman = ['','I','II','III','IV','V'];
             <div class="forge-slot-meter">
               <span>Slots usados</span>
               <strong><b id="forge-weapon-slots-used">0</b> / <b id="forge-weapon-slots-max">0</b></strong>
-              <small>Máximo de {enchantmentSlotRule.maxSlots} slots.</small>
+              <span>Bônus direto</span>
+              <strong id="forge-weapon-direct">+0</strong>
+              <small>Cada slot usado tira 1 do bônus. Máximo de {enchantmentSlotRule.maxSlots} slots e de +{enchantmentSlotRule.maxDirect} direto.</small>
             </div>
           </div>
 
@@ -145,6 +153,7 @@ const roman = ['','I','II','III','IV','V'];
                 <label>Nível
                   <select
                     class="forge-weapon-enchant"
+                    data-id={enchant.id}
                     data-name={enchant.name}
                     data-effects={JSON.stringify(enchant.levels.map((level) => level.effect))}
                   >
@@ -222,7 +231,7 @@ const roman = ['','I','II','III','IV','V'];
           <div class="forge-step-head"><span>02</span><div><p class="eyebrow">Tormenta 1.3</p><h2>Material</h2></div></div>
           <label class="forge-field-full">Material
             <select id="forge-armor-material">
-              <option value="standard" data-name="Padrão" data-effect="" data-light="" data-medium="" data-heavy="" data-light-shield="" data-heavy-shield="">Padrão — sem custo adicional</option>
+              <option value="standard" data-name="Padrão" data-effect="" data-light="" data-medium="" data-heavy="" data-light-shield="" data-heavy-shield="" data-body-shield="">Padrão — sem custo adicional</option>
               {materialData.map((material) => (
                 <option
                   value={material.name}
@@ -233,6 +242,7 @@ const roman = ['','I','II','III','IV','V'];
                   data-heavy={material.heavyArmor ?? ''}
                   data-light-shield={material.lightShield ?? ''}
                   data-heavy-shield={material.heavyShield ?? ''}
+                  data-body-shield={material.bodyShield ?? ''}
                 >{material.name}</option>
               ))}
             </select>
@@ -263,7 +273,9 @@ const roman = ['','I','II','III','IV','V'];
             <div class="forge-slot-meter">
               <span>Slots usados</span>
               <strong><b id="forge-armor-slots-used">0</b> / <b id="forge-armor-slots-max">0</b></strong>
-              <small>Máximo de {enchantmentSlotRule.maxSlots} slots.</small>
+              <span>Bônus direto</span>
+              <strong id="forge-armor-direct">+0</strong>
+              <small>Cada slot usado tira 1 do bônus. Máximo de {enchantmentSlotRule.maxSlots} slots e de +{enchantmentSlotRule.maxDirect} direto.</small>
             </div>
           </div>
 
@@ -297,7 +309,8 @@ const roman = ['','I','II','III','IV','V'];
                   <label>Nível
                     <select
                       class="forge-shield-enchant"
-                      data-name={enchant.name}
+                      data-id={enchant.id}
+                    data-name={enchant.name}
                       data-effects={JSON.stringify(enchant.levels.map((level) => level.effect))}
                     >
                       <option value="0">Sem encantamento</option>
@@ -344,286 +357,361 @@ const roman = ['','I','II','III','IV','V'];
     </div>
   </section>
 
+  <section class="forge-panel" data-forge-panel="power" hidden>
+    <div class="forge-layout">
+      <div class="forge-builder">
+        <section class="forge-step">
+          <div class="forge-step-head"><span>01</span><div><p class="eyebrow">Base Tormenta 1.3</p><h2>Item de Poder</h2></div></div>
+          <div class="forge-fields two">
+            <label>Nome personalizado<input id="forge-power-name" type="text" placeholder="Ex.: Olho de Wynna" /></label>
+            <label>Tipo de item
+              <select id="forge-power-base">{powerItemBases.map((name) => <option value={name}>{name}</option>)}</select>
+            </label>
+          </div>
+        </section>
+
+        <section class="forge-step">
+          <div class="forge-step-head"><span>02</span><div><p class="eyebrow">Tormenta 1.3</p><h2>Bônus Mágico e Encantamentos</h2></div></div>
+          <div class="forge-magic-head">
+            <label>Bônus mágico
+              <select id="forge-power-magic">
+                {weaponMagicBonusPrices.map((price, bonus) => <option value={String(bonus)} data-price={String(price)}>+{bonus} — {price.toLocaleString('pt-BR')} TO</option>)}
+              </select>
+            </label>
+            <div class="forge-slot-meter">
+              <span>Slots usados</span>
+              <strong><b id="forge-power-slots-used">0</b> / <b id="forge-power-slots-max">0</b></strong>
+              <span>Bônus direto</span>
+              <strong id="forge-power-direct">+0</strong>
+              <small>Cada slot usado tira 1 do bônus. Máximo de {enchantmentSlotRule.maxSlots} slots e de +{enchantmentSlotRule.maxDirect} direto.</small>
+            </div>
+          </div>
+
+          <div class="forge-enchantment-grid">
+            {powerItemEnchantments.map((enchant) => (
+              <article class="forge-enchantment">
+                <header><strong>{enchant.name}</strong><span>{enchant.appliesTo}</span></header>
+                <label>Nível
+                  <select class="forge-power-enchant" data-id={enchant.id} data-name={enchant.name} data-effects={JSON.stringify(enchant.levels.map((level) => level.effect))}>
+                    <option value="0">Sem encantamento</option>
+                    {enchant.levels.map((level) => <option value={String(level.slots)}>{roman[level.slots]} — {level.slots} {level.slots === 1 ? 'slot' : 'slots'}</option>)}
+                  </select>
+                </label>
+              </article>
+            ))}
+          </div>
+
+          <h3 class="forge-subtitle">Poderes de custo fixo</h3>
+          <div class="forge-option-grid">
+            {powerItemPowers.map((power) => (
+              <label class="forge-option-card">
+                <input class="forge-power-power" type="checkbox" value={power.id} data-name={power.name} data-cost={String(power.cost)} data-effect={power.effect} data-medium={power.mediumEffect ?? ''} data-major={power.majorEffect ?? ''} />
+                <span><strong>{power.name}</strong><small>{power.cost} {power.cost === 1 ? 'slot' : 'slots'}</small><em>{power.effect}</em></span>
+              </label>
+            ))}
+          </div>
+          <p class="forge-validation" id="forge-power-validation"></p>
+        </section>
+      </div>
+
+      <aside class="forge-summary" aria-live="polite">
+        <div class="forge-summary-sticky">
+          <p class="eyebrow">Resultado</p>
+          <h2 id="forge-power-result-name">Item de Poder</h2>
+          <div class="forge-result-stats">
+            <article><span>CD das magias</span><strong id="forge-power-dc">+0</strong></article>
+            <article><span>Ataque com magias</span><strong id="forge-power-attack">+0</strong></article>
+            <article><span>Dano das magias</span><strong id="forge-power-damage">+0</strong></article>
+            <article><span>Categoria</span><strong id="forge-power-tier">—</strong></article>
+          </div>
+
+          <section class="forge-summary-section">
+            <h3>Efeitos escolhidos</h3>
+            <ul id="forge-power-effects"><li>Nenhum efeito adicional.</li></ul>
+          </section>
+
+          <section class="forge-price">
+            <h3>Preço</h3>
+            <dl>
+              <div><dt>Item-base</dt><dd id="forge-power-price-base">Não informado</dd></div>
+              <div><dt>Obra-prima</dt><dd id="forge-power-price-improvements">0 TO</dd></div>
+              <div><dt>Bônus mágico</dt><dd id="forge-power-price-magic">0 TO</dd></div>
+            </dl>
+            <div class="forge-total"><span>Total</span><strong id="forge-power-price-total">—</strong></div>
+            <small id="forge-power-price-note"></small>
+          </section>
+        </div>
+      </aside>
+    </div>
+  </section>
+
   <script is:inline>
     (() => {
+      const $ = (id) => document.getElementById(id);
+      const all = (selector) => [...document.querySelectorAll(selector)];
       const money = (value) => new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 }).format(value) + ' TO';
-      const num = (value) => {
-        const parsed = Number(value);
-        return Number.isFinite(parsed) ? parsed : 0;
-      };
-      const selectedOption = (select) => select?.options?.[select.selectedIndex];
+      const num = (value) => Number.isFinite(Number(value)) ? Number(value) : 0;
+      const signed = (value) => (value >= 0 ? '+' : '') + value;
+      const option = (select) => select.options[select.selectedIndex];
+      const roman = ['', 'I', 'II', 'III', 'IV', 'V'];
+      const MASTERWORK = 300;
+      const PRIMAL = 500;
 
-      document.querySelectorAll('[data-forge-tab]').forEach((button) => {
-        button.addEventListener('click', () => {
-          const target = button.dataset.forgeTab;
-          document.querySelectorAll('[data-forge-tab]').forEach((tab) => {
-            const active = tab === button;
-            tab.classList.toggle('is-active', active);
-            tab.setAttribute('aria-selected', String(active));
-          });
-          document.querySelectorAll('[data-forge-panel]').forEach((panel) => {
-            panel.hidden = panel.dataset.forgePanel !== target;
-          });
+      all('[data-forge-tab]').forEach((button) => button.addEventListener('click', () => {
+        all('[data-forge-tab]').forEach((tab) => {
+          const active = tab === button;
+          tab.classList.toggle('is-active', active);
+          tab.setAttribute('aria-selected', String(active));
         });
-      });
+        all('[data-forge-panel]').forEach((panel) => { panel.hidden = panel.dataset.forgePanel !== button.dataset.forgeTab; });
+      }));
 
-      const improveCritical = (critical, threatBonus, multiplierBonus) => {
-        if (!critical || critical === '—') return '—';
-        let result = critical;
-        if (threatBonus > 0 && /x\d+/i.test(result)) {
-          const match = result.match(/(\d+)-20/);
-          const current = match ? Number(match[1]) : 20;
-          const next = Math.max(2, current - threatBonus);
-          if (match) result = result.replace(/\d+-20/, next + '-20');
-          else result = next + '-20/' + result;
-        }
-        if (multiplierBonus > 0) {
-          result = result.replace(/x(\d+)/i, (_, value) => 'x' + (Number(value) + multiplierBonus));
-        }
-        return result;
+      // Regra da reserva: cada +1 vira bônus direto ou ocupa um slot. Os dois vão até 5.
+      const pool = (magic, slots) => ({ magic, slots, max: Math.min(magic, 5), direct: Math.min(5, Math.max(0, magic - slots)), idle: Math.max(0, magic - slots - 5), valid: slots <= Math.min(magic, 5) });
+      const tierOf = (magic) => magic >= 7 ? 'major' : magic >= 4 ? 'medium' : 'minor';
+      const rankOf = (selects, id) => num(selects.find((select) => select.dataset.id === id)?.value);
+
+      const readEnchants = (selects) => {
+        const active = selects.filter((select) => num(select.value) > 0);
+        return {
+          slots: active.reduce((sum, select) => sum + num(select.value), 0),
+          labels: active.map((select) => `${select.dataset.name} ${roman[num(select.value)]}`),
+          effects: active.map((select) => `${select.dataset.name} ${roman[num(select.value)]}: ${JSON.parse(select.dataset.effects).slice(0, num(select.value)).join(' ')}`)
+        };
+      };
+      const readPowers = (inputs, tier) => {
+        const active = inputs.filter((input) => input.checked);
+        return {
+          slots: active.reduce((sum, input) => sum + num(input.dataset.cost), 0),
+          labels: active.map((input) => input.dataset.name),
+          effects: active.map((input) => {
+            const extra = tier === 'major' ? (input.dataset.major || input.dataset.medium) : tier === 'medium' ? input.dataset.medium : '';
+            return `${input.dataset.name}: ${input.dataset.effect}${extra ? ` Item ${tier === 'major' ? 'Maior' : 'Médio'}: ${extra}` : ''}`;
+          })
+        };
       };
 
-      const collectEnchantEffects = (selects) => {
-        const effects = [];
-        let slots = 0;
-        selects.forEach((select) => {
-          const rank = Number(select.value) || 0;
-          if (!rank) return;
-          slots += rank;
-          let levels = [];
-          try { levels = JSON.parse(select.dataset.effects || '[]'); } catch {}
-          const chosen = levels.slice(0, rank).join(' ');
-          effects.push(`${select.dataset.name} ${['','I','II','III','IV','V'][rank]}: ${chosen}`);
-        });
-        return { effects, slots };
+      // Obra-prima é um refino abaixo de Magistral (ou Sob Medida): só um dos dois fica marcado.
+      const exclusive = (inputs, a, b) => inputs.forEach((input) => input.addEventListener('change', () => {
+        const other = input.value === a ? b : input.value === b ? a : '';
+        if (other && input.checked) inputs.find((item) => item.value === other).checked = false;
+      }));
+
+      const showPool = (kind, state, labels, problem) => {
+        $(`forge-${kind}-slots-used`).textContent = state.slots;
+        $(`forge-${kind}-slots-max`).textContent = state.max;
+        $(`forge-${kind}-direct`).textContent = '+' + state.direct;
+        const box = $(`forge-${kind}-validation`);
+        const over = state.slots - state.max;
+        box.textContent = problem || (!state.valid
+          ? `Os encantamentos passam da capacidade em ${over} ${over === 1 ? 'slot' : 'slots'}.`
+          : !state.magic ? 'Escolha um bônus mágico para liberar slots.'
+          : `Item +${state.magic}: fica +${state.direct}${labels.length ? ' com ' + labels.join(', ') : ', sem encantamentos'}.${state.idle ? ` ${state.idle} de bônus sem uso: só ${state.idle === 1 ? 'serve' : 'servem'} para encantamentos.` : ''}`);
+        box.classList.toggle('is-error', Boolean(problem) || !state.valid);
+      };
+      const showEffects = (kind, effects) => {
+        const list = $(`forge-${kind}-effects`);
+        list.replaceChildren(...(effects.length ? effects : ['Nenhum efeito adicional.']).map((text) => {
+          const item = document.createElement('li');
+          item.textContent = text;
+          return item;
+        }));
+      };
+      const showPrice = (kind, parts, baseLabel, note) => {
+        for (const [key, value] of Object.entries(parts)) {
+          const field = $(`forge-${kind}-price-${key}`);
+          if (field) field.textContent = value === null ? baseLabel : money(value);
+        }
+        const total = Object.values(parts).reduce((sum, value) => sum + (value ?? 0), 0);
+        $(`forge-${kind}-price-total`).textContent = money(total) + (parts.base === null ? ' + preço base' : '');
+        $(`forge-${kind}-price-note`).textContent = note;
       };
 
-      // WEAPON FORGE
-      const wName = document.getElementById('forge-weapon-name');
-      const wBase = document.getElementById('forge-weapon-base');
-      const wMaterial = document.getElementById('forge-weapon-material');
-      const wMagic = document.getElementById('forge-weapon-magic');
-      const wImprovements = [...document.querySelectorAll('.forge-weapon-improvement')];
-      const wEnchants = [...document.querySelectorAll('.forge-weapon-enchant')];
+      // ARMAS
+      const wName = $('forge-weapon-name');
+      const wBase = $('forge-weapon-base');
+      const wMaterial = $('forge-weapon-material');
+      const wMagic = $('forge-weapon-magic');
+      const wImprovements = all('.forge-weapon-improvement');
+      const wEnchants = all('.forge-weapon-enchant');
+      exclusive(wImprovements, 'obra-prima', 'magistral');
+
+      const criticalOf = (critical, threat, multiplier) => {
+        if (!/\d/.test(critical || '')) return '—';
+        const start = num(critical.match(/(\d+)-20/)?.[1] ?? 20) - threat;
+        const times = num(critical.match(/x(\d+)/i)?.[1] ?? 2) + multiplier;
+        const range = start < 20 ? start + '-20' : '';
+        return [range, times > 2 || !range ? 'x' + times : ''].filter(Boolean).join('/');
+      };
+      const extraDamage = { 'Adamante': ' + 1d4', 'Gelo Eterno': ' + 1d4 de frio', 'Matéria Vermelha': ' + 1d6' };
 
       const updateWeapon = () => {
-        const base = selectedOption(wBase);
-        const material = selectedOption(wMaterial);
-        const magic = selectedOption(wMagic);
-        if (!base || !material || !magic) return;
+        const base = option(wBase);
+        const body = base.dataset.name === 'Ataque Desarmado';
+        const ranged = /Alcance\s*\(/.test(base.dataset.properties);
 
-        const magicBonus = Number(wMagic.value) || 0;
-        const directBonus = Math.max(0, magicBonus - 5);
-        const maxSlots = Math.min(magicBonus, 5);
-        const selectedImprovements = wImprovements.filter((input) => input.checked);
-        const improvementPrice = selectedImprovements.reduce((sum, input) => sum + num(input.dataset.price), 0);
-        const materialPrice = num(material.dataset.price);
-        const magicPrice = num(magic.dataset.price);
-        const baseKnown = base.dataset.price !== '';
-        const basePrice = num(base.dataset.price);
-        const enchantments = collectEnchantEffects(wEnchants);
-
-        const attackBonus =
-          directBonus +
-          (selectedImprovements.some((item) => item.value === 'obra-prima') ? 1 : 0) +
-          (selectedImprovements.some((item) => item.value === 'magistral') ? 2 : 0);
-        const damageBonus = directBonus + (selectedImprovements.some((item) => item.value === 'brutal') ? 1 : 0);
-        const threatBonus = selectedImprovements.some((item) => item.value === 'precisa') ? 1 : 0;
-        const multiplierBonus = selectedImprovements.some((item) => item.value === 'macica') ? 1 : 0;
-
-        document.getElementById('forge-weapon-result-name').textContent = wName.value.trim() || base.dataset.name || 'Arma Forjada';
-        document.getElementById('forge-weapon-damage').textContent = base.dataset.damage || '—';
-        document.getElementById('forge-weapon-critical').textContent = improveCritical(base.dataset.critical, threatBonus, multiplierBonus);
-        document.getElementById('forge-weapon-attack').textContent = (attackBonus >= 0 ? '+' : '') + attackBonus;
-        document.getElementById('forge-weapon-damage-bonus').textContent = (damageBonus >= 0 ? '+' : '') + damageBonus;
-        document.getElementById('forge-weapon-base-info').textContent =
-          [base.dataset.category, base.dataset.type, base.dataset.properties].filter(Boolean).join(' · ');
-
-        document.getElementById('forge-weapon-slots-used').textContent = String(enchantments.slots);
-        document.getElementById('forge-weapon-slots-max').textContent = String(maxSlots);
-        const validation = document.getElementById('forge-weapon-validation');
-        const valid = enchantments.slots <= maxSlots;
-        validation.textContent = valid ? (magicBonus ? `${maxSlots - enchantments.slots} slot(s) disponível(is).` : 'Escolha um bônus mágico para liberar slots.') : `Encantamentos excedem a capacidade em ${enchantments.slots - maxSlots} slot(s).`;
-        validation.classList.toggle('is-error', !valid);
-
-        const effects = [];
-        if (material.value !== 'standard' && material.dataset.effect) effects.push(`${material.dataset.name}: ${material.dataset.effect}`);
-        selectedImprovements.forEach((item) => effects.push(`${item.dataset.name}: ${item.dataset.effect}`));
-        effects.push(...enchantments.effects);
-        if (directBonus > 0) effects.push(`Bônus mágico acima dos 5 slots: +${directBonus} em jogadas de ataque e dano.`);
-
-        const effectList = document.getElementById('forge-weapon-effects');
-        effectList.innerHTML = effects.length ? effects.map((effect) => `<li>${effect}</li>`).join('') : '<li>Nenhum efeito adicional.</li>';
-
-        document.getElementById('forge-weapon-material-effect').textContent = material.value === 'standard' ? 'Material padrão, sem efeito adicional.' : material.dataset.effect || '—';
-        document.getElementById('forge-weapon-price-base').textContent = baseKnown ? money(basePrice) : (base.dataset.priceLabel || 'Não informado');
-        document.getElementById('forge-weapon-price-material').textContent = money(materialPrice);
-        document.getElementById('forge-weapon-price-improvements').textContent = money(improvementPrice);
-        document.getElementById('forge-weapon-price-magic').textContent = money(magicPrice);
-        document.getElementById('forge-weapon-price-total').textContent = baseKnown ? money(basePrice + materialPrice + improvementPrice + magicPrice) : money(materialPrice + improvementPrice + magicPrice) + ' + preço base';
-        document.getElementById('forge-weapon-price-note').textContent = baseKnown ? '' : 'A arma-base não possui preço numérico no Tormenta 1.3; o total exibido é parcial.';
-      };
-
-      [wName,wBase,wMaterial,wMagic].forEach((control) => {
-        control?.addEventListener(control?.tagName === 'INPUT' ? 'input' : 'change', updateWeapon);
-      });
-      [...wImprovements,...wEnchants].forEach((control) => control.addEventListener('change', updateWeapon));
-
-      // ARMOR / SHIELD FORGE
-      const aName = document.getElementById('forge-armor-name');
-      const aBase = document.getElementById('forge-armor-base');
-      const aMaterial = document.getElementById('forge-armor-material');
-      const aMagic = document.getElementById('forge-armor-magic');
-      const aImprovements = [...document.querySelectorAll('.forge-armor-improvement')];
-      const aPowers = [...document.querySelectorAll('.forge-armor-power')];
-      const shieldEnchants = [...document.querySelectorAll('.forge-shield-enchant')];
-
-      const armorMaterialKey = (base) => {
-        const category = base.dataset.category || '';
-        const name = base.dataset.name || '';
-        if (category === 'Armaduras Leves') return 'light';
-        if (category === 'Armaduras Médias') return 'medium';
-        if (category === 'Armaduras Pesadas') return 'heavy';
-        if (category === 'Escudos' && /leve/i.test(name)) return 'lightShield';
-        if (category === 'Escudos') return 'heavyShield';
-        return '';
-      };
-
-      const materialPriceFor = (option, key) => {
-        if (option.value === 'standard') return 0;
-        const attr = key === 'lightShield' ? option.dataset.lightShield :
-          key === 'heavyShield' ? option.dataset.heavyShield :
-          key === 'light' ? option.dataset.light :
-          key === 'medium' ? option.dataset.medium :
-          key === 'heavy' ? option.dataset.heavy : '';
-        return attr === '' || attr == null ? null : num(attr);
-      };
-
-      const refreshArmorMaterials = () => {
-        const base = selectedOption(aBase);
-        if (!base) return;
-        const key = armorMaterialKey(base);
-        [...aMaterial.options].forEach((option) => {
-          if (option.value === 'standard') {
-            option.disabled = false;
-            option.hidden = false;
-            return;
-          }
-          const available = materialPriceFor(option, key) !== null;
-          option.disabled = !available;
-          option.hidden = !available;
+        wMaterial.disabled = body;
+        if (body) wMaterial.value = 'standard';
+        wImprovements.forEach((input) => { input.disabled = body; if (body) input.checked = false; });
+        wEnchants.forEach((select) => {
+          select.disabled = select.dataset.id === 'primal' ? ranged : body;
+          if (select.disabled) select.value = '0';
         });
-        if (selectedOption(aMaterial)?.disabled) aMaterial.value = 'standard';
+
+        const material = option(wMaterial);
+        const chosen = wImprovements.filter((input) => input.checked);
+        const has = (id) => chosen.some((input) => input.value === id);
+        const enchants = readEnchants(wEnchants);
+        const state = pool(num(wMagic.value), enchants.slots);
+        const afiado = rankOf(wEnchants, 'afiado');
+        const primal = rankOf(wEnchants, 'primal');
+        const refined = has('magistral') || has('obra-prima');
+        const automatic = state.magic > 0 && !refined && !body;
+        const refinement = has('magistral') ? 2 : has('obra-prima') || automatic ? 1 : 0;
+        const threat = (has('precisa') ? 1 : 0) + (material.value === 'Mitral' ? 1 : 0) + (afiado >= 4 ? 2 : afiado >= 2 ? 1 : 0);
+
+        $('forge-weapon-result-name').textContent = wName.value.trim() || base.dataset.name;
+        $('forge-weapon-damage').textContent = base.dataset.damage + (extraDamage[material.value] ?? '');
+        $('forge-weapon-critical').textContent = criticalOf(base.dataset.critical, threat, has('macica') ? 1 : 0);
+        $('forge-weapon-attack').textContent = signed(Math.max(state.direct, refinement));
+        $('forge-weapon-damage-bonus').textContent = signed(state.direct + (has('brutal') ? 1 : 0));
+        $('forge-weapon-base-info').textContent = [base.dataset.category, base.dataset.type, base.dataset.properties].filter(Boolean).join(' · ');
+        showPool('weapon', state, enchants.labels, body && state.magic !== primal ? 'No corpo só entra Primal, e o nível dele precisa ser igual ao bônus mágico.' : '');
+
+        showEffects('weapon', [
+          ...(material.value !== 'standard' ? [`${material.dataset.name}: ${material.dataset.effect}`] : []),
+          ...chosen.map((input) => `${input.dataset.name}: ${input.dataset.effect}`),
+          ...(automatic ? ['Obra-prima: toda arma mágica é. O +1 de ataque não soma com o bônus mágico.'] : []),
+          ...enchants.effects
+        ]);
+        $('forge-weapon-material-effect').textContent = material.value === 'standard' ? 'Material padrão, sem efeito adicional.' : material.dataset.effect;
+        const known = base.dataset.price !== '';
+        showPrice('weapon', {
+          base: known ? num(base.dataset.price) : null,
+          material: num(material.dataset.price),
+          improvements: chosen.reduce((sum, input) => sum + num(input.dataset.price), 0) + (automatic ? MASTERWORK : 0),
+          magic: num(option(wMagic).dataset.price) + (primal && !body ? PRIMAL : 0)
+        }, base.dataset.priceLabel, [
+          automatic ? 'Aprimoramentos inclui 300 TO de obra-prima.' : '',
+          primal && !body ? 'Bônus mágico inclui 500 TO de Primal.' : '',
+          known ? '' : 'A base não tem preço no 1.3.'
+        ].filter(Boolean).join(' '));
       };
+
+      // ARMADURAS E ESCUDOS
+      const aName = $('forge-armor-name');
+      const aBase = $('forge-armor-base');
+      const aMaterial = $('forge-armor-material');
+      const aMagic = $('forge-armor-magic');
+      const aImprovements = all('.forge-armor-improvement');
+      const aPowers = all('.forge-armor-power');
+      const shieldEnchants = all('.forge-shield-enchant');
+      const armorCategories = ['Armaduras Leves', 'Armaduras Médias', 'Armaduras Pesadas'];
+      exclusive(aImprovements, 'obra-prima', 'sob-medida');
+
+      const materialKey = (base) => base.dataset.category === 'Escudos'
+        ? (/leve/i.test(base.dataset.name) ? 'lightShield' : /corpo/i.test(base.dataset.name) ? 'bodyShield' : 'heavyShield')
+        : ['light', 'medium', 'heavy'][armorCategories.indexOf(base.dataset.category)];
 
       const updateArmor = () => {
-        refreshArmorMaterials();
-        const base = selectedOption(aBase);
-        const material = selectedOption(aMaterial);
-        const magic = selectedOption(aMagic);
-        if (!base || !material || !magic) return;
+        const base = option(aBase);
+        const shield = base.dataset.category === 'Escudos';
+        const key = materialKey(base);
+        [...aMaterial.options].forEach((item) => {
+          const missing = item.value !== 'standard' && !item.dataset[key];
+          item.disabled = missing;
+          item.hidden = missing;
+        });
+        if (option(aMaterial).disabled) aMaterial.value = 'standard';
+        const material = option(aMaterial);
 
-        const isShield = base.dataset.category === 'Escudos';
-        const magicBonus = Number(aMagic.value) || 0;
-        const directBonus = Math.max(0, magicBonus - 5);
-        const maxSlots = Math.min(magicBonus, 5);
-        const materialKey = armorMaterialKey(base);
-        const materialPrice = materialPriceFor(material, materialKey) ?? 0;
-        const magicPrice = num(magic.dataset.price);
-        const baseKnown = base.dataset.price !== '';
-        const basePrice = num(base.dataset.price);
-
-        document.querySelectorAll('.forge-protection-improvement').forEach((card) => {
+        all('.forge-protection-improvement,.forge-protection-power').forEach((card) => {
           const applies = card.dataset.applies;
-          const show = applies === 'protection' || (isShield ? applies === 'shield' : applies === 'armor');
-          card.hidden = !show;
-          const input = card.querySelector('input');
-          if (!show && input) input.checked = false;
+          card.hidden = !(applies === 'protection' || (shield ? /shield|escudo/ : /armor|armadura/).test(applies));
+          if (card.hidden) card.querySelector('input').checked = false;
         });
+        $('forge-shield-weapon-enchants').hidden = !shield;
+        if (!shield) shieldEnchants.forEach((select) => { select.value = '0'; });
 
-        document.querySelectorAll('.forge-protection-power').forEach((card) => {
-          const applies = card.dataset.applies || '';
-          const show = isShield ? applies.includes('escudo') : applies.includes('armadura');
-          card.hidden = !show;
-          const input = card.querySelector('input');
-          if (!show && input) input.checked = false;
-        });
+        const magic = num(aMagic.value);
+        const tier = tierOf(magic);
+        const chosen = aImprovements.filter((input) => input.checked);
+        const has = (id) => chosen.some((input) => input.value === id);
+        const powers = readPowers(aPowers, tier);
+        const enchants = readEnchants(shieldEnchants);
+        const state = pool(magic, powers.slots + enchants.slots);
+        const primal = rankOf(shieldEnchants, 'primal');
+        const leveza = aPowers.some((input) => input.checked && input.value === 'leveza');
+        const mitral = material.value === 'Mitral';
+        const automatic = magic > 0 && !has('obra-prima') && !has('sob-medida');
+        const refinement = has('sob-medida') ? 2 : has('obra-prima') || automatic ? 1 : 0;
 
-        document.getElementById('forge-shield-weapon-enchants').hidden = !isShield;
-        if (!isShield) shieldEnchants.forEach((select) => { select.value = '0'; });
+        const number = (value) => /\d/.test(value) ? Number(value) : null;
+        const maxDex = number(base.dataset.maxDex);
+        const penalty = number(base.dataset.penalty);
+        const steps = (mitral ? 1 : 0) + (leveza && tier === 'major' ? 1 : 0);
+        const category = shield ? 'Escudos' : armorCategories[Math.max(0, armorCategories.indexOf(base.dataset.category) - steps)];
 
-        const selectedImprovements = aImprovements.filter((input) => input.checked && !input.closest('[hidden]'));
-        const selectedPowers = aPowers.filter((input) => input.checked && !input.closest('[hidden]'));
-        const improvementPrice = selectedImprovements.reduce((sum, input) => sum + num(input.dataset.price), 0);
-        const shieldMagic = isShield ? collectEnchantEffects(shieldEnchants) : { effects: [], slots: 0 };
-        const powerSlots = selectedPowers.reduce((sum, input) => sum + num(input.dataset.cost), 0);
-        const usedSlots = powerSlots + shieldMagic.slots;
+        $('forge-armor-result-name').textContent = aName.value.trim() || base.dataset.name;
+        $('forge-armor-ca').textContent = '+' + (num(base.dataset.ca) + state.direct + (has('reforcada') ? 1 : 0));
+        $('forge-armor-max-dex').textContent = maxDex === null ? '—' : '+' + (maxDex + (mitral ? 2 : 0) + (has('delicada') ? 2 : 0) + (leveza ? 5 : 0));
+        $('forge-armor-penalty').textContent = penalty === null ? '—' : String(Math.min(0, penalty + (mitral ? 2 : 0) - (has('reforcada') ? 2 : 0) + Math.max(state.direct, refinement)));
+        $('forge-armor-category').textContent = category;
+        showPool('armor', state, [...powers.labels, ...enchants.labels], '');
 
-        let ca = Number(base.dataset.ca);
-        const caKnown = Number.isFinite(ca);
-        let maxDex = Number(base.dataset.maxDex);
-        const maxDexKnown = Number.isFinite(maxDex);
-        let penalty = Number(base.dataset.penalty);
-        const penaltyKnown = Number.isFinite(penalty);
-
-        if (caKnown) {
-          if (selectedImprovements.some((item) => item.value === 'reforcada')) ca += 1;
-          ca += directBonus;
-        }
-        if (maxDexKnown && selectedImprovements.some((item) => item.value === 'delicada')) maxDex += 2;
-        if (penaltyKnown) {
-          if (selectedImprovements.some((item) => item.value === 'obra-prima')) penalty += 1;
-          if (selectedImprovements.some((item) => item.value === 'reforcada')) penalty -= 2;
-          if (selectedImprovements.some((item) => item.value === 'sob-medida')) penalty += 2;
-          penalty += directBonus;
-          penalty = Math.min(0, penalty);
-        }
-
-        document.getElementById('forge-armor-result-name').textContent = aName.value.trim() || base.dataset.name || 'Proteção Forjada';
-        document.getElementById('forge-armor-ca').textContent = caKnown ? '+' + ca : (base.dataset.ca || '—');
-        document.getElementById('forge-armor-max-dex').textContent = maxDexKnown ? '+' + maxDex : (base.dataset.maxDex || '—');
-        document.getElementById('forge-armor-penalty').textContent = penaltyKnown ? String(penalty) : (base.dataset.penalty || '—');
-        document.getElementById('forge-armor-category').textContent = base.dataset.category || '—';
-
-        document.getElementById('forge-armor-slots-used').textContent = String(usedSlots);
-        document.getElementById('forge-armor-slots-max').textContent = String(maxSlots);
-        const validation = document.getElementById('forge-armor-validation');
-        const valid = usedSlots <= maxSlots;
-        validation.textContent = valid ? (magicBonus ? `${maxSlots - usedSlots} slot(s) disponível(is).` : 'Escolha um bônus mágico para liberar slots.') : `Encantamentos excedem a capacidade em ${usedSlots - maxSlots} slot(s).`;
-        validation.classList.toggle('is-error', !valid);
-
-        const effects = [];
-        if (material.value !== 'standard' && material.dataset.effect) effects.push(`${material.dataset.name}: ${material.dataset.effect}`);
-        selectedImprovements.forEach((item) => effects.push(`${item.dataset.name}: ${item.dataset.effect}`));
-
-        const tier = magicBonus >= 7 ? 'major' : magicBonus >= 4 ? 'medium' : 'minor';
-        selectedPowers.forEach((item) => {
-          effects.push(`${item.dataset.name}: ${item.dataset.effect}`);
-          const extra = tier === 'major' ? (item.dataset.major || item.dataset.medium) : tier === 'medium' ? item.dataset.medium : '';
-          if (extra) effects.push(`${item.dataset.name} — categoria ${tier === 'major' ? 'Maior' : 'Média'}: ${extra}`);
-        });
-        effects.push(...shieldMagic.effects);
-        if (directBonus > 0) effects.push(`Bônus mágico acima dos 5 slots: +${directBonus} na CA e redução equivalente da penalidade de armadura quando aplicável.`);
-
-        const effectList = document.getElementById('forge-armor-effects');
-        effectList.innerHTML = effects.length ? effects.map((effect) => `<li>${effect}</li>`).join('') : '<li>Nenhum efeito adicional.</li>';
-
-        document.getElementById('forge-armor-material-effect').textContent = material.value === 'standard' ? 'Material padrão, sem efeito adicional.' : material.dataset.effect || '—';
-        document.getElementById('forge-armor-price-base').textContent = baseKnown ? money(basePrice) : (base.dataset.priceLabel || 'Não informado');
-        document.getElementById('forge-armor-price-material').textContent = money(materialPrice);
-        document.getElementById('forge-armor-price-improvements').textContent = money(improvementPrice);
-        document.getElementById('forge-armor-price-magic').textContent = money(magicPrice);
-        document.getElementById('forge-armor-price-total').textContent = baseKnown ? money(basePrice + materialPrice + improvementPrice + magicPrice) : money(materialPrice + improvementPrice + magicPrice) + ' + preço base';
-        document.getElementById('forge-armor-price-note').textContent = baseKnown ? '' : 'O item-base não possui preço numérico no Tormenta 1.3; o total exibido é parcial.';
+        showEffects('armor', [
+          ...(material.value !== 'standard' ? [`${material.dataset.name}: ${material.dataset.effect}`] : []),
+          ...chosen.map((input) => `${input.dataset.name}: ${input.dataset.effect}`),
+          ...(automatic ? ['Obra-prima: todo item mágico é. A redução de penalidade não soma com a do bônus mágico.'] : []),
+          ...(magic > 0 && !shield ? ['Armadura mágica: concede RD igual à metade de seu bônus na CA.'] : []),
+          ...powers.effects,
+          ...enchants.effects
+        ]);
+        $('forge-armor-material-effect').textContent = material.value === 'standard' ? 'Material padrão, sem efeito adicional.' : material.dataset.effect;
+        showPrice('armor', {
+          base: num(base.dataset.price),
+          material: material.value === 'standard' ? 0 : num(material.dataset[key]),
+          improvements: chosen.reduce((sum, input) => sum + num(input.dataset.price), 0) + (automatic ? MASTERWORK : 0),
+          magic: num(option(aMagic).dataset.price) + (primal ? PRIMAL : 0)
+        }, '', [
+          automatic ? 'Aprimoramentos inclui 300 TO de obra-prima.' : '',
+          primal ? 'Bônus mágico inclui 500 TO de Primal.' : ''
+        ].filter(Boolean).join(' '));
       };
 
-      [aName,aBase,aMaterial,aMagic].forEach((control) => {
-        control?.addEventListener(control?.tagName === 'INPUT' ? 'input' : 'change', updateArmor);
-      });
-      [...aImprovements,...aPowers,...shieldEnchants].forEach((control) => control.addEventListener('change', updateArmor));
+      // ITENS DE PODER
+      const pName = $('forge-power-name');
+      const pBase = $('forge-power-base');
+      const pMagic = $('forge-power-magic');
+      const pEnchants = all('.forge-power-enchant');
+      const pPowers = all('.forge-power-power');
 
-      updateWeapon();
-      updateArmor();
+      const updatePower = () => {
+        const magic = num(pMagic.value);
+        const tier = tierOf(magic);
+        const powers = readPowers(pPowers, tier);
+        const enchants = readEnchants(pEnchants);
+        const state = pool(magic, powers.slots + enchants.slots);
+        const strong = powers.slots ? { minor: 1, medium: 2, major: 3 }[tier] : 0;
+
+        $('forge-power-result-name').textContent = pName.value.trim() || pBase.value;
+        $('forge-power-dc').textContent = '+' + (state.direct + strong);
+        $('forge-power-attack').textContent = '+' + state.direct;
+        $('forge-power-damage').textContent = '+' + state.direct;
+        $('forge-power-tier').textContent = magic ? { minor: 'Menor', medium: 'Médio', major: 'Maior' }[tier] : '—';
+        showPool('power', state, [...powers.labels, ...enchants.labels], '');
+        showEffects('power', [...powers.effects, ...enchants.effects]);
+        showPrice('power', { base: null, improvements: magic ? MASTERWORK : 0, magic: num(option(pMagic).dataset.price) }, 'Não informado',
+          'O bônus mágico usa a tabela de preços das armas. O 1.3 não informa o preço do item comum.');
+      };
+
+      const watch = (controls, update) => {
+        controls.forEach((control) => control.addEventListener(control.type === 'text' ? 'input' : 'change', update));
+        update();
+      };
+      watch([wName, wBase, wMaterial, wMagic, ...wImprovements, ...wEnchants], updateWeapon);
+      watch([aName, aBase, aMaterial, aMagic, ...aImprovements, ...aPowers, ...shieldEnchants], updateArmor);
+      watch([pName, pBase, pMagic, ...pEnchants, ...pPowers], updatePower);
     })();
   </script>
 </BaseLayout>

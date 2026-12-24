@@ -43,14 +43,18 @@ export const magicItemTiers = [
 ];
 
 export const enchantmentSlotRule = {
-  text: 'Para cada bônus mágico de +1 de um equipamento ele recebe também um Slot. Um item pode ter múltiplos encantamentos, mas nenhum item pode ter mais que 5 slots.',
+  text: 'O bônus mágico é uma reserva de pontos. Cada +1 fica como bônus direto ou ocupa um slot com encantamento. Slots vazios continuam valendo como bônus, mas o bônus direto vai só até +5. O que passar disso só serve para encantamentos.',
   maxSlots: 5,
-  extraBonus: 'A partir de +6, os bônus acima dos 5 slots são usados como bônus direto no item: uma arma +6 garante +1 em jogadas de ataque e dano; uma armadura +6 concede +1 na CA e reduz sua penalidade em 1; itens de poder aumentam a CD de suas magias em +1 e seu dano também.'
+  maxBonus: 10,
+  maxDirect: 5,
+  direct: 'O bônus direto vale para ataque e dano nas armas; para CA e redução da penalidade nas armaduras; e para CD, ataque e dano das magias nos itens de poder.',
+  masterpiece: 'Se os encantamentos ocuparem todo o bônus, o item fica +0 e vale o bônus de obra-prima (+1 em ataque) ou de magistral (+2). Os dois não somam entre si nem com o bônus mágico: vale o maior.'
 } as const;
 
 export const progressiveEnchantments: ProgressiveEnchant[] = [
   {
     id:'afiado', name:'Afiado', appliesTo:'Arma',
+    intro:'O aumento na margem de ameaça soma com Precisa e com mitral, mas não com o talento Acerto Crítico Aprimorado.',
     levels:[
       {slots:1,effect:'Acertos críticos com está arma ignoram 10 pontos de RD.'},
       {slots:2,effect:'A margem de ameaça da arma aumenta em +1.'},

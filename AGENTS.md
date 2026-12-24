@@ -86,7 +86,7 @@ Nunca faça uma correção apenas visual se a regra estrutural continuar errada 
 
 ## Estado conhecido
 
-A Forja ainda precisa de suporte completo para Item de Poder (Arcano, Focalizador e Magia Poderosa) e revisão do custo/regra especial de Primal.
+A Forja cobre armas, armaduras, escudos e itens de poder. O bônus mágico é uma reserva: cada +1 vira bônus direto ou ocupa um slot. O bônus direto vai até +5; o resto só paga encantamentos.
 
 ## Não faça sem autorização
 
