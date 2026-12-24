@@ -1,0 +1,95 @@
+import { combat, type CombatRule } from './combate';
+
+/** Resposta curta de cada regra no Escudo do Mestre. O texto completo continua vindo de `combate.ts`; ao mudar uma regra lá, confira a frase aqui. */
+const hints: Record<string, string> = {
+  'ataque-corpo-a-corpo': 'Alcance natural de 1,5m',
+  'ataques-a-distancia': 'Só dentro do alcance da arma',
+  'atirando-em-combate-corpo-a-corpo': '-4 no ataque',
+  'ataques-adicionais': '1 a cada 6 de BBA',
+  'combater-com-duas-armas': '1 ataque extra com arma leve, só os dados',
+  'armas-naturais': '1 ataque extra com todos os bônus',
+  'ataques-de-toque': 'Ataque normal contra a CA',
+  defender: '+4 de CA e Reflexos',
+  fintar: 'Enganação contra Iniciativa',
+  'lancar-uma-magia': 'Quase todas são ação padrão',
+  preparar: 'Age depois, como reação',
+  'usar-um-talento': 'Depende do talento',
+  'usar-uma-pericia': 'Depende da perícia',
+  'levantar-se': 'Provoca ataque de oportunidade',
+  'movimentar-se': 'Até o seu deslocamento',
+  'manipular-item': 'Pegar, abrir porta, beber poção',
+  'sacar-ou-guardar-arma': 'Livre com Iniciativa CD 20, 1 por rodada',
+  corrida: 'Veja Atletismo',
+  investida: '+2 no ataque, -2 na CA',
+  'usar-um-talento-completa': 'Depende do talento',
+  'golpe-de-misericordia': 'Fortitude, CD 10 + dano',
+  atrasar: 'Age mais tarde na ordem',
+  'limites-para-atrasar': 'Até -10 menos o bônus de Iniciativa',
+  'varios-atrasos': 'Maior bônus de Iniciativa decide',
+  falar: 'Até vinte palavras',
+  'jogar-se-no-chao': 'Levantar custa movimento',
+  'largar-um-item': 'Só deixar cair',
+  'ataque-de-oportunidade-reacao': 'Um por turno',
+  'percepcao-reacao': 'Notar algo escondido',
+  'preparar-reacao': 'Executa a ação preparada',
+  'lancar-uma-magia-reacao': 'Só as magias que permitem',
+  'usar-um-talento-reacao': 'Depende do talento',
+  'manobras-de-combate': '+4 ou -4 por categoria de tamanho',
+  agarrar: 'Alvo preso, você com uma mão ocupada',
+  atropelar: 'Derruba e avança; livre na investida',
+  derrubar: 'Alvo caído',
+  desarmar: 'O item cai no lugar',
+  empurrar: '1,5m, mais 1,5m a cada 5 de diferença',
+  separar: 'Ataca o item do alvo',
+  'area-de-ameaca': '1,5m para tamanho Médio',
+  'o-que-provoca': 'Baixar a guarda ou sair da área',
+  'fazendo-o-ataque': 'É a reação da rodada',
+  recuar: 'Ação padrão, contra um só inimigo',
+  'conjurar-defensivamente': 'Vontade, CD 15 + nível da magia',
+  'talentos-que-mudam-a-regra': 'Desarmado, manobras e reflexos',
+  'inconsciente-e-sangrando': 'Constituição CD 15 por turno ou perde 1d4 PV',
+  estabilizar: 'Cura CD 15 ou recuperar 1 PV',
+  morrer: 'PV negativos iguais à metade do total',
+  'descanso-rapido': '1 hora: teste de Constituição em PV',
+  'descanso-longo': '8 horas: todos os PV e PM',
+  'limite-de-cura': 'Nunca passa do total',
+  'dano-nao-letal': '-4 para trocar o tipo de dano',
+  'acerto-critico': 'Multiplica dados, nível e atributo',
+  'reducao-de-dano': 'Só corte, perfuração e esmagamento',
+  'rd-magica': 'Item menor e médio passa metade; maior passa tudo',
+  'resistencia-a-energia': 'Desconta do dano daquela energia',
+  imunidade: 'Se ignorada: +4 no teste e metade do dano',
+  'vulnerabilidade-a-energia': '+50% de dano',
+  'sucessos-e-falhas-automaticas': '1 sempre falha, 20 sempre passa',
+  camuflagem: '20% de falha; total, 50%',
+  cobertura: '+4 na CA; total, não pode ser atacado',
+  flanquear: '+2 no ataque para os dois',
+  surpresa: 'Não age na 1ª rodada, -4 na CA',
+  'empate-na-iniciativa': 'Maior bônus, depois Destreza',
+  'entrando-na-batalha': 'Age na rodada seguinte',
+  'atravessar-um-espaco-ocupado': 'Aliado sim, inimigo não',
+  diagonais: '1,5m conta como 3m',
+  'terreno-dificil': 'Custa o dobro'
+};
+
+const groups: Array<{ title: string; note?: string; rules: readonly CombatRule[] }> = [
+  { title: 'Ação padrão', rules: combat.standardActions },
+  { title: 'Manobras', note: 'Teste oposto de ataque corpo-a-corpo. Sempre gasta a ação padrão.', rules: [combat.maneuversIntro, ...combat.maneuvers] },
+  { title: 'Ação de movimento', rules: combat.moveActions },
+  { title: 'Ação completa', rules: [...combat.fullActions, combat.mercyBlow] },
+  { title: 'Ação livre', rules: combat.freeActions },
+  { title: 'Reação', note: 'Uma por rodada.', rules: combat.reactions },
+  { title: 'Ataque de oportunidade', rules: combat.opportunity },
+  { title: 'Iniciativa e posição', rules: [...combat.initiative, ...combat.specialConditions, ...combat.movement] },
+  { title: 'Dano e defesas', rules: [...combat.critical, ...combat.nonlethal, ...combat.saves, ...combat.reductionResistance, ...combat.vulnerability] },
+  { title: 'Ferimentos e cura', rules: [...combat.wounds, ...combat.healing] }
+];
+
+/** Só entra no Escudo a regra que tem frase curta. */
+export const shieldGroups = groups.map((group) => ({
+  ...group,
+  rules: group.rules.filter((rule) => hints[rule.id]).map((rule) => ({ ...rule, hint: hints[rule.id] }))
+}));
+const used = new Set(shieldGroups.flatMap((group) => group.rules.map((rule) => rule.id)));
+const lost = Object.keys(hints).filter((id) => !used.has(id));
+if (lost.length) throw new Error(`Escudo do Mestre: regra não encontrada em combate.ts: ${lost.join(', ')}`);

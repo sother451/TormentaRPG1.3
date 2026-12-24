@@ -76,7 +76,7 @@ export const generalSkillRules: GeneralSkillRule[] = [
   {
     "title": "Testes sem Treinamento",
     "paragraphs": [
-      "Adestrar Animais, Conhecimento, Identificar Magia, e Ladinagem são perícias que só podem ser usadas quando você é treinado nelas. Então, se você não a escolheu como perícia treinada, você não tem o conhecimento mínimo necessário para tentar utilizá-la, não importa seu nível ou modificador de habilidade.\nQuando a palavra \"treinada\" aparece logo após o título da perícia, isso quer dizer que não se pode fazer testes sem treinamento para ela."
+      "Adestrar Animais, Conhecimento, Identificar Magia, Ladinagem e Meditação são perícias que só podem ser usadas quando você é treinado nelas. Então, se você não a escolheu como perícia treinada, você não tem o conhecimento mínimo necessário para tentar utilizá-la, não importa seu nível ou modificador de habilidade.\nQuando a palavra \"treinada\" aparece logo após o título da perícia, isso quer dizer que não se pode fazer testes sem treinamento para ela."
     ]
   },
   {

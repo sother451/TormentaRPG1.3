@@ -41,7 +41,7 @@ export const weaponProperties = [
   },
   {
     "name": "Alcance",
-    "text": "Esta arma possui um um alcance maximo no qual ela pode atingir alvos com ataques a distancia. Ataques que sejam feitos contra alvos alem do alcance da arma erram automaticamente."
+    "text": "Esta arma possui um um alcance maximo no qual ela pode atingir alvos com ataques a distancia. Não é possível atacar alvos além do alcance da arma."
   },
   {
     "name": "Arremesso",

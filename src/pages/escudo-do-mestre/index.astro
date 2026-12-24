@@ -1,440 +1,281 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { combat } from '../../data/combate';
-import { skills } from '../../data/pericias';
-import { actionPoints, conditions } from '../../data/condicoes';
+import CombatText from '../../components/CombatText.astro';
+import CombatTracker from '../../components/CombatTracker.astro';
+import DamageCalculator from '../../components/DamageCalculator.astro';
 import NegativeLevels from '../../components/NegativeLevels.astro';
+import SkillTable from '../../components/SkillTable.astro';
+import { combat } from '../../data/combate';
+import { actionPoints, conditions } from '../../data/condicoes';
+import { shieldGroups } from '../../data/escudo';
+import { diseaseHeaders, diseaseNotes, diseases, hazards, poisonHeaders, poisonNotes, poisons, trapHeaders, traps } from '../../data/perigos';
+import { skills } from '../../data/pericias';
+import { skillChecks } from '../../data/pericias-resumo';
+import '../../styles/classes.css';
+import '../../styles/combat.css';
+import '../../styles/skills.css';
+import '../../styles/equipment.css';
 import '../../styles/gm-screen.css';
 
-const actionGroups = [
-  { title: 'Ações padrão', blocks: combat.standardActions },
-  { title: 'Manobras', blocks: combat.maneuvers },
-  { title: 'Ações de movimento', blocks: combat.moveActions },
-  { title: 'Ações completas', blocks: [...combat.fullActions, combat.mercyBlow] },
-  { title: 'Ações livres', blocks: combat.freeActions },
-  { title: 'Reações', blocks: combat.reactions }
+const base = import.meta.env.BASE_URL;
+const tabs = [
+  ['combate', 'Combate'], ['iniciativa', 'Iniciativa'], ['pericias', 'Perícias'],
+  ['condicoes', 'Condições'], ['perigos', 'Perigos'], ['calculadoras', 'Calculadoras']
 ];
 
-const combatFormulas = [
-  ['Ataque corpo-a-corpo / arremesso', '1d20 + MdN + BBA + Mod. For'],
+const formulas = [
+  ['Ataque corpo-a-corpo ou arremesso', '1d20 + MdN + BBA + Mod. For'],
   ['Ataque à distância', '1d20 + MdN + BBA + Mod. Des'],
   ['Ataque de toque', '1d20 + MdN + BBA + Mod. Conjuração'],
-  ['Dano corpo-a-corpo / arremesso', 'Arma + MdN + Mod. For'],
+  ['Dano corpo-a-corpo ou arremesso', 'Arma + MdN + Mod. For'],
   ['Dano com arma de disparo', 'Arma + MdN + Mod. Des'],
   ['Classe de Armadura', '10 + MdN + Mod. Des + armadura + escudo'],
-  ['Teste de Resistência', '1d20 + MdN + Mod. relevante'],
-  ['CD padrão', '10 + MdN + Mod. relevante']
-] as const;
+  ['Teste de Resistência', '1d20 + MdN + Mod. de Habilidade'],
+  ['CD de habilidades', '10 + MdN + Mod. relevante']
+];
+const turn = ['1 ação padrão e 1 de movimento', 'ou 2 ações de movimento', 'ou 1 ação completa', 'Mais ações livres e 1 reação por rodada'];
 
-const skillQuickRules = [
-  ['Teste de perícia', '1d20 + graduações + modificador de habilidade + outros modificadores'],
-  ['Perícia treinada', 'Nível + 3 graduações'],
-  ['Perícia não treinada', 'Metade do nível, arredondado para baixo'],
-  ['Somente treinadas', 'Adestrar Animais, Conhecimento, Identificar Magia e Ladinagem'],
-  ['Penalidade de armadura', 'Acrobacia, Atletismo, Furtividade e Ladinagem'],
-  ['Teste oposto', 'Maior resultado vence; empate: maior bônus, depois nova rolagem'],
-  ['Escolher 1', 'Sucesso automático quando o bônus total é pelo menos CD – 1'],
-  ['Escolher 10', 'Sem pressão: considere resultado 10 no d20'],
-  ['Escolher 20', 'Sem pressão e sem consequência por falha: resultado 20; leva 20× o tempo']
-] as const;
+const trained = skills.filter((skill) => skill.trainedOnly).map((skill) => skill.name);
+const armored = skills.filter((skill) => skill.armorPenalty).map((skill) => skill.name);
+const list = (names: string[]) => `${names.slice(0, -1).join(', ')} e ${names.at(-1)}`;
+const skillRules = [
+  ['Teste', '1d20 + graduações + Mod. de Habilidade'],
+  ['Graduações', 'Treinada: nível + 3. Outras: metade do nível'],
+  ['Teste oposto', 'Empate: maior bônus vence; depois, nova rolagem'],
+  ['Situação boa ou ruim', '+2 ou -2 no teste, ou na CD'],
+  ['Escolher 1', 'Passa sem rolar se o bônus for pelo menos CD - 1'],
+  ['Escolher 10', 'Sem pressão: conta como 10 no dado'],
+  ['Escolher 20', 'Sem pressão nem risco: conta como 20, em 20x o tempo'],
+  ['Somente treinadas', list(trained)],
+  ['Penalidade de armadura', list(armored)]
+];
+const difficulties = [['Muito fácil', '0'], ['Fácil', '5'], ['Mediana', '10'], ['Difícil', '15'], ['Desafiador', '20'], ['Formidável', '25'], ['Heroica', '30'], ['Quase impossível', '40']];
+const skillCards = skills.map((skill) => ({
+  ...skill,
+  uses: skill.blocks.filter((block) => block.title || skillChecks[skill.slug]?.['']).filter((block, index, all) => block.title || index === all.findIndex((other) => !other.title)).map((block) => {
+    const [, name, dc] = block.title?.match(/^(.*?)\s*\((CD .*)\)$/) ?? [null, block.title, null];
+    const check = skillChecks[skill.slug]?.[block.title ?? ''] ?? {};
+    return { name, check, table: block.table, test: check.test ?? (check.rows ? null : dc) };
+  })
+}));
 
-const skillDcRows = [
-  ['0', 'Muito Fácil'],
-  ['5', 'Fácil'],
-  ['10', 'Mediana'],
-  ['15', 'Difícil'],
-  ['20', 'Desafiador'],
-  ['25', 'Formidável'],
-  ['30', 'Heroica'],
-  ['40', 'Quase Impossível']
-] as const;
-
-const actionPointQuick = {
-  gaining: [
-    'Você começa cada sessão com 1 Ponto de Ação; pontos não gastos não passam para a próxima sessão.',
-    'Heroísmo: atos realmente valorosos e altruístas.',
-    'Interpretação: falas, descrições ou ações que tornem a sessão mais divertida.',
-    'Intervenção do Mestre: quando o mestre torce as regras em favor dos vilões.'
-  ],
-  using: [
-    'Gastar 1 PA é uma reação e não consome tempo.',
-    'Adicionar o dado extra a uma jogada ou teste, depois de rolar.',
-    'Adicionar o dado extra à CA até o início do próximo turno.',
-    'Fazer um segundo teste de resistência contra um efeito nocivo.',
-    'Realizar uma ação padrão ou de movimento adicional.',
-    'Recuperar PV ou PM conforme a tabela por nível.',
-    'Fazer um segundo teste de perícia ou habilidade.'
-  ]
-} as const;
-
-
-const skillSearchText = (skill: (typeof skills)[number]) => [
-  skill.name,
-  skill.ability ?? '',
-  skill.trainedOnly ? 'treinada' : '',
-  skill.armorPenalty ? 'armadura penalidade' : '',
-  ...skill.blocks.flatMap((block) => [
-    block.title ?? '',
-    ...block.paragraphs,
-    ...(block.table?.headers ?? []),
-    ...(block.table?.rows.flat() ?? [])
-  ])
-].join(' ').toLowerCase();
-
+const pointGain = ['Todo personagem começa a sessão com 1. O que sobra não passa para a próxima.', 'Heroísmo: ato valoroso e altruísta.', 'Interpretação: fala ou descrição que anima a mesa.', 'Intervenção do mestre: quando o mestre torce as regras em favor dos vilões.'];
+const pointUse = ['Somar o dado extra a uma jogada ou teste, depois de rolar.', 'Somar o dado extra à CA até o próximo turno.', 'Repetir um teste de resistência contra um efeito nocivo.', 'Repetir um teste de perícia ou habilidade.', 'Ganhar uma ação padrão ou de movimento.', 'Recuperar PV ou PM, conforme a tabela.'];
+const hazardTables = [
+  { title: 'Armadilhas', notes: ['Em ordem crescente de perigo. As duas últimas colunas são as CDs para achar e desarmar.'], headers: trapHeaders, rows: traps },
+  { title: 'Venenos', notes: poisonNotes, headers: poisonHeaders, rows: poisons },
+  { title: 'Doenças', notes: diseaseNotes, headers: diseaseHeaders, rows: diseases }
+];
 ---
 <BaseLayout title="Escudo do Mestre" activePath="/escudo-do-mestre/">
-  <section class="section-hero gm-hero">
-    <p class="eyebrow">Referência rápida · Tormenta RPG 1.3</p>
+  <section class="section-hero">
     <h1>Escudo do Mestre</h1>
-    <p class="lede">Uma tela autocontida para consulta durante a sessão. O conteúdo abaixo usa apenas regras já consolidadas no Tormenta 1.3 e não redireciona para outras páginas.</p>
-    <div class="notice">
-      O escudo prioriza consulta rápida: fórmulas, modificadores, CDs, condições e lembretes de mesa. Regras extensas ficam fora daqui de propósito.
-    </div>
+    <p class="lede">As respostas que o mestre procura no meio da sessão.</p>
   </section>
 
-  <section class="gm-toolbar" aria-label="Ferramentas do Escudo do Mestre">
-    <label class="search-field gm-search">
-      <span>Busca global no escudo</span>
-      <input id="gm-search" type="search" placeholder="Ex.: agarrado, furtividade, ataque, ponto de ação..." autocomplete="off" />
-    </label>
-    <p class="results-count"><strong id="gm-result-count">0</strong> referências encontradas</p>
-  </section>
+  <label class="search-field gm-search">
+    <span>Buscar no escudo</span>
+    <input id="gm-search" type="search" placeholder="Ex.: agarrar, queda, veneno, rastrear..." autocomplete="off" />
+  </label>
+  <p class="results-count gm-count" role="status" id="gm-count" hidden></p>
 
   <nav class="gm-tabs" aria-label="Seções do Escudo do Mestre">
-    <button type="button" class="gm-tab is-active" data-gm-tab="overview">Visão geral</button>
-    <button type="button" class="gm-tab" data-gm-tab="combat">Combate</button>
-    <button type="button" class="gm-tab" data-gm-tab="skills">Perícias</button>
-    <button type="button" class="gm-tab" data-gm-tab="conditions">Condições</button>
+    {tabs.map(([id, label], index) => <button type="button" class="filter-chip" data-gm-tab={id} aria-pressed={String(index === 0)}>{label}</button>)}
   </nav>
 
-  <section class="gm-panel" data-shield-panel="overview">
-    <div class="section-heading">
-      <div><p class="eyebrow">Mesa em andamento</p><h2>Consulta imediata</h2></div>
+  <section class="gm-panel" data-panel="combate" aria-label="Combate">
+    <div class="gm-top">
+      <div data-group><h2>Fórmulas</h2><dl class="gm-pairs">{formulas.map(([name, value]) => <div data-item><dt>{name}</dt><dd>{value}</dd></div>)}</dl></div>
+      <div data-group><h2>No seu turno</h2><ul class="gm-turn">{turn.map((text) => <li data-item>{text}</li>)}</ul></div>
     </div>
-
-    <div class="gm-overview-grid">
-      <article class="gm-tool-card" data-shield-item data-search="calculadora dano dados dado média mínimo máximo bonus fixo">
-        <h3>Calculadora de dano</h3>
-        <p>Informe os dados de dano e o bônus fixo para consultar rapidamente os valores <strong>mínimo, médio e máximo</strong>.</p>
-        <div class="gm-calculator-grid gm-damage-inputs">
-          <label>
-            <span>Quantidade de dados</span>
-            <input id="gm-dice-count" type="number" min="1" max="100" value="1" inputmode="numeric" />
-          </label>
-          <label>
-            <span>Faces do dado</span>
-            <select id="gm-die-faces">
-              <option value="4">d4</option>
-              <option value="6" selected>d6</option>
-              <option value="8">d8</option>
-              <option value="10">d10</option>
-              <option value="12">d12</option>
-              <option value="20">d20</option>
-              <option value="100">d100</option>
-            </select>
-          </label>
-          <label>
-            <span>Bônus fixo</span>
-            <input id="gm-damage-bonus" type="number" min="-999" max="999" value="0" inputmode="numeric" />
-          </label>
-        </div>
-        <p class="gm-damage-expression">Expressão: <strong id="gm-damage-expression">1d6</strong></p>
-        <div class="gm-result-box gm-damage-results" aria-live="polite">
-          <span>Mínimo <strong id="gm-damage-min">1</strong></span>
-          <span>Médio <strong id="gm-damage-average">3,5</strong></span>
-          <span>Máximo <strong id="gm-damage-max">6</strong></span>
-        </div>
-      </article>
-
-      <article class="gm-tool-card" data-shield-item data-search="ponto ação recuperação pv pm dado extra nível tabela">
-        <h3>Ponto de Ação por nível</h3>
-        <p>Referência direta do Tormenta 1.3 para dado extra e recuperação por faixa de nível.</p>
-        <div class="table-wrap gm-ap-overview-table">
-          <table class="rules-table">
-            <thead><tr>{actionPoints.recoveryTable.headers.map((header) => <th>{header}</th>)}</tr></thead>
-            <tbody>{actionPoints.recoveryTable.rows.map((row) => <tr>{row.map((cell) => <td>{cell}</td>)}</tr>)}</tbody>
-          </table>
-        </div>
-      </article>
-
-      <article class="gm-tool-card" data-shield-item data-search={actionPoints.gaining.join(' ').toLowerCase()}>
-        <h3>Como ganhar Pontos de Ação</h3>
-        <ul class="gm-bullet-list">
-          {actionPointQuick.gaining.map((item) => <li>{item}</li>)}
-        </ul>
-      </article>
-
-      <article class="gm-tool-card" data-shield-item data-search={actionPoints.using.join(' ').toLowerCase()}>
-        <h3>Como usar Pontos de Ação</h3>
-        <ul class="gm-bullet-list">
-          {actionPointQuick.using.map((item) => <li>{item}</li>)}
-        </ul>
-      </article>
-
-      <article class="gm-tool-card gm-tool-wide" data-shield-item data-search="calculadora níveis negativos nível negativo dreno energia penalidade morte">
-        <h3>Níveis negativos</h3>
-        <p>Penalidade e quando o personagem morre. A regra está em <a href={`${import.meta.env.BASE_URL}bonus-e-niveis/#niveis-negativos`}>Bônus e Níveis</a>.</p>
-        <NegativeLevels />
-      </article>
-    </div>
-  </section>
-
-  <section class="gm-panel" data-shield-panel="combat" hidden>
-    <div class="section-heading">
-      <div><p class="eyebrow">Referência de mesa</p><h2>Combate</h2></div>
-    </div>
-
-    <div class="gm-formula-grid">
-      {combatFormulas.map(([label, formula]) => (
-        <article class="gm-formula-card" data-shield-item data-search={[label, formula].join(' ').toLowerCase()}>
-          <span>{label}</span>
-          <strong>{formula}</strong>
-        </article>
+    <div class="gm-tables">
+      {[combat.attackerTable, combat.targetTable].map((table) => (
+        <div class="table-wrap" data-group><table class="rules-table"><thead><tr>{table.headers.map((header) => <th>{header}</th>)}</tr></thead><tbody>{table.rows.map((row) => <tr data-item>{row.map((cell) => <td>{cell}</td>)}</tr>)}</tbody></table></div>
       ))}
     </div>
-
-    <div class="gm-table-grid">
-      <article class="gm-reference-block" data-shield-item data-search={combat.attackerTable.rows.flat().join(' ').toLowerCase()}>
-        <h3>Modificadores do atacante</h3>
-        <div class="table-wrap">
-          <table class="rules-table">
-            <thead><tr>{combat.attackerTable.headers.map((header) => <th>{header}</th>)}</tr></thead>
-            <tbody>{combat.attackerTable.rows.map((row) => <tr>{row.map((cell) => <td>{cell}</td>)}</tr>)}</tbody>
-          </table>
-        </div>
-      </article>
-
-      <article class="gm-reference-block" data-shield-item data-search={combat.targetTable.rows.flat().join(' ').toLowerCase()}>
-        <h3>Modificadores do defensor</h3>
-        <div class="table-wrap">
-          <table class="rules-table">
-            <thead><tr>{combat.targetTable.headers.map((header) => <th>{header}</th>)}</tr></thead>
-            <tbody>{combat.targetTable.rows.map((row) => <tr>{row.map((cell) => <td>{cell}</td>)}</tr>)}</tbody>
-          </table>
-        </div>
-      </article>
-    </div>
-
-    <div class="gm-quick-grid">
-      <article class="gm-reference-block" data-shield-item data-search="turno rodada ação padrão movimento completa livre reação">
-        <h3>Economia de ações</h3>
-        <ul class="gm-bullet-list">
-          <li>1 ação padrão + 1 ação de movimento.</li>
-          <li>Ou 2 ações de movimento.</li>
-          <li>Ou 1 ação completa.</li>
-          <li>Ações livres à vontade e 1 reação por rodada.</li>
-        </ul>
-      </article>
-
-      <article class="gm-reference-block" data-shield-item data-search="pv pontos vida inconsciente morte ferimentos">
-        <h3>PV e morte</h3>
-        <ul class="gm-bullet-list">
-          <li>Com 1 PV ou mais, age normalmente.</li>
-          <li>Com 0 PV ou menos, fica inconsciente.</li>
-          <li>Morre ao atingir PV negativos iguais à metade dos PV totais.</li>
-        </ul>
-      </article>
-    </div>
-
-    <div class="gm-action-groups">
-      {actionGroups.map((group) => (
-        <article
-          class="gm-reference-block"
-          data-shield-item
-          data-search={[group.title, ...group.blocks.flatMap((block) => [block.title ?? '', ...block.paragraphs])].join(' ').toLowerCase()}
-        >
-          <h3>{group.title}</h3>
-          <div class="gm-action-name-list">
-            {group.blocks.map((block) => block.title && <span>{block.title}</span>)}
-          </div>
-        </article>
-      ))}
-    </div>
-  </section>
-
-  <section class="gm-panel" data-shield-panel="skills" hidden>
-    <div class="section-heading">
-      <div><p class="eyebrow">Testes e CDs</p><h2>Perícias</h2></div>
-    </div>
-
-    <div class="gm-skill-summary-grid">
-      {skillQuickRules.map(([title, text]) => (
-        <article class="gm-mini-card" data-shield-item data-search={[title, text].join(' ').toLowerCase()}>
-          <strong>{title}</strong>
-          <span>{text}</span>
-        </article>
-      ))}
-    </div>
-
-    <div class="gm-table-grid">
-      <article class="gm-reference-block" data-shield-item data-search="classe dificuldade cd muito fácil mediana difícil desafiador formidável heroica impossível">
-        <h3>CDs de referência</h3>
-        <div class="table-wrap">
-          <table class="rules-table gm-dc-table">
-            <thead><tr><th>CD</th><th>Dificuldade</th></tr></thead>
-            <tbody>{skillDcRows.map((row) => <tr>{row.map((cell) => <td>{cell}</td>)}</tr>)}</tbody>
-          </table>
-        </div>
-      </article>
-
-      <article class="gm-reference-block" data-shield-item data-search={skills.map(skillSearchText).join(' ')}>
-        <h3>Perícias</h3>
-        <div class="gm-skill-index">
-          {skills.map((skill) => (
-            <div class="gm-skill-index-row" data-shield-item data-search={skillSearchText(skill)}>
-              <strong>{skill.name}</strong>
-              <span>{skill.ability ?? '—'}</span>
-              <small>{skill.trainedOnly ? 'Treinada' : ''}{skill.trainedOnly && skill.armorPenalty ? ' · ' : ''}{skill.armorPenalty ? 'Armadura' : ''}</small>
-            </div>
-          ))}
-        </div>
-      </article>
-    </div>
-
-    <div class="gm-skill-grid">
-      {skills.map((skill) => {
-        const titledBlocks = skill.blocks.filter((block) => block.title);
-        const tables = skill.blocks.filter((block) => block.table);
-        if (titledBlocks.length === 0 && tables.length === 0) return null;
-        return (
-          <article class="gm-skill-card gm-skill-quick-card" data-shield-item data-search={skillSearchText(skill)}>
-            <header class="gm-skill-head">
-              <strong>{skill.name}</strong>
-              <small>{skill.ability ?? 'Habilidade não indicada'}{skill.trainedOnly ? ' · Treinada' : ''}{skill.armorPenalty ? ' · Armadura' : ''}</small>
-            </header>
-            <div class="gm-details-body">
-              {titledBlocks.length > 0 && (
-                <div class="gm-use-tags">
-                  {titledBlocks.map((block) => <span>{block.title}</span>)}
+    <div class="gm-rule-grid">
+      {shieldGroups.map((group) => (
+        <details class="gm-group" data-group open>
+          <summary><h2>{group.title}</h2></summary>
+          {group.note && <p class="gm-note">{group.note}</p>}
+          <div class="class-options">
+            {group.rules.map((rule) => (
+              <details class="class-option" data-item>
+                <summary><strong>{rule.title}</strong><span>{rule.hint}</span></summary>
+                <div class="class-option-body combat-text">
+                  <CombatText paragraphs={rule.paragraphs} self={rule.title} />
+                  <p><a href={`${base}combate/#${rule.id}`}>Ver em Combate</a></p>
                 </div>
-              )}
-              {tables.map((block) => block.table && (
-                <div class="table-wrap gm-skill-quick-table">
-                  <table class="rules-table">
-                    <thead><tr>{block.table.headers.map((header) => <th>{header}</th>)}</tr></thead>
-                    <tbody>{block.table.rows.map((row) => <tr>{row.map((cell) => <td>{cell}</td>)}</tr>)}</tbody>
-                  </table>
+              </details>
+            ))}
+          </div>
+        </details>
+      ))}
+    </div>
+    <details class="gm-group" data-group open>
+      <summary><h2>Tamanhos</h2></summary>
+      <div class="stack-wrap">
+        <table class="rules-table stack-table">
+          <thead><tr>{combat.sizes.headers.map((header) => <th>{header}</th>)}</tr></thead>
+          <tbody>{combat.sizes.rows.map(([name, ...cells]) => <tr data-item><th scope="row">{name}</th>{cells.map((cell, index) => <td data-label={combat.sizes.headers[index + 1]}>{cell}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <section class="gm-panel" data-panel="iniciativa" aria-label="Iniciativa" hidden>
+    <CombatTracker />
+  </section>
+
+  <section class="gm-panel" data-panel="pericias" aria-label="Perícias" hidden>
+    <div class="gm-top">
+      <div data-group><h2>Como testar</h2><dl class="gm-pairs">{skillRules.map(([name, value]) => <div data-item><dt>{name}</dt><dd>{value}</dd></div>)}</dl></div>
+      <div data-group><h2>Dificuldades</h2><dl class="gm-pairs gm-short">{difficulties.map(([name, value]) => <div data-item><dt>{name}</dt><dd>CD {value}</dd></div>)}</dl></div>
+    </div>
+    <div data-group>
+      <h2>CD de cada perícia</h2>
+      <div class="class-options">
+        {skillCards.map((skill) => (
+          <details class="class-option" data-item>
+            <summary><strong>{skill.name}</strong><span>{skill.ability}{skill.trainedOnly && ' · treinada'}{skill.armorPenalty && ' · armadura'}</span></summary>
+            <div class="class-option-body gm-skill">
+              {skill.uses.filter((use) => use.test || use.check.rows || use.table).map((use) => (
+                <div>
+                  {(use.name || use.test) && <p><strong>{use.name}</strong>{use.name && use.test && ': '}{use.test}</p>}
+                  {use.check.rows && <SkillTable headers={use.check.headers ?? ['Situação', 'Dificuldade']} rows={use.check.rows} />}
+                  {use.table && <SkillTable {...use.table} />}
                 </div>
               ))}
+              {skill.uses.some((use) => use.name && !use.test && !use.check.rows && !use.table) && <p>Sem CD fixa: {skill.uses.filter((use) => use.name && !use.test && !use.check.rows && !use.table).map((use) => use.name).join(', ')}.</p>}
+              <p><a href={`${base}pericias/${skill.slug}/`}>Ver regra completa</a></p>
             </div>
-          </article>
-        );
-      })}
+          </details>
+        ))}
+      </div>
     </div>
   </section>
 
-  <section class="gm-panel" data-shield-panel="conditions" hidden>
-    <div class="section-heading">
-      <div><p class="eyebrow">Estados prejudiciais</p><h2>Condições</h2></div>
-    </div>
-    <div class="gm-condition-grid">
-      {conditions.map((condition) => (
-        <article
-          class="gm-condition-card"
-          data-shield-item
-          data-search={[condition.name, condition.summary, condition.description].join(' ')}
-        >
-          <h3><a href={`${import.meta.env.BASE_URL}condicoes/#${condition.id}`}>{condition.name}</a></h3>
-          <p>{condition.summary}</p>
-        </article>
-      ))}
+  <section class="gm-panel" data-panel="condicoes" aria-label="Condições" hidden>
+    <div data-group>
+      <h2>Condições</h2>
+      <p class="gm-note">Várias condições somam os efeitos. Se entrarem em conflito, vale o mais severo.</p>
+      <dl class="fact-list gm-conditions">{conditions.map((condition) => <div data-item><dt><a href={`${base}condicoes/#${condition.id}`}>{condition.name}</a></dt><dd>{condition.summary}</dd></div>)}</dl>
     </div>
   </section>
 
-  <p class="empty-state gm-empty" id="gm-empty" hidden>Nenhuma referência do escudo corresponde à busca atual.</p>
+  <section class="gm-panel" data-panel="perigos" aria-label="Perigos" hidden>
+    <p class="gm-note gm-source">O documento do 1.3 não traz estas regras. Elas vêm do Manual Revisado.</p>
+    <div data-group>
+      <h2>Ambiente</h2>
+      <div class="class-options">
+        {hazards.map((hazard) => <details class="class-option" data-item><summary><strong>{hazard.name}</strong><span>{hazard.hint}</span></summary><div class="class-option-body combat-text"><ul>{hazard.lines.map((line) => <li>{line}</li>)}</ul></div></details>)}
+      </div>
+    </div>
+    {hazardTables.map((table) => (
+      <details class="gm-group" data-group open>
+        <summary><h2>{table.title}</h2></summary>
+        {table.notes.map((note) => <p class="gm-note">{note}</p>)}
+        <div class="stack-wrap">
+          <table class="rules-table stack-table">
+            <thead><tr>{table.headers.map((header) => <th>{header}</th>)}</tr></thead>
+            <tbody>{table.rows.map(([name, ...cells]) => <tr data-item><th scope="row">{name}</th>{cells.map((cell, index) => <td data-label={table.headers[index + 1]}>{cell}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      </details>
+    ))}
+  </section>
+
+  <section class="gm-panel" data-panel="calculadoras" aria-label="Calculadoras e Pontos de Ação" hidden>
+    <div data-group>
+      <h2>Pontos de Ação</h2>
+      <p class="gm-note">Gastar um ponto é uma reação que não toma tempo. Pode gastar quantos tiver, mas só um para cada benefício por rodada.</p>
+      <div class="gm-tables">
+        <div data-item><h3>Como ganhar</h3><ul class="gm-list">{pointGain.map((text) => <li>{text}</li>)}</ul></div>
+        <div data-item><h3>Como usar</h3><ul class="gm-list">{pointUse.map((text) => <li>{text}</li>)}</ul></div>
+      </div>
+      <div class="stack-wrap" data-item>
+        <table class="rules-table stack-table">
+          <thead><tr>{actionPoints.recoveryTable.headers.map((header) => <th>{header}</th>)}</tr></thead>
+          <tbody>{actionPoints.recoveryTable.rows.map(([name, ...cells]) => <tr><th scope="row">{name}</th>{cells.map((cell, index) => <td data-label={actionPoints.recoveryTable.headers[index + 1]}>{cell}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+    </div>
+    <div data-item><DamageCalculator /></div>
+    <div data-item class="gm-negative">
+      <h2>Níveis negativos</h2>
+      <p class="gm-note">A regra está em <a href={`${base}bonus-e-niveis/#niveis-negativos`}>Bônus e Níveis</a>.</p>
+      <NegativeLevels />
+    </div>
+  </section>
+
+  <p class="empty-state" id="gm-empty" hidden>Nada no escudo combina com essa busca.</p>
 
   <script is:inline>
     (() => {
       const search = document.getElementById('gm-search');
-      const count = document.getElementById('gm-result-count');
+      const count = document.getElementById('gm-count');
       const empty = document.getElementById('gm-empty');
       const tabs = [...document.querySelectorAll('[data-gm-tab]')];
-      const panels = [...document.querySelectorAll('[data-shield-panel]')];
-      const items = [...document.querySelectorAll('[data-shield-item]')];
-      let activeTab = 'overview';
-
-      const normalize = (value) => String(value || '')
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/[\u2013\u2212]/g, '-')
-        .toLowerCase();
-
-      const showActiveTab = () => {
-        panels.forEach((panel) => {
-          panel.hidden = panel.dataset.shieldPanel !== activeTab;
-        });
-        tabs.forEach((tab) => tab.classList.toggle('is-active', tab.dataset.gmTab === activeTab));
-        count.textContent = '0';
-        empty.hidden = true;
-        items.forEach((item) => item.hidden = false);
-      };
-
-      const applySearch = () => {
-        const query = normalize(search.value.trim());
-        if (!query) {
-          showActiveTab();
-          return;
-        }
-
-        let visible = 0;
-        panels.forEach((panel) => panel.hidden = false);
-
-        items.forEach((item) => {
-          const match = normalize(item.dataset.search).includes(query);
-          item.hidden = !match;
-          if (match) visible += 1;
-        });
-
-        panels.forEach((panel) => {
-          const hasVisible = [...panel.querySelectorAll('[data-shield-item]')].some((item) => !item.hidden);
-          panel.hidden = !hasVisible;
-        });
-
-        count.textContent = String(visible);
-        empty.hidden = visible !== 0;
-      };
-
-      tabs.forEach((tab) => tab.addEventListener('click', () => {
-        activeTab = tab.dataset.gmTab;
-        search.value = '';
-        showActiveTab();
+      const panels = [...document.querySelectorAll('[data-panel]')];
+      const groups = [...document.querySelectorAll('[data-group]')];
+      const normalize = (value) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2013\u2212]/g, '-').replace(/\s+/g, ' ').toLowerCase();
+      // "flanquear" também acha "flanqueando", e "venenos" acha "veneno".
+      const root = (word) => word.length > 5 ? word.replace(/(ando|endo|indo|ad[oa]s?|id[oa]s?|[aei]r|[oae]s|s)$/, '') : word;
+      const items = [...document.querySelectorAll('[data-item]')].map((el) => ({
+        el, text: ` ${normalize(`${el.closest('[data-group]')?.querySelector('h2')?.textContent ?? ''} ${el.textContent}`)}`
       }));
+      let active = 'combate';
+      // No celular os grupos começam fechados, para achar o assunto sem rolar a página toda.
+      const folds = [...document.querySelectorAll('.gm-group')];
+      const wide = window.matchMedia('(min-width:701px)');
+      const fold = (open) => folds.forEach((group) => { group.open = open; });
+      let wasSearching = false;
 
-      search.addEventListener('input', applySearch);
-      showActiveTab();
-
-      const diceCountInput = document.getElementById('gm-dice-count');
-      const dieFacesInput = document.getElementById('gm-die-faces');
-      const damageBonusInput = document.getElementById('gm-damage-bonus');
-      const damageExpression = document.getElementById('gm-damage-expression');
-      const damageMin = document.getElementById('gm-damage-min');
-      const damageAverage = document.getElementById('gm-damage-average');
-      const damageMax = document.getElementById('gm-damage-max');
-
-      const formatNumber = (value) => new Intl.NumberFormat('pt-BR', {
-        maximumFractionDigits: 2
-      }).format(value);
-
-      const updateDamageCalculator = () => {
-        const diceCount = Math.max(1, Math.min(100, Math.trunc(Number(diceCountInput.value) || 1)));
-        const dieFaces = Math.max(2, Number(dieFacesInput.value) || 6);
-        const bonus = Math.max(-999, Math.min(999, Math.trunc(Number(damageBonusInput.value) || 0)));
-
-        const minimum = diceCount + bonus;
-        const average = diceCount * ((dieFaces + 1) / 2) + bonus;
-        const maximum = diceCount * dieFaces + bonus;
-
-        const bonusText = bonus > 0 ? `+${bonus}` : bonus < 0 ? String(bonus) : '';
-        damageExpression.textContent = `${diceCount}d${dieFaces}${bonusText}`;
-        damageMin.textContent = formatNumber(minimum);
-        damageAverage.textContent = formatNumber(average);
-        damageMax.textContent = formatNumber(maximum);
+      const apply = () => {
+        const words = normalize(search.value).split(/[^a-z0-9+-]+/).filter(Boolean).map(root);
+        const searching = words.length > 0;
+        if (searching !== wasSearching) fold(searching || wide.matches);
+        wasSearching = searching;
+        let total = 0;
+        for (const item of items) {
+          item.el.hidden = !words.every((word) => new RegExp(`[^a-z0-9]${word.replace(/[+]/g, '\\+')}`).test(item.text));
+          if (!item.el.hidden) total += 1;
+        }
+        const alive = (el) => Boolean(el.querySelector('[data-item]:not([hidden])'));
+        groups.forEach((group) => { group.hidden = !alive(group); });
+        panels.forEach((panel) => {
+          panel.hidden = searching ? !alive(panel) : panel.dataset.panel !== active;
+          panel.classList.toggle('is-result', searching);
+        });
+        tabs.forEach((tab) => {
+          const on = !searching && tab.dataset.gmTab === active;
+          tab.classList.toggle('is-selected', on);
+          tab.setAttribute('aria-pressed', String(on));
+          if (on) tab.parentElement.scrollLeft = tab.offsetLeft - tab.parentElement.offsetLeft - 60;
+        });
+        count.hidden = !searching;
+        count.textContent = total === 1 ? '1 resultado' : `${total} resultados`;
+        empty.hidden = !searching || total > 0;
       };
-
-      diceCountInput.addEventListener('input', updateDamageCalculator);
-      dieFacesInput.addEventListener('change', updateDamageCalculator);
-      damageBonusInput.addEventListener('input', updateDamageCalculator);
-      updateDamageCalculator();
+      const open = (id) => {
+        if (!tabs.some((tab) => tab.dataset.gmTab === id)) return;
+        active = id;
+        search.value = '';
+        apply();
+      };
+      tabs.forEach((tab) => tab.addEventListener('click', () => {
+        open(tab.dataset.gmTab);
+        history.replaceState(null, '', `#${active}`);
+        const nav = tab.parentElement;
+        if (nav.getBoundingClientRect().top < 120) nav.previousElementSibling.previousElementSibling.scrollIntoView({ block: 'start' });
+      }));
+      search.addEventListener('input', apply);
+      window.addEventListener('hashchange', () => open(location.hash.slice(1)));
+      window.addEventListener('pageshow', apply);
+      if (location.hash) open(location.hash.slice(1));
+      fold(wide.matches);
+      apply();
+      wide.addEventListener('change', () => { if (!wasSearching) fold(wide.matches); });
     })();
   </script>
 </BaseLayout>

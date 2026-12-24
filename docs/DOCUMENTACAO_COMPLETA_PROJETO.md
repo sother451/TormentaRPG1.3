@@ -970,14 +970,13 @@ Se uma regra exige vários parágrafos, provavelmente pertence à página normal
 
 ### Estado atual
 
-Inclui:
-- visão geral;
-- calculadora de dano;
-- Pontos de Ação;
-- combate;
-- perícias;
-- condições;
-- busca global dentro do Escudo.
+Seis partes, cada uma com endereço próprio (`#combate`, `#iniciativa`, `#pericias`, `#condicoes`, `#perigos`, `#calculadoras`), e uma busca que olha todas:
+- **Combate:** as frases curtas ficam em `src/data/escudo.ts`; o texto completo vem de `combate.ts`.
+- **Iniciativa:** `CombatTracker.astro`, salvo em `localStorage` (`tormenta13-combate`).
+- **Perícias:** CDs de `pericias-resumo.ts`.
+- **Condições:** resumos de `condicoes.ts`.
+- **Perigos:** `src/data/perigos.ts`, resumido do Manual Revisado, porque o 1.3 não trata do assunto.
+- **Calculadoras:** Pontos de Ação, dano com crítico e níveis negativos.
 
 ---
 

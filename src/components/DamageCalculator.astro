@@ -1,0 +1,46 @@
+---
+/** Dano mínimo, médio e máximo, com crítico. No 1.3 o crítico multiplica dados, nível e atributo; o resto soma uma vez só. */
+const dice = [4, 6, 8, 10, 12, 20, 100];
+---
+<div class="tool-panel" id="damage-tool">
+  <h3>Calculadora de dano</h3>
+  <div class="tool-fields">
+    <label class="select-field"><span>Dados da arma</span><input data-dmg="count" type="number" min="1" max="100" value="1" inputmode="numeric" /></label>
+    <label class="select-field"><span>Tipo de dado</span><select data-dmg="faces">{dice.map((faces) => <option value={String(faces)} selected={faces === 8}>d{faces}</option>)}</select></label>
+    <label class="select-field"><span>Nível ÷ 2 + atributo</span><input data-dmg="base" type="number" min="-99" max="999" value="0" inputmode="numeric" /></label>
+    <label class="select-field"><span>Outros bônus fixos</span><input data-dmg="extra" type="number" min="-99" max="999" value="0" inputmode="numeric" /></label>
+    <label class="select-field"><span>Crítico da arma</span><select data-dmg="multiplier"><option value="2">x2</option><option value="3">x3</option><option value="4">x4</option></select></label>
+  </div>
+  <div class="tool-result" role="status">
+    <table class="rules-table gm-damage">
+      <thead><tr><th></th><th>Mínimo</th><th>Médio</th><th>Máximo</th></tr></thead>
+      <tbody><tr data-dmg="normal"><th scope="row">Normal</th><td></td><td></td><td></td></tr><tr data-dmg="critical"><th scope="row">Crítico</th><td></td><td></td><td></td></tr></tbody>
+    </table>
+    <p>O crítico multiplica os dados da arma, o nível e o atributo. Talentos, habilidades de classe e encantamentos entram uma vez só, em “Outros bônus”.</p>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const root = document.getElementById('damage-tool');
+    const get = (name) => root.querySelector(`[data-dmg="${name}"]`);
+    const read = (name) => {
+      const input = get(name);
+      const value = Math.trunc(Number(input.value)) || 0;
+      return input.min ? Math.max(Number(input.min), Math.min(Number(input.max), value)) : value;
+    };
+    const format = (value) => value.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+    const update = () => {
+      const [count, faces, base, extra] = ['count', 'faces', 'base', 'extra'].map(read);
+      const fill = (row, times) => {
+        // Um acerto causa pelo menos 1 de dano.
+        const values = [count, count * (faces + 1) / 2, count * faces].map((roll) => Math.max(1, (roll + base) * times + extra));
+        [...get(row).querySelectorAll('td')].forEach((cell, index) => { cell.textContent = format(values[index]); });
+      };
+      fill('normal', 1);
+      fill('critical', read('multiplier'));
+    };
+    root.addEventListener('input', update);
+    update();
+  })();
+</script>

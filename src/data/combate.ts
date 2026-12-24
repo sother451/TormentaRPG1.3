@@ -506,7 +506,7 @@ export const combat: Record<RuleKey, CombatRule[]> & {
       "id": "ataques-a-distancia",
       "title": "Ataques à distância",
       "paragraphs": [
-        "Com uma arma de ataque à distância, você pode atacar qualquer inimigo que consiga ver, e que esteja a até quatro vezes o alcance da arma."
+        "Com uma arma de ataque à distância, você pode atacar qualquer inimigo que consiga ver e que esteja dentro do alcance da arma. Além do alcance, não é possível atacar."
       ]
     },
     {

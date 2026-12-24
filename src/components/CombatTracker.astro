@@ -1,0 +1,180 @@
+---
+import { conditions } from '../data/condicoes';
+
+/** Ordem de iniciativa, PV e condições. Tudo fica salvo só neste navegador. */
+---
+<div id="tracker">
+  <form class="tool-panel tracker-form" id="tracker-form">
+    <h3>Adicionar ao combate</h3>
+    <div class="tool-fields">
+      <label class="select-field"><span>Nome</span><input name="name" required maxlength="40" autocomplete="off" placeholder="Ex.: Goblin 1" /></label>
+      <label class="select-field"><span>Bônus de Iniciativa</span><input name="bonus" type="number" min="-20" max="99" inputmode="numeric" placeholder="0" /></label>
+      <label class="select-field"><span>Resultado da Iniciativa</span><input name="initiative" type="number" min="-20" max="199" inputmode="numeric" placeholder="Vazio: rola 1d20" /></label>
+      <label class="select-field"><span>PV totais</span><input name="hp" type="number" min="1" max="9999" inputmode="numeric" placeholder="Opcional" /></label>
+    </div>
+    <button class="button primary" type="submit">Adicionar</button>
+  </form>
+
+  <div class="tracker-bar">
+    <p role="status"><strong id="tracker-round">Rodada 1</strong> <span id="tracker-turn"></span></p>
+    <div>
+      <button class="button primary" type="button" id="tracker-next">Próximo turno</button>
+      <button class="filter-chip" type="button" id="tracker-restart">Voltar à rodada 1</button>
+      <button class="filter-chip" type="button" id="tracker-clear">Limpar combate</button>
+    </div>
+  </div>
+  <ol class="tracker-list" id="tracker-list"></ol>
+  <p class="empty-state" id="tracker-empty">Adicione os personagens e inimigos. A lista se ordena pela Iniciativa e fica salva neste navegador.</p>
+  <template id="tracker-row">
+    <li class="tracker-row">
+      <div class="tracker-name"><b data-t="initiative"></b><strong data-t="name"></strong><button type="button" data-do="remove" aria-label="Tirar do combate">×</button></div>
+      <div class="tracker-hp" data-t="hp-box">
+        <span><strong data-t="hp"></strong> <small data-t="state"></small></span>
+        <input type="number" min="1" max="9999" inputmode="numeric" data-t="amount" aria-label="Quantidade de PV" placeholder="PV" />
+        <button type="button" data-do="damage">Dano</button>
+        <button type="button" data-do="heal">Cura</button>
+      </div>
+      <div class="tracker-conditions">
+        <span data-t="conditions"></span>
+        <select data-t="add" aria-label="Adicionar condição"><option value="">+ Condição</option>{conditions.map((condition) => <option value={condition.name} data-hint={condition.summary}>{condition.name}</option>)}</select>
+      </div>
+    </li>
+  </template>
+</div>
+
+<script is:inline>
+  (() => {
+    const KEY = 'tormenta13-combate';
+    const byId = (id) => document.getElementById(id);
+    const form = byId('tracker-form');
+    const list = byId('tracker-list');
+    const clear = byId('tracker-clear');
+    const template = byId('tracker-row');
+    const hints = new Map([...template.content.querySelectorAll('option[data-hint]')].map((option) => [option.value, option.dataset.hint]));
+    let state = { round: 1, active: null, next: 1, people: [] };
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY));
+      if (saved && Array.isArray(saved.people)) state = saved;
+    } catch {}
+
+    const health = (person) => {
+      if (person.hp > 0) return '';
+      // Morre com PV negativos iguais à metade do total.
+      return person.hp <= -person.max / 2 ? 'Morto' : 'Inconsciente e sangrando';
+    };
+    const draw = () => {
+      // Empate: maior bônus de Iniciativa; depois, a ordem em que entrou.
+      state.people.sort((a, b) => b.initiative - a.initiative || b.bonus - a.bonus || a.id - b.id);
+      if (!state.people.some((person) => person.id === state.active)) state.active = state.people[0]?.id ?? null;
+      list.replaceChildren(...state.people.map((person) => {
+        const row = template.content.firstElementChild.cloneNode(true);
+        const get = (name) => row.querySelector(`[data-t="${name}"]`);
+        row.dataset.id = person.id;
+        const active = person.id === state.active;
+        row.classList.toggle('is-active', active);
+        if (active) row.setAttribute('aria-current', 'true');
+        get('initiative').textContent = person.initiative;
+        get('name').textContent = person.name;
+        if (person.max) {
+          get('hp').textContent = `${person.hp}/${person.max} PV`;
+          get('state').textContent = health(person);
+          row.classList.toggle('is-down', person.hp <= 0);
+        } else get('hp-box').remove();
+        get('conditions').replaceChildren(...person.conditions.map((name) => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.dataset.do = 'condition';
+          chip.dataset.name = name;
+          chip.title = hints.get(name) || '';
+          chip.setAttribute('aria-label', `Tirar condição ${name}`);
+          chip.textContent = `${name} ×`;
+          return chip;
+        }));
+        return row;
+      }));
+      const current = state.people.find((person) => person.id === state.active);
+      byId('tracker-round').textContent = `Rodada ${state.round}`;
+      byId('tracker-turn').textContent = current ? `Vez de ${current.name}` : '';
+      byId('tracker-empty').hidden = state.people.length > 0;
+      byId('tracker-next').disabled = state.people.length === 0;
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+    };
+    const step = () => {
+      const index = state.people.findIndex((person) => person.id === state.active) + 1;
+      if (index >= state.people.length) state.round += 1;
+      state.active = state.people[index % state.people.length]?.id ?? null;
+    };
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      const name = data.get('name').trim();
+      if (!name) return;
+      const bonus = Number(data.get('bonus')) || 0;
+      const initiative = data.get('initiative') === '' ? Math.floor(Math.random() * 20) + 1 + bonus : Number(data.get('initiative'));
+      const max = Number(data.get('hp')) || null;
+      // Antes do primeiro "Próximo turno", a vez é sempre de quem tem a maior Iniciativa.
+      state.people.push({ id: state.next++, name, bonus, initiative, max, hp: max, conditions: [] });
+      if (!state.started) state.active = null;
+      form.reset();
+      form.elements.name.focus();
+      draw();
+    });
+    byId('tracker-next').addEventListener('click', () => {
+      state.started = true;
+      step();
+      draw();
+      list.querySelector('.is-active')?.scrollIntoView({ block: 'nearest' });
+    });
+    byId('tracker-restart').addEventListener('click', () => {
+      state.round = 1;
+      state.active = null;
+      state.started = false;
+      draw();
+    });
+    // Apagar pede um segundo toque.
+    const calm = () => { clear.textContent = 'Limpar combate'; delete clear.dataset.sure; };
+    clear.addEventListener('blur', calm);
+    clear.addEventListener('click', () => {
+      if (!clear.dataset.sure) {
+        clear.dataset.sure = 'sim';
+        clear.textContent = 'Tocar de novo para apagar';
+        return;
+      }
+      calm();
+      state = { round: 1, active: null, next: 1, people: [] };
+      draw();
+    });
+    const personOf = (el) => state.people.find((person) => person.id === Number(el.closest('.tracker-row').dataset.id));
+    const changeHp = (row, person, sign) => {
+      const amount = Math.trunc(Number(row.querySelector('[data-t="amount"]').value)) || 0;
+      if (amount <= 0) return row.querySelector('[data-t="amount"]').focus();
+      person.hp = Math.min(person.max, person.hp + amount * sign);
+      draw();
+    };
+    list.addEventListener('click', (event) => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      const person = personOf(button);
+      const row = button.closest('.tracker-row');
+      const action = button.dataset.do;
+      if (action === 'damage' || action === 'heal') return changeHp(row, person, action === 'heal' ? 1 : -1);
+      if (action === 'condition') person.conditions = person.conditions.filter((name) => name !== button.dataset.name);
+      if (action === 'remove') {
+        if (person.id === state.active && state.people.length > 1) step();
+        state.people = state.people.filter((other) => other !== person);
+      }
+      draw();
+    });
+    list.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && event.target.matches('[data-t="amount"]')) changeHp(event.target.closest('.tracker-row'), personOf(event.target), -1);
+    });
+    list.addEventListener('change', (event) => {
+      if (!event.target.matches('[data-t="add"]') || !event.target.value) return;
+      const person = personOf(event.target);
+      if (!person.conditions.includes(event.target.value)) person.conditions.push(event.target.value);
+      draw();
+    });
+    draw();
+  })();
+</script>

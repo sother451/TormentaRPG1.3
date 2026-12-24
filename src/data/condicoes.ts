@@ -65,9 +65,9 @@ export const conditions: ConditionEntry[] = [
   {
     "id": "caido",
     "name": "Caído",
-    "description": "deitado no chão. O personagem sofre –4 nas jogadas de ataque corpo-a-corpo e move-se com metade do seu deslocamento. Seus oponentes recebem +4 nas jogadas de ataque corpo-a-corpo, mas sofrem –4 nas jogadas de ataque à distância.",
+    "description": "deitado no chão. O personagem sofre –4 nas jogadas de ataque, corpo-a-corpo ou à distância, e move-se com metade do seu deslocamento. Seus oponentes recebem +4 nas jogadas de ataque corpo-a-corpo, mas sofrem –4 nas jogadas de ataque à distância.",
     "group": "movimento",
-    "summary": "-4 no ataque corpo-a-corpo, metade do deslocamento",
+    "summary": "-4 no ataque, metade do deslocamento",
     "affects": ["ataque", "ca", "deslocamento"]
   },
   {
