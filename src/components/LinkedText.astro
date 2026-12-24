@@ -1,0 +1,11 @@
+---
+/** Texto curto com `**destaque**` e `[link](caminho)`, a partir da raiz do site. */
+const { text } = Astro.props as { text: string };
+const base = import.meta.env.BASE_URL;
+const parts = text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/).map((part) => {
+  const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+  if (link) return { text: link[1], href: base + link[2] };
+  return part.startsWith('**') ? { text: part.slice(2, -2), strong: true } : { text: part };
+});
+---
+{parts.map((part) => part.href ? <a href={part.href}>{part.text}</a> : part.strong ? <strong>{part.text}</strong> : part.text)}

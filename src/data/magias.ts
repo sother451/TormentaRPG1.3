@@ -1,6 +1,6 @@
 import catalog from './spells-base.json';
 import { newSpells, spellAlterations, type NewSpell } from './magias-t13';
-import { removedSpells, spellFamilies, spellPatches, tableSpells } from './magias-familias';
+import { negativeLevelSpells, negativeLevelText, removedSpells, spellFamilies, spellPatches, tableSpells } from './magias-familias';
 
 export interface BaseSpell {
   id: string;
@@ -41,11 +41,19 @@ const created = tableSpells.map(({ like, fields, ...spell }): BaseSpell => {
   return { ...model, ...spell, listLevels: undefined, fields: { ...model.fields, ...fields }, source: 'Tormenta 1.3' };
 });
 
+const oldNegativeLevels = /[Cc]ada nível negativo impõe uma penalidade[^]*?magia de mais alto nível que pode lançar\./;
+const withNegativeLevels = ({ id, description }: BaseSpell) => {
+  if (!negativeLevelSpells.has(id)) return description;
+  if (!oldNegativeLevels.test(description)) throw new Error(`Trecho de níveis negativos não encontrado em ${id}`);
+  // Em Toque do Inumano o trecho vem depois de "duram por uma hora, e".
+  return description.replace(/, e (?=cada nível negativo impõe)/, '. ').replace(oldNegativeLevels, negativeLevelText);
+};
+
 export const baseSpellCatalog = {
   ...baseCatalog,
   spells: [...patched, ...created].map((spell) => ({
     ...spell,
-    description: costsInGold(spell.description),
+    description: costsInGold(withNegativeLevels(spell)),
     fields: Object.fromEntries(Object.entries(spell.fields).map(([name, value]) =>
       /^Custo (de|em) XP$/.test(name)
         ? ['Custo em ouro', /^\d+$/.test(value) ? toGold(value) : costsInGold(value)]

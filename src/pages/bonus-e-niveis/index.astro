@@ -1,37 +1,156 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import RuleText from '../../components/RuleText.astro';
-import { stackingIntro, stackingRules, temporaryLevelRules } from '../../data/personagem';
+import LinkedText from '../../components/LinkedText.astro';
+import NegativeLevels from '../../components/NegativeLevels.astro';
+import PageGuide from '../../components/PageGuide.astro';
+import { lostLevels, negativeLevels, positiveLevels, recovery, stackingBasics, stackingSources } from '../../data/bonus';
+import '../../styles/classes.css';
+import '../../styles/bonus.css';
+
+const options = [['classe', 'Habilidade de classe'], ['raca', 'Habilidade de raça'], ['magia', 'Magia'], ['item', 'Item'], ['talento', 'Talento'], ['modelo', 'Modelo']];
+const guide = [
+  { id: 'soma', label: 'Soma ou não soma?' },
+  { id: 'acumulo', label: 'Regra por fonte' },
+  { id: 'niveis-negativos', label: 'Níveis negativos' },
+  { id: 'niveis-positivos', label: 'Níveis positivos' },
+  { id: 'perda', label: 'Perda permanente' },
+  { id: 'recuperar', label: 'Como recuperar' }
+];
 ---
 <BaseLayout title="Bônus e Níveis" activePath="/bonus-e-niveis/">
   <section class="section-hero">
     <p class="eyebrow">Dúvidas de mesa</p>
     <h1>Bônus e Níveis</h1>
-    <p class="lede">Quais bônus se somam e o que acontece ao ganhar níveis temporários, receber níveis negativos ou perder um nível.</p>
+    <p class="lede">Quais bônus somam e o que acontece ao ganhar ou perder níveis.</p>
   </section>
 
-  <section id="acumulo" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Fontes diferentes</p><h2>Acúmulo de Bônus</h2></div></div>
-    <div class="notice">{stackingIntro}</div>
-    <div class="definition-list stacking-list">
-      {stackingRules.map((block) => (
-        <article>
-          <h3>{block.title}</h3>
-          {block.paragraphs.map((paragraph) => <RuleText text={paragraph} />)}
-        </article>
-      ))}
-    </div>
-  </section>
+  <PageGuide items={guide}>
+    <section id="soma" class="rule-section">
+      <div class="section-heading"><h2>Soma ou não soma?</h2></div>
+      <form class="bonus-tool" id="stacking" autocomplete="off">
+        <div class="bonus-pair">
+          {['a', 'b'].map((side, index) => (
+            <fieldset>
+              <legend>{index === 0 ? 'Primeiro bônus' : 'Segundo bônus'}</legend>
+              <label class="select-field">
+                <span>De onde vem</span>
+                <select name={`source-${side}`}>{options.map(([value, label]) => <option value={value} selected={value === 'magia'}>{label}</option>)}</select>
+              </label>
+              <label class="select-field"><span>Valor</span><input name={`value-${side}`} type="number" min="0" max="99" value={index === 0 ? 4 : 2} inputmode="numeric" /></label>
+            </fieldset>
+          ))}
+        </div>
+        <label class="select-field">
+          <span>O que eles melhoram</span>
+          <select name="target">
+            <option value="same">A mesma coisa (Destreza e Destreza)</option>
+            <option value="different">Coisas diferentes (Força e ataque)</option>
+            <option value="equal">São a mesma habilidade, com mesmo nome ou efeito</option>
+          </select>
+        </label>
+        <label class="select-field" data-extra="talento" hidden>
+          <span>Grupo dos talentos</span>
+          <select name="group"><option value="same">Mesmo grupo (combate e combate)</option><option value="different">Grupos diferentes (combate e perícia)</option></select>
+        </label>
+        <label class="select-field" data-extra="item" hidden>
+          <span>Quais itens</span>
+          <select name="items"><option value="other">Outros itens</option><option value="armor">Armadura e escudo, na CA</option></select>
+        </label>
+        <div class="bonus-result" aria-live="polite"><strong id="stacking-answer"></strong><p id="stacking-reason"></p></div>
+      </form>
+    </section>
 
-  <section id="niveis-temporarios" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Positivos, negativos e perda</p><h2>Níveis Temporários</h2></div></div>
-    <div class="definition-list">
-      {temporaryLevelRules.map((block) => (
-        <article>
-          <h3>{block.title}</h3>
-          {block.paragraphs.map((paragraph) => <RuleText text={paragraph} />)}
-        </article>
-      ))}
-    </div>
-  </section>
+    <section id="acumulo" class="rule-section">
+      <div class="section-heading"><h2>Regra por fonte</h2></div>
+      <ul class="bonus-list">{stackingBasics.map((text) => <li><LinkedText text={text} /></li>)}</ul>
+      <div class="class-options">
+        {stackingSources.map((source) => (
+          <details class="class-option" id={`fonte-${source.id}`}>
+            <summary><strong>{source.title}</strong><span>{source.summary}</span></summary>
+            <div class="class-option-body bonus-text">
+              {source.rules?.map((text) => <p><LinkedText text={text} /></p>)}
+              {source.yes && <p><strong>Soma:</strong> <LinkedText text={source.yes} /></p>}
+              {source.no && <p><strong>Não soma:</strong> <LinkedText text={source.no} /></p>}
+            </div>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <section id="niveis-negativos" class="rule-section">
+      <div class="section-heading"><h2>Níveis negativos</h2></div>
+      <NegativeLevels />
+      <ul class="bonus-list">{negativeLevels.map((text) => <li><LinkedText text={text} /></li>)}</ul>
+    </section>
+
+    <section id="niveis-positivos" class="rule-section bonus-text">
+      <div class="section-heading"><h2>Níveis positivos</h2></div>
+      <p>{positiveLevels}</p>
+    </section>
+
+    <section id="perda" class="rule-section bonus-text">
+      <div class="section-heading"><h2>Perda permanente de nível</h2></div>
+      {lostLevels.map((text) => <p><LinkedText text={text} /></p>)}
+    </section>
+
+    <section id="recuperar" class="rule-section">
+      <div class="section-heading"><h2>Como recuperar</h2></div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Como recuperar níveis">
+        <table class="rules-table bonus-recovery">
+          <thead><tr>{recovery.headers.map((header) => <th>{header}</th>)}</tr></thead>
+          <tbody>{recovery.rows.map((row) => <tr>{row.map((cell) => <td><LinkedText text={cell} /></td>)}</tr>)}</tbody>
+        </table>
+      </div>
+    </section>
+  </PageGuide>
 </BaseLayout>
+
+<script is:inline>
+  (() => {
+    const form = document.getElementById('stacking');
+    const field = (name) => form.elements[name];
+    const read = (name) => Math.max(0, Math.min(99, Math.trunc(Number(field(name).value)) || 0));
+
+    const judge = () => {
+      const a = field('source-a').value;
+      const b = field('source-b').value;
+      const target = field('target').value;
+      if (target === 'equal') return ['max', 'Habilidades iguais não somam, mesmo de fontes diferentes, a menos que o texto diga o contrário.'];
+      if (target === 'different') return ['both', 'Eles melhoram coisas diferentes, então cada um vale por inteiro.'];
+      if (a !== b) return ['sum', 'São fontes diferentes.'];
+      if (a === 'modelo') return ['sum', 'Modelos sempre somam.'];
+      if (a === 'talento' && field('group').value === 'different') return ['sum', 'Talentos de grupos diferentes contam como fontes diferentes.'];
+      if (a === 'talento') return ['max', 'Talentos do mesmo grupo não somam, a menos que o texto diga o contrário.'];
+      if (a === 'item' && field('items').value === 'armor') return ['sum', 'A CA da armadura e a do escudo somam normalmente.'];
+      return ['max', 'Os dois vêm da mesma fonte e melhoram a mesma coisa. Vale o maior.'];
+    };
+
+    const update = () => {
+      const pair = field('source-a').value === field('source-b').value ? field('source-a').value : '';
+      form.querySelectorAll('[data-extra]').forEach((extra) => {
+        extra.hidden = extra.dataset.extra !== pair || field('target').value !== 'same';
+      });
+      const [kind, reason] = judge();
+      const [a, b] = [read('value-a'), read('value-b')];
+      form.classList.toggle('is-bad', kind === 'max');
+      document.getElementById('stacking-answer').textContent = {
+        sum: `Soma: +${a + b}`,
+        both: `Os dois valem: +${a} e +${b}`,
+        max: `Não soma: vale +${Math.max(a, b)}`
+      }[kind];
+      document.getElementById('stacking-reason').textContent = reason;
+    };
+    form.addEventListener('input', update);
+    form.addEventListener('submit', (event) => event.preventDefault());
+    update();
+
+    const openTarget = () => {
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (!target?.matches('details')) return;
+      target.open = true;
+      target.scrollIntoView({ behavior: 'instant' });
+    };
+    window.addEventListener('hashchange', openTarget);
+    openTarget();
+  })();
+</script>

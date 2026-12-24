@@ -4939,7 +4939,7 @@
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "30 metros",
         "Área": "Quadrado com 30 metros de lado",
-        "Duração": "Instântanea",
+        "Duração": "Instantânea",
         "Teste de Resistência": "Reflexos"
       },
       "description": "Nuvens negras surgem ao céu junto com uma névoa sinistra. Desta névoa surge um bando de cavaleiros de armadura completa montados e investindo com uma velocidade sobrenatural. Essa formação passa pelo campo de batalha, atropelando tudo à sua frente. A área atingida pelos cavaleiros é um quadrado com 30m de lado. Os cavaleiros caminham por cima d’água e desviam de obstáculos como muros baixos (até 2m), árvores e pedras altas. Áreas protegidas (como o interior de uma casa ou de uma fortificação) não sofrem qualquer tipo de efeito.\nCriaturas dentro do trajeto dos cavaleiros devem fazer um teste de Reflexos ou serão atingidas. Criaturas atingidas sofrem 10 pontos de dano por nível do conjurador; aqueles que forem bem-sucedidos no teste de Reflexos sofrem apenas metade do dano. O conjurador pode escolher quais objetos dentro da área de efeito ele quer afetar. Esses objetos sofrem o dano total.\nPor exemplo, armas de cerco e tendas podem ser afetadas, mas suprimentos podem ser poupados.\nEsta magia também pode ser usada para atacar fortificações como um portão de metal, uma paliçada ou qualquer outra coisa que possa ser destruída com o dano total causado.",
@@ -5138,7 +5138,7 @@
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "30 metros",
         "Área": "Círculo com 30 metros de raio centrado em você",
-        "Duração": "Instântanea",
+        "Duração": "Instantânea",
         "Teste de Resistência": "Vontade parcial"
       },
       "description": "Muitas pessoas consideram que esta é a mais perigosa de todas as magias absolutas. Em resposta a isso, os clérigos de Marah apenas riem.\nPara lançar esta magia, o conjurador deve se preparar durante uma semana.\nIsso não significa que ele deva meditar ou passar todo o seu tempo em contemplação — pelo contrário, deve conversar com o maior número de pessoas possível, dançar todas as noites, passar os dias em tavernas e em geral aproveitar e celebrar a vida. Contudo, o mais importante é que, durante esta semana, o conjurador não pode nem mesmo testemunhar um combate. Caso uma luta esteja prestes a ocorrer na presença do conjurador, em geral ele faz de tudo para apaziguar os ânimos. Simplesmente fugir da cena para não enxergar a violência é algo visto com desaprovação por Marah.\nQuando o conjurador lança a magia, toda a área é tomada por luzes coloridas e música vinda de lugar algum.\nComida e bebida surgem em mesas que não existiam antes, e continuam a surgir até que todas as criaturas na área de efeito estejam bem alimentadas (e confortavelmente bêbadas). Todas as criaturas na área de efeito sentem-se compelidas a dançar e rir, como se estivessem sob efeito das magias riso histérico e dança irresistível. As criaturas sob efeito da magia não ficam fatigadas e só podem parar de dançar e rir para comer, beber, conversar sobre amenidades, cantar, ter relações íntimas... Enfim, tudo que se faria em uma festa. Pela duração da magia, a atitude de todas as criaturas em relação umas às outras torna-se Amistosa. Quando a magia termina, essa atitude torna-se no mínimo Neutra (se já era mais amigável antes do início da magia, continua igual). Não há teste de resistência para nenhum destes efeitos.\nContudo, o efeito mais impressionante vem ao longo de um mês. Sempre que qualquer criatura afetada pela magia iniciar um combate, a celebração de Marah começa de novo, centrada nesta criatura!\nTodos os efeitos são idênticos, mas esta nova celebração não gera outras celebrações. Cada criatura afetada pode fazer um teste de Vontade para resistir a este efeito secundário (ou seja, para não gerar novas celebrações ao começar um combate), mas não para resistir à celebração inicial.",
@@ -7302,7 +7302,7 @@
         "Tempo de Execução": "1 hora",
         "Alcance": "Toque",
         "Alvo": "1 ossada",
-        "Duração": "Instântanea",
+        "Duração": "Instantânea",
         "Teste de Resistência": "Nenhum",
         "Componente Material": "Uma pedra preciosa no valor de 200 TO relacionada ao tipo de esqueleto criado. Rubi para esqueletos do fogo, quartzo para esqueletos da eletricidade, safira para esqueletos do gelo e diamante para esqueletos do ar."
       },
@@ -22963,7 +22963,7 @@
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "30 metros",
         "Efeito": "Raio",
-        "Duração": "Instântanea",
+        "Duração": "Instantânea",
         "Teste de Resistência": "Nenhum"
       },
       "description": "Você dispara um raio de calor. Faça um ataque de toque à distância. Se acertar, o alvo sofre 4d6 pontos de dano.",

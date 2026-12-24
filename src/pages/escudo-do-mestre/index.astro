@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { combat } from '../../data/combate';
 import { skills } from '../../data/pericias';
 import { actionPoints, conditions } from '../../data/condicoes';
+import NegativeLevels from '../../components/NegativeLevels.astro';
 import '../../styles/gm-screen.css';
 
 const actionGroups = [
@@ -168,6 +169,12 @@ const skillSearchText = (skill: (typeof skills)[number]) => [
         <ul class="gm-bullet-list">
           {actionPointQuick.using.map((item) => <li>{item}</li>)}
         </ul>
+      </article>
+
+      <article class="gm-tool-card gm-tool-wide" data-shield-item data-search="calculadora níveis negativos nível negativo dreno energia penalidade morte">
+        <h3>Níveis negativos</h3>
+        <p>Penalidade e quando o personagem morre. A regra está em <a href={`${import.meta.env.BASE_URL}bonus-e-niveis/#niveis-negativos`}>Bônus e Níveis</a>.</p>
+        <NegativeLevels />
       </article>
     </div>
   </section>

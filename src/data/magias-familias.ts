@@ -138,7 +138,7 @@ export const spellFamilyGroups: { title: string; families: string[][] }[] = [
       ['bola-de-fogo', 'bola-de-fogo-controlavel'],
       ['toque-da-fadiga', 'raio-da-exaustao'],
       ['raio-de-frio', 'raio-polar'],
-      ['raio-de-fogo', 'raio-ardente'],
+      ['raio-de-fogo', 'raio-ardente', 'raio-ardente-maior'],
       ['relampago', 'corrente-de-relampagos'],
       ['lufada-de-vento', 'vento-dilacerador'],
       ['despedacar', 'estilhacar'],
@@ -184,7 +184,11 @@ export const renamedSpells: Record<string, string> = {
 };
 
 /** Magias com regra nova da mesa: ganham a marca de alterada. */
-export const tableChangedSpells = new Set(['conspurcar', 'santificar', 'aprimorar-atributo', 'campo-de-energia', 'cupula-de-protecao-contra-vegetais', 'montaria-arcana', 'voo']);
+/** Magias que ainda descreviam os níveis negativos pela regra antiga; magias.ts troca o trecho por negativeLevelText. */
+export const negativeLevelSpells = new Set(['drenar-temporario', 'drenar-energia', 'muralha-das-trevas', 'toque-do-inumano']);
+export const negativeLevelText = 'Cada nível negativo impõe –1 em ataque, dano, perícias e testes de resistência.';
+
+export const tableChangedSpells = new Set(['raio-de-acido', 'raio-de-fogo', 'raio-de-frio', 'drenar-temporario', 'muralha-das-trevas', 'toque-do-inumano', 'conspurcar', 'santificar', 'aprimorar-atributo', 'campo-de-energia', 'cupula-de-protecao-contra-vegetais', 'montaria-arcana', 'voo']);
 
 type Patch = Partial<Pick<BaseSpell, 'id' | 'name' | 'description' | 'fields' | 'levels' | 'subtitle' | 'source' | 'lists'>> & { addTags?: string[] };
 const reaction = { 'Tempo de Execução': 'Reação', 'Alcance': 'Pessoal', 'Alvo': 'Você', 'Duração': '1 turno', 'Teste de Resistência': 'Nenhum' };
@@ -221,6 +225,10 @@ export const spellPatches: Record<string, Patch & { replaceFields?: true }> = {
     fields: { 'Tempo de Execução': 'Reação', 'Alcance': 'Pessoal', 'Área': '6 metros em volta de você', 'Duração': '1 turno', 'Teste de Resistência': 'Nenhum' },
     description: 'Como campo de energia, mas você e todos os aliados na área recebem o efeito: 70 pontos de vida temporários durante 1 turno.'
   },
+  'raio-polar': { description: 'Você dispara um raio azul esbranquiçado de ar congelante e gelo. Faça um ataque de toque à distância. Se acertar, o alvo sofre 15d6 pontos de dano e penalidade de –4 nas jogadas de ataque na rodada seguinte.' },
+  'raio-ardente': { description: 'Você dispara um raio de calor. Faça um ataque de toque à distância. Se acertar, o alvo sofre 4d8 pontos de dano e penalidade de –2 nos testes de resistência na rodada seguinte.' },
+  'raio-de-acido-maior': { description: 'Você dispara um raio de ácido. Faça um ataque de toque à distância. Se acertar, o alvo sofre 2d8 pontos de dano, mais 1d8 ponto de dano na rodada seguinte. Se o alvo usa uma armadura, esta magia danifica-a, reduzindo seu bônus de CA em 2 pontos.' },
+  'raio-de-acido-supremo': { description: 'Como raio de ácido, mas o alvo sofre 4d8 pontos de dano, mais 2d8 pontos de dano na rodada seguinte. Se o alvo usa uma armadura, esta magia danifica-a, reduzindo seu bônus de CA em 4 pontos.' },
   'voo-prolongado': {
     name: 'Voo Prolongado', levels: [6], subtitle: 'Transmutação de Nível 6', fields: { 'Alcance': 'Toque', 'Alvo': '1 criatura' },
     description: 'Como voo, mas dura 1 dia.'
@@ -252,6 +260,10 @@ export const spellPatches: Record<string, Patch & { replaceFields?: true }> = {
 
 /** Versões criadas pela mesa. `like` diz de qual magia vêm classes, lista e escola. */
 export const tableSpells: (Required<Pick<BaseSpell, 'id' | 'name' | 'description' | 'levels'>> & { like: string; fields: Record<string, string> })[] = [
+  {
+    id: 'raio-ardente-maior', name: 'Raio Ardente Maior', like: 'raio-ardente', levels: [6], fields: {},
+    description: 'Você dispara um raio de calor. Faça um ataque de toque à distância. Se acertar, o alvo sofre 12d8 pontos de dano e penalidade de –4 nos testes de resistência na rodada seguinte.'
+  },
   {
     id: 'voo-dez-minutos', name: 'Voo por 10 minutos', like: 'voo', levels: [4], fields: { 'Duração': '10 minutos' },
     description: 'Como voo, mas dura 10 minutos.'

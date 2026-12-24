@@ -1,0 +1,40 @@
+---
+/** Calculadora de níveis negativos: usada em Bônus e Níveis e no Escudo do Mestre. Uma por página. */
+import '../styles/bonus.css';
+---
+<div class="bonus-tool" id="negative-levels">
+  <div class="bonus-fields">
+    <label class="select-field"><span>Nível do personagem</span><input data-nl="level" type="number" min="1" max="20" value="5" inputmode="numeric" /></label>
+    <label class="select-field"><span>Níveis negativos</span><input data-nl="negative" type="number" min="0" max="20" value="1" inputmode="numeric" /></label>
+  </div>
+  <div class="bonus-result" aria-live="polite">
+    <strong data-nl="status"></strong>
+    <dl>
+      <div><dt>Ataque, dano, perícias e resistências</dt><dd data-nl="penalty"></dd></div>
+    </dl>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const root = document.getElementById('negative-levels');
+    const get = (name) => root.querySelector(`[data-nl="${name}"]`);
+    const read = (name) => {
+      const input = get(name);
+      return Math.max(Number(input.min), Math.min(Number(input.max), Math.trunc(Number(input.value)) || 0));
+    };
+    const update = () => {
+      const level = read('level');
+      const negative = read('negative');
+      const dead = negative >= level;
+      const left = level - negative;
+      root.classList.toggle('is-bad', dead);
+      get('status').textContent = dead
+        ? 'O personagem morre'
+        : `Morre com mais ${left} ${left === 1 ? 'nível negativo' : 'níveis negativos'}`;
+      get('penalty').textContent = negative ? `–${negative}` : '0';
+    };
+    root.addEventListener('input', update);
+    update();
+  })();
+</script>

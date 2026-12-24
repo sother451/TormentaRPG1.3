@@ -144,85 +144,12 @@ export const abilityRules: RuleBlock[] = [
   }
 ];
 
-export const stackingRules: RuleBlock[] = [
-  {
-    title: 'Habilidades de Classe',
-    paragraphs: [
-      'Exemplo de acúmulo: Inspirar Coragem (+1 em jogadas de ataque, dano e testes de resistência contra o medo) e Fúria (+2 de JdA pelo +4 em For).',
-      'De não acúmulo: Inspirar Coragem (+1 em jogadas de ataque, dano e testes de resistência contra o medo) e Grito de Kiai (+2 nas jogadas de ataque e dano durante uma rodada). Neste caso o bônus em JdA e Dano não se acumulam, mas os outros bônus continuam com seus efeitos normais.'
-    ]
-  },
-  {
-    title: 'Habilidades de Raça',
-    paragraphs: [
-      'Caso de raça que de magias ou habilidade de classe, como os hengeyokai, estas contam como magia ou habilidade de classe para acúmulos.',
-      'Exemplo de não acúmulo: Forma selvagem(Hengeyokai) e Forma selvagem(druida).'
-    ]
-  },
-  {
-    title: 'Magias',
-    paragraphs: [
-      'Exemplo de acúmulo: Escudo arcano(+4 de CA) e Aprimorar Atributo em Destreza(+2 de CA pelo +4 de Des).',
-      'Exemplo de não acúmulo: Aprimorar Atributo em Destreza(+4 de Des) e Físico do leão (+4 de For, Con e Des). O bônus em Des não acumula, mas os outros bônus de físico do leão continuam com seu efeito normal.'
-    ]
-  },
-  {
-    title: 'Itens mundanos e mágicos',
-    paragraphs: [
-      'Exemplo de acúmulo: Luvas da Destreza +4(4 de Des) e Manto Cinzento(+10 de furtividade).',
-      'Exemplo de não acúmulo: Cinto da força +6(6 de For) e Cinto do campeão(+4 de força, +2 em manobras). O bônus em For não acumula, mas os outros bônus do cinto do campeão continuam com seu efeito normal.'
-    ]
-  },
-  {
-    title: 'Talentos',
-    paragraphs: [
-      'Talentos do mesmo grupo não se acumulam, apenas talentos de grupos diferentes se acumulam.',
-      'Exemplo de acúmulo: Especialização em arma (+1 de jogada de ataque e +2 em dano) e Dom dos Justos (Você recebe +1 nas jogadas de ataque e dano contra criaturas Malignas). Sendo o primeiro de combate e o segundo Poder Concedido.',
-      'Exemplo de não acúmulo: Especialização em arma (+1 de jogada de ataque e +2 em dano) e Exterminador de Monstros (+2 nas jogadas de ataque e dano contra criaturas Grandes ou maiores). Ambos de Combate.'
-    ]
-  },
-  {
-    title: 'Modelos',
-    paragraphs: ['Diferente de outras fontes, modelos se acumulam. Um personagem pode ter quantos modelos conseguir, porém, seus níveis de ajuste se acumulam. Um guerreiro 3 com modelo Meio-Dragão(ND +2) é considerado um personagem de nível 5 para cálculo de ND e XP necessária para o próximo nível.']
-  },
-  {
-    title: 'Outros',
-    paragraphs: ['Qualquer habilidade que seja igual (Mesmo nome ou efeito), como autoconfiança do Nobre e Swashbuckler, por exemplo, não se acumulam. Exceto quando a habilidade diz o contrário.']
-  }
-];
-
-export const temporaryLevelRules: RuleBlock[] = [
-  {
-    title: 'Positivos',
-    paragraphs: ['Cada nível positivo garante um bônus cumulativo de +1 em jogadas e testes para cada nível adicional.']
-  },
-  {
-    title: 'Negativos',
-    paragraphs: [
-      'Cada nível negativo impõe uma penalidade cumulativa de -1 em jogadas e testes para cada nível negativo. Em personagens que possuem PMs, além dos efeitos anteriores, Níveis negativos reduzem 1 PM e aumentam a redução em 1 PM a cada nível negativo seguinte. Por exemplo, um personagem que tenha recebido 3 níveis negativos, perderia 6 PMs(1 PM no primeiro nível, 2 no segundo e 3 no terceiro).',
-      'Níveis negativos são temporários: cada dia de descanso recupera 1 nível. A exceção é o efeito que diz que a perda é permanente ou que define outra duração.',
-      'Personagens que recebem Níveis negativos igual ao seu Nível morrem.',
-      'A remoção de níveis negativos não recupera o PM perdido, mas qualquer outra fonte(poções, descanso, habilidades etc) recupera normalmente.'
-    ]
-  },
-  {
-    title: 'Perda permanente de níveis',
-    paragraphs: [
-      'Só acontece quando o efeito diz que a perda é permanente. O personagem volta para o nível anterior e pode recuperar o nível perdido com treinamento de uma semana x nível que foi perdido.',
-      'Ex: Um guerreiro 10 perde um nível se tornando um personagem de nível 9. Ele pode passar 10 semanas em treinamento para voltar ao nível anterior.',
-      'Quando o efeito diz que nada restaura a perda, como em Reviver os Mortos, Reencarnação e Ressurreição, o nível não volta nem com treinamento.'
-    ]
-  }
-];
-
 export const personagemIntro = [
   'Todo personagem tem seis números que indicam seus valores de habilidades: Força (For), Destreza (des), Constituição (Con), Inteligência (Int), Sabedoria (Sab) e Carisma (Car).',
   'Um modificador de habilidade é o número que você soma ou subtrai de uma jogada de dado quando seu personagem tenta fazer algo ligado àquela habilidade. Por exemplo, você usará o modificador de Destreza para atingir um alvo com um ataque à distância. Algumas vezes um modificador também será aplicado a algo que não depende de rolar dados seu modificador de Destreza também será somado à classe de armadura para determinar sua CA final.',
   'Cada habilidade tem seu modificador, de acordo com a tabela a seguir. Ele será positivo quando a habilidade é alta (12 ou mais), negativo quando a habilidade é baixa (9 ou menos), ou nulo quando a habilidade é mediana (10 ou 11).',
   'Um modificador positivo é chamado de bônus, enquanto um modificador negativo é chamado de penalidade.'
 ];
-
-export const stackingIntro = 'Bônus se acumulam desde que sejam de fontes diferentes.';
 
 /** Progressão do 1º ao 20º nível, calculada pelas regras de characterLevelBenefits. */
 export const levelProgression = Array.from({ length: 20 }, (_, i) => {
