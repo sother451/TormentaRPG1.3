@@ -1,0 +1,123 @@
+---
+import { armors } from '../data/equipamentos/armaduras';
+import { weapons } from '../data/equipamentos/armas';
+
+/** Soma o peso do personagem e compara com os limites de carga. Peso de arma com munição usa só o da arma. */
+const kilos = (text: string) => {
+  const match = text.match(/([\d,]+)\s*(kg|g)/i);
+  return match ? Number(match[1].replace(',', '.')) / (match[2].toLowerCase() === 'g' ? 1000 : 1) : 0;
+};
+const pick = (list: Array<{ name: string; weight: string }>) =>
+  list.map((item) => ({ name: item.name, weight: kilos(item.weight) })).filter((item) => item.weight > 0).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+const groups = [
+  { label: 'Armaduras e escudos', items: pick(armors) },
+  { label: 'Armas', items: pick(weapons.filter((weapon) => !armors.some((armor) => armor.name === weapon.name))) }
+];
+---
+<div class="tool-panel" id="load-tool">
+  <h3>Calculadora de carga</h3>
+  <div class="tool-fields">
+    <label class="select-field"><span>Força</span><input id="load-strength" type="number" min="1" max="99" inputmode="numeric" value="10" /></label>
+    <label class="select-field tool-wide"><span>Adicionar arma ou armadura</span>
+      <select id="load-add">
+        <option value="">Escolha um item</option>
+        {groups.map((group) => <optgroup label={group.label}>{group.items.map((item) => <option value={item.name} data-weight={item.weight}>{item.name} ({item.weight.toLocaleString('pt-BR')} kg)</option>)}</optgroup>)}
+      </select>
+    </label>
+    <label class="select-field"><span>Outros itens (kg)</span><input id="load-other" type="number" min="0" step="0.1" inputmode="decimal" placeholder="0" /></label>
+    <label class="select-field"><span>Moedas (quantidade)</span><input id="load-coins" type="number" min="0" inputmode="numeric" placeholder="0" /></label>
+  </div>
+  <ul class="load-items" id="load-items"></ul>
+  <div class="tool-result" role="status">
+    <p class="load-total"><strong id="load-total"></strong> <span id="load-status"></span></p>
+    <div class="load-bar" aria-hidden="true"><i id="load-fill"></i><b></b></div>
+    <dl class="ship-facts">
+      <div><dt>Sem penalidade</dt><dd id="load-free"></dd></div>
+      <div><dt>Peso máximo</dt><dd id="load-max"></dd></div>
+      <div><dt>Ainda cabe sem penalidade</dt><dd id="load-left"></dd></div>
+    </dl>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const byId = (id) => document.getElementById(id);
+    const KEY = 'tormenta13-carga';
+    const strength = byId('load-strength');
+    const other = byId('load-other');
+    const coins = byId('load-coins');
+    const add = byId('load-add');
+    const list = byId('load-items');
+    const kg = (value) => value.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' kg';
+    const amount = (input) => Math.max(0, Number(input.value) || 0);
+    const weights = new Map([...add.options].filter((item) => item.value).map((item) => [item.value, Number(item.dataset.weight)]));
+    let items = {};
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+      if (saved.strength) strength.value = saved.strength;
+      other.value = saved.other || '';
+      coins.value = saved.coins || '';
+      items = Object.fromEntries(Object.entries(saved.items || {}).filter(([name, count]) => weights.has(name) && count > 0));
+    } catch {}
+
+    const button = (label, title, step, name) => {
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.textContent = label;
+      el.setAttribute('aria-label', `${title} ${name}`);
+      el.dataset.step = step;
+      el.dataset.name = name;
+      return el;
+    };
+    const drawItems = () => list.replaceChildren(...Object.entries(items).map(([name, count]) => {
+      const row = document.createElement('li');
+      const label = document.createElement('span');
+      const total = document.createElement('small');
+      label.textContent = `${count}× ${name}`;
+      total.textContent = kg(weights.get(name) * count);
+      row.append(label, total, button('−', 'Tirar', -1, name), button('+', 'Mais', 1, name));
+      return row;
+    }));
+    const update = () => {
+      const power = amount(strength);
+      const free = power * 3;
+      const max = power * 10;
+      // Uma moeda pesa 10 gramas.
+      const total = Object.entries(items).reduce((sum, [name, count]) => sum + weights.get(name) * count, amount(other) + amount(coins) / 100);
+      const state = total <= free ? 'ok' : total <= max ? 'heavy' : 'over';
+      byId('load-tool').dataset.state = state;
+      byId('load-total').textContent = kg(total);
+      byId('load-status').textContent = {
+        ok: 'Sem penalidade.',
+        heavy: '–2 em Acrobacia, Atletismo, Furtividade e Ladinagem, e –3m de deslocamento.',
+        over: 'Passou do peso máximo.'
+      }[state];
+      byId('load-fill').style.width = `${max ? Math.min(100, total / max * 100) : 0}%`;
+      byId('load-free').textContent = `até ${kg(free)}`;
+      byId('load-max').textContent = kg(max);
+      byId('load-left').textContent = kg(Math.max(0, free - total));
+      try { localStorage.setItem(KEY, JSON.stringify({ strength: strength.value, other: other.value, coins: coins.value, items })); } catch {}
+    };
+    add.addEventListener('change', () => {
+      if (!add.value) return;
+      items[add.value] = (items[add.value] || 0) + 1;
+      add.value = '';
+      drawItems();
+      update();
+    });
+    list.addEventListener('click', (event) => {
+      const el = event.target.closest('button');
+      if (!el) return;
+      const { name, step } = el.dataset;
+      items[name] += Number(step);
+      if (items[name] <= 0) delete items[name];
+      drawItems();
+      update();
+      const again = [...list.querySelectorAll('button')].find((next) => next.dataset.name === name && next.dataset.step === step);
+      (again || add).focus();
+    });
+    [strength, other, coins].forEach((input) => input.addEventListener('input', update));
+    drawItems();
+    update();
+  })();
+</script>

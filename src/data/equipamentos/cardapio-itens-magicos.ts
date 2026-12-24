@@ -1,11 +1,13 @@
 import rawCatalog from './cardapio-itens-magicos.txt?raw';
 import { catalogPatches } from './cardapio-adaptacoes';
+import { checkTypeExceptions, magicItemType, type MagicItemType } from './cardapio-tipos';
 
 export type MagicItemAura = 'Tênue' | 'Moderada' | 'Poderosa' | 'Avassaladora' | 'Sem Aura';
 
 export interface MagicCatalogItem {
   id: string;
   name: string;
+  type: MagicItemType;
   aura: MagicItemAura;
   auraSlug: string;
   paragraphs: string[];
@@ -93,8 +95,9 @@ const extractPriceValue = (price: string | null) => {
 };
 
 const extractWeight = (text: string) => {
-  const match = text.match(/Peso\s*:?[ ]*([^.;]+)/i);
-  return match?.[1]?.trim() ?? null;
+  // "Ikg" é "1kg" mal lido na fonte.
+  const match = text.match(/Peso\s*:?\s*(?:de\s+)?(\d+(?:,\d+)?|I)\s*(kg|g)\b/i);
+  return match ? `${match[1] === 'I' ? '1' : match[1]} ${match[2].toLowerCase()}` : null;
 };
 
 export const magicItemsCatalog: MagicCatalogItem[] = starts.map((entry, index) => {
@@ -123,9 +126,12 @@ export const magicItemsCatalog: MagicCatalogItem[] = starts.map((entry, index) =
   const found = patch.price ?? extractPrice(joined);
   const price = found && /^[\d.,\s]+$/.test(found) ? `${found} TO` : found;
 
+  const name = patch.name ?? entry.name.replace(/\s{2,}/g, ' ');
+
   return {
     id: slugify(entry.name),
-    name: patch.name ?? entry.name.replace(/\s{2,}/g, ' '),
+    name,
+    type: magicItemType(name),
     aura: entry.aura,
     auraSlug: auraSlug(entry.aura),
     paragraphs,
@@ -134,3 +140,5 @@ export const magicItemsCatalog: MagicCatalogItem[] = starts.map((entry, index) =
     weight: extractWeight(joined)
   };
 });
+
+checkTypeExceptions(magicItemsCatalog.map((item) => item.name));

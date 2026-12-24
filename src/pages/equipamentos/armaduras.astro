@@ -1,19 +1,42 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import EquipmentBack from '../../components/EquipmentBack.astro';
+import DetailsLinks from '../../components/DetailsLinks.astro';
+import PageGuide from '../../components/PageGuide.astro';
+import '../../styles/classes.css';
 import '../../styles/equipment.css';
 import { armorRules, armorProperties, armors, specialMaterials } from '../../data/equipamentos/armaduras';
+import { armorNotes } from '../../data/equipamentos/notas';
 
-const categories = [...new Set(armors.map((item) => item.category))];
 const base = import.meta.env.BASE_URL;
-const href = (path: string) => `${base}${path.replace(/^\/+/, '')}`;
-const parsedMaterials = specialMaterials.map((material) => {
+const groups = [...new Set(armors.map((item) => item.category))].map((category) => ({ category, items: armors.filter((item) => item.category === category) }));
+const show = (value: string) => /^-*$/.test(value) ? '—' : value;
+const money = (value: string) => {
+  const digits = value.replace(/\D/g, '');
+  return digits ? `${Number(digits).toLocaleString('pt-BR')} TO` : '—';
+};
+const lost = Object.keys(armorNotes).filter((name) => !armors.some((item) => item.name === name));
+if (lost.length) throw new Error(`Nota sem armadura: ${lost.join(', ')}`);
+
+const slug = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, '-');
+const materials = specialMaterials.map((material) => {
   const dot = material.description.indexOf('.');
-  return {
-    ...material,
-    name: dot > 0 ? material.description.slice(0, dot) : 'Material',
-    explanation: dot > 0 ? material.description.slice(dot + 1).trim() : material.description
-  };
+  const name = material.description.slice(0, dot);
+  return { name, id: slug(name), costs: material.costs, text: material.description.slice(dot + 1).trim().split(/\s{2,}/) };
+});
+const costColumns = [
+  ['weapon', 'Arma'], ['lightArmor', 'Armadura leve'], ['mediumArmor', 'Armadura média'], ['heavyArmor', 'Armadura pesada'],
+  ['lightShield', 'Escudo leve'], ['heavyShield', 'Escudo pesado'], ['bodyShield', 'Escudo de corpo']
+] as const;
+
+const guide = [
+  { id: 'lista', label: 'Armaduras e escudos' },
+  { id: 'regras', label: 'Regras' },
+  { id: 'materiais', label: 'Materiais especiais' }
+];
+const rules = armorRules.map((rule) => {
+  const match = rule.match(/^([^.:]{3,24})[.:]\s+([\s\S]+)$/);
+  return match ? { title: match[1], text: match[2] } : { title: '', text: rule };
 });
 ---
 <BaseLayout title="Armaduras e Materiais" activePath="/equipamentos/">
@@ -21,108 +44,98 @@ const parsedMaterials = specialMaterials.map((material) => {
   <section class="section-hero">
     <p class="eyebrow">Equipamentos</p>
     <h1>Armaduras, Escudos e Materiais</h1>
-    <p class="lede">Proteções e materiais especiais convertidos diretamente das planilhas do Tormenta 1.3.</p>
+    <p class="lede">Proteções, regras de uso e materiais especiais. Para melhorar ou encantar uma peça, use a <a href={`${base}equipamentos/forja/`}>Forja</a>.</p>
   </section>
 
-  <nav class="local-nav" aria-label="Nesta página">
-    <a href={href('/equipamentos/forja/')}>Forja</a>
-    <a href="#regras">Regras</a>
-    <a href="#lista">Armaduras e Escudos</a>
-    <a href="#materiais">Materiais Especiais</a>
-  </nav>
-
-  <section id="regras" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Uso de proteção</p><h2>Regras de Armaduras</h2></div></div>
-    <div class="definition-list">
-      {armorRules.map((rule) => <article><p>{rule}</p></article>)}
-    </div>
-    <div class="definition-list">
-      {armorProperties.map((property) => <article><h3>{property.name}</h3><p>{property.text}</p></article>)}
-    </div>
-  </section>
-
-  <section id="lista" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Consulta</p><h2>Armaduras e Escudos</h2></div></div>
-    <section class="filter-panel armor-filter-panel">
-      <label class="search-field"><span>Buscar</span><input id="armor-search" type="search" placeholder="Ex.: couro, cota, escudo..." /></label>
-      <label class="select-field"><span>Categoria</span><select id="armor-category"><option value="all">Todas</option>{categories.map((c)=><option value={c}>{c}</option>)}</select></label>
-      <p class="results-count"><strong id="armor-count">{armors.length}</strong> itens exibidos</p>
+  <PageGuide items={guide}>
+    <section id="lista" class="rule-section">
+      <div class="section-heading"><h2>Armaduras e escudos</h2></div>
+      <section class="filter-panel armor-filters" aria-label="Filtros de armaduras">
+        <label class="search-field"><span>Buscar</span><input id="armor-search" type="search" placeholder="Ex.: couro, cota, escudo..." autocomplete="off" /></label>
+        <label class="select-field"><span>Categoria</span><select id="armor-category"><option value="">Todas</option>{groups.map(({ category }) => <option>{category}</option>)}</select></label>
+        <p class="results-count" role="status"><strong id="armor-count">{armors.length}</strong> <span id="armor-count-label">itens</span></p>
+      </section>
+      <div class="stack-wrap">
+        <table class="rules-table stack-table">
+          <thead><tr><th>Item</th><th>CA</th><th>Des. máx.</th><th>Penalidade</th><th>Peso</th><th>Preço</th></tr></thead>
+          {groups.map(({ category, items }) => (
+            <tbody class="armor-group" data-category={category}>
+              <tr class="stack-group"><th colspan="6" scope="rowgroup">{category}</th></tr>
+              {items.map((item) => (
+                <tr class="armor-row" data-name={item.name}>
+                  <th scope="row">
+                    {item.name}
+                    {armorNotes[item.name] && <details class="item-note"><summary>Descrição</summary>{armorNotes[item.name].split('\n').map((p) => <p>{p}</p>)}</details>}
+                  </th>
+                  <td data-label="CA" class="stack-strong">+{item.ca}</td>
+                  <td data-label="Des. máx.">{/\d/.test(item.maxDex) ? `+${item.maxDex}` : '—'}</td>
+                  <td data-label="Penalidade">{show(item.armorPenalty).replace('-', '–')}</td>
+                  <td data-label="Peso">{item.weight}</td>
+                  <td data-label="Preço">{money(item.price)}</td>
+                </tr>
+              ))}
+            </tbody>
+          ))}
+        </table>
+      </div>
+      <p class="empty-state" id="armor-empty" hidden>Nenhuma armadura combina com esses filtros.</p>
     </section>
-    <div class="table-wrap">
-      <table class="rules-table equipment-list-table">
-        <thead><tr><th>Item</th><th>Categoria</th><th>Preço (TO)</th><th>CA</th><th>Des. Máx.</th><th>Penalidade</th><th>Peso</th></tr></thead>
-        <tbody>
-          {armors.map((item) => (
-            <tr class="armor-row" data-search={item.name.toLowerCase()} data-category={item.category}>
-              <td><strong>{item.name}</strong></td><td>{item.category}</td><td>{item.price}</td><td>{item.ca}</td><td>{item.maxDex}</td><td>{item.armorPenalty}</td><td>{item.weight}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-    <p class="empty-state" id="armor-empty" hidden>Nenhuma armadura corresponde aos filtros atuais.</p>
-  </section>
 
-  <section id="materiais" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Construção especial</p><h2>Materiais Especiais</h2></div></div>
-    <div class="table-wrap material-price-table-wrap">
-      <table class="rules-table material-price-table">
-        <thead>
-          <tr>
-            <th>Material</th>
-            <th>Arma</th>
-            <th>Armadura Leve</th>
-            <th>Armadura Média</th>
-            <th>Armadura Pesada</th>
-            <th>Escudo Leve</th>
-            <th>Escudo Pesado</th>
-            <th>Escudo de Corpo</th>
-          </tr>
-        </thead>
-        <tbody>
-          {parsedMaterials.map((material) => (
-            <tr>
-              <td><strong>{material.name}</strong></td>
-              <td>{material.costs.weapon || '—'}</td>
-              <td>{material.costs.lightArmor || '—'}</td>
-              <td>{material.costs.mediumArmor || '—'}</td>
-              <td>{material.costs.heavyArmor || '—'}</td>
-              <td>{material.costs.lightShield || '—'}</td>
-              <td>{material.costs.heavyShield || '—'}</td>
-              <td>{material.costs.bodyShield || '—'}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <section id="regras" class="rule-section">
+      <div class="section-heading"><h2>Regras</h2></div>
+      <dl class="fact-list">
+        {rules.filter((rule) => rule.title).map((rule) => <div><dt>{rule.title}</dt><dd>{rule.text}</dd></div>)}
+        {armorProperties.map((item) => <div><dt>{item.name}</dt><dd>{item.text}</dd></div>)}
+      </dl>
+      <div class="prose armor-rules">{rules.filter((rule) => !rule.title).map((rule) => <p>{rule.text}</p>)}</div>
+    </section>
 
-    <div class="material-grid material-explanations">
-      {parsedMaterials.map((material) => (
-        <article class="material-card">
-          <h3>{material.name}</h3>
-          <p>{material.explanation}</p>
-        </article>
-      ))}
-    </div>
-  </section>
+    <section id="materiais" class="rule-section">
+      <div class="section-heading"><h2>Materiais especiais</h2></div>
+      <p class="section-copy">Toque em um material para ver o efeito e o custo, que é somado ao preço do item.</p>
+      <div class="class-options">
+        {materials.map((material) => (
+          <details class="class-option" id={material.id}>
+            <summary><strong>{material.name}</strong><span>Arma: {money(material.costs.weapon)}</span></summary>
+            <div class="class-option-body">
+              {material.text.map((p) => <p>{p}</p>)}
+              <dl class="ship-facts">
+                {costColumns.filter(([key]) => /\d/.test(material.costs[key] ?? '')).map(([key, label]) => <div><dt>{label}</dt><dd>{money(material.costs[key])}</dd></div>)}
+              </dl>
+            </div>
+          </details>
+        ))}
+      </div>
+    </section>
+  </PageGuide>
 
   <script is:inline>
     (() => {
-      const input=document.getElementById('armor-search');
-      const category=document.getElementById('armor-category');
-      const rows=[...document.querySelectorAll('.armor-row')];
-      const count=document.getElementById('armor-count');
-      const empty=document.getElementById('armor-empty');
-      const normalize=(v)=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-      const apply=()=>{
-        const q=normalize(input.value.trim()); let visible=0;
-        rows.forEach((row)=>{
-          const show=(!q||normalize(row.dataset.search||'').includes(q))&&(category.value==='all'||row.dataset.category===category.value);
-          row.hidden=!show;if(show)visible++;
-        });
-        count.textContent=String(visible);empty.hidden=visible!==0;
+      const byId = (id) => document.getElementById(id);
+      const search = byId('armor-search');
+      const category = byId('armor-category');
+      const normalize = (value) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const groups = [...document.querySelectorAll('.armor-group')];
+      const apply = () => {
+        const query = normalize(search.value.trim());
+        let total = 0;
+        for (const group of groups) {
+          let count = 0;
+          for (const row of group.querySelectorAll('.armor-row')) {
+            row.hidden = !((!category.value || group.dataset.category === category.value) && normalize(row.dataset.name).includes(query));
+            if (!row.hidden) count += 1;
+          }
+          group.hidden = count === 0;
+          total += count;
+        }
+        byId('armor-count').textContent = total;
+        byId('armor-count-label').textContent = total === 1 ? 'item' : 'itens';
+        byId('armor-empty').hidden = total !== 0;
       };
-      input.addEventListener('input',apply);category.addEventListener('change',apply);
+      search.addEventListener('input', apply);
+      category.addEventListener('change', apply);
+      window.addEventListener('pageshow', apply);
     })();
   </script>
+  <DetailsLinks />
 </BaseLayout>

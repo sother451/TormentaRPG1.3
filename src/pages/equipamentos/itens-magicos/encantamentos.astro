@@ -1,0 +1,107 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import EquipmentBack from '../../../components/EquipmentBack.astro';
+import MagicItemTabs from '../../../components/MagicItemTabs.astro';
+import DetailsLinks from '../../../components/DetailsLinks.astro';
+import FixedPower from '../../../components/FixedPower.astro';
+import ProgressiveEnchant from '../../../components/ProgressiveEnchant.astro';
+import '../../../styles/classes.css';
+import '../../../styles/equipment.css';
+import { fixedMagicPowers, magicItemRules, powerItemMagicPowers, progressiveEnchantments } from '../../../data/equipamentos/itens-magicos';
+
+const base = import.meta.env.BASE_URL;
+const weapon = progressiveEnchantments.filter((item) => item.appliesTo === 'Arma');
+const powerItem = progressiveEnchantments.filter((item) => item.appliesTo === 'Item de Poder');
+const protection = fixedMagicPowers.filter((power) => power.appliesTo !== 'Item de Poder');
+const useLabel: Record<string, string> = { 'Armadura e Escudo': 'armadura ou escudo', Armadura: 'só armadura', Escudo: 'só escudo' };
+---
+<BaseLayout title="Encantamentos" activePath="/equipamentos/">
+  <EquipmentBack current="Itens Mágicos" />
+  <section class="section-hero">
+    <p class="eyebrow">Itens Mágicos</p>
+    <h1>Encantamentos</h1>
+    <p class="lede">O que cada encantamento faz e quantos slots ocupa. Para montar um item com preço e bônus calculados, use a <a href={`${base}equipamentos/forja/`}>Forja</a>.</p>
+  </section>
+
+  <MagicItemTabs current="encantamentos" />
+
+  <section class="filter-panel enchant-filters" aria-label="Filtros de encantamentos">
+    <label class="search-field">
+      <span>Buscar encantamento ou efeito</span>
+      <input id="enchant-search" type="search" placeholder="Ex.: crítico, fogo, furtividade..." autocomplete="off" />
+    </label>
+    <label class="select-field">
+      <span>Para</span>
+      <select id="enchant-use">
+        <option value="">Qualquer item</option>
+        <option>Arma</option>
+        <option>Armadura</option>
+        <option>Escudo</option>
+        <option>Item de Poder</option>
+      </select>
+    </label>
+    <p class="results-count" role="status"><strong id="enchant-count"></strong> <span id="enchant-count-label">encantamentos</span></p>
+  </section>
+
+  <section id="armas" class="rule-section enchant-group">
+    <div class="section-heading"><h2>Armas</h2></div>
+    <p class="section-copy">Vão de I a V. O número é quantos slots ocupam, e cada nível inclui os anteriores. Escudos também podem receber estes encantamentos.</p>
+    <div class="class-options">{weapon.map((enchant) => <ProgressiveEnchant enchant={enchant} use="arma ou escudo" />)}</div>
+  </section>
+
+  <section id="armaduras" class="rule-section enchant-group">
+    <div class="section-heading"><h2>Armaduras e escudos</h2></div>
+    <p class="section-copy">O custo é pago uma vez, em slots. Quando há efeito de item médio ou maior, vale o bônus total do item: médio de +4 a +6, maior de +7 a +10.</p>
+    <div class="class-options">{protection.map((power) => <FixedPower power={power} use={useLabel[power.appliesTo]} />)}</div>
+  </section>
+
+  <section id="itens-de-poder" class="rule-section enchant-group">
+    <div class="section-heading"><h2>Itens de poder</h2></div>
+    <p class="section-copy">{magicItemRules.powerItems}</p>
+    <div class="class-options">
+      {powerItem.map((enchant) => <ProgressiveEnchant enchant={enchant} use="item de poder" />)}
+      {powerItemMagicPowers.map((power) => <FixedPower power={power} use="item de poder" />)}
+    </div>
+  </section>
+  <p class="empty-state" id="enchant-empty" hidden>Nenhum encantamento combina com esses filtros.</p>
+
+  <script is:inline>
+    (() => {
+      const byId = (id) => document.getElementById(id);
+      const search = byId('enchant-search');
+      const use = byId('enchant-use');
+      const normalize = (value) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2013\u2212]/g, '-').toLowerCase();
+      const groups = [...document.querySelectorAll('.enchant-group')].map((el) => ({
+        el, rows: [...el.querySelectorAll('.enchant-option')].map((row) => ({ el: row, text: normalize(row.textContent), use: row.dataset.use }))
+      }));
+      // Escudos aceitam também os encantamentos de arma.
+      const fits = (row) => !use.value || row.use.includes(use.value) || (use.value === 'Escudo' && row.use === 'Arma');
+      const apply = () => {
+        const query = normalize(search.value.trim());
+        let total = 0;
+        for (const group of groups) {
+          let count = 0;
+          for (const row of group.rows) {
+            row.el.hidden = !(row.text.includes(query) && fits(row));
+            if (!row.el.hidden) count += 1;
+          }
+          group.el.hidden = count === 0;
+          total += count;
+        }
+        byId('enchant-count').textContent = total;
+        byId('enchant-count-label').textContent = total === 1 ? 'encantamento' : 'encantamentos';
+        byId('enchant-empty').hidden = total !== 0;
+      };
+      search.addEventListener('input', apply);
+      use.addEventListener('change', apply);
+      document.addEventListener('reveal-target', ({ detail }) => {
+        if (!detail.closest('[hidden]')) return;
+        search.value = use.value = '';
+        apply();
+      });
+      window.addEventListener('pageshow', apply);
+      apply();
+    })();
+  </script>
+  <DetailsLinks />
+</BaseLayout>

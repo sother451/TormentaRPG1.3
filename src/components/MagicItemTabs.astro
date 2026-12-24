@@ -1,0 +1,13 @@
+---
+/** Abas de Itens Mágicos: cada uma é uma página, com endereço próprio. */
+const { current } = Astro.props as { current: 'itens' | 'encantamentos' | 'regras' };
+const base = `${import.meta.env.BASE_URL}equipamentos/itens-magicos/`;
+const tabs = [
+  { id: 'itens', label: 'Itens prontos', href: base },
+  { id: 'encantamentos', label: 'Encantamentos', href: `${base}encantamentos/` },
+  { id: 'regras', label: 'Regras', href: `${base}regras/` }
+];
+---
+<nav class="magic-tabs" aria-label="Seções de Itens Mágicos">
+  {tabs.map((tab) => <a href={tab.href} aria-current={tab.id === current ? 'page' : undefined}>{tab.label}</a>)}
+</nav>

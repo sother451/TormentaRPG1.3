@@ -1,0 +1,14 @@
+---
+import type { progressiveEnchantments } from '../data/equipamentos/itens-magicos';
+const { enchant, use } = Astro.props as { enchant: (typeof progressiveEnchantments)[number]; use: string };
+const roman = ['', 'I', 'II', 'III', 'IV', 'V'];
+---
+<details class="class-option enchant-option" id={enchant.id} data-use={enchant.appliesTo}>
+  <summary><strong>{enchant.name}</strong><span>I a V · {use}</span></summary>
+  <div class="class-option-body">
+    {enchant.intro && <p>{enchant.intro}</p>}
+    <dl class="enchant-steps">
+      {enchant.levels.map((level) => <div><dt>{roman[level.slots]}</dt><dd>{level.effect}</dd></div>)}
+    </dl>
+  </div>
+</details>

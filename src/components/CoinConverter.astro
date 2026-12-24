@@ -1,0 +1,49 @@
+---
+/** Converte entre as moedas do 1.3. Valores em T$. */
+const coins = [
+  { id: 'TL', name: 'Tibar de platina', value: 1000 },
+  { id: 'TO', name: 'Tibar de ouro', value: 100 },
+  { id: 'TP', name: 'Tibar de prata', value: 10 },
+  { id: 'T$', name: 'Tibar', value: 1 }
+];
+---
+<div class="tool-panel" id="coin-tool">
+  <h3>Conversor de moedas</h3>
+  <div class="tool-fields">
+    <label class="select-field"><span>Quantidade</span><input id="coin-amount" type="number" min="0" step="any" inputmode="decimal" value="1" /></label>
+    <label class="select-field"><span>Moeda</span>
+      <select id="coin-type">{coins.map((coin) => <option value={String(coin.value)} selected={coin.id === 'TO'}>{coin.name} ({coin.id})</option>)}</select>
+    </label>
+  </div>
+  <div class="tool-result" role="status">
+    <dl class="ship-facts">{coins.map((coin) => <div><dt>{coin.name}</dt><dd><span data-coin={coin.value}></span> {coin.id}</dd></div>)}</dl>
+    <p id="coin-change"></p>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const amount = document.getElementById('coin-amount');
+    const type = document.getElementById('coin-type');
+    const cells = [...document.querySelectorAll('[data-coin]')];
+    const names = { 1000: 'TL', 100: 'TO', 10: 'TP', 1: 'T$' };
+    const format = (value) => value.toLocaleString('pt-BR', { maximumFractionDigits: 4 });
+    const update = () => {
+      const total = Math.max(0, Number(amount.value) || 0) * Number(type.value);
+      cells.forEach((cell) => { cell.textContent = format(total / Number(cell.dataset.coin)); });
+      let rest = Math.floor(total + 1e-6);
+      let count = 0;
+      const parts = [1000, 100, 10, 1].flatMap((value) => {
+        const n = Math.floor(rest / value);
+        rest -= n * value;
+        count += n;
+        return n ? [`${format(n)} ${names[value]}`] : [];
+      });
+      document.getElementById('coin-change').textContent = count
+        ? `No menor número de moedas: ${parts.join(', ')}. ${count === 1 ? 'Pesa' : 'Pesam'} ${format(count / 100)} kg.` : '';
+    };
+    amount.addEventListener('input', update);
+    type.addEventListener('change', update);
+    update();
+  })();
+</script>

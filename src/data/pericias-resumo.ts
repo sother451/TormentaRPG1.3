@@ -93,7 +93,7 @@ export const skillChecks: Record<string, Record<string, SkillCheck>> = {
   'obter-informacao': {
     '': {
       headers: ['Informação', 'Custo', 'Dificuldade'],
-      rows: [['Geral', '1d6 PO', 'CD 10'], ['Específica', '1d10 PO', 'CD 15'], ['Restrita', '3d6 PO', 'CD 20'], ['Protegida', '3d10 PO', 'CD 25']]
+      rows: [['Geral', '1d6 TO', 'CD 10'], ['Específica', '1d10 TO', 'CD 15'], ['Restrita', '3d6 TO', 'CD 20'], ['Protegida', '3d10 TO', 'CD 25']]
     }
   },
   oficio: {

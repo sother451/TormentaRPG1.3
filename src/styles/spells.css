@@ -1,8 +1,4 @@
 /* Magias. As listas que abrem ao tocar vêm de classes.css (.class-option). */
-.magic-tabs{display:flex;gap:4px 28px;margin-bottom:30px;border-bottom:1px solid var(--border)}
-.magic-tabs a{display:flex;align-items:center;min-height:48px;margin-bottom:-1px;border-bottom:3px solid transparent;color:var(--muted);font:600 1.3rem/1.2 var(--font-title);text-decoration:none}
-.magic-tabs a:hover{color:var(--text)}
-.magic-tabs a[aria-current]{border-color:var(--gold);color:var(--gold)}
 .magic-rules{max-width:940px}
 :is(.magic-rules details,.spell-level){scroll-margin-top:calc(var(--site-header-height) + 28px)}
 .spell-status{width:16px;height:16px;margin-left:8px;vertical-align:-2px;fill:var(--gold)}

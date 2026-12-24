@@ -1,0 +1,21 @@
+---
+/** Abre a caixinha apontada pelo endereço (#id), mesmo que um filtro a esconda. A página pode ouvir "reveal-target" para limpar os filtros. */
+---
+<script is:inline>
+  (() => {
+    const open = () => {
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (!target) return;
+      document.dispatchEvent(new CustomEvent('reveal-target', { detail: target }));
+      if (target.matches('details')) target.open = true;
+      target.scrollIntoView({ behavior: 'instant' });
+    };
+    window.addEventListener('hashchange', open);
+    // Repetir o mesmo link não muda o endereço, mas deve abrir de novo.
+    document.addEventListener('click', (event) => {
+      const link = event.target.closest('a[href^="#"]');
+      if (link && link.hash === location.hash) setTimeout(open);
+    });
+    if (location.hash) window.addEventListener('DOMContentLoaded', open);
+  })();
+</script>

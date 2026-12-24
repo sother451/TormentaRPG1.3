@@ -834,6 +834,8 @@ Poderes marcados como removidos na fonte não devem reaparecer como opções ati
 - Precisa, mitral e Afiado somam na margem de ameaça.
 - Itens de Poder usam a tabela de preços do bônus mágico de armas.
 - Primal custa +500 TO em armas; no Ataque Desarmado, só ele pode ser aplicado.
+- `notas.ts` guarda os comentários das células da planilha oficial: efeitos das armas "Especial", armas tecnológicas e descrição das armaduras.
+- `cardapio-tipos.ts` define o tipo de cada item pronto e `navios.ts` monta as fichas a partir do texto de `geral.ts`.
 - O cardápio de itens mágicos é adaptado aos encantamentos do 1.3 em `src/data/equipamentos/cardapio-adaptacoes.ts`.
 
 - Material especial em escudos, aprovado pelo mestre: o leve custa metade do pesado e o de corpo, o dobro (matéria vermelha leve mantém 500 TO).
@@ -845,7 +847,7 @@ Poderes marcados como removidos na fonte não devem reaparecer como opções ati
 Página:
 
 ```text
-src/pages/equipamentos/itens-magicos.astro
+src/pages/equipamentos/itens-magicos/index.astro (itens prontos), encantamentos.astro e regras.astro
 ```
 
 Há dois conceitos que **não devem ser confundidos**:

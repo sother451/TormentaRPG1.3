@@ -635,13 +635,13 @@ export const weapons: WeaponEntry[] = [
     "type": "Corte"
   },
   {
-    "name": "Flagelo",
+    "name": "Flagelo Encadeado",
     "category": "Exóticas",
-    "price": "20 TO",
-    "damage": "1d6",
-    "critical": "x2",
-    "properties": "Acuidade, Haste, Especial",
-    "weight": "2,5Kg",
+    "price": "500 TO",
+    "damage": "1d8",
+    "critical": "19-20",
+    "properties": "Haste, Especial",
+    "weight": "2Kg",
     "type": "Corte"
   },
   {
@@ -702,16 +702,6 @@ export const weapons: WeaponEntry[] = [
     "critical": "19-20",
     "properties": "Camuflável, Ágil, Especial",
     "weight": "2,5Kg",
-    "type": "Corte"
-  },
-  {
-    "name": "Sabre serrilhado",
-    "category": "Exóticas",
-    "price": "500 TO",
-    "damage": "1d8",
-    "critical": "19-20",
-    "properties": "Especial",
-    "weight": "2Kg",
     "type": "Corte"
   },
   {
@@ -958,7 +948,7 @@ export const weapons: WeaponEntry[] = [
     "name": "Fogo Fumegante",
     "category": "Armas Alquimicas",
     "price": "50 TO",
-    "damage": "3d6",
+    "damage": "4d6",
     "critical": "-",
     "properties": "Especial, Arremesso (6m), Ágil",
     "weight": "1Kg",

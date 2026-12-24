@@ -210,7 +210,7 @@ export const ships = [
   },
   {
     "name": "Caravela",
-    "text": "seus três mastros usam grandes velas triangulares, que são melhores para regiões onde os ventos são desconhecidos. Por essa razão a caravela é favorita para desbravar mares inexplorados. Embarcação Descomunal; Tripulação mínima 5, total 30; Desl. 9m; CA 11 (–4 tamanho, +5 natural); 220 PV; armamento: nenhum; Custo 11.000 PO. O piloto não sofre a penalidade em testes de Ofício (marinheiro) por condições ruins."
+    "text": "seus três mastros usam grandes velas triangulares, que são melhores para regiões onde os ventos são desconhecidos. Por essa razão a caravela é favorita para desbravar mares inexplorados. Embarcação Descomunal; Tripulação mínima 5, total 30; Desl. 9m; CA 11 (–4 tamanho, +5 natural); 220 PV; armamento: nenhum; Custo 11.000 TO. O piloto não sofre a penalidade em testes de Ofício (marinheiro) por condições ruins."
   },
   {
     "name": "Trirreme",
@@ -218,11 +218,11 @@ export const ships = [
   },
   {
     "name": "Drácar",
-    "text": "o drácar se parece com uma galé (comprido e estreito, com um mastro e remos), mas apresenta uma cabeça de dragão ou outro monstro na proa, e um alongamento na popa imitando a cauda da criatura. É usado por salteadores, e tem essa aparência para assustar suas vítimas.  Embarcação Descomunal: Tripulação mínima 5, total 40;  Desl. 9m; CA 11 (–4 tamanho, +5 natural); PV 260; redução de dano 5; armamento: nenhum; Custo 15.000 PO. Todos os inimigos a até 36m sofrem uma penalidade de moral de –1 na CA e nos testes de resistência. Este é um efeito de medo."
+    "text": "o drácar se parece com uma galé (comprido e estreito, com um mastro e remos), mas apresenta uma cabeça de dragão ou outro monstro na proa, e um alongamento na popa imitando a cauda da criatura. É usado por salteadores, e tem essa aparência para assustar suas vítimas.  Embarcação Descomunal: Tripulação mínima 5, total 40;  Desl. 9m; CA 11 (–4 tamanho, +5 natural); PV 260; redução de dano 5; armamento: nenhum; Custo 15.000 TO. Todos os inimigos a até 36m sofrem uma penalidade de moral de –1 na CA e nos testes de resistência. Este é um efeito de medo."
   },
   {
     "name": "Junco",
-    "text": "navio rápido e estável, graças às suas velas divididas horizontalmente por ripas de pau. Muito comum nos mares de Sora, esse navio também é típico de Tamu-ra. Mesmo após a libertação de Tamu-ra, escombros de juncos ainda são visão comum perto da ilha. Alguns ainda guardam resquícios da corrupção da Tormenta. Embarcação Descomunal; Tripulação mínima 5, total 30; Desl. 9m; CA 11 (–4 tamanho, +5 natural); 220 PV; armamento: nenhum; Custo 11.500 PO. O piloto recebe um bônus de +2 em testes de Ofício (marinheiro)."
+    "text": "navio rápido e estável, graças às suas velas divididas horizontalmente por ripas de pau. Muito comum nos mares de Sora, esse navio também é típico de Tamu-ra. Mesmo após a libertação de Tamu-ra, escombros de juncos ainda são visão comum perto da ilha. Alguns ainda guardam resquícios da corrupção da Tormenta. Embarcação Descomunal; Tripulação mínima 5, total 30; Desl. 9m; CA 11 (–4 tamanho, +5 natural); 220 PV; armamento: nenhum; Custo 11.500 TO. O piloto recebe um bônus de +2 em testes de Ofício (marinheiro)."
   },
   {
     "name": "Nau",
@@ -238,7 +238,7 @@ export const ships = [
   },
   {
     "name": "Bravado",
-    "text": "o famoso navio de James K. é um galeão conhecido em todo o Mar Negro, pela fama de seu capitão e por ser entupido de canhões. As estatísticas abaixo já consideram James K. como piloto. Embarcação Colossal; Tripulação mínima 15, total 200 (elite, +4); piloto James K. (Des 26, Ofício (marinheiro) +21); Desl. 16,5m; CA 20 (–8 tamanho, +6 natural, +8 Des, +4 navegador mestre); PV 720; redução de dano 6; armamento: 16 canhões; Custo 111.000 PO."
+    "text": "o famoso navio de James K. é um galeão conhecido em todo o Mar Negro, pela fama de seu capitão e por ser entupido de canhões. As estatísticas abaixo já consideram James K. como piloto. Embarcação Colossal; Tripulação mínima 15, total 200 (elite, +4); piloto James K. (Des 26, Ofício (marinheiro) +21); Desl. 16,5m; CA 20 (–8 tamanho, +6 natural, +8 Des, +4 navegador mestre); PV 720; redução de dano 6; armamento: 16 canhões; Custo 111.000 TO."
   }
 ];
 export const shipUpgrades = [

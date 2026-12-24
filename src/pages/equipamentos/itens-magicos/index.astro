@@ -1,0 +1,205 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import EquipmentBack from '../../../components/EquipmentBack.astro';
+import MagicItemTabs from '../../../components/MagicItemTabs.astro';
+import DetailsLinks from '../../../components/DetailsLinks.astro';
+import '../../../styles/classes.css';
+import '../../../styles/equipment.css';
+import { magicItemsCatalog } from '../../../data/equipamentos/cardapio-itens-magicos';
+import { magicItemTypes, type MagicItemType } from '../../../data/equipamentos/cardapio-tipos';
+import { fixedMagicPowers, progressiveEnchantments } from '../../../data/equipamentos/itens-magicos';
+
+const items = [...magicItemsCatalog].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+const types = (Object.entries(magicItemTypes) as Array<[MagicItemType, string]>)
+  .map(([id, label]) => ({ id, label, count: items.filter((item) => item.type === id).length }));
+const auras = [...new Map(magicItemsCatalog.map((item) => [item.auraSlug, item.aura]))];
+const priced = (price: string | null) => price && price !== 'Sem preço informado' ? price : null;
+
+// Endereços da época em que tudo ficava nesta página.
+const base = `${import.meta.env.BASE_URL}equipamentos/itens-magicos/`;
+const moved = Object.fromEntries([
+  ...['regras', 'categorias', 'slots'].map((id) => [id, `${base}regras/#${id}`]),
+  ...['armas', 'armaduras', 'itens-de-poder', ...progressiveEnchantments.map((item) => item.id), ...fixedMagicPowers.map((item) => item.id)]
+    .map((id) => [id, `${base}encantamentos/#${id}`]),
+  ['escudos', `${base}encantamentos/#armaduras`]
+]);
+---
+<BaseLayout title="Itens Mágicos" activePath="/equipamentos/">
+  <script is:inline define:vars={{ moved }}>
+    const target = moved[location.hash.slice(1)];
+    if (target) location.replace(target);
+  </script>
+  <EquipmentBack current="Itens Mágicos" />
+  <section class="section-hero">
+    <p class="eyebrow">Equipamentos</p>
+    <h1>Itens Mágicos</h1>
+    <p class="lede">{items.length} itens prontos para usar na mesa. Toque em um para ver o que ele faz.</p>
+  </section>
+
+  <MagicItemTabs current="itens" />
+
+  <section class="filter-panel magic-item-filters" aria-label="Filtros de itens mágicos">
+    <label class="search-field">
+      <span>Buscar item ou efeito</span>
+      <input id="magic-item-search" type="search" placeholder="Ex.: invisibilidade, fogo, cura..." autocomplete="off" />
+    </label>
+    <div class="filter-actions" role="group" aria-label="Tipo de item">
+      <button class="filter-chip is-selected" type="button" data-type="" aria-pressed="true">Todos</button>
+      {types.map((type) => <button class="filter-chip" type="button" data-type={type.id} aria-pressed="false">{type.label} ({type.count})</button>)}
+    </div>
+    <label class="select-field">
+      <span>Aura</span>
+      <select id="magic-item-aura">
+        <option value="">Todas</option>
+        {auras.map(([slug, label]) => <option value={slug}>{label}</option>)}
+      </select>
+    </label>
+    <label class="select-field">
+      <span>Preço</span>
+      <select id="magic-item-price">
+        <option value="">Todos</option>
+        <option value="5000">Até 5.000 TO</option>
+        <option value="20000">Até 20.000 TO</option>
+        <option value="50000">Até 50.000 TO</option>
+        <option value="none">Sem preço</option>
+      </select>
+    </label>
+    <label class="select-field">
+      <span>Ordenar</span>
+      <select id="magic-item-sort">
+        <option value="name">Nome</option>
+        <option value="price">Menor preço</option>
+        <option value="price-desc">Maior preço</option>
+        <option value="aura">Aura</option>
+      </select>
+    </label>
+    <div class="magic-item-bar">
+      <p class="results-count" role="status"><strong id="magic-item-count">{items.length}</strong> <span id="magic-item-count-label">itens</span></p>
+      <button id="magic-item-saved" class="filter-chip" type="button" aria-pressed="false">☆ Minha lista (<span id="magic-item-saved-count">0</span>)</button>
+    </div>
+  </section>
+
+  <div class="class-options" id="magic-item-list">
+    {items.map((item) => (
+      <div class="magic-item-row" data-type={item.type} data-aura={item.auraSlug} data-price={item.priceValue ?? ''} data-priced={priced(item.price) ? '' : undefined}>
+        <details class="class-option" id={item.id}>
+          <summary><strong>{item.name}</strong><span>{priced(item.price) ?? 'Sem preço'}</span></summary>
+          <div class="class-option-body">
+            <p class="magic-item-meta">{magicItemTypes[item.type]} · {item.aura === 'Sem Aura' ? 'Sem aura' : `Aura ${item.aura.toLowerCase()}`}{item.weight && ` · ${item.weight}`}</p>
+            {item.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+          </div>
+        </details>
+        <button class="magic-item-star" type="button" data-save={item.id} aria-pressed="false" aria-label={`Guardar ${item.name} na minha lista`}>☆</button>
+      </div>
+    ))}
+  </div>
+  <button id="magic-item-more" class="class-toggle" type="button" hidden>Mostrar mais itens</button>
+  <p class="empty-state" id="magic-item-empty" hidden>Nenhum item combina com esses filtros.</p>
+
+  <script is:inline>
+    (() => {
+      const byId = (id) => document.getElementById(id);
+      const PAGE = 40;
+      const KEY = 'tormenta13-magic-item-favorites';
+      const search = byId('magic-item-search');
+      const aura = byId('magic-item-aura');
+      const price = byId('magic-item-price');
+      const sort = byId('magic-item-sort');
+      const saved = byId('magic-item-saved');
+      const more = byId('magic-item-more');
+      const list = byId('magic-item-list');
+      const chips = [...document.querySelectorAll('.filter-chip[data-type]')];
+      const normalize = (value) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2013\u2212]/g, '-').toLowerCase();
+      // As linhas já vêm em ordem alfabética.
+      const rows = [...list.children].map((el, index) => ({
+        el, index, id: el.querySelector('details').id, text: normalize(el.textContent),
+        type: el.dataset.type, aura: el.dataset.aura, priced: 'priced' in el.dataset,
+        price: el.dataset.price === '' ? null : Number(el.dataset.price)
+      }));
+      let type = '';
+      let limit = PAGE;
+      let order = 'name';
+      let favorites = new Set();
+      try {
+        const stored = JSON.parse(localStorage.getItem(KEY) || '[]');
+        if (Array.isArray(stored)) favorites = new Set(stored);
+      } catch {}
+
+      const byPrice = (direction) => (a, b) => {
+        if ((a.price === null) !== (b.price === null)) return a.price === null ? 1 : -1;
+        return (a.price - b.price) * direction || a.index - b.index;
+      };
+      const auras = [...aura.options].map((item) => item.value);
+      const byAura = (a, b) => auras.indexOf(a.aura) - auras.indexOf(b.aura) || a.index - b.index;
+      const apply = () => {
+        const query = normalize(search.value.trim());
+        const onlySaved = saved.getAttribute('aria-pressed') === 'true';
+        if (order !== sort.value) {
+          order = sort.value;
+          rows.sort(order === 'name' ? (a, b) => a.index - b.index : order === 'aura' ? byAura : byPrice(order === 'price' ? 1 : -1));
+          list.append(...rows.map((row) => row.el));
+        }
+        let total = 0;
+        for (const row of rows) {
+          const show = row.text.includes(query) && (!type || row.type === type) && (!aura.value || row.aura === aura.value)
+            && (!price.value || (price.value === 'none' ? !row.priced : row.price !== null && row.price <= Number(price.value)))
+            && (!onlySaved || favorites.has(row.id));
+          if (show) total += 1;
+          row.el.hidden = !show || total > limit;
+        }
+        byId('magic-item-count').textContent = total;
+        byId('magic-item-count-label').textContent = total === 1 ? 'item' : 'itens';
+        byId('magic-item-empty').hidden = total !== 0;
+        more.hidden = total <= limit;
+      };
+      const restart = () => { limit = PAGE; apply(); };
+      const pickType = (value) => {
+        type = value;
+        chips.forEach((chip) => {
+          const active = chip.dataset.type === value;
+          chip.classList.toggle('is-selected', active);
+          chip.setAttribute('aria-pressed', String(active));
+        });
+      };
+      const setSaved = (active) => {
+        saved.classList.toggle('is-selected', active);
+        saved.setAttribute('aria-pressed', String(active));
+      };
+      const paintStars = () => {
+        list.querySelectorAll('[data-save]').forEach((button) => {
+          const active = favorites.has(button.dataset.save);
+          button.textContent = active ? '★' : '☆';
+          button.setAttribute('aria-pressed', String(active));
+        });
+        byId('magic-item-saved-count').textContent = rows.filter((row) => favorites.has(row.id)).length;
+      };
+
+      search.addEventListener('input', restart);
+      [aura, price, sort].forEach((control) => control.addEventListener('change', restart));
+      chips.forEach((chip) => chip.addEventListener('click', () => { pickType(chip.dataset.type); restart(); }));
+      saved.addEventListener('click', () => { setSaved(saved.getAttribute('aria-pressed') !== 'true'); restart(); });
+      more.addEventListener('click', () => { limit += PAGE; apply(); });
+      list.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-save]');
+        if (!button) return;
+        const id = button.dataset.save;
+        if (!favorites.delete(id)) favorites.add(id);
+        try { localStorage.setItem(KEY, JSON.stringify([...favorites])); } catch {}
+        paintStars();
+        if (saved.getAttribute('aria-pressed') === 'true') apply();
+      });
+      document.addEventListener('reveal-target', ({ detail }) => {
+        if (!detail.closest('[hidden]')) return;
+        search.value = aura.value = price.value = '';
+        pickType('');
+        setSaved(false);
+        limit = Infinity;
+        apply();
+      });
+      window.addEventListener('pageshow', apply);
+      paintStars();
+      apply();
+    })();
+  </script>
+  <DetailsLinks />
+</BaseLayout>

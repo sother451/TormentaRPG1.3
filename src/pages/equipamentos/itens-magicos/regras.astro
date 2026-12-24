@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import EquipmentBack from '../../../components/EquipmentBack.astro';
+import MagicItemTabs from '../../../components/MagicItemTabs.astro';
+import DetailsLinks from '../../../components/DetailsLinks.astro';
+import '../../../styles/classes.css';
+import '../../../styles/equipment.css';
+import { enchantmentSlotRule, magicItemRules, magicItemTiers } from '../../../data/equipamentos/itens-magicos';
+
+const base = import.meta.env.BASE_URL;
+const rules = [
+  { id: 'limites', title: 'Quantos itens usar', hint: 'Armas e escudos, mais 4 itens', text: magicItemRules.limits },
+  { id: 'usar', title: 'Usar e ativar', hint: 'Ação padrão, com palavra de comando', text: `${magicItemRules.use}\n${magicItemRules.command}` },
+  { id: 'identificar', title: 'Identificar', hint: 'Magia ou tentativa e erro', text: magicItemRules.identification },
+  { id: 'destruir', title: 'Destruir', hint: 'Dobro dos PV e bônus de RD pela aura', text: magicItemRules.destruction },
+  { id: 'tipos', title: 'Tipos de item', hint: 'O que conta como item mágico', text: `${magicItemRules.intro}\n${magicItemRules.masterpiece}\n${magicItemRules.shields}\n${magicItemRules.powerItems}` }
+];
+const examples = [
+  { item: 'Nenhum', slots: '0 de 3', bonus: '+3', note: 'Slot vazio continua valendo como bônus.' },
+  { item: 'Afiado I', slots: '1 de 3', bonus: '+2', note: 'É uma arma “+2 afiada”.' },
+  { item: 'Afiado III', slots: '3 de 3', bonus: '+0', note: 'Vale o +1 de ataque de obra-prima, ou +2 se for magistral.' }
+];
+---
+<BaseLayout title="Regras de itens mágicos" activePath="/equipamentos/">
+  <EquipmentBack current="Itens Mágicos" />
+  <section class="section-hero">
+    <p class="eyebrow">Itens Mágicos</p>
+    <h1>Regras</h1>
+    <p class="lede">Como usar itens mágicos e como funcionam o bônus e os slots. Para saber o que soma, veja <a href={`${base}bonus-e-niveis/#fonte-item`}>Bônus e Níveis</a>.</p>
+  </section>
+
+  <MagicItemTabs current="regras" />
+
+  <section id="slots" class="rule-section">
+    <div class="section-heading"><h2>Bônus e slots</h2></div>
+    <div class="combat-prose">
+      <p>{enchantmentSlotRule.text}</p>
+      <p>{enchantmentSlotRule.direct}</p>
+      <p>{enchantmentSlotRule.masterpiece}</p>
+      <p><strong>Limites:</strong> {enchantmentSlotRule.maxSlots} slots, +{enchantmentSlotRule.maxDirect} de bônus direto e +{enchantmentSlotRule.maxBonus} no total.</p>
+    </div>
+    <h3 class="subsection-title">Exemplo: arma +3</h3>
+    <div class="stack-wrap">
+      <table class="rules-table stack-table">
+        <thead><tr><th>Encantamento</th><th>Slots</th><th>Ataque e dano</th><th>Observação</th></tr></thead>
+        <tbody>
+          {examples.map((row) => <tr><th scope="row">{row.item}</th><td data-label="Slots">{row.slots}</td><td data-label="Ataque e dano">{row.bonus}</td><td class="stack-full">{row.note}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="categorias" class="rule-section">
+    <div class="section-heading"><h2>Item menor, médio e maior</h2></div>
+    <p class="section-copy">A categoria vem do bônus total do item, contando os slots ocupados. Ela define a CD e os efeitos que crescem com o item.</p>
+    <div class="magic-tier-grid">
+      {magicItemTiers.map((tier) => (
+        <article class="magic-tier-card"><span>Item {tier.tier}</span><strong>+{tier.minBonus} a +{tier.maxBonus}</strong><p>CD {tier.cd}</p></article>
+      ))}
+    </div>
+  </section>
+
+  <section id="regras" class="rule-section">
+    <div class="section-heading"><h2>Usar itens mágicos</h2></div>
+    <div class="class-options">
+      {rules.map((rule) => (
+        <details class="class-option" id={rule.id}>
+          <summary><strong>{rule.title}</strong><span>{rule.hint}</span></summary>
+          <div class="class-option-body">{rule.text.split('\n').map((text) => <p>{text}</p>)}</div>
+        </details>
+      ))}
+    </div>
+  </section>
+  <DetailsLinks />
+</BaseLayout>

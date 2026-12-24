@@ -1,0 +1,12 @@
+---
+import type { fixedMagicPowers } from '../data/equipamentos/itens-magicos';
+const { power, use } = Astro.props as { power: (typeof fixedMagicPowers)[number]; use: string };
+---
+<details class="class-option enchant-option" id={power.id} data-use={power.appliesTo}>
+  <summary><strong>{power.name}</strong><span>+{power.cost} · {use}</span></summary>
+  <div class="class-option-body">
+    <p>{power.effect}</p>
+    {power.mediumEffect && <p><strong>Item médio:</strong> {power.mediumEffect}</p>}
+    {power.majorEffect && <p><strong>Item maior:</strong> {power.majorEffect}</p>}
+  </div>
+</details>

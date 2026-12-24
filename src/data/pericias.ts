@@ -914,7 +914,7 @@ export const skills: SkillEntry[] = [
         "paragraphs": [
           "Você pode fazer contatos, ouvir os rumores locais e descobrir informações específicas – como a localização de uma masmorra ou o esconderijo de um bandido.",
           "Usar esta perícia exige um dia inteiro, e algumas moedas para gastar em bebidas. A dificuldade do teste, assim como o dinheiro que vai gastar, dependem da informação que você quer descobrir.",
-          "Informações gerais (“Quem é o guerreiro mais forte da aldeia?”) têm CD 10 e custam 1d6 PO. Informações específicas (“Quem é o ancião que está sempre ao lado do rei?”) tem CD 15 e custam 1d10 PO. Informações restritas, que poucas pessoas conhecem (“O que fazem naquela torre misteriosa?”), têm CD 20 e custam 3d6 PO. Por fim, informações protegidas, que podem colocar em risco quem responder à pergunta (“Quem é o líder da guilda de ladrões?”), têm CD 25 e custam 3d10 PO.",
+          "Informações gerais (“Quem é o guerreiro mais forte da aldeia?”) têm CD 10 e custam 1d6 TO. Informações específicas (“Quem é o ancião que está sempre ao lado do rei?”) tem CD 15 e custam 1d10 TO. Informações restritas, que poucas pessoas conhecem (“O que fazem naquela torre misteriosa?”), têm CD 20 e custam 3d6 TO. Por fim, informações protegidas, que podem colocar em risco quem responder à pergunta (“Quem é o líder da guilda de ladrões?”), têm CD 25 e custam 3d10 TO.",
           "Você pode pagar o dobro do dinheiro (mas tem que fazer a escolha antes da quantia ser rolada) para um bônus de +2 no teste."
         ]
       }
@@ -945,7 +945,7 @@ export const skills: SkillEntry[] = [
       {
         "title": "Fabricar itens",
         "paragraphs": [
-          "fabricar um item exige matéria-prima no valor de um terço do preço original do item. O tempo necessário é um dia por cada 100 PO, com o máximo sendo uma semana. No fim desse período, faça um teste de Ofício. Se tiver sucesso, o item estará pronto. Se falhar, pode gastar mais uma semana(ou o tempo original, o que for menor) para tentar de novo. Você pode fazer quantas tentativas quiser  mas se falhar por 5 ou mais em qualquer dos testes, você estraga as matérias-primas e precisa recomeçar do zero.",
+          "fabricar um item exige matéria-prima no valor de um terço do preço original do item. O tempo necessário é um dia por cada 100 TO, com o máximo sendo uma semana. No fim desse período, faça um teste de Ofício. Se tiver sucesso, o item estará pronto. Se falhar, pode gastar mais uma semana(ou o tempo original, o que for menor) para tentar de novo. Você pode fazer quantas tentativas quiser  mas se falhar por 5 ou mais em qualquer dos testes, você estraga as matérias-primas e precisa recomeçar do zero.",
           "A dificuldade depende do tipo e complexidade do item. Itens muito simples (como uma colher de pau) têm CD 10. Itens típicos (caldeirão de ferro, retrato, arma simples, armadura leve...) têm CD 15. Itens complexos (sino, arma marcial, armaduras médias...) têm CD 20. Por fim, itens de qualidade superior (fechadura, relógio, arma de fogo, armadura pesada...) têm CD 25. Você pode aceitar uma penalidade de -5 no teste para tentar fabricar o item na metade do tempo."
         ]
       },
@@ -958,7 +958,7 @@ export const skills: SkillEntry[] = [
       {
         "title": "Sustento",
         "paragraphs": [
-          "você pode praticar seu trabalho e tirar sustento dele. Com uma semana de trabalho e um teste de Ofício, você ganha 1 PO para cada ponto que seu teste exceder 15. Por exemplo, se teve um resultado final 19, ganha 4 PO pela semana de trabalho. Trabalhadores treinados ganham uma média de 1 PO por semana, enquanto trabalhadores sem treinamento recebem em média 1 peça de prata por dia."
+          "você pode praticar seu trabalho e tirar sustento dele. Com uma semana de trabalho e um teste de Ofício, você ganha 1 TO para cada ponto que seu teste exceder 15. Por exemplo, se teve um resultado final 19, ganha 4 TO pela semana de trabalho. Trabalhadores treinados ganham uma média de 1 TO por semana, enquanto trabalhadores sem treinamento recebem em média 1 peça de prata por dia."
         ]
       },
       {

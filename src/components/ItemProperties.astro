@@ -1,0 +1,11 @@
+---
+import { parseProperties } from '../data/equipamentos/propriedades';
+
+/** Propriedades de arma: cada uma explica a si mesma ao tocar (SiglaTip). */
+const { value, note } = Astro.props as { value: string; note?: string };
+const items = parseProperties(value);
+const meaning = (item: (typeof items)[number]) => item.name === 'Especial'
+  ? (note ? 'Tem um efeito próprio, descrito nesta arma.' : 'A planilha marca como especial, mas não descreve o efeito.')
+  : item.meaning;
+---
+{items.length > 0 && <span class="prop-list">{items.map((item) => <abbr class="sigla prop" title={meaning(item)}>{item.label}</abbr>)}</span>}

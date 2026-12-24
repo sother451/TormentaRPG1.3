@@ -1929,7 +1929,7 @@ export const talents: TalentEntry[] = [
       },
       {
         "kind": "paragraph",
-        "text": "Um item mágico criado por este talento custa metade do preço normal. O tempo necessário é um dia por cada 500 PO."
+        "text": "Um item mágico criado por este talento custa metade do preço normal. O tempo necessário é um dia por cada 500 TO."
       }
     ]
   },

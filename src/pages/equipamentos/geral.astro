@@ -1,6 +1,9 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import EquipmentBack from '../../components/EquipmentBack.astro';
+import CoinConverter from '../../components/CoinConverter.astro';
+import LoadCalculator from '../../components/LoadCalculator.astro';
+import PageGuide from '../../components/PageGuide.astro';
 import '../../styles/equipment.css';
 import { generalEquipment } from '../../data/equipamentos/geral';
 
@@ -9,36 +12,33 @@ const tables = [
   { title: 'Material', table: generalEquipment.objectMaterialTable },
   { title: 'Tipo de equipamento', table: generalEquipment.objectTypeTable }
 ];
+const guide = [
+  { id: 'carga', label: 'Carga' },
+  { id: 'moedas', label: 'Moedas' },
+  { id: 'objetos', label: 'Quebrar objetos' }
+];
 ---
-<BaseLayout title="Equipamentos — Regras Gerais" activePath="/equipamentos/">
-  <EquipmentBack current="Regras Gerais" />
+<BaseLayout title="Carga, Moedas e Objetos" activePath="/equipamentos/">
+  <EquipmentBack current="Carga, Moedas e Objetos" />
   <section class="section-hero">
     <p class="eyebrow">Equipamentos</p>
-    <h1>Regras Gerais</h1>
-    <p class="lede">Carga, riquezas, moedas e estatísticas usadas para objetos e equipamentos.</p>
+    <h1>Carga, Moedas e Objetos</h1>
+    <p class="lede">Quanto peso você carrega, quanto vale cada moeda e como quebrar objetos.</p>
   </section>
 
-  <nav class="local-nav" aria-label="Nesta página">
-    <a href="#carga">Carga</a>
-    <a href="#moedas">Riquezas e Moedas</a>
-    <a href="#objetos">Estatísticas de Equipamentos</a>
-  </nav>
-
+  <PageGuide items={guide}>
   <section id="carga" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Peso transportado</p><h2>Carga</h2></div></div>
+    <div class="section-heading"><h2>Carga</h2></div>
     <div class="combat-prose">
       {generalEquipment.load.map((p) => <p>{p}</p>)}
     </div>
-    <div class="formula-grid equipment-formulas">
-      <article><span>Sem penalidade</span><strong>Força × 3 kg</strong></article>
-      <article><span>Peso máximo</span><strong>Força × 10 kg</strong></article>
-      <article><span>Acima do limite sem penalidade</span><strong>–2 em perícias indicadas e –3m de deslocamento</strong></article>
-    </div>
+    <LoadCalculator />
   </section>
 
   <section id="moedas" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Economia</p><h2>Riquezas e Moedas</h2></div></div>
+    <div class="section-heading"><h2>Riquezas e moedas</h2></div>
     <div class="combat-prose">{generalEquipment.currencyIntro.map((p) => <p>{p}</p>)}</div>
+    <CoinConverter />
     <div class="table-wrap equipment-table">
       <table class="rules-table">
         <thead><tr>{generalEquipment.currencyTable.headers.map((h) => <th>{h}</th>)}</tr></thead>
@@ -48,7 +48,7 @@ const tables = [
   </section>
 
   <section id="objetos" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Quebrando objetos</p><h2>CA, RD e PV</h2></div></div>
+    <div class="section-heading"><h2>Quebrar objetos: CA, RD e PV</h2></div>
     <div class="combat-prose">{generalEquipment.objectStatsIntro.map((p) => <p>{p}</p>)}</div>
 
     <div class="equipment-table-grid">
@@ -69,4 +69,5 @@ const tables = [
       {generalEquipment.objectStatsNotes.map((note) => <div class="notice">{note}</div>)}
     </div>
   </section>
+  </PageGuide>
 </BaseLayout>

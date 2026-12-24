@@ -74,3 +74,10 @@
 abbr.sigla{text-decoration:underline dotted color-mix(in srgb,currentColor 45%,transparent);text-underline-offset:3px;cursor:help}
 .sigla-tip{position:fixed;z-index:70;max-width:min(280px,calc(100vw - 24px));padding:8px 12px;border:1px solid var(--gold);border-radius:var(--radius);background:var(--surface);color:var(--text);box-shadow:0 10px 26px rgb(0 0 0/.45);font-weight:700;line-height:1.3;pointer-events:none}
 .sigla-tip[hidden]{display:none}
+
+/* Abas que levam a outras páginas da mesma seção (Magias, Itens Mágicos) */
+.magic-tabs{display:flex;gap:4px 28px;margin-bottom:30px;border-bottom:1px solid var(--border)}
+.magic-tabs a{display:flex;align-items:center;min-height:48px;margin-bottom:-1px;border-bottom:3px solid transparent;color:var(--muted);font:600 1.3rem/1.2 var(--font-title);text-decoration:none}
+.magic-tabs a:hover{color:var(--text)}
+.magic-tabs a[aria-current]{border-color:var(--gold);color:var(--gold)}
+@media(max-width:620px){.magic-tabs{gap:4px 20px;overflow-x:auto}.magic-tabs a{white-space:nowrap;font-size:1.15rem}}

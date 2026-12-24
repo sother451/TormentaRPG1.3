@@ -1,41 +1,117 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import EquipmentBack from '../../components/EquipmentBack.astro';
+import DetailsLinks from '../../components/DetailsLinks.astro';
+import PageGuide from '../../components/PageGuide.astro';
+import '../../styles/classes.css';
 import '../../styles/equipment.css';
-import { shipBasics, shipRules, ships, shipUpgrades } from '../../data/equipamentos/geral';
+import { shipBasics, shipRules } from '../../data/equipamentos/geral';
+import { shipSheets, shipUpgradeSheets } from '../../data/equipamentos/navios';
+
+const split = (text: string) => {
+  const at = text.indexOf(':');
+  return { title: text.slice(0, at).replace(/^•\s*/, ''), text: text.slice(at + 1).trim() };
+};
+const upper = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+// Na fonte, a pilotagem ocupa os parágrafos 2 a 6; os demais têm título próprio.
+const piloting = shipRules.slice(1, 6).map((text) => text.replace(/^Pilotagem e Combate /, ''));
+const repair = split(shipRules[0]);
+const combat = shipRules.slice(6).map(split);
+const sizes = [
+  { name: 'Grande', pilot: '–1', charge: '4d6' },
+  { name: 'Enorme', pilot: '–2', charge: '8d6' },
+  { name: 'Descomunal', pilot: '–4', charge: '16d6' },
+  { name: 'Colossal', pilot: '–8', charge: '32d6' }
+];
+const pilotTable = [
+  ['Águas calmas', 'CD 15'], ['Águas agitadas', 'CD 20'], ['Águas tempestuosas', 'CD 25'],
+  ['Situação normal, fora de combate', '+10'], ['Condições ruins', '–4'], ['Tripulação abaixo do total', '–4'], ['Navio com metade dos PV', '–2'],
+  ['Tripulação verde', '–2'], ['Tripulação treinada', '+0'], ['Tripulação veterana', '+2'], ['Tripulação de elite', '+4']
+];
+const guide = [
+  { id: 'embarcacoes', label: 'Embarcações' },
+  { id: 'melhorias', label: 'Melhorias' },
+  { id: 'pilotagem', label: 'Pilotagem' },
+  { id: 'combate', label: 'Combate naval' },
+  { id: 'basico', label: 'Entenda a ficha' }
+];
 ---
 <BaseLayout title="Navios" activePath="/equipamentos/">
   <EquipmentBack current="Navios" />
   <section class="section-hero">
     <p class="eyebrow">Equipamentos</p>
     <h1>Seu Próprio Navio</h1>
-    <p class="lede">Regras de embarcações, pilotagem, combate naval, modelos de navios e melhorias.</p>
+    <p class="lede">Escolha uma embarcação, melhore o casco e veja como pilotar e lutar no mar.</p>
   </section>
 
-  <nav class="local-nav" aria-label="Nesta página">
-    <a href="#basico">Estatísticas</a>
-    <a href="#pilotagem">Pilotagem e Combate</a>
-    <a href="#embarcacoes">Embarcações</a>
-    <a href="#melhorias">Melhorias</a>
-  </nav>
+  <PageGuide items={guide}>
+    <section id="embarcacoes" class="rule-section">
+      <div class="section-heading"><h2>Embarcações</h2></div>
+      {sizes.map((size) => (
+        <div class="class-talent-group">
+          <h3>{size.name}</h3>
+          <div class="class-options">
+            {shipSheets.filter((ship) => ship.size === size.name).map((ship) => (
+              <details class="class-option" id={ship.id}>
+                <summary><strong>{ship.name}</strong><span>{ship.pv} PV · {ship.speed} · {ship.cost}</span></summary>
+                <div class="class-option-body">
+                  <dl class="ship-facts">
+                    <div><dt>PV</dt><dd>{ship.pv}</dd></div>
+                    <div><dt>CA</dt><dd>{ship.ca}<small>{ship.caDetail}</small></dd></div>
+                    <div><dt>RD</dt><dd>{ship.rd}{ship.rdFromCa && <small>calculada pela CA</small>}</dd></div>
+                    <div><dt>Deslocamento</dt><dd>{ship.speed}</dd></div>
+                    <div><dt>Tripulação</dt><dd>{ship.crewTotal}<small>mínima {ship.crewMin}</small></dd></div>
+                    <div><dt>Armamento</dt><dd>{upper(ship.weapons)}</dd></div>
+                    <div><dt>Dano de carga</dt><dd>{size.charge}</dd></div>
+                    <div><dt>Preço</dt><dd>{ship.cost}</dd></div>
+                  </dl>
+                  {ship.special && <p><strong>Especial:</strong> {ship.special}</p>}
+                  {ship.pilot && <p><strong>Piloto:</strong> {ship.pilot}</p>}
+                  <p>{ship.intro}</p>
+                </div>
+              </details>
+            ))}
+          </div>
+        </div>
+      ))}
+    </section>
 
-  <section id="basico" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Fundamentos</p><h2>Estatísticas de Navios</h2></div></div>
-    <div class="combat-prose">{shipBasics.map((p)=><p>{p}</p>)}</div>
-  </section>
+    <section id="melhorias" class="rule-section">
+      <div class="section-heading"><h2>Melhorias</h2></div>
+      <div class="class-options">
+        {shipUpgradeSheets.map((upgrade) => (
+          <details class="class-option">
+            <summary><strong>{upgrade.name}</strong><span>{upgrade.cost.length > 40 ? 'Conforme o material ou tamanho' : upgrade.cost}</span></summary>
+            <div class="class-option-body"><p>{upgrade.text}</p><p><strong>Custo:</strong> {upgrade.cost}.</p></div>
+          </details>
+        ))}
+      </div>
+    </section>
 
-  <section id="pilotagem" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Operação</p><h2>Pilotagem e Combate</h2></div></div>
-    <div class="ship-rule-list">{shipRules.map((p)=><article><p>{p}</p></article>)}</div>
-  </section>
+    <section id="pilotagem" class="rule-section">
+      <div class="section-heading"><h2>Pilotagem</h2></div>
+      <p class="section-copy">O piloto faz um teste de Ofício (marinheiro) contra a CD das águas, com estes modificadores.</p>
+      <div class="ship-tables">
+        <div class="table-wrap"><table class="rules-table"><thead><tr><th>Situação</th><th>Teste</th></tr></thead><tbody>{pilotTable.map(([name, value]) => <tr><td>{name}</td><td>{value}</td></tr>)}</tbody></table></div>
+        <div class="table-wrap"><table class="rules-table"><thead><tr><th>Tamanho</th><th>Teste do piloto</th><th>Dano de carga</th></tr></thead><tbody>{sizes.map((size) => <tr><td>{size.name}</td><td>{size.pilot}</td><td>{size.charge}</td></tr>)}</tbody></table></div>
+      </div>
+      <div class="class-options ship-rules">
+        <details class="class-option"><summary><strong>Regra completa de pilotagem</strong></summary><div class="class-option-body">{piloting.map((p) => <p>{p}</p>)}</div></details>
+        <details class="class-option"><summary><strong>{repair.title}</strong><span>1 hora, 10 TO e CD 15</span></summary><div class="class-option-body"><p>{upper(repair.text)}</p></div></details>
+      </div>
+    </section>
 
-  <section id="embarcacoes" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Modelos</p><h2>Embarcações</h2></div></div>
-    <div class="ship-grid">{ships.map((ship)=><article class="ship-card"><h3>{ship.name}</h3><p>{ship.text}</p></article>)}</div>
-  </section>
+    <section id="combate" class="rule-section">
+      <div class="section-heading"><h2>Combate naval</h2></div>
+      <div class="class-options">
+        {combat.map((rule) => <details class="class-option"><summary><strong>{rule.title}</strong></summary><div class="class-option-body"><p>{upper(rule.text)}</p></div></details>)}
+      </div>
+    </section>
 
-  <section id="melhorias" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Personalização</p><h2>Melhorias para Navios</h2></div></div>
-    <div class="ship-grid">{shipUpgrades.map((upgrade)=><article class="ship-card"><h3>{upgrade.name}</h3><p>{upgrade.text}</p></article>)}</div>
-  </section>
+    <section id="basico" class="rule-section">
+      <div class="section-heading"><h2>Entenda a ficha</h2></div>
+      <dl class="fact-list">{shipBasics.map(split).map((item) => <div><dt>{upper(item.title)}</dt><dd>{upper(item.text)}</dd></div>)}</dl>
+    </section>
+  </PageGuide>
+  <DetailsLinks />
 </BaseLayout>

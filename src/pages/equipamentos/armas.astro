@@ -1,154 +1,212 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import EquipmentBack from '../../components/EquipmentBack.astro';
+import ItemProperties from '../../components/ItemProperties.astro';
+import PageGuide from '../../components/PageGuide.astro';
+import '../../styles/classes.css';
 import '../../styles/equipment.css';
 import {
-  weaponIntro, weaponTypes, weaponProperties, weaponSizeRules, weaponSizeTable,
-  weapons, ammunition, technologicalWeapons, technologicalWarning, specificWeaponRule
+  weaponTypes, weaponProperties, weaponSizeRules, weaponSizeTable,
+  weapons, ammunition, technologicalWeapons, specificWeaponRule
 } from '../../data/equipamentos/armas';
+import { technologicalNotes, weaponNotes } from '../../data/equipamentos/notas';
 
-const categories = [...new Set(weapons.map((weapon) => weapon.category))];
 const base = import.meta.env.BASE_URL;
-const href = (path: string) => `${base}${path.replace(/^\/+/, '')}`;
+const names: Record<string, string> = { Simples: 'Armas simples', Marciais: 'Armas marciais', 'Exóticas': 'Armas exóticas', 'Armas Alquimicas': 'Itens alquímicos', 'Armas de Cerco': 'Armas de cerco' };
+const groupBy = <T extends { category: string }>(list: T[]) =>
+  [...new Set(list.map((item) => item.category))].map((category) => ({ category, items: list.filter((item) => item.category === category) }));
+const groups = groupBy(weapons);
+const technological = groupBy(technologicalWeapons);
+const show = (value: string) => /^-*$/.test(value) ? '—' : value;
+const damageTypes = ['Corte', 'Perfuração', 'Esmagamento'];
+const properties = weaponProperties.map((item) => item.name);
+
+for (const [notes, list] of [[weaponNotes, weapons], [technologicalNotes, technologicalWeapons]] as const) {
+  const lost = Object.keys(notes).filter((name) => !list.some((item) => item.name === name));
+  if (lost.length) throw new Error(`Nota sem arma: ${lost.join(', ')}`);
+}
+
+const guide = [
+  { id: 'lista', label: 'Lista de armas' },
+  { id: 'propriedades', label: 'Propriedades' },
+  { id: 'municoes', label: 'Munições' },
+  { id: 'regras', label: 'Tipos de arma' },
+  { id: 'tamanho', label: 'Tamanho' },
+  { id: 'tecnologicas', label: 'Tecnológicas' }
+];
 ---
 <BaseLayout title="Armas e Munições" activePath="/equipamentos/">
   <EquipmentBack current="Armas e Munições" />
   <section class="section-hero">
     <p class="eyebrow">Equipamentos</p>
     <h1>Armas e Munições</h1>
-    <p class="lede">Armas simples, marciais, exóticas, alquímicas e de cerco, com propriedades e estatísticas importadas da planilha do Tormenta 1.3.</p>
+    <p class="lede">Toque em uma propriedade para ver o que ela faz. Para melhorar ou encantar uma arma, use a <a href={`${base}equipamentos/forja/`}>Forja</a>.</p>
   </section>
 
-  <nav class="local-nav" aria-label="Nesta página">
-    <a href={href('/equipamentos/forja/')}>Forja</a>
-    <a href="#regras">Regras</a>
-    <a href="#lista">Lista de Armas</a>
-    <a href="#municoes">Munições</a>
-    <a href="#tamanho">Tamanho</a>
-    <a href="#tecnologicas">Tecnológicas</a>
-  </nav>
+  <PageGuide items={guide}>
+    <section id="lista" class="rule-section">
+      <div class="section-heading"><h2>Lista de armas</h2></div>
+      <section class="filter-panel equipment-filter-panel" aria-label="Filtros de armas">
+        <label class="search-field">
+          <span>Buscar arma</span>
+          <input id="weapon-search" type="search" placeholder="Ex.: espada, arremesso, haste..." autocomplete="off" />
+        </label>
+        <label class="select-field">
+          <span>Categoria</span>
+          <select id="weapon-category">
+            <option value="">Todas</option>
+            {groups.map(({ category }) => <option value={category}>{names[category]}</option>)}
+          </select>
+        </label>
+        <label class="select-field">
+          <span>Tipo de dano</span>
+          <select id="weapon-type"><option value="">Todos</option>{damageTypes.map((type) => <option>{type}</option>)}</select>
+        </label>
+        <label class="select-field">
+          <span>Propriedade</span>
+          <select id="weapon-property"><option value="">Todas</option>{properties.map((name) => <option>{name}</option>)}</select>
+        </label>
+        <p class="results-count" role="status"><strong id="weapon-count">{weapons.length}</strong> <span id="weapon-count-label">armas</span></p>
+      </section>
 
-  <section id="regras" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Uso</p><h2>Tipos e Propriedades</h2></div></div>
-    {weaponIntro.map((p) => <div class="notice">{p}</div>)}
-    <div class="two-column equipment-columns">
-      <div class="definition-list one-column">
-        {weaponTypes.map((item) => <article><h3>{item.name}</h3><p>{item.text}</p></article>)}
+      <div class="stack-wrap">
+        <table class="rules-table stack-table">
+          <thead><tr><th>Arma</th><th>Dano</th><th>Crítico</th><th>Tipo</th><th>Peso</th><th>Preço</th></tr></thead>
+          {groups.map(({ category, items }) => (
+            <tbody class="weapon-group" data-category={category}>
+              <tr class="stack-group"><th colspan="6" scope="rowgroup">{names[category]}</th></tr>
+              {items.map((weapon) => (
+                <tr class="weapon-row" data-type={weapon.type}>
+                  <th scope="row">
+                    {weapon.name}
+                    <ItemProperties value={weapon.properties} note={weaponNotes[weapon.name]} />
+                    {weaponNotes[weapon.name] && <details class="item-note"><summary>Efeito especial</summary><p>{weaponNotes[weapon.name]}</p></details>}
+                  </th>
+                  <td data-label="Dano" class="stack-strong">{show(weapon.damage)}</td>
+                  <td data-label="Crítico">{show(weapon.critical)}</td>
+                  <td data-label="Tipo">{show(weapon.type).replace('/', ' / ')}</td>
+                  <td data-label="Peso">{show(weapon.weight)}</td>
+                  <td data-label="Preço">{show(weapon.price)}</td>
+                </tr>
+              ))}
+            </tbody>
+          ))}
+        </table>
       </div>
-      <div class="definition-list one-column">
-        {weaponProperties.map((item) => <article><h3>{item.name}</h3><p>{item.text}</p></article>)}
-      </div>
-    </div>
-  </section>
-
-  <section id="lista" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Consulta</p><h2>Lista de Armas</h2></div></div>
-
-    <div class="notice">{specificWeaponRule}</div>
-
-    <section class="filter-panel equipment-filter-panel">
-      <label class="search-field">
-        <span>Buscar arma ou propriedade</span>
-        <input id="weapon-search" type="search" placeholder="Ex.: espada, arremesso, haste..." autocomplete="off" />
-      </label>
-      <label class="select-field">
-        <span>Categoria</span>
-        <select id="weapon-category">
-          <option value="all">Todas</option>
-          {categories.map((category) => <option value={category}>{category}</option>)}
-        </select>
-      </label>
-      <label class="select-field">
-        <span>Tipo de dano</span>
-        <select id="weapon-type">
-          <option value="all">Todos</option>
-          <option value="Corte">Corte</option>
-          <option value="Perfuração">Perfuração</option>
-          <option value="Esmagamento">Esmagamento</option>
-        </select>
-      </label>
-      <p class="results-count"><strong id="weapon-count">{weapons.length}</strong> armas exibidas</p>
+      <p class="empty-state" id="weapon-empty" hidden>Nenhuma arma combina com esses filtros.</p>
+      <p class="table-note">Nas armas de distância, o peso entre parênteses é o da munição. {specificWeaponRule}.</p>
     </section>
 
-    <div class="table-wrap weapon-table-wrap">
-      <table class="rules-table equipment-list-table">
-        <thead><tr><th>Arma</th><th>Categoria</th><th>Preço</th><th>Dano</th><th>Crítico</th><th>Propriedades</th><th>Peso</th><th>Tipo</th></tr></thead>
-        <tbody id="weapon-body">
-          {weapons.map((weapon) => (
-            <tr
-              class="weapon-row"
-              data-search={[weapon.name,weapon.properties,weapon.type].join(' ').toLowerCase()}
-              data-category={weapon.category}
-              data-type={weapon.type}
-            >
-              <td><strong>{weapon.name}</strong></td><td>{weapon.category}</td><td>{weapon.price}</td><td>{weapon.damage}</td><td>{weapon.critical}</td><td>{weapon.properties}</td><td>{weapon.weight}</td><td>{weapon.type}</td>
-            </tr>
+    <section id="propriedades" class="rule-section">
+      <div class="section-heading"><h2>Propriedades</h2></div>
+      <dl class="fact-list">
+        {weaponProperties.map((item) => <div><dt>{item.name}</dt><dd>{item.text}</dd></div>)}
+      </dl>
+    </section>
+
+    <section id="municoes" class="rule-section">
+      <div class="section-heading"><h2>Munições</h2></div>
+      <p class="section-copy">Preço do pacote com 10. O dano vale para quando a munição é usada como arma corpo a corpo ou arremessada.</p>
+      <div class="stack-wrap">
+        <table class="rules-table stack-table">
+          <thead><tr><th>Munição</th><th>Dano</th><th>Crítico</th><th>Preço</th></tr></thead>
+          <tbody>
+            {ammunition.map((item) => (
+              <tr>
+                <th scope="row">{item.name}<ItemProperties value={item.properties} /></th>
+                <td data-label="Dano" class="stack-strong">{item.damage}</td><td data-label="Crítico">{item.critical}</td><td data-label="Preço">{item.price}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="regras" class="rule-section">
+      <div class="section-heading"><h2>Tipos de arma</h2></div>
+      <p class="section-copy">Toda arma exige pelo menos uma mão para atacar, a menos que uma propriedade diga outra coisa. Atacar com uma arma que você não sabe usar dá –4 no ataque.</p>
+      <dl class="fact-list">
+        {weaponTypes.map((item) => <div><dt>{item.name}</dt><dd>{item.text}</dd></div>)}
+      </dl>
+    </section>
+
+    <section id="tamanho" class="rule-section">
+      <div class="section-heading"><h2>Tamanho das armas</h2></div>
+      <div class="prose">{weaponSizeRules.map((p) => <p>{p}</p>)}</div>
+      <p class="section-copy">Ache o dano da arma na linha Médio e siga a coluna até o tamanho desejado.</p>
+      <div class="table-wrap">
+        <table class="rules-table size-table">
+          <thead><tr><th>Tamanho</th><th colspan={weaponSizeTable.rows.length}>Dano</th></tr></thead>
+          <tbody>
+            {weaponSizeTable.headers.map((size, index) => (
+              <tr class:list={{ 'is-base': size === 'Médio' }}><th scope="row">{size}</th>{weaponSizeTable.rows.map((row) => <td>{row[index]}</td>)}</tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tecnologicas" class="rule-section">
+      <div class="section-heading"><h2>Armas tecnológicas</h2></div>
+      <div class="notice">Estas armas não foram e não serão balanceadas. Use por sua conta e risco, com autorização do narrador.</div>
+      <div class="stack-wrap">
+        <table class="rules-table stack-table">
+          <thead><tr><th>Arma</th><th>Dano</th><th>Crítico</th><th>Distância</th><th>Tipo</th><th>Peso</th><th>Preço</th></tr></thead>
+          {technological.map(({ category, items }) => (
+            <tbody>
+              <tr class="stack-group"><th colspan="7" scope="rowgroup">{category}</th></tr>
+              {items.map((weapon) => (
+                <tr>
+                  <th scope="row">
+                    {weapon.name}
+                    {technologicalNotes[weapon.name] && <details class="item-note"><summary>Como funciona</summary>{technologicalNotes[weapon.name].split('\n').map((p) => <p>{p}</p>)}</details>}
+                  </th>
+                  <td data-label="Dano" class="stack-strong">{show(weapon.damage)}</td><td data-label="Crítico">{show(weapon.critical)}</td><td data-label="Distância">{show(weapon.range)}</td><td data-label="Tipo">{show(weapon.type).replace('/', ' / ')}</td><td data-label="Peso">{show(weapon.weight)}</td><td data-label="Preço">{show(weapon.price)}</td>
+                </tr>
+              ))}
+            </tbody>
           ))}
-        </tbody>
-      </table>
-    </div>
-    <p class="empty-state" id="weapon-empty" hidden>Nenhuma arma corresponde aos filtros atuais.</p>
-  </section>
-
-  <section id="municoes" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Pacotes de 10</p><h2>Munições</h2></div></div>
-    <div class="table-wrap">
-      <table class="rules-table">
-        <thead><tr><th>Munição</th><th>Preço</th><th>Dano</th><th>Crítico</th><th>Propriedades</th><th>Tipo</th></tr></thead>
-        <tbody>{ammunition.map((item) => <tr><td>{item.name}</td><td>{item.price}</td><td>{item.damage}</td><td>{item.critical}</td><td>{item.properties}</td><td>{item.type}</td></tr>)}</tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="tamanho" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Escala de dano</p><h2>Tamanho das Armas</h2></div></div>
-    <div class="combat-prose">{weaponSizeRules.map((p) => <p>{p}</p>)}</div>
-    <div class="table-wrap">
-      <table class="rules-table size-table">
-        <thead><tr>{weaponSizeTable.headers.map((h) => <th>{h}</th>)}</tr></thead>
-        <tbody>{weaponSizeTable.rows.map((row) => <tr>{row.map((cell) => <td>{cell}</td>)}</tr>)}</tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="tecnologicas" class="rule-section">
-    <div class="section-heading"><div><p class="eyebrow">Conteúdo especial</p><h2>Armas Tecnológicas</h2></div></div>
-    <div class="notice tech-warning">{technologicalWarning}</div>
-    <div class="table-wrap">
-      <table class="rules-table equipment-list-table">
-        <thead><tr><th>Arma</th><th>Grupo</th><th>Preço</th><th>Dano</th><th>Crítico</th><th>Distância</th><th>Peso</th><th>Tipo</th></tr></thead>
-        <tbody>{technologicalWeapons.map((weapon) => <tr><td>{weapon.name}</td><td>{weapon.category}</td><td>{weapon.price}</td><td>{weapon.damage}</td><td>{weapon.critical}</td><td>{weapon.range}</td><td>{weapon.weight}</td><td>{weapon.type}</td></tr>)}</tbody>
-      </table>
-    </div>
-  </section>
+        </table>
+      </div>
+    </section>
+  </PageGuide>
 
   <script is:inline>
     (() => {
-      const input = document.getElementById('weapon-search');
-      const category = document.getElementById('weapon-category');
-      const type = document.getElementById('weapon-type');
-      const rows = [...document.querySelectorAll('.weapon-row')];
-      const count = document.getElementById('weapon-count');
-      const empty = document.getElementById('weapon-empty');
-      const normalize = (v) => v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-
+      const byId = (id) => document.getElementById(id);
+      const search = byId('weapon-search');
+      const category = byId('weapon-category');
+      const type = byId('weapon-type');
+      const property = byId('weapon-property');
+      const normalize = (value) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const groups = [...document.querySelectorAll('.weapon-group')].map((el) => ({
+        el, category: el.dataset.category,
+        rows: [...el.querySelectorAll('.weapon-row')].map((row) => ({
+          el: row, type: row.dataset.type, text: normalize(row.textContent),
+          properties: [...row.querySelectorAll('.prop')].map((item) => item.textContent.split(' (')[0])
+        }))
+      }));
       const apply = () => {
-        const q = normalize(input.value.trim());
-        let visible = 0;
-        rows.forEach((row) => {
-          const matchesText = !q || normalize(row.dataset.search || '').includes(q);
-          const matchesCategory = category.value === 'all' || row.dataset.category === category.value;
-          const matchesType = type.value === 'all' || (row.dataset.type || '').includes(type.value);
-          const show = matchesText && matchesCategory && matchesType;
-          row.hidden = !show;
-          if (show) visible++;
-        });
-        count.textContent = String(visible);
-        empty.hidden = visible !== 0;
+        const query = normalize(search.value.trim());
+        let total = 0;
+        for (const group of groups) {
+          let count = 0;
+          for (const row of group.rows) {
+            const show = (!category.value || group.category === category.value) && row.type.includes(type.value)
+              && (!property.value || row.properties.includes(property.value)) && row.text.includes(query);
+            row.el.hidden = !show;
+            if (show) count += 1;
+          }
+          group.el.hidden = count === 0;
+          total += count;
+        }
+        byId('weapon-count').textContent = total;
+        byId('weapon-count-label').textContent = total === 1 ? 'arma' : 'armas';
+        byId('weapon-empty').hidden = total !== 0;
       };
-      input.addEventListener('input',apply);
-      category.addEventListener('change',apply);
-      type.addEventListener('change',apply);
+      search.addEventListener('input', apply);
+      [category, type, property].forEach((control) => control.addEventListener('change', apply));
+      window.addEventListener('pageshow', apply);
     })();
   </script>
 </BaseLayout>

@@ -74,7 +74,7 @@ export const recovery = {
     ['[Restauração](magias/restauracao-menor/#restauracao) (4 PM e 100 TO)', 'Remove todos', 'Recupera 1, perdido há até uma semana'],
     ['[Restauração Maior](magias/restauracao-menor/#restauracao-maior) (7 PM e 2.500 TO)', 'Remove todos', 'Recupera 1, perdido há até um ano'],
     ['[Cirurgia](classes/medico-de-salistick/#hab-cirurgia) do Médico de Salistick (Cura CD 30)', 'Remove todos', 'Não recupera'],
-    ['Arma com [Divino](equipamentos/itens-magicos/#divino) de 5 slots', 'O texto não cita', 'Restaura 1 nível'],
+    ['Arma com [Divino](equipamentos/itens-magicos/encantamentos/#divino) de 5 slots', 'O texto não cita', 'Restaura 1 nível'],
     ['Treinamento', 'Não se aplica', '1 semana × o nível perdido. Um guerreiro 10 que caiu para o 9º treina 10 semanas']
   ]
 };
