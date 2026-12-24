@@ -17,7 +17,7 @@ const sorted = [...classDetails].sort((a, b) =>
 const groups = [
   { id: 'basicas', title: 'Classes básicas', text: 'Do 1º ao 20º nível.', items: sorted.filter((item) => item.origin !== 'homebrew' && item.kind !== 'prestige') },
   { id: 'prestigio', title: 'Classes de prestígio', text: 'Dez níveis, só para quem cumpre os requisitos.', items: sorted.filter((item) => item.origin !== 'homebrew' && item.kind === 'prestige') },
-  { id: 'homebrew', title: 'Homebrew', text: 'Criadas pela comunidade e revisadas antes de entrar aqui.', items: sorted.filter((item) => item.origin === 'homebrew') }
+  { id: 'homebrew', title: 'Homebrew', text: 'Criadas pela comunidade. Qualquer pessoa pode criar ou editar.', items: sorted.filter((item) => item.origin === 'homebrew') }
 ];
 
 const familySize = (item: ClassDetail) => groups[0].items.filter((other) => other.family === item.family).length;
@@ -63,6 +63,7 @@ const searchText = (item: ClassDetail) =>
         {group.items.map((item) => (
           <a
             class="class-card"
+            data-family={item.family}
             href={href(`/classes/${item.slug}/`)}
             data-bba={buildClassView(item).bba}
             data-tags={tagsOf(item).join(' ')}
@@ -80,6 +81,8 @@ const searchText = (item: ClassDetail) =>
     </section>
   ))}
 
+  <p class="wiki-status" id="wiki-status" role="status" data-page={href('/classes/comunidade/')}></p>
+
   <div class="empty-state" id="class-empty" hidden>
     <p>Nenhuma classe combina com esses filtros.</p>
     <button class="button" id="class-clear" type="button">Limpar filtros</button>
@@ -91,10 +94,15 @@ const searchText = (item: ClassDetail) =>
       const input = byId('class-search');
       const bba = byId('class-bba');
       const lists = [...document.querySelectorAll('.class-list')];
-      const cards = [...document.querySelectorAll('.class-list .class-card')];
+      let cards = [];
+      let texts = new Map();
       const chips = [...document.querySelectorAll('.class-filters .filter-chip')];
       const normalize = (value) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-      const texts = new Map(cards.map((card) => [card, normalize(card.dataset.search)]));
+      // As classes da comunidade chegam depois, vindas da planilha.
+      const collect = () => {
+        cards = [...document.querySelectorAll('.class-list .class-card')];
+        texts = new Map(cards.map((card) => [card, normalize(card.dataset.search)]));
+      };
 
       const apply = () => {
         const words = normalize(input.value).split(/\s+/).filter(Boolean);
@@ -127,7 +135,12 @@ const searchText = (item: ClassDetail) =>
         apply();
         input.focus();
       });
+      document.addEventListener('classes-changed', () => { collect(); apply(); });
+      collect();
       apply();
     })();
+  </script>
+  <script>
+    import '../../scripts/community-cards';
   </script>
 </BaseLayout>

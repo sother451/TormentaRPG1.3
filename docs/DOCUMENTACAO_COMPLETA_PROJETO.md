@@ -530,97 +530,35 @@ Classes de Prestígio do editor:
 
 ---
 
-## 11. Editor de Classes
+## 11. Criar classe
 
-Rota:
+Rota `/criar-classe/`: uma página de classe em branco, com caixas no lugar dos textos.
 
-```text
-/criar-classe/
-```
+- `src/pages/criar-classe/index.astro`: partes fixas da página.
+- `src/scripts/class-editor.ts`: habilidades, tabela, listas, talentos, rascunho e barra inferior.
+- `src/data/class-draft.ts`: formato do rascunho, lista do que falta e conversão de e para `ClassDetail`.
+- `src/scripts/class-page.ts`: desenha a classe no navegador, igual a `src/pages/classes/[slug].astro`. Mudou um, mude o outro.
 
-Arquivo:
+Regras do editor:
+- classe básica tem 20 níveis e 15 talentos, três em cada um dos níveis 4, 8, 12, 16 e 20;
+- classe de prestígio tem 10 níveis, requisitos e nenhum talento de classe;
+- cada habilidade é escrita uma vez, com os níveis marcados, e a tabela de progressão se monta sozinha.
 
-```text
-src/pages/criar-classe/index.astro
-```
+O rascunho se salva em `localStorage` (`tormenta13-classe-rascunho`). "Baixar cópia" e "Abrir cópia" usam JSON, e também abrem os arquivos do editor antigo.
 
-O editor suporta:
+### Wiki de classes
 
-### Origem
+Qualquer pessoa cria e edita classes, sem login. Os dados ficam em uma planilha do Google do dono do site.
 
-**Homebrew**
-- classe-base de 20 níveis → família `Homebrew`;
-- prestígio de 10 níveis → família `Homebrew de Prestígio`.
+- `apps-script/wiki-classes.gs`: cópia do código que roda na planilha. Mudou aqui, é preciso colar lá e criar uma nova versão da implantação.
+- `src/scripts/wiki.ts`: endereço da planilha e pedidos (lista, classe, histórico, publicar).
+- `src/scripts/community-cards.ts`: cartões da comunidade em Classes, junto da família.
+- `src/pages/classes/comunidade.astro` e `src/scripts/community-class.ts`: página da classe, em `/classes/comunidade/?id=<id>`.
+- `/criar-classe/?editar=<id>`: abre uma classe publicada para editar. Cada uma tem o seu rascunho.
 
-**Classe oficial**
-- usuário escolhe uma família oficial já existente;
-- dados aprovados entram no catálogo oficial do editor.
+Proteções: as classes do 1.3 não são editáveis; toda versão fica na aba Histórico; quem edita uma versão antiga recebe um aviso em vez de apagar a nova; o limite é de 60 publicações por hora. Para esconder uma classe, mude a Situação para "Oculta" na planilha. Para voltar uma versão, selecione a linha no Histórico e use o menu Wiki.
 
-### Progressão
-
-O usuário escolhe um único tipo de BBA. Os valores de cada nível são calculados automaticamente.
-
-### Habilidades
-
-Cada habilidade possui:
-- nome;
-- descrição.
-
-### Rascunho
-
-Usa `localStorage`.
-
-### Exportação
-
-Permite exportar JSON.
-
-### Revisão GitHub
-
-O botão de envio abre uma Issue usando:
-
-```text
-.github/ISSUE_TEMPLATE/homebrew-class.yml
-```
-
-Depois da revisão, um mantenedor autorizado comenta:
-
-```text
-/aprovar-classe
-```
-
-O workflow:
-
-```text
-.github/workflows/homebrew-class.yml
-```
-
-executa:
-
-```text
-scripts/homebrew-from-issue.mjs
-```
-
-O script:
-- encontra o bloco JSON;
-- valida dados;
-- valida BBA;
-- valida quantidade de níveis;
-- valida talentos;
-- resolve família;
-- gera slug;
-- grava o JSON.
-
-Destino Homebrew:
-
-```text
-src/data/homebrew/classes/<slug>.json
-```
-
-Destino oficial pelo editor:
-
-```text
-src/data/official/classes/<slug>.json
-```
+O envio antigo por Issue (`homebrew-class.yml` e `scripts/homebrew-from-issue.mjs`) continua no repositório, mas o site não aponta mais para ele.
 
 ---
 

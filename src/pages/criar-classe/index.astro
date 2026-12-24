@@ -1,557 +1,132 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageGuide from '../../components/PageGuide.astro';
 import { classFamilies } from '../../data/classes';
+import { prestigeFamilies } from '../../data/class-draft';
+import { classDetails } from '../../data/class-details/index';
+import { skills } from '../../data/pericias';
+import { skillLabels } from '../../data/skill-labels';
+import '../../styles/classes.css';
 import '../../styles/class-editor.css';
 
-const officialFamilies = [...new Set([...classFamilies, 'Classes de Prestígio'])];
+const guide = [
+  { id: 'resumo-da-classe', label: 'Resumo' },
+  { id: 'habilidades-da-classe', label: 'Habilidades' },
+  { id: 'progressao-da-classe', label: 'Progressão' },
+  { id: 'listas-de-escolha', label: 'Listas de escolha' },
+  { id: 'talentos-de-classe', label: 'Talentos de classe' }
+];
 ---
-<BaseLayout title="Criar Classe" activePath="/criar-classe/">
-  <section class="section-hero class-editor-hero">
-    <p class="eyebrow">Editor de classes</p>
-    <h1>Criar Classe</h1>
-    <p class="lede">Monte uma Classe Base ou Classe de Prestígio. O editor aceita conteúdo <strong>Homebrew</strong> e também classes <strong>oficiais</strong> destinadas a uma família já existente.</p>
-    <div class="notice">O editor não altera o site diretamente. Ao terminar, ele prepara os dados para revisão no GitHub. A publicação continua dependendo de aprovação.</div>
-  </section>
-
-  <div class="class-editor-layout">
-    <form id="class-editor" class="class-editor-form">
-      <section class="editor-section">
-        <div class="editor-section-head"><span>01</span><div><p class="eyebrow">Identificação</p><h2>Classe</h2></div></div>
-        <div class="editor-grid two">
-          <label>Nome da classe<input name="name" required maxlength="80" placeholder="Ex.: Discípulo do Dragão" /></label>
-          <label>Autor<input name="author" required maxlength="80" placeholder="Seu nome ou apelido" /></label>
-
-          <label>Tipo de classe
-            <select name="kind">
-              <option value="basic">Classe Base — 20 níveis</option>
-              <option value="prestige">Classe de Prestígio — 10 níveis</option>
-            </select>
-          </label>
-
-          <label>Família
-            <select name="originChoice">
-              <option value="homebrew">Homebrew</option>
-              <option value="official">Classe oficial</option>
-            </select>
-          </label>
-
-          <label id="official-family-field" class="wide" hidden>Família oficial
-            <select name="officialFamily">
-              {officialFamilies.map((family) => <option value={family}>{family}</option>)}
-            </select>
-          </label>
-        </div>
-      </section>
-
-      <section class="editor-section">
-        <div class="editor-section-head"><span>02</span><div><p class="eyebrow">Base</p><h2>Dados Gerais</h2></div></div>
-        <div class="editor-grid two">
-          <label>Pontos de Vida<input name="hitPoints" required placeholder="Ex.: 20 + Constituição" /></label>
-
-          <label>Progressão de BBA
-            <select name="bbaType">
-              <option value="full">BBA cheio</option>
-              <option value="half">BBA 1/2</option>
-              <option value="three-quarters">BBA 3/4</option>
-            </select>
-          </label>
-
-          <label>Perícias Treinadas<input name="trainedSkills" placeholder="Ex.: 4 + modificador de Inteligência" /></label>
-          <label class="wide">Perícias de Classe<textarea name="classSkills" rows="3" placeholder="Liste as perícias de classe"></textarea></label>
-          <label class="wide">Talentos Adicionais<textarea name="bonusTalents" rows="2" placeholder="Talentos recebidos ou regra equivalente"></textarea></label>
-          <label class="wide prestige-only" hidden>Requisitos da Classe de Prestígio<textarea name="requirements" rows="4" placeholder="Um requisito por linha"></textarea></label>
-        </div>
-      </section>
-
-      <section class="editor-section">
-        <div class="editor-section-head">
-          <span>03</span>
-          <div><p class="eyebrow">Níveis</p><h2>Progressão</h2></div>
-          <small id="level-count-label">20 níveis</small>
-        </div>
-        <div class="editor-guidance">
-          O <strong>BBA é calculado automaticamente</strong> a partir da progressão escolhida para a classe. Preencha apenas as habilidades ou progressões recebidas em cada nível.
-        </div>
-        <div class="table-wrap editor-progression-wrap">
-          <table class="rules-table editor-progression-table">
-            <thead><tr><th>Nível</th><th>BBA</th><th>Habilidades / Progressão</th></tr></thead>
-            <tbody id="progression-body"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="editor-section">
-        <div class="editor-section-head">
-          <span>04</span><div><p class="eyebrow">Conteúdo</p><h2>Habilidades e Sistemas</h2></div>
-          <button class="button editor-add" id="add-feature" type="button">+ Habilidade</button>
-        </div>
-        <div class="editor-guidance">Para esta seção, informe apenas <strong>nome e descrição</strong>. O nível em que a habilidade aparece é definido na tabela de Progressão acima.</div>
-        <div id="feature-list" class="editor-repeat-list"></div>
-      </section>
-
-      <section class="editor-section" id="class-talents-section">
-        <div class="editor-section-head">
-          <span>05</span><div><p class="eyebrow">Exclusivos da Classe Base</p><h2>Talentos de Classe</h2></div>
-        </div>
-        <div class="editor-guidance">
-          A estrutura já vem pronta com <strong>15 Talentos de Classe</strong>: 3 opções no 4º, 8º, 12º, 16º e 20º nível. Basta preencher nome, pré-requisitos extras e descrição.
-        </div>
-        <div id="talent-list" class="talent-tier-list"></div>
-      </section>
-
-      <section class="editor-section" id="prestige-no-talents" hidden>
-        <div class="editor-section-head">
-          <span>05</span><div><p class="eyebrow">Classe de Prestígio</p><h2>Sem Talentos de Classe</h2></div>
-        </div>
-        <div class="editor-guidance">
-          Classes de Prestígio possuem 10 níveis e, neste editor, não utilizam a seção de Talentos de Classe.
-        </div>
-      </section>
-
-      <section class="editor-actions">
-        <button class="button" id="save-draft" type="button">Salvar rascunho</button>
-        <button class="button" id="load-draft" type="button">Carregar rascunho</button>
-        <button class="button" id="export-json" type="button">Exportar JSON</button>
-        <button class="button primary" id="submit-review" type="button">Enviar para revisão</button>
-        <p id="editor-status" role="status"></p>
-      </section>
-    </form>
-
-    <aside class="class-preview" aria-live="polite">
-      <div class="preview-sticky">
-        <p class="eyebrow">Prévia</p>
-        <div class="preview-origin-badge" id="preview-origin-badge">Homebrew</div>
-        <h2 id="preview-name">Nova Classe</h2>
-        <p id="preview-author">por autor</p>
-
-        <div class="preview-facts">
-          <article><span>Tipo</span><strong id="preview-kind">Classe Base</strong></article>
-          <article><span>Família</span><strong id="preview-family">Homebrew</strong></article>
-          <article><span>BBA</span><strong id="preview-bba">BBA cheio</strong></article>
-          <article><span>PV</span><strong id="preview-hp">—</strong></article>
-          <article><span>Níveis</span><strong id="preview-levels">20</strong></article>
-        </div>
-
-        <section class="preview-section">
-          <h3>Habilidades</h3>
-          <div id="preview-features" class="preview-list preview-feature-list"><p>Nenhuma habilidade adicionada.</p></div>
-        </section>
-
-        <section class="preview-section" id="preview-talents-section">
-          <h3>Talentos de Classe</h3>
-          <div id="preview-talents" class="preview-list"><p>Nenhum talento adicionado.</p></div>
-        </section>
-
-        <div class="preview-note" id="preview-note">Classes Base Homebrew são publicadas na família <strong>Homebrew</strong>.</div>
+<BaseLayout title="Criar classe" activePath="/criar-classe/">
+  <p class="empty-state" id="draft-loading" role="status" hidden>Abrindo a classe...</p>
+  <div id="class-editor" class="class-draft" data-skills={JSON.stringify(skillLabels)} data-taken={JSON.stringify(classDetails.map((detail) => detail.slug))} data-page={`${import.meta.env.BASE_URL}classes/comunidade/`}>
+    <section class="section-hero">
+      <p class="eyebrow" id="draft-eyebrow">Criar classe</p>
+      <h1 class="draft-title">
+        <input id="ed-name" data-field="name" aria-label="Nome da classe" placeholder="Nome da classe" maxlength="60" autocomplete="off" />
+      </h1>
+      <div class="draft-hero-fields">
+        <label class="draft-field"><span>Criada por</span><input id="ed-author" data-field="author" maxlength="60" placeholder="Seu nome ou apelido" autocomplete="off" /></label>
+        <label class="draft-field"><span>Em uma frase (opcional)</span><input id="ed-pitch" data-field="pitch" maxlength="80" placeholder="Ex.: Combatente selvagem, movido pela fúria." autocomplete="off" /></label>
       </div>
-    </aside>
+    </section>
+
+    <PageGuide items={guide}>
+      <section id="resumo-da-classe" class="rule-section" aria-label="Resumo">
+        <div class="draft-grid">
+          <label class="draft-field"><span>Tipo</span>
+            <select id="ed-kind" data-field="kind"><option value="basic">Classe básica, 20 níveis</option><option value="prestige">Classe de prestígio, 10 níveis</option></select>
+          </label>
+          <label class="draft-field" data-only="basic"><span>Família</span>
+            <select id="ed-family" data-field="family">{['Homebrew', ...classFamilies].map((family) => <option value={family}>{family}</option>)}</select>
+          </label>
+          <label class="draft-field" data-only="prestige" hidden><span>Família</span>
+            <select id="ed-prestigeFamily" data-field="prestigeFamily">{prestigeFamilies.map((family) => <option value={family}>{family}</option>)}</select>
+          </label>
+          <label class="draft-field"><span>BBA</span>
+            <select id="ed-bba" data-field="bba"><option value="full">Completo</option><option value="three-quarters">Intermediário</option><option value="half">Baixo</option></select>
+          </label>
+          <label class="draft-field" data-only="basic"><span>PV no 1º nível, + mod. Con</span><input id="ed-hpStart" data-field="hpStart" type="number" min="1" max="99" inputmode="numeric" placeholder="Ex.: 16" /></label>
+          <label class="draft-field"><span>PV por nível, + mod. Con</span><input id="ed-hpLevel" data-field="hpLevel" type="number" min="1" max="20" inputmode="numeric" placeholder="Ex.: 4" /></label>
+        </div>
+        <label class="draft-field" data-only="prestige" hidden><span>Requisitos, um por linha</span><textarea id="ed-requirements" data-field="requirements" rows="4" maxlength="3000" placeholder="Ex.: Bônus Base de Ataque: +5"></textarea></label>
+        <div data-only="basic">
+          <label class="draft-field"><span>Perícias treinadas</span><input id="ed-trainedSkills" data-field="trainedSkills" maxlength="300" placeholder="Ex.: Sobrevivência e outras 4 + mod. Inteligência" autocomplete="off" /></label>
+          <div class="draft-field">
+            <span>Perícias de classe</span>
+            <div class="draft-skills" id="ed-skills" role="group" aria-label="Perícias de classe" tabindex="-1">
+              {skills.map((skill) => <button type="button" class="filter-chip" data-skill={skill.name} aria-pressed="false">{skill.name}</button>)}
+            </div>
+          </div>
+          <label class="draft-field"><span>Observação sobre as perícias (opcional)</span><input id="ed-skillsNote" data-field="skillsNote" maxlength="300" placeholder="Ex.: Conhecimento apenas Arcano e Natureza" autocomplete="off" /></label>
+          <label class="draft-field"><span>Talentos adicionais</span><input id="ed-bonusTalents" data-field="bonusTalents" maxlength="500" placeholder="Ex.: Usar Armaduras (leves), Usar Armas Simples" autocomplete="off" /></label>
+        </div>
+      </section>
+
+      <section id="habilidades-da-classe" class="rule-section">
+        <div class="section-heading"><h2>Habilidades</h2></div>
+        <p class="class-hint">Escreva cada habilidade uma vez e marque os níveis. A tabela de progressão se monta sozinha.</p>
+        <div id="ed-abilities" class="draft-stack"></div>
+      </section>
+
+      <section id="progressao-da-classe" class="rule-section">
+        <div class="section-heading"><h2>Progressão</h2></div>
+        <p class="class-hint">Se algo cresce com o nível, como magias ou truques, use uma coluna extra.</p>
+        <div id="ed-progression"></div>
+      </section>
+
+      <section id="listas-de-escolha" class="rule-section">
+        <div class="section-heading"><h2>Listas de escolha</h2></div>
+        <p class="class-hint">Só se a classe tiver opções para o jogador escolher, como golpes ou estilos.</p>
+        <div id="ed-lists" class="draft-stack"></div>
+      </section>
+
+      <section id="talentos-de-classe" class="rule-section" data-only="basic">
+        <div class="section-heading"><h2>Talentos de classe</h2></div>
+        <p class="class-hint">São 15: três para cada um destes níveis.</p>
+        <div id="ed-talents"></div>
+      </section>
+    </PageGuide>
   </div>
 
-  <template id="feature-template">
-    <article class="editor-repeat-card feature-item">
-      <header><strong>Habilidade</strong><button type="button" class="remove-item">Remover</button></header>
-      <div class="editor-grid feature-grid">
-        <label class="wide">Nome<input data-field="title" maxlength="100" placeholder="Nome da habilidade" /></label>
-        <label class="wide">Descrição<textarea data-field="description" rows="5" placeholder="Descrição completa da habilidade"></textarea></label>
+  <div id="class-ready" hidden></div>
+
+  <div class="draft-bar" role="region" aria-label="Rascunho da classe">
+    <details class="draft-pop" id="draft-missing">
+      <summary><span id="draft-missing-count" role="status"></span></summary>
+      <ul id="draft-missing-list"></ul>
+    </details>
+    <p id="draft-saved" role="status">O rascunho se salva sozinho.</p>
+    <details class="draft-pop draft-pop-end" id="draft-more">
+      <summary>Opções</summary>
+      <div>
+        <button type="button" id="draft-download">Baixar cópia</button>
+        <button type="button" id="draft-open" data-confirm="Trocar a classe atual?">Abrir cópia</button>
+        <button type="button" id="draft-reset" data-confirm="Apagar tudo?">Começar do zero</button>
+        <input type="file" id="draft-file" accept=".json,application/json" hidden />
       </div>
-    </article>
-  </template>
+    </details>
+    <button type="button" class="button" id="draft-view">Ver como fica</button>
+    <button type="button" class="button primary" id="draft-publish">Publicar</button>
+  </div>
 
-  <template id="talent-template">
-    <article class="editor-repeat-card talent-item">
-      <header>
-        <strong data-talent-label>Talento de Classe</strong>
-        <span class="talent-fixed-level" data-talent-level-label></span>
-      </header>
-      <input data-field="level" type="hidden" />
-      <div class="editor-grid talent-grid">
-        <label class="wide">Nome<input data-field="name" maxlength="100" placeholder="Nome do talento" /></label>
-        <label class="wide">Outros pré-requisitos (opcional)<input data-field="extraPrerequisite" placeholder="Ex.: Constituição 15, outro talento..." /></label>
-        <label class="wide">Descrição<textarea data-field="description" rows="5" placeholder="Descrição completa do talento"></textarea></label>
+  <dialog class="draft-dialog" id="publish-dialog" aria-labelledby="publish-title">
+    <form method="dialog" id="publish-form">
+      <h2 id="publish-title">Publicar classe</h2>
+      <p>Ela aparece no site para todo mundo, e qualquer pessoa pode editar. As versões anteriores ficam guardadas.</p>
+      <div data-editing hidden>
+        <label class="draft-field"><span>Quem está editando</span><input id="publish-editor" maxlength="60" autocomplete="off" /></label>
+        <label class="draft-field"><span>O que mudou (opcional)</span><input id="publish-change" maxlength="200" placeholder="Ex.: diminuí o dano do Sopro" autocomplete="off" /></label>
       </div>
-    </article>
-  </template>
+      <p class="draft-error" id="publish-error" role="alert"></p>
+      <div class="draft-dialog-actions">
+        <button class="button" type="button" id="publish-cancel">Cancelar</button>
+        <button class="button primary" type="submit" id="publish-send">Publicar</button>
+      </div>
+    </form>
+  </dialog>
 
-  <script is:inline>
-    (() => {
-      const form = document.getElementById('class-editor');
-      const progressionBody = document.getElementById('progression-body');
-      const featureList = document.getElementById('feature-list');
-      const talentList = document.getElementById('talent-list');
-      const featureTemplate = document.getElementById('feature-template');
-      const talentTemplate = document.getElementById('talent-template');
-      const kind = form.elements.kind;
-      const originChoice = form.elements.originChoice;
-      const officialFamily = form.elements.officialFamily;
-      const bbaType = form.elements.bbaType;
-      const status = document.getElementById('editor-status');
-      const draftKey = 'tormenta13-homebrew-class-draft';
-
-      const slugify = (value) => value
-        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-
-      const maxLevels = () => kind.value === 'prestige' ? 10 : 20;
-
-      const bbaLabel = (type) => ({
-        full: 'BBA cheio',
-        half: 'BBA 1/2',
-        'three-quarters': 'BBA 3/4'
-      }[type] || 'BBA cheio');
-
-      const bbaAtLevel = (level, type = bbaType.value) => {
-        const value = type === 'half'
-          ? Math.floor(level / 2)
-          : type === 'three-quarters'
-            ? Math.floor(level * 3 / 4)
-            : level;
-        return `+${value}`;
-      };
-
-      const resolvedFamily = () => {
-        if (originChoice.value === 'homebrew') {
-          return kind.value === 'prestige' ? 'Homebrew de Prestígio' : 'Homebrew';
-        }
-        return officialFamily.value || 'Classes de Prestígio';
-      };
-
-      function buildProgression(rows) {
-        const count = maxLevels();
-        progressionBody.innerHTML = '';
-        for (let level = 1; level <= count; level++) {
-          const tr = document.createElement('tr');
-          const saved = rows?.[level - 1] || [];
-          tr.innerHTML = `
-            <td><strong>${level}º</strong></td>
-            <td><strong class="editor-bba-value" data-progress="bba">${bbaAtLevel(level)}</strong></td>
-            <td><input data-progress="features" aria-label="Habilidades do nível ${level}" value="${escapeAttr(saved[2] || '')}" placeholder="Habilidades obtidas neste nível" /></td>
-          `;
-          progressionBody.appendChild(tr);
-        }
-        document.getElementById('level-count-label').textContent = `${count} níveis`;
-        document.getElementById('preview-levels').textContent = String(count);
-      }
-
-      function escapeAttr(value) {
-        return String(value).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-      }
-
-      function addFeature(data = {}) {
-        const node = featureTemplate.content.cloneNode(true);
-        const card = node.querySelector('.feature-item');
-        card.querySelector('[data-field="title"]').value = data.title || '';
-        card.querySelector('[data-field="description"]').value = data.description || data.paragraphs?.join('\n\n') || '';
-        wireRepeatCard(card);
-        featureList.appendChild(node);
-        refreshPreview();
-      }
-
-      function createTalentSlot(level, position, data = {}) {
-        const node = talentTemplate.content.cloneNode(true);
-        const card = node.querySelector('.talent-item');
-        card.dataset.talentLevel = String(level);
-        card.dataset.talentPosition = String(position);
-        card.querySelector('[data-field="level"]').value = String(level);
-        card.querySelector('[data-talent-label]').textContent = `Opção ${position}`;
-        card.querySelector('[data-talent-level-label]').textContent = `${level}º nível`;
-        card.querySelector('[data-field="name"]').value = data.name || '';
-        const classLevelPrefix = /^\d+º\s+Nível\s+de\s+.+?(?:\.\s*|$)/i;
-        const oldPrerequisite = data.prerequisite || '';
-        card.querySelector('[data-field="extraPrerequisite"]').value = oldPrerequisite.replace(classLevelPrefix, '').trim();
-        card.querySelector('[data-field="description"]').value = data.description || data.paragraphs?.join('\n\n') || '';
-        card.querySelectorAll('input,textarea').forEach(input => input.addEventListener('input', refreshPreview));
-        return node;
-      }
-
-      function initializeTalentSlots(savedTalents = []) {
-        talentList.innerHTML = '';
-        if (kind.value === 'prestige') return;
-        const levels = [4, 8, 12, 16, 20];
-        for (const level of levels) {
-          const group = document.createElement('section');
-          group.className = 'talent-tier-group';
-          group.innerHTML = `<div class="talent-tier-heading"><span>Patamar</span><h3>${level}º nível</h3><small>3 opções</small></div><div class="talent-tier-cards"></div>`;
-          const cards = group.querySelector('.talent-tier-cards');
-          const matches = savedTalents.filter(item => Number(item.prerequisiteLevel) === level);
-          for (let position = 1; position <= 3; position++) {
-            cards.appendChild(createTalentSlot(level, position, matches[position - 1] || {}));
-          }
-          talentList.appendChild(group);
-        }
-        refreshPreview();
-      }
-
-      function wireRepeatCard(card) {
-        card.querySelector('.remove-item').addEventListener('click', () => { card.remove(); refreshPreview(); });
-        card.querySelectorAll('input,textarea,select').forEach(input => {
-          input.addEventListener('input', refreshPreview);
-          input.addEventListener('change', refreshPreview);
-        });
-      }
-
-      function getFeatures() {
-        return [...featureList.querySelectorAll('.feature-item')].map(card => ({
-          title: card.querySelector('[data-field="title"]').value.trim(),
-          description: card.querySelector('[data-field="description"]').value.trim()
-        })).filter(item => item.title || item.description);
-      }
-
-      function getTalents() {
-        if (kind.value === 'prestige') return [];
-        const className = form.elements.name.value.trim() || '[Nome da Classe]';
-        return [...talentList.querySelectorAll('.talent-item')].map(card => {
-          const prerequisiteLevel = Number(card.querySelector('[data-field="level"]').value);
-          const extra = card.querySelector('[data-field="extraPrerequisite"]').value.trim();
-          const classRequirement = `${prerequisiteLevel}º Nível de ${className}.`;
-          return {
-            name: card.querySelector('[data-field="name"]').value.trim(),
-            prerequisiteLevel,
-            prerequisite: extra ? `${classRequirement} ${extra}` : classRequirement,
-            description: card.querySelector('[data-field="description"]').value.trim()
-          };
-        });
-      }
-
-      function getProgression() {
-        return [...progressionBody.querySelectorAll('tr')].map((row, index) => [
-          `${index + 1}º`,
-          row.querySelector('[data-progress="bba"]').textContent.trim(),
-          row.querySelector('[data-progress="features"]').value.trim()
-        ]);
-      }
-
-      function inferBbaType(rows = []) {
-        const types = ['full', 'half', 'three-quarters'];
-        return types.find(type => rows.length > 0 && rows.every((row, index) => {
-          return String(row?.[1] || '').trim() === bbaAtLevel(index + 1, type);
-        })) || 'full';
-      }
-
-      function buildClass() {
-        const name = form.elements.name.value.trim();
-        const author = form.elements.author.value.trim();
-        const features = getFeatures();
-        const talents = getTalents();
-        const requirements = form.elements.requirements.value.split('\n').map(v => v.trim()).filter(Boolean);
-        const isHomebrew = originChoice.value === 'homebrew';
-
-        return {
-          kind: kind.value,
-          origin: isHomebrew ? 'homebrew' : 'tormenta-1.3',
-          bbaType: bbaType.value,
-          slug: slugify(name),
-          name,
-          family: resolvedFamily(),
-          author,
-          sourceDocId: '',
-          sourceTitle: isHomebrew ? 'Homebrew da comunidade' : 'Classe oficial',
-          status: 'complete',
-          editorialNotes: [],
-          ...(kind.value === 'prestige' ? { requirements } : {}),
-          basics: {
-            hitPoints: form.elements.hitPoints.value.trim() || null,
-            trainedSkills: form.elements.trainedSkills.value.trim() || null,
-            classSkills: form.elements.classSkills.value.trim() || null,
-            bonusTalents: form.elements.bonusTalents.value.trim() || null
-          },
-          progression: {
-            headers: ['Nível','BBA','Habilidades'],
-            rows: getProgression()
-          },
-          sections: features.map(item => ({
-            title: item.title,
-            paragraphs: item.description ? [item.description] : [],
-            tables: []
-          })),
-          classTalents: talents.map((item, index) => ({
-            id: `talento-${slugify(item.name || `talento-${index + 1}`)}-${index + 1}`,
-            name: item.name,
-            prerequisite: item.prerequisite || null,
-            prerequisiteLevel: item.prerequisiteLevel,
-            paragraphs: item.description ? [item.description] : []
-          }))
-        };
-      }
-
-      function validateClass(data) {
-        const errors = [];
-        if (!data.name) errors.push('Informe o nome da classe.');
-        if (!data.author) errors.push('Informe o autor.');
-        if (!data.slug) errors.push('O nome precisa gerar um identificador válido.');
-        if (!data.basics.hitPoints) errors.push('Informe os Pontos de Vida.');
-        if (!['full','half','three-quarters'].includes(data.bbaType)) errors.push('Selecione uma progressão de BBA válida.');
-        if (data.origin === 'tormenta-1.3' && !data.family) errors.push('Selecione a família da classe oficial.');
-        if (data.sections.some(section => !section.title || !section.paragraphs[0])) errors.push('Toda habilidade adicionada precisa de nome e descrição.');
-        if (data.classTalents.some(talent => !talent.name || !talent.paragraphs[0])) errors.push('Todo talento adicionado precisa de nome e descrição.');
-
-        if (data.kind === 'basic') {
-          const allowedTalentLevels = [4, 8, 12, 16, 20];
-          if (data.classTalents.length !== 15) errors.push('Classes Base devem possuir exatamente 15 Talentos de Classe.');
-          if (data.classTalents.some(talent => !allowedTalentLevels.includes(talent.prerequisiteLevel))) {
-            errors.push('Talentos de Classe só podem pertencer aos patamares 4º, 8º, 12º, 16º ou 20º.');
-          }
-          for (const level of allowedTalentLevels) {
-            const talentsAtLevel = data.classTalents.filter(talent => talent.prerequisiteLevel === level);
-            if (talentsAtLevel.length !== 3) errors.push(`O patamar de ${level}º nível deve possuir exatamente 3 Talentos de Classe.`);
-          }
-        }
-
-        if (data.kind === 'prestige') {
-          if (!data.requirements || data.requirements.length === 0) errors.push('Classes de Prestígio precisam de ao menos um requisito.');
-          if (data.classTalents.length > 0) errors.push('Classes de Prestígio não podem possuir Talentos de Classe.');
-        }
-        return errors;
-      }
-
-      function refreshPreview() {
-        const data = buildClass();
-        document.getElementById('preview-name').textContent = data.name || 'Nova Classe';
-        document.getElementById('preview-author').textContent = data.author ? `por ${data.author}` : 'por autor';
-        document.getElementById('preview-kind').textContent = data.kind === 'prestige' ? 'Classe de Prestígio' : 'Classe Base';
-        document.getElementById('preview-family').textContent = data.family;
-        document.getElementById('preview-bba').textContent = bbaLabel(data.bbaType);
-        document.getElementById('preview-hp').textContent = data.basics.hitPoints || '—';
-
-        const badge = document.getElementById('preview-origin-badge');
-        badge.textContent = data.origin === 'homebrew' ? 'Homebrew' : 'Classe oficial';
-        badge.dataset.origin = data.origin === 'homebrew' ? 'homebrew' : 'official';
-
-        const features = document.getElementById('preview-features');
-        features.innerHTML = data.sections.length
-          ? data.sections.map(item => `<article class="preview-feature"><strong>${escapeHtml(item.title || 'Sem nome')}</strong></article>`).join('')
-          : '<p>Nenhuma habilidade adicionada.</p>';
-
-        const talentsSection = document.getElementById('preview-talents-section');
-        talentsSection.hidden = data.kind === 'prestige';
-        const talents = document.getElementById('preview-talents');
-        talents.innerHTML = data.classTalents.length
-          ? data.classTalents.map(item => `<article><span>${item.prerequisiteLevel || '—'}º</span><strong>${escapeHtml(item.name || 'Sem nome')}</strong></article>`).join('')
-          : '<p>Nenhum talento adicionado.</p>';
-
-        const note = document.getElementById('preview-note');
-        if (data.origin === 'homebrew') {
-          note.innerHTML = data.kind === 'prestige'
-            ? 'Classes de Prestígio Homebrew são publicadas na família <strong>Homebrew de Prestígio</strong>.'
-            : 'Classes Base Homebrew são publicadas na família <strong>Homebrew</strong>.';
-        } else {
-          note.innerHTML = `Esta classe oficial será adicionada à família <strong>${escapeHtml(data.family)}</strong> após revisão.`;
-        }
-      }
-
-      function escapeHtml(value) {
-        return String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
-      }
-
-      function loadClass(data) {
-        form.elements.name.value = data.name || '';
-        form.elements.author.value = data.author || '';
-        kind.value = data.kind === 'prestige' ? 'prestige' : 'basic';
-        originChoice.value = data.origin === 'homebrew' || !data.origin ? 'homebrew' : 'official';
-
-        if (originChoice.value === 'official' && data.family) {
-          const exists = [...officialFamily.options].some(option => option.value === data.family);
-          if (exists) officialFamily.value = data.family;
-        }
-
-        bbaType.value = data.bbaType || inferBbaType(data.progression?.rows || []);
-        form.elements.hitPoints.value = data.basics?.hitPoints || '';
-        form.elements.trainedSkills.value = data.basics?.trainedSkills || '';
-        form.elements.classSkills.value = data.basics?.classSkills || '';
-        form.elements.bonusTalents.value = data.basics?.bonusTalents || '';
-        form.elements.requirements.value = (data.requirements || []).join('\n');
-
-        updateOrigin();
-        toggleKind(data.progression?.rows);
-        featureList.innerHTML = '';
-        (data.sections || []).forEach(item => addFeature(item));
-        initializeTalentSlots(kind.value === 'basic' ? (data.classTalents || []) : []);
-        refreshPreview();
-      }
-
-      function updateOrigin() {
-        const official = originChoice.value === 'official';
-        document.getElementById('official-family-field').hidden = !official;
-        refreshPreview();
-      }
-
-      function toggleKind(savedRows) {
-        const prestige = kind.value === 'prestige';
-        document.querySelector('.prestige-only').hidden = !prestige;
-        document.getElementById('class-talents-section').hidden = prestige;
-        document.getElementById('prestige-no-talents').hidden = !prestige;
-        document.getElementById('preview-talents-section').hidden = prestige;
-        buildProgression(savedRows);
-        if (prestige) talentList.innerHTML = '';
-        else if (talentList.querySelectorAll('.talent-item').length !== 15) initializeTalentSlots();
-        refreshPreview();
-      }
-
-      document.getElementById('add-feature').addEventListener('click', () => addFeature());
-
-      kind.addEventListener('change', () => toggleKind(getProgression()));
-      originChoice.addEventListener('change', updateOrigin);
-      officialFamily.addEventListener('change', refreshPreview);
-      bbaType.addEventListener('change', () => buildProgression(getProgression()));
-
-      form.querySelectorAll('input,textarea,select').forEach(input => input.addEventListener('input', refreshPreview));
-
-      document.getElementById('save-draft').addEventListener('click', () => {
-        localStorage.setItem(draftKey, JSON.stringify(buildClass()));
-        status.textContent = 'Rascunho salvo neste navegador.';
-      });
-
-      document.getElementById('load-draft').addEventListener('click', () => {
-        try {
-          const saved = JSON.parse(localStorage.getItem(draftKey) || 'null');
-          if (!saved) throw new Error();
-          loadClass(saved);
-          status.textContent = 'Rascunho carregado.';
-        } catch {
-          status.textContent = 'Nenhum rascunho válido foi encontrado.';
-        }
-      });
-
-      document.getElementById('export-json').addEventListener('click', () => {
-        const data = buildClass();
-        const errors = validateClass(data);
-        if (errors.length) { status.textContent = errors[0]; return; }
-        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${data.slug}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        status.textContent = 'JSON exportado.';
-      });
-
-      document.getElementById('submit-review').addEventListener('click', async () => {
-        const data = buildClass();
-        const errors = validateClass(data);
-        if (errors.length) {
-          status.textContent = errors.join(' ');
-          return;
-        }
-
-        const json = JSON.stringify(data, null, 2);
-        try {
-          await navigator.clipboard.writeText(json);
-          status.textContent = 'Dados copiados. No GitHub, cole o JSON no campo “Dados da classe”.';
-        } catch {
-          status.textContent = 'Não foi possível copiar automaticamente. Use “Exportar JSON” e cole o conteúdo no GitHub.';
-        }
-
-        const prefix = data.origin === 'homebrew' ? '[Homebrew]' : '[Oficial]';
-        const issueUrl = `https://github.com/sother451/TormentaRPG1.3/issues/new?template=homebrew-class.yml&title=${encodeURIComponent(prefix + ' ' + data.name)}`;
-        window.open(issueUrl, '_blank', 'noopener');
-      });
-
-      buildProgression();
-      addFeature();
-      initializeTalentSlots();
-      updateOrigin();
-      toggleKind(getProgression());
-      refreshPreview();
-    })();
+  <script>
+    import '../../scripts/class-editor';
   </script>
 </BaseLayout>

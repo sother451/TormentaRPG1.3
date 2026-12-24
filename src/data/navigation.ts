@@ -28,7 +28,7 @@ export const navigationGroups = [
     icon: 'mestrar',
     items: [
       { label: 'Escudo do Mestre', href: '/escudo-do-mestre/', description: 'Consulta rápida e calculadoras para a mesa.' },
-      { label: 'Criar classe', href: '/criar-classe/', description: 'Editor para montar uma classe homebrew.' }
+      { label: 'Criar classe', href: '/criar-classe/', description: 'Escreva a sua classe em uma página em branco.' }
     ]
   }
 ] as const;
