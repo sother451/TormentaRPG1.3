@@ -353,7 +353,7 @@ export class TormentaActor extends foundry.documents.Actor {
     if (/^magias\d$/.test(secao)) {
       // Aprimorar: pergunta se quer e quantos PM gastar (cancelar não lança). A caixa na linha da magia desliga a pergunta.
       const indice = await carregarIndiceDeMagias().catch(() => ({}));
-      const ref = magiaDoIndice(indice, dados.xmagias_nome);
+      const ref = magiaDoIndice(indice, dados.xmagias_nome, dados.xmagias_procedencia);
       const opcoes = versoesDaMagia(dados, indice);
       const reserva = reservaDaMagia(this.system._source, dados.xmagias_procedencia);
       const maximo = maiorNivelDeMagia(this.system._source);

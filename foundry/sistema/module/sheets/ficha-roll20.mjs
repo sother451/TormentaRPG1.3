@@ -6,6 +6,7 @@
 import { SYSTEM_ID } from "../config.mjs";
 import { FichaRoll20 } from "../roll20/motor.mjs";
 import { linhaDeItem } from "../roll20/do-item.mjs";
+import { magiaAtual } from "../limpeza-magias.mjs";
 import { linhaDeInventario, TIPOS_DE_INVENTARIO } from "../roll20/inventario.mjs";
 import { importarDoRoll20 } from "../roll20/importar.mjs";
 import { apagar } from "../documents/actor.mjs";
@@ -292,6 +293,12 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       } else if (pode.confira.length) {
         ui.notifications.info(`${item.name}: confira com o mestre — ${pode.confira.join(", ")}.`);
       }
+    }
+    // Cópia de uma versão antiga do sistema: vale a magia do compêndio atual (e a "Maior" vira a magia base).
+    if (item.type === "magia") {
+      const atual = await magiaAtual(item);
+      if (atual.versao) ui.notifications.info(`${item.name} agora é uma versão de ${atual.item.name}: marque Aprimorar ao lançar.`);
+      item = atual.item;
     }
     const r = linhaDeItem(item);
     if (!r) {

@@ -7,6 +7,8 @@ import { TormentaItem } from "./documents/item.mjs";
 import { FichaRoll20Sheet } from "./sheets/ficha-roll20.mjs";
 import { TormentaItemSheet } from "./sheets/item-sheet.mjs";
 import { importarDoRoll20 } from "./roll20/importar.mjs";
+import { limparMagiasAntigas } from "./limpeza-magias.mjs";
+import { filtroDeMagias } from "./filtro-magias.mjs";
 
 /** Ícones do Foundry usados nas condições (as demais ficam com o ícone padrão). */
 const ICONES_CONDICAO = {
@@ -52,6 +54,12 @@ Hooks.once("init", () => {
 
   game.tormenta13 = { importarDoRoll20 };
 });
+
+/** O compêndio de magias que a v0.2.0 criou no mundo fica igual à lista do site. */
+Hooks.once("ready", () => limparMagiasAntigas());
+
+/** Compêndios de magias: filtro de tradição e escola. */
+Hooks.on("renderCompendium", (app, element) => filtroDeMagias(app, element));
 
 /** Condições do compendium viram efeitos de status que podem ser aplicados nos tokens. */
 Hooks.once("setup", async () => {

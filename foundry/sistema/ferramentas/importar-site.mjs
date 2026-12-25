@@ -8,8 +8,8 @@
  * Depois: node ferramentas/montar-pacotes.mjs
  *
  * Magias: as versões mais fortes (Aprimorar) ficam dentro da magia base, no texto e em data/magias-indice.json
- * (campo "versoes"), de onde a ficha tira a escolha ao lançar. Magia com círculo diferente em cada lista vira dois
- * itens: "Antipatia (Arcana)" e "Antipatia (Divina)".
+ * (campo "versoes"), de onde a ficha tira a escolha ao lançar. Como no site, magia com círculo diferente em cada
+ * lista aparece nos dois níveis com o mesmo nome (Antipatia, 8º e 9º); no índice, "Antipatia (Arcana)" e "Antipatia (Divina)".
  */
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -244,7 +244,7 @@ for (const m of spellViews) {
     const aprimorar = m.upgrade && m.versions?.kind !== "escolha" && !temTabelaDeVersoes(m) ? aprimorarDaMagia(`Aprimorar (${m.upgrade.cost})`) : 0;
     const lista = listas.map((l, n) => (n ? l : NOME_DA_LISTA[l])).join(" e ");
     magias.push({
-      name: nome, type: "magia", img: "icons/svg/explosion.svg",
+      name: m.name, type: "magia", img: "icons/svg/explosion.svg",
       system: {
         descricao: descricaoDaMagia(m, listas), ciclo: circulo,
         procedencia: classes.length ? `${lista} (${classes.map((c) => rotuloDaClasse.get(c)).join(", ")})` : lista,

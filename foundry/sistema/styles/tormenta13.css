@@ -104,3 +104,14 @@
 .tormenta13-chat .t13-rolagem.critico { background: #d7f5d0; border-color: #3fb315; color: #1d6b07; }
 .tormenta13-chat .t13-rolagem.falha { background: #fbd9d9; border-color: #b31515; color: #8a0b0b; }
 .tormenta13-chat .t13-emote { font-style: italic; }
+
+/* ------------------------------------------------------------------ */
+/* Compêndio de magias: filtro de tradição e escola                    */
+/* ------------------------------------------------------------------ */
+.t13-filtro-magias { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: 100%; padding: 6px 0 2px; }
+.t13-filtro-tradicao { display: flex; flex: 1 1 100%; gap: 4px; }
+.t13-filtro-tradicao button { flex: 1; width: auto; min-width: 0; height: 28px; min-height: 0; padding: 0 6px; line-height: 1; opacity: 0.7; }
+.t13-filtro-tradicao button[aria-pressed="true"] { opacity: 1; box-shadow: inset 0 0 0 1px currentColor; }
+.t13-filtro-magias select { flex: 1 1 120px; min-width: 0; height: 28px; }
+.t13-filtro-magias output { flex: 0 0 auto; font-size: 12px; opacity: 0.8; }
+.t13-fora-do-filtro { display: none !important; }

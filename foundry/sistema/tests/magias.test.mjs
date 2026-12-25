@@ -5,7 +5,7 @@ import { FichaRoll20 } from "../module/roll20/motor.mjs";
 import { executarMacro } from "../module/roll20/macro.mjs";
 import { linhaDeItem } from "../module/roll20/do-item.mjs";
 import { danoDaMagia, aprimorarDaMagia } from "../ferramentas/enriquecer-magias.mjs";
-import { atualizacaoDeMagias, custoDoLancamento, macroDeMagia, curaAcelerada, conteudoDoLancamento, magiaDoIndice, limparTextoAntigo, dadosDoNivelZero, maiorNivelDeMagia, reservaDaMagia, semDano, versoesDaMagia } from "../module/roll20/magias.mjs";
+import { atualizacaoDeMagias, custoDoLancamento, macroDeMagia, curaAcelerada, conteudoDoLancamento, magiaDoIndice, limparTextoAntigo, dadosDoNivelZero, magiaBase, noCompendio, planoDeLimpeza, anotacaoDoItem, escolasDaMagia, passaNoFiltro, maiorNivelDeMagia, reservaDaMagia, semDano, versoesDaMagia } from "../module/roll20/magias.mjs";
 
 const ler = (arquivo) => JSON.parse(readFileSync(new URL(`../data/${arquivo}.json`, import.meta.url), "utf8"));
 const magias = ler("magias");
@@ -27,7 +27,7 @@ const { versoes: versoesCFL, ...baseCFL } = indice["Curar Ferimentos Leves"];
 assert.deepEqual(baseCFL, { pm: 1, dano: "1d8+1", cura: true });
 const massa = versoesCFL.find((v) => v.nome.endsWith("Leves em Massa"));
 assert.deepEqual(massa, { nome: "Curar Ferimentos Leves em Massa", pm: 5, dano: "1d8+9", cura: true });
-assert.equal(new Set(magias.map((m) => m.name)).size, magias.length, "sem nomes repetidos");
+assert.equal(new Set(magias.map((m) => `${m.system.ciclo} ${m.name}`)).size, magias.length, "sem nome repetido no mesmo nível");
 
 /* Arrastar do compêndio: a linha já vem com custo, dano, cura e Aprimorar */
 const cfl = magia("Curar Ferimentos Leves");
@@ -41,9 +41,12 @@ assert.equal(linhaDeItem({ type: "magia", name: "Raio de Luz", system: magia("Ra
 const paraFicha = (nome) => linhaDeItem({ type: "magia", name: nome, system: magia(nome).system }).dados;
 assert.equal(paraFicha("Bola de Fogo").xmagias_descritor, "Fogo", "\"Evocação, Fogo\": o descritor que a ficha tem");
 assert.equal(paraFicha("Aprimorar Atributo").xmagias_procedencia, "Nenhum", "arcana e divina");
-assert.equal(paraFicha("Antipatia (Arcana)").xmagias_pm, 8);
-assert.equal(paraFicha("Antipatia (Divina)").xmagias_pm, 9);
-assert.equal(paraFicha("Antipatia (Divina)").xmagias_procedencia, "Divina");
+// Como no site: nos dois níveis, com o mesmo nome.
+assert.deepEqual(magias.filter((m) => m.name === "Antipatia").map((m) => linhaDeItem(m).dados).map((d) => [d.xmagias_pm, d.xmagias_procedencia]), [[8, "Arcana"], [9, "Divina"]]);
+assert.ok(!magias.some((m) => /\((Arcana|Divina)\)$/.test(m.name)));
+assert.equal(magiaDoIndice(indice, "Antipatia", "Divina").pm, 9);
+assert.equal(magiaDoIndice(indice, "Antipatia", "Arcana").pm, 8);
+assert.equal(magiaDoIndice(indice, "Antipatia (Divina)", "Divina").pm, 9, "nome que as fichas da v0.7 já têm");
 
 /* Versões: custo próprio, pela tradição da magia na ficha */
 const nomes = (linha) => versoesDaMagia(linha, indice).map((v) => `${v.nome} ${v.pm}`);
@@ -122,6 +125,41 @@ assert.deepEqual(atualizacaoDeMagias(comVelha, indice, textos), {
   "system.rep_magias0.a.xmagias_descricao": `${raio.xmagias_descricao}\n\nMinha anotação`, "system.rep_magias0.a.xmagias_detalhes": raio.xmagias_detalhes,
   "system.rep_magias0.a.xmagias_dano": "1d3", "system.rep_magias0.b.xmagias_descricao": limparTextoAntigo(velha), "system.rep_magias1.m.xmagias_dano": "2d4+2"
 }, "texto antigo trocado, anotação e o que o jogador escreveu ficam");
+
+/* Cópias da v0.2.0 (texto terminava com Listas, Alteração 1.3 e Fonte) */
+const FIM = "<p><strong>Listas:</strong> Bardo, Feiticeiro, Mago</p><p><strong>Alteração 1.3:</strong> Aprimorar (+1 PM): Você dispara um dardo adicional.</p><p><strong>Fonte:</strong> Manual Básico.194</p>";
+const copia = (name, descricao = `<p>Você pode dispará-\n-las. Esta magia também\nnão afeta objetos</p>${FIM}`) => ({ name, type: "magia",
+  system: { descricao, procedencia: "Bardo, Feiticeiro, Mago", ciclo: 1 }, flags: { tormenta13: { source: "tormenta-1.3" } } });
+assert.equal(magiaBase(indice, "Misseis Mágicos Maior"), "Mísseis Mágicos");
+assert.equal(magiaBase(indice, "Mísseis Mágicos"), null, "a base não é versão de ninguém");
+assert.equal(noCompendio(magias, "Misseis Mágicos").name, "Mísseis Mágicos");
+assert.equal(noCompendio(magias, "Expulsão", "Divina").system.ciclo, 4);
+assert.equal(noCompendio(magias, "Expulsão", "", 5).system.ciclo, 5);
+const { copias: plano, faltam } = planoDeLimpeza([copia("Misseis Mágicos"), copia("Misseis Mágicos Maior"), copia("Magia Inventada"),
+  copia("Misseis Mágicos Supremo", `<p>x</p>${FIM}<p>anotação do mestre</p>`), copia("Raio de Frio", "<p>texto do mestre</p>"),
+  { ...copia("Misseis Mágicos Maior"), flags: {} }], indice, magias);
+assert.deepEqual(faltam, [], "poucas cópias: não traz a lista inteira");
+assert.deepEqual(plano.map((p) => [p.item.name, p.acao, p.atual?.name]), [["Misseis Mágicos", "trocar", "Mísseis Mágicos"],
+  ["Misseis Mágicos Maior", "apagar", "Mísseis Mágicos"], ["Magia Inventada", "apagar", undefined], ["Misseis Mágicos Supremo", "limpar", undefined]],
+  "anotada não é apagada; texto próprio e item de fora do sistema ficam como estão");
+assert.ok(!/Listas|Fonte|Alteração/.test(plano[3].descricao) && plano[3].descricao.includes("anotação do mestre"));
+assert.equal(anotacaoDoItem(plano[3].item.system.descricao), "<p>anotação do mestre</p>");
+assert.deepEqual(planoDeLimpeza(magias, indice, magias), { copias: [], faltam: [] }, "o compêndio atual não tem nada para limpar");
+for (const m of magias) assert.equal(magiaBase(indice, m.name), null, `${m.name} também é versão de outra magia do compêndio`);
+const linhaDa020 = linhaDeItem(copia("Misseis Mágicos")).dados.xmagias_descricao;
+assert.ok(/\nListas: /.test(linhaDa020));
+assert.equal(limparTextoAntigo(linhaDa020), "Você pode dispará-las. Esta magia também não afeta objetos\n\nAprimorar (+1 PM): Você dispara um dardo adicional.");
+assert.equal(atualizacaoDeMagias({ rep_magias1: { m: { xmagias_nome: "Misseis Mágicos", xmagias_pm: 1, xmagias_dano: "2d4+2", xmagias_descricao: linhaDa020 } } }, indice, textos)["system.rep_magias1.m.xmagias_descricao"],
+  textos["Mísseis Mágicos"].texto, "linha que já estava na ficha");
+
+/* Filtro do compêndio */
+const comFiltro = (f) => magias.filter((m) => passaNoFiltro(m, f));
+assert.equal(comFiltro({}).length, magias.length);
+assert.ok(comFiltro({ tradicao: "Arcana" }).length < magias.length && comFiltro({ tradicao: "Divina" }).length < magias.length);
+assert.ok(magias.every((m) => passaNoFiltro(m, { tradicao: "Arcana" }) || passaNoFiltro(m, { tradicao: "Divina" })), "toda magia tem tradição");
+assert.deepEqual(comFiltro({ tradicao: "Divina" }).filter((m) => m.name === "Expulsão").map((m) => m.system.ciclo), [4]);
+assert.ok(comFiltro({ tradicao: "Arcana", escola: "Fogo" }).some((m) => m.name === "Bola de Fogo") && !comFiltro({ escola: "Frio" }).some((m) => m.name === "Bola de Fogo"));
+assert.equal(new Set(magias.flatMap(escolasDaMagia)).size, 26, "as escolas e descritores do site");
 
 /* Reserva de PM pela tradição */
 const multi = { rep_pms: {

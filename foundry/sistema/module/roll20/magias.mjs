@@ -32,10 +32,21 @@ export function reservaDaMagia(system, procedencia) {
 }
 
 const chaveDaMagia = (nome) => String(nome ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
-  .replace(/\(absoluta\)/, "").replace(/[^a-z0-9]+/g, " ").trim().replace(/ i$/, "");
+  .replace(/\(absoluta\)/, "").replace(/[^a-z0-9]+/g, " ").trim().replace(/ i$/, "")
+  // Erros de digitação dos nomes da v0.2.0.
+  .replace(/^discenir /, "discernir ").replace(/^dominio do morte$/, "dominio da morte").replace(/ reviollius$/, " raviollius")
+  .replace(/ permamente$/, " permanente").replace(/^inflingir /, "infligir ").replace(/ hynnin$/, " hyninn")
+  .replace(/^protecao conta /, "protecao contra ").replace(/^vaziode /, "vazio de ");
 
 /** Magia do índice pelo nome da ficha (tolera acento, maiúscula e "(Absoluta)" dos nomes antigos). */
-export function magiaDoIndice(indice, nome) {
+export function magiaDoIndice(indice, nome, tradicao = "") {
+  // Nome igual com círculo diferente em cada lista: vale a entrada da tradição da linha.
+  if (tradicao === "Arcana" || tradicao === "Divina") {
+    const fim = ` (${tradicao})`;
+    const s = chaveDaMagia(nome);
+    const daLista = s && Object.keys(indice ?? {}).find((n) => n.endsWith(fim) && chaveDaMagia(n.slice(0, -fim.length)) === s);
+    if (daLista) return indice[daLista];
+  }
   const exata = indice?.[String(nome ?? "").trim()];
   if (exata) return exata;
   const s = chaveDaMagia(nome);
@@ -43,9 +54,105 @@ export function magiaDoIndice(indice, nome) {
   return achado ? indice[achado] : null;
 }
 
+/**
+ * Magia do compêndio que hoje contém esta versão ("Misseis Mágicos Maior" → "Mísseis Mágicos"); null se não é versão.
+ * Com uma magia por tradição ("Expulsão (Arcana)" e "(Divina)"), vale a da tradição pedida.
+ */
+export function magiaBase(indice, nome, tradicao = "") {
+  const s = chaveDaMagia(nome);
+  if (!s) return null;
+  const bases = Object.entries(indice ?? {})
+    .filter(([n, e]) => chaveDaMagia(n) !== s && e.versoes?.some((v) => chaveDaMagia(v.nome) === s)).map(([n]) => n);
+  return bases.find((n) => tradicao && n.endsWith(`(${tradicao})`)) ?? bases[0] ?? null;
+}
+
+/**
+ * Magia do compêndio pelo nome (tolera os nomes antigos); undefined se não há. A que está em dois níveis (arcana 5,
+ * divina 4) é escolhida pela tradição ou, se for das duas listas, pelo círculo.
+ * @param {{name: string, system: {ciclo: number, procedencia: string}}[]} compendio
+ */
+export function noCompendio(compendio, nome, tradicao = "", ciclo = null) {
+  const s = chaveDaMagia(nome);
+  const iguais = s ? compendio.filter((m) => chaveDaMagia(m.name) === s) : [];
+  return iguais.find((m) => tradicao && m.system.procedencia.startsWith(tradicao)) ?? iguais.find((m) => m.system.ciclo === ciclo) ?? iguais[0];
+}
+
+/** Item de magia com o texto da v0.2.0, que terminava com "Listas", "Alteração 1.3" e "Fonte". */
+const PARAGRAFO_EXTRA = /<p>(?:<strong>(?:Listas|Classes|Alteração 1\.3|Fonte):<\/strong>[\s\S]*?|<em>Magia nova do 1\.3\.<\/em>)<\/p>/g;
+export const itemAntigo = (item) => item?.type === "magia" && item.flags?.tormenta13?.source === "tormenta-1.3"
+  && String(item.system?.descricao ?? "").search(PARAGRAFO_EXTRA) >= 0;
+
+/** O que alguém escreveu na cópia depois do texto antigo. */
+export function anotacaoDoItem(descricao) {
+  const fim = [...String(descricao ?? "").matchAll(PARAGRAFO_EXTRA)].at(-1);
+  const resto = fim ? descricao.slice(fim.index + fim[0].length).trim() : "";
+  return resto.replace(/<[^>]+>|&nbsp;|\s/g, "") ? resto : "";
+}
+
+/** Magia atual de uma cópia antiga: { atual, versao }. "versao": a cópia hoje é uma versão (Aprimorar) da magia atual. */
+export function atualDaCopia(item, indice, compendio) {
+  const tradicao = tradicaoDoItem(item);
+  const mesma = noCompendio(compendio, item.name, tradicao, item.system?.ciclo);
+  if (mesma) return { atual: mesma, versao: false };
+  const base = magiaBase(indice, item.name, tradicao)?.replace(/ \((?:Arcana|Divina)\)$/, "");
+  return { atual: base ? noCompendio(compendio, base, tradicao) : undefined, versao: Boolean(base) };
+}
+
+/** A partir de quantas cópias antigas o lugar é uma cópia da lista inteira (e recebe também as magias que faltam). */
+const LISTA_INTEIRA = 300;
+
+/**
+ * Deixa as cópias antigas de um lugar iguais à lista do compêndio (a do site): "trocar" pelo conteúdo atual ou "apagar"
+ * (versão que hoje fica dentro da magia base, em "atual", ou magia que não está no site). Cópia com anotação não é
+ * apagada: só saem as linhas extras ("limpar"). Cópia da lista inteira recebe as magias que faltam.
+ * @param {{name: string, type: string, system: object, flags: object}[]} itens
+ * @param {object} indice     data/magias-indice.json
+ * @param {{name: string, system: object}[]} compendio
+ * @returns {{copias: {item: object, acao: string, atual?: object, descricao?: string}[], faltam: object[]}}
+ */
+export function planoDeLimpeza(itens, indice, compendio) {
+  const usadas = new Set(itens.filter((i) => i.type === "magia" && !itemAntigo(i))
+    .map((i) => noCompendio(compendio, i.name, tradicaoDoItem(i), i.system?.ciclo)).filter(Boolean));
+  const copias = itens.filter(itemAntigo).map((item) => {
+    const { atual, versao } = atualDaCopia(item, indice, compendio);
+    if (atual && !versao && !usadas.has(atual)) {
+      usadas.add(atual);
+      return { item, acao: "trocar", atual };
+    }
+    if (!anotacaoDoItem(item.system.descricao)) return { item, acao: "apagar", atual };
+    return { item, acao: "limpar", descricao: item.system.descricao.replace(PARAGRAFO_EXTRA, "") };
+  });
+  return { copias, faltam: copias.length >= LISTA_INTEIRA ? compendio.filter((m) => !usadas.has(m)) : [] };
+}
+
+/** Tradições de uma magia do compêndio: "Arcana (Bardo, Mago)", "Arcana e divina (...)" ou só a lista de classes. */
+export function tradicoesDaMagia(magia) {
+  const texto = String(magia.system?.procedencia ?? "");
+  const direta = /^(Arcana|Divina)( e divina)?\b/.exec(texto);
+  if (direta) return direta[2] ? ["Arcana", "Divina"] : [direta[1]];
+  const uma = tradicaoDoItem(magia);
+  return uma ? [uma] : texto ? ["Arcana", "Divina"] : [];
+}
+
+/** Escolas e descritores: "Evocação, Fogo" → ["Evocação", "Fogo"]. */
+export const escolasDaMagia = (magia) => String(magia.system?.escola ?? "").split(/,\s*/)
+  .filter((e) => e && !/^(Sem escola|Escola da magia imitada)$/.test(e));
+
+/** A magia aparece com este filtro? (magia das duas listas aparece nas duas) */
+export const passaNoFiltro = (magia, { tradicao = "", escola = "" } = {}) =>
+  (!tradicao || tradicoesDaMagia(magia).includes(tradicao)) && (!escola || escolasDaMagia(magia).includes(escola));
+
+/** Tradição pela lista de classes ("Bardo, Mago"); vazio quando é das duas ou não dá para saber. */
+export function tradicaoDoItem(item) {
+  const t = chaveDaMagia(item.system?.procedencia);
+  const arcana = /mago|feiticeiro|bardo|arcan/.test(t);
+  const divina = /clerigo|druida|abencoado|paladino|ranger|divin/.test(t);
+  return arcana === divina ? "" : arcana ? "Arcana" : "Divina";
+}
+
 /** Versões que a magia da ficha pode usar, com o custo da tradição dela. */
 export function versoesDaMagia(linha, indice) {
-  const versoes = magiaDoIndice(indice, linha.xmagias_nome)?.versoes ?? [];
+  const versoes = magiaDoIndice(indice, linha.xmagias_nome, linha.xmagias_procedencia)?.versoes ?? [];
   const tradicao = linha.xmagias_procedencia;
   return versoes.flatMap((v) => {
     if (!v.listas) return [v];
@@ -128,12 +235,14 @@ export const semDano = (linha) => ["", "0"].includes(String(linha.xmagias_dano ?
  * linha já mostram) e terminava com "Listas/Classes" e "Fonte".
  */
 const CABECALHO = /^(?:(?:Procedência|Escola|Execução|Alcance|Alvo\/Área|Duração|Resistência): [^\n]*\n+)+/;
-const RODAPE = /\n*(?:Listas|Classes): [^\n]*(?:\n+Fonte: [^\n]*)?|\n+Fonte: [^\n]*/;
-export const textoAntigo = (texto) => /^Procedência: /.test(String(texto ?? "").trim());
+const RODAPE = /\n+(?:Listas|Classes|Fonte): [^\n]*/g;
+/** O cabeçalho saiu na v0.7.1, mas as cópias da v0.2.0 ainda traziam o rodapé ("Listas", "Alteração 1.3"). */
+export const textoAntigo = (texto) => /^Procedência: |\n(?:Listas|Classes): [^\n]*(?:\n+(?:Alteração 1\.3|Fonte): |$)|\nAlteração 1\.3: /.test(String(texto ?? "").trim());
 
 /** Sem o cabeçalho e o rodapé antigos, e com as linhas partidas no meio da frase juntas de novo. */
 export function limparTextoAntigo(texto) {
-  return String(texto).replace(/\r/g, "").trim().replace(CABECALHO, "").replace(RODAPE, "")
+  return String(texto).replace(/\r/g, "").trim().replace(CABECALHO, "").replace(RODAPE, "").replace(/\n+Alteração 1\.3: /, "\n\n")
+    .replace(/-\n-?(?=[a-zà-ú])/g, "-").replace(/ﬂ/g, "fl").replace(/ﬁ/g, "fi")
     .replace(/([^\n.!?:;])\n(?=[^\n•*-])/g, "$1 ").trim();
 }
 
@@ -153,12 +262,12 @@ export function atualizacaoDeMagias(system, indice, textos = {}) {
     for (const [id, linha] of Object.entries(system[`rep_magias${ciclo}`] ?? {})) {
       const caminho = `system.rep_magias${ciclo}.${id}`;
       if (textoAntigo(linha.xmagias_descricao)) {
-        const novo = magiaDoIndice(textos, linha.xmagias_nome);
+        const novo = magiaDoIndice(textos, linha.xmagias_nome, linha.xmagias_procedencia);
         const anotacao = String(linha.xmagias_descricao).split(/\nFonte: [^\n]*/)[1]?.trim() ?? "";
         update[`${caminho}.xmagias_descricao`] = novo ? [novo.texto, anotacao].filter(Boolean).join("\n\n") : limparTextoAntigo(linha.xmagias_descricao);
         if (novo && !linha.xmagias_detalhes) update[`${caminho}.xmagias_detalhes`] = novo.detalhes;
       }
-      const ref = magiaDoIndice(indice, linha.xmagias_nome);
+      const ref = magiaDoIndice(indice, linha.xmagias_nome, linha.xmagias_procedencia);
       if (!ref) continue;
       if (!inteiro(linha.xmagias_pm) && ref.pm) update[`${caminho}.xmagias_pm`] = ref.pm;
       if ((semDano(linha) || (ref.danoAntigo && linha.xmagias_dano === ref.danoAntigo)) && ref.dano) {
