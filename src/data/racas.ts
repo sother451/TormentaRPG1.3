@@ -354,7 +354,7 @@ export const races: RaceEntry[] = [
       "Deslocamento 9m.",
       "Monstro. Lefou não são considerados humanos ou humanoides, sendo imunes a magias e efeitos que afetam apenas estas criaturas.",
       "Visão no Escuro. Lefou enxergam no escuro a até 18m, mas apenas em preto e branco. Lefou ignoram camuflagem (incluindo camuflagem total) por escuridão.",
-      "1 talento da Tormenta adicional. Lefou não perdem Carisma por este talento, mas perdem 2 pontos de Carisma por cada outro talento da Tormenta que adquirirem.",
+      "1 talento da Tormenta adicional. Lefou não perdem Carisma por este talento, mas perdem 1 ponto de Carisma por cada outro talento da Tormenta que adquirirem.",
       "Afinidade com a Tormenta. Lefou não recebem níveis negativos devido a efeitos causados pela Tormenta ou seus habitantes. Mas ainda podem receber níveis negativos de outras origens.",
       "Deformidade. Todo lefou tem algum defeito físico que, embora seja desagradável aos olhos, confere certa vantagem. O jogador deve escolher uma característica entre as seguintes.",
       "Articulações flexíveis",
