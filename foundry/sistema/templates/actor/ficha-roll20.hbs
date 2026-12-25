@@ -427,6 +427,7 @@
 							<span class="sheet-table-data-center"><input title="deslocamento-nado" type="number" min="0" name="system.deslocamento_nado" value="{{v.deslocamento_nado}}" /></span>
 							<span class="sheet-table-data-center"><input title="deslocamento-escalada" type="number" min="0" name="system.deslocamento_escalada" value="{{v.deslocamento_escalada}}" /></span>
 						</div>
+						{{#if b.deslocamento_outros}}<div class="sheet-table-row t13-desloc-total" title="Base + Modificadores (talentos e habilidades de classe)"><span class="sheet-table-row-nome">Com bônus</span><span class="sheet-table-data-center"><input type="text" readonly value="{{b.deslocamento_total}}" /></span><span class="sheet-table-data-center t13-dica" style="text-align:left">Modificadores: {{b.deslocamento_outros}}m</span></div>{{/if}}
 					</div>
 					<div class="sheet-table">
 						<div class="sheet-table-row">
@@ -450,14 +451,14 @@
 						<div class="sheet-table-row">
 							<span class="sheet-table-header" style="width:5%"></span>
 							<span class="sheet-table-header" style="width:10%">Total</span>
-							<span class="sheet-table-header" style="width:30%">Parametro</span>
-							<span class="sheet-table-header" style="width:25%">Nome</span>
-							<span class="sheet-table-header" style="width:15%">Hab</span>
-							<span class="sheet-table-header" style="width:15%">Extra</span>
+							<span class="sheet-table-header" style="width:23%">Parametro</span>
+							<span class="sheet-table-header" style="width:23%">Nome</span><span class="sheet-table-header" style="width:19%">Fonte</span>
+							<span class="sheet-table-header" style="width:10%">Hab</span>
+							<span class="sheet-table-header" style="width:10%">Extra</span>
 						</div>
 					</div>				
 					<div style="text-align:justify;">
-						<div class="repcontainer" data-secao="mods">{{#each @root.reps.mods}}<div class="repitem{{#if v.xmod_origem}} t13-auto{{/if}}{{#if cond}} t13-cond{{/if}}" data-linha="{{id}}"{{#if cond}} title="Criada pela condição do token: sai quando a condição sai. Desmarque a caixa para não somar."{{else if v.xmod_origem}} title="Criada pelo talento: o valor acompanha o nível. Desmarque a caixa para não somar."{{/if}}><div class="itemcontrol"><button type="button" class="repcontrol_del" data-action="repApagar" title="Apagar">✕</button></div>
+						<div class="repcontainer" data-secao="mods">{{#each @root.reps.mods}}<div class="repitem{{#if v.xmod_origem}} t13-auto{{/if}}{{#if cond}} t13-cond{{/if}}{{#if b.xmod_coberto}} t13-coberto{{/if}}" data-linha="{{id}}"{{#if b.xmod_coberto}} title="Não soma: {{b.xmod_coberto}} é da mesma fonte e é maior."{{else if cond}} title="Criada pela condição do token: sai quando a condição sai. Desmarque a caixa para não somar."{{else if v.xmod_origem}} title="Criada pelo talento: o valor acompanha o nível. Desmarque a caixa para não somar."{{/if}}><div class="itemcontrol"><button type="button" class="repcontrol_del" data-action="repApagar" title="Apagar">✕</button></div>
 							<div class="sheet-table-row">
 								<span class="sheet-table-data-center" style="width:5% ">
 									<input type="checkbox" name="system.rep_mods.{{id}}.xmod_equip" {{#if v.xmod_equip}}checked{{/if}} />
@@ -465,7 +466,7 @@
 								<span class="sheet-table-data-center" style="width:10% ">
 									<input type="text" readonly value="{{v.xmod_total}}" title="{{v.xmod_total}}" />
 								</span>
-								<span class="sheet-table-data-center" style="width:30%">
+								<span class="sheet-table-data-center" style="width:23%">
 									<select title="armadura-type" name="system.rep_mods.{{id}}.xmod_tipo">
 										<option {{#if (eq v.xmod_tipo "Nenhum")}}selected{{/if}}>Nenhum</option>
 										<option class="opt-group" disabled {{#if (eq v.xmod_tipo "")}}selected{{/if}}></option>
@@ -499,6 +500,7 @@
 										<option {{#if (eq v.xmod_tipo "Vontade")}}selected{{/if}}>Vontade</option>
 										<option class="opt-group" disabled {{#if (eq v.xmod_tipo "")}}selected{{/if}}></option>
 										<option {{#if (eq v.xmod_tipo "CA")}}selected{{/if}}>CA</option>
+										<option {{#if (eq v.xmod_tipo "Deslocamento")}}selected{{/if}}>Deslocamento</option>
 										<option class="opt-group" disabled {{#if (eq v.xmod_tipo "")}}selected{{/if}}></option>
 										<option {{#if (eq v.xmod_tipo "PV")}}selected{{/if}}>PV</option>
 										<option {{#if (eq v.xmod_tipo "PV/nivel")}}selected{{/if}}>PV/nivel</option>
@@ -530,8 +532,8 @@
 										<option {{#if (eq v.xmod_tipo "Usos Diarios")}}selected{{/if}}>Usos Diarios</option>
 									</select>
 								</span>
-								<span class="sheet-table-data-center" style="width:25%"><input type="text" placeholder="Nome" name="system.rep_mods.{{id}}.xmod_nome" value="{{v.xmod_nome}}" title="{{v.xmod_nome}}" /></span>
-								<span class="sheet-table-data-center" style="width:15% ">
+								<span class="sheet-table-data-center" style="width:23%"><input type="text" placeholder="Nome" name="system.rep_mods.{{id}}.xmod_nome" value="{{v.xmod_nome}}" title="{{v.xmod_nome}}" /></span><span class="sheet-table-data-center" style="width:19%"><select name="system.rep_mods.{{id}}.xmod_fonte" title="{{#if v.xmod_fonte}}{{v.xmod_fonte}}: da mesma fonte, vale só o maior{{else}}Outra: soma sempre{{/if}}" {{#if v.xmod_origem}}disabled{{/if}}><option value="" {{#if (eq v.xmod_fonte "")}}selected{{/if}} title="Soma sempre">Outra</option><option value="Classe" {{#if (eq v.xmod_fonte "Classe")}}selected{{/if}} title="Classe">Classe</option><option value="Raça" {{#if (eq v.xmod_fonte "Raça")}}selected{{/if}} title="Raça">Raça</option><option value="Magia" {{#if (eq v.xmod_fonte "Magia")}}selected{{/if}} title="Magia">Magia</option><option value="Item" {{#if (eq v.xmod_fonte "Item")}}selected{{/if}} title="Item">Item</option><option value="Talento de Combate" {{#if (eq v.xmod_fonte "Talento de Combate")}}selected{{/if}} title="Talento de Combate">Combate</option><option value="Talento de Perícia" {{#if (eq v.xmod_fonte "Talento de Perícia")}}selected{{/if}} title="Talento de Perícia">Perícia</option><option value="Talento de Magia" {{#if (eq v.xmod_fonte "Talento de Magia")}}selected{{/if}} title="Talento de Magia">T. Magia</option><option value="Talento de Destino" {{#if (eq v.xmod_fonte "Talento de Destino")}}selected{{/if}} title="Talento de Destino">Destino</option><option value="Poder Concedido" {{#if (eq v.xmod_fonte "Poder Concedido")}}selected{{/if}} title="Poder Concedido">Poder</option><option value="Talento da Tormenta" {{#if (eq v.xmod_fonte "Talento da Tormenta")}}selected{{/if}} title="Talento da Tormenta">Tormenta</option><option value="Talento Racial" {{#if (eq v.xmod_fonte "Talento Racial")}}selected{{/if}} title="Talento Racial">T. Racial</option><option value="Talento Moreau" {{#if (eq v.xmod_fonte "Talento Moreau")}}selected{{/if}} title="Talento Moreau">Moreau</option><option value="Talento de Classe" {{#if (eq v.xmod_fonte "Talento de Classe")}}selected{{/if}} title="Talento de Classe">T. Classe</option></select></span>
+								<span class="sheet-table-data-center" style="width:10% ">
 									<select title="Habilidade do teste" name="system.rep_mods.{{id}}.xmod_habilidade">
 									<option value="0" {{#if (eq v.xmod_habilidade "0")}}selected{{/if}}></option>
 									<option value="@{for_mod}" {{#if (eq v.xmod_habilidade "@{for_mod}")}}selected{{/if}}>FOR</option>
@@ -543,7 +545,7 @@
 								</select>
 								</span>
 								<input type="hidden" value="{{b.xmod_habalidade_mod}}" />
-								<span class="sheet-table-data-center" style="width:15%"><input type="number" name="system.rep_mods.{{id}}.xmod_extra" value="{{v.xmod_extra}}" /></span>
+								<span class="sheet-table-data-center" style="width:10%"><input type="number" step="any" name="system.rep_mods.{{id}}.xmod_extra" value="{{v.xmod_extra}}" /></span>
 							</div>							
 						</div>{{/each}}</div><div class="repcontrol"><button type="button" class="repcontrol_add" data-action="repAdicionar" data-secao="mods">+ Adicionar</button></div>
 					</div>
@@ -1146,7 +1148,7 @@
 		<div class="sheet-table-row">
 			<span class="sheet-table-header">Ataque</span>
 			<span class="sheet-table-header">Total</span>
-			<span class="sheet-table-header">BBA</span>
+			<span class="sheet-table-header">Nivel/2</span><span class="sheet-table-header">BBA</span>
 			<span class="sheet-table-header">Habilidade</span>
 			<span class="sheet-table-header">Mod</span>
 			<span class="sheet-table-header">Tamanho</span>
@@ -1156,7 +1158,7 @@
 		<div class="sheet-table-row">
 			<span class="sheet-table-row-nome"><button style="font-size:100%;" title="Ataque-Corpo-A-Corpo" type="button" data-action="rolar" data-macro=":melee_attack_roll">Corpo-a-Corpo</button></span>
 			<span class="sheet-table-data-center"><input type="text" disabled value="{{v.ataque_cac}}" title="{{v.ataque_cac}}" /></span>
-			<span class="sheet-table-data-center"><input type="text" disabled value="{{v.ataque_bba}}" title="{{v.ataque_bba}}" /></span>
+			<span class="sheet-table-data-center"><input type="text" disabled value="{{v.meio_nivel}}" title="{{v.meio_nivel}}" /></span><span class="sheet-table-data-center"><input type="text" disabled value="{{v.ataque_bba}}" title="{{v.ataque_bba}}" /></span>
 			<span class="sheet-table-data-center">
 				<select title="ataque-corpo-a-corpo-habilidade" name="system.ataque_cac_mod">
 					<option value="0" {{#if (eq v.ataque_cac_mod "0")}}selected{{/if}}>Nenhum</option>
@@ -1176,7 +1178,7 @@
 		<div class="sheet-table-row">
 			<span class="sheet-table-row-nome"><button style="font-size:100%;" title="Ataque-Corpo-A-Corpo" type="button" data-action="rolar" data-macro=":ranged_attack_roll">Distancia</button></span>
 			<span class="sheet-table-data-center"><input type="text" disabled value="{{v.ataque_dis}}" title="{{v.ataque_dis}}" /></span>
-			<span class="sheet-table-data-center"><input type="text" disabled value="{{v.ataque_bba}}" title="{{v.ataque_bba}}" /></span>
+			<span class="sheet-table-data-center"><input type="text" disabled value="{{v.meio_nivel}}" title="{{v.meio_nivel}}" /></span><span class="sheet-table-data-center"><input type="text" disabled value="{{v.ataque_bba}}" title="{{v.ataque_bba}}" /></span>
 			<span class="sheet-table-data-center">
 				<select title="ataque-corpo-a-corpo-habilidade" name="system.ataque_dis_mod">
 					<option value="0" {{#if (eq v.ataque_dis_mod "0")}}selected{{/if}}>Nenhum</option>
@@ -1251,7 +1253,7 @@
 						<input class="municao" type="text" name="system.rep_arma.{{id}}.xarma_municao" value="{{v.xarma_municao}}" title="{{v.xarma_municao}}" />
 					</span>
 				</div>				
-				{{#with (lookup @root.bonus_armas id) as |ba|}}{{#if ba.algum}}<div class="t13-arma-talentos">Talentos nesta arma: {{#if ba.xarma_especializada}}<label title="Especialização em Arma"><input type="checkbox" name="system.rep_arma.{{../id}}.xarma_especializada" {{#if ../v.xarma_especializada}}checked{{/if}} /> Especialização em Arma</label>{{/if}}{{#if ba.xarma_mestre}}<label title="Mestre em Arma"><input type="checkbox" name="system.rep_arma.{{../id}}.xarma_mestre" {{#if ../v.xarma_mestre}}checked{{/if}} /> Mestre em Arma</label>{{/if}}{{#if ba.xarma_racial}}<label title="Arma racial"><input type="checkbox" name="system.rep_arma.{{../id}}.xarma_racial" {{#if ../v.xarma_racial}}checked{{/if}} /> Arma racial</label>{{/if}}{{#if ba.resumo}}<span class="t13-arma-bonus" title="{{ba.fontes}}">{{ba.resumo}} na rolagem</span>{{/if}}</div>{{/if}}{{/with}}
+				{{#with (lookup @root.bonus_armas id) as |ba|}}{{#if ba.algum}}<div class="t13-arma-talentos">Talentos nesta arma: {{#if ba.xarma_especializada}}<label title="Especialização em Arma"><input type="checkbox" name="system.rep_arma.{{../id}}.xarma_especializada" {{#if ../v.xarma_especializada}}checked{{/if}} /> Especialização em Arma</label>{{/if}}{{#if ba.xarma_mestre}}<label title="Mestre em Arma"><input type="checkbox" name="system.rep_arma.{{../id}}.xarma_mestre" {{#if ../v.xarma_mestre}}checked{{/if}} /> Mestre em Arma</label>{{/if}}{{#if ba.xarma_racial}}<label title="Arma racial"><input type="checkbox" name="system.rep_arma.{{../id}}.xarma_racial" {{#if ../v.xarma_racial}}checked{{/if}} /> Arma racial</label>{{/if}}{{#if ba.xarma_treinamento}}<label title="Treinamento de Armas"><input type="checkbox" name="system.rep_arma.{{../id}}.xarma_treinamento" {{#if ../v.xarma_treinamento}}checked{{/if}} /> Treinamento de Armas</label>{{/if}}{{#if ba.resumo}}<span class="t13-arma-bonus" title="{{ba.fontes}}">{{ba.resumo}} na rolagem</span>{{/if}}</div>{{/if}}{{/with}}
 				<b>Mostrar Texto do Macro?</b>
 				<input type="checkbox" class="sheet-section-show" title="repetindo_arma_X_macro-texto-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_arma.{{id}}.macro_texto_show" {{#if v.macro_texto_show}}checked{{/if}} /><span></span>
 				<textarea class="sheet-section" title="repetindo_arma_X_macro-texto" name="system.rep_arma.{{id}}.macro_texto">{{v.macro_texto}}</textarea>
@@ -1276,7 +1278,7 @@
 				<span class="sheet-table-header" style="width:8%;">Máx</span>
 			</div>
 		</div>
-		<div class="t13-recolher-todos"><button type="button" data-action="recolherTodos" data-abrir="1">Expandir tudo</button><button type="button" data-action="recolherTodos" data-abrir="0">Recolher tudo</button></div><div class="t13-grupo-talento" data-grupo="habilidades"><div class="sheet-table"><span class="sheet-table-nome t13-subtitulo">Habilidades de Classe (entram sozinhas conforme o nível da classe)</span></div>{{#unless @root.grupos_talento.habilidades.length}}<p class="t13-vazio">Nenhum.</p>{{/unless}}<div class="repcontainer" data-secao="talento">{{#each @root.grupos_talento.habilidades}}<div class="repitem" data-linha="{{id}}" data-recolhido="{{#if (lookup @root.ui.abertos id)}}nao{{else}}sim{{/if}}"><div class="itemcontrol"><button type="button" class="t13-recolher" data-action="recolher" title="Mostrar/esconder detalhes"></button><button type="button" class="repcontrol_del" data-action="repApagar" title="Apagar">✕</button></div>  
+		<div class="t13-recolher-todos"><button type="button" data-action="recolherTodos" data-abrir="1">Expandir tudo</button><button type="button" data-action="recolherTodos" data-abrir="0">Recolher tudo</button></div><div class="t13-grupo-talento" data-grupo="habilidades"><div class="sheet-table"><span class="sheet-table-nome t13-subtitulo">Habilidades de Classe (entram sozinhas conforme o nível da classe)</span></div>{{#unless @root.grupos_talento.habilidades.length}}<p class="t13-vazio">Nenhum.</p>{{/unless}}<div class="repcontainer" data-secao="talento">{{#each @root.grupos_talento.habilidades}}{{#if cabecalho}}<div class="t13-familia-titulo">{{cabecalho}}</div>{{/if}}<div class="repitem{{#if aviso}} t13-sem-prereq{{/if}}" data-linha="{{id}}" data-recolhido="{{#if (lookup @root.ui.abertos id)}}nao{{else}}sim{{/if}}"{{#if aviso}} title="Sem o pré-requisito: {{aviso}}"{{/if}}><div class="itemcontrol"><button type="button" class="t13-recolher" data-action="recolher" title="Mostrar/esconder detalhes"></button><button type="button" class="repcontrol_del" data-action="repApagar" title="Apagar">✕</button></div>  
 			<div class="sheet-table">
 				<span class="sheet-table-data-center" style="width:5%">
 					<button style="font-family: &#x27;dicefontd20&#x27;; vertical-align: top;border-radius:5px" type="button" data-action="repRolar"><i class="fa-solid fa-dice-d20"></i></button>  
@@ -1296,6 +1298,7 @@
 				<span class="sheet-table-data-center" style="width:8%;"><input title="repetindo_talento_X_uso|max" type="number" disabled value="{{v.max_usos}}" /></span>
 			</div>
 
+			{{#if escolhas}}<div class="t13-escolhas" data-max="{{escolhas.max}}"><span class="t13-escolhas-rotulo">{{escolhas.rotulo}} ({{escolhas.feitas}} de {{escolhas.max}}):</span>{{#each escolhas.opcoes}}<label title="{{texto}}"><input type="checkbox" data-escolha="{{nome}}" {{#if marcada}}checked{{/if}} {{#unless @root.editavel}}disabled{{/unless}} /> {{nome}}{{#if efeito}} <i>({{efeito}})</i>{{/if}}</label>{{/each}}</div>{{/if}}
 			<div>
 				<b>Mostrar Detalhes?</b>
 				<input type="checkbox" class="sheet-section-show" title="repetindo_talento_X_descricao-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_talento.{{id}}.descricao_show" {{#if v.descricao_show}}checked{{/if}} /><span></span>
@@ -1354,7 +1357,7 @@
 				</div>
 				<hr>
 			</div>
-		</div>{{/each}}</div></div><div class="t13-grupo-talento" data-grupo="classe"><div class="sheet-table"><span class="sheet-table-nome t13-subtitulo">Talentos de Classe</span></div>{{#unless @root.grupos_talento.classe.length}}<p class="t13-vazio">Nenhum.</p>{{/unless}}<div class="repcontainer" data-secao="talento">{{#each @root.grupos_talento.classe}}<div class="repitem" data-linha="{{id}}" data-recolhido="{{#if (lookup @root.ui.abertos id)}}nao{{else}}sim{{/if}}"><div class="itemcontrol"><button type="button" class="t13-recolher" data-action="recolher" title="Mostrar/esconder detalhes"></button><button type="button" class="repcontrol_del" data-action="repApagar" title="Apagar">✕</button></div>  
+		</div>{{/each}}</div></div><div class="t13-grupo-talento" data-grupo="classe"><div class="sheet-table"><span class="sheet-table-nome t13-subtitulo">Talentos de Classe</span></div>{{#unless @root.grupos_talento.classe.length}}<p class="t13-vazio">Nenhum.</p>{{/unless}}<div class="repcontainer" data-secao="talento">{{#each @root.grupos_talento.classe}}{{#if cabecalho}}<div class="t13-familia-titulo">{{cabecalho}}</div>{{/if}}<div class="repitem{{#if aviso}} t13-sem-prereq{{/if}}" data-linha="{{id}}" data-recolhido="{{#if (lookup @root.ui.abertos id)}}nao{{else}}sim{{/if}}"{{#if aviso}} title="Sem o pré-requisito: {{aviso}}"{{/if}}><div class="itemcontrol"><button type="button" class="t13-recolher" data-action="recolher" title="Mostrar/esconder detalhes"></button><button type="button" class="repcontrol_del" data-action="repApagar" title="Apagar">✕</button></div>  
 			<div class="sheet-table">
 				<span class="sheet-table-data-center" style="width:5%">
 					<button style="font-family: &#x27;dicefontd20&#x27;; vertical-align: top;border-radius:5px" type="button" data-action="repRolar"><i class="fa-solid fa-dice-d20"></i></button>  
@@ -1374,6 +1377,7 @@
 				<span class="sheet-table-data-center" style="width:8%;"><input title="repetindo_talento_X_uso|max" type="number" disabled value="{{v.max_usos}}" /></span>
 			</div>
 
+			{{#if escolhas}}<div class="t13-escolhas" data-max="{{escolhas.max}}"><span class="t13-escolhas-rotulo">{{escolhas.rotulo}} ({{escolhas.feitas}} de {{escolhas.max}}):</span>{{#each escolhas.opcoes}}<label title="{{texto}}"><input type="checkbox" data-escolha="{{nome}}" {{#if marcada}}checked{{/if}} {{#unless @root.editavel}}disabled{{/unless}} /> {{nome}}{{#if efeito}} <i>({{efeito}})</i>{{/if}}</label>{{/each}}</div>{{/if}}
 			<div>
 				<b>Mostrar Detalhes?</b>
 				<input type="checkbox" class="sheet-section-show" title="repetindo_talento_X_descricao-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_talento.{{id}}.descricao_show" {{#if v.descricao_show}}checked{{/if}} /><span></span>
@@ -1432,7 +1436,7 @@
 				</div>
 				<hr>
 			</div>
-		</div>{{/each}}</div></div><div class="t13-grupo-talento" data-grupo="gerais"><div class="sheet-table"><span class="sheet-table-nome t13-subtitulo">Talentos</span></div>{{#unless @root.grupos_talento.gerais.length}}<p class="t13-vazio">Nenhum.</p>{{/unless}}<div class="repcontainer" data-secao="talento">{{#each @root.grupos_talento.gerais}}<div class="repitem" data-linha="{{id}}" data-recolhido="{{#if (lookup @root.ui.abertos id)}}nao{{else}}sim{{/if}}"><div class="itemcontrol"><button type="button" class="t13-recolher" data-action="recolher" title="Mostrar/esconder detalhes"></button><button type="button" class="repcontrol_del" data-action="repApagar" title="Apagar">✕</button></div>  
+		</div>{{/each}}</div></div><div class="t13-grupo-talento" data-grupo="gerais"><div class="sheet-table"><span class="sheet-table-nome t13-subtitulo">Talentos</span></div>{{#unless @root.grupos_talento.gerais.length}}<p class="t13-vazio">Nenhum.</p>{{/unless}}<div class="repcontainer" data-secao="talento">{{#each @root.grupos_talento.gerais}}{{#if cabecalho}}<div class="t13-familia-titulo">{{cabecalho}}</div>{{/if}}<div class="repitem{{#if aviso}} t13-sem-prereq{{/if}}" data-linha="{{id}}" data-recolhido="{{#if (lookup @root.ui.abertos id)}}nao{{else}}sim{{/if}}"{{#if aviso}} title="Sem o pré-requisito: {{aviso}}"{{/if}}><div class="itemcontrol"><button type="button" class="t13-recolher" data-action="recolher" title="Mostrar/esconder detalhes"></button><button type="button" class="repcontrol_del" data-action="repApagar" title="Apagar">✕</button></div>  
 			<div class="sheet-table">
 				<span class="sheet-table-data-center" style="width:5%">
 					<button style="font-family: &#x27;dicefontd20&#x27;; vertical-align: top;border-radius:5px" type="button" data-action="repRolar"><i class="fa-solid fa-dice-d20"></i></button>  
@@ -1452,6 +1456,7 @@
 				<span class="sheet-table-data-center" style="width:8%;"><input title="repetindo_talento_X_uso|max" type="number" disabled value="{{v.max_usos}}" /></span>
 			</div>
 
+			{{#if escolhas}}<div class="t13-escolhas" data-max="{{escolhas.max}}"><span class="t13-escolhas-rotulo">{{escolhas.rotulo}} ({{escolhas.feitas}} de {{escolhas.max}}):</span>{{#each escolhas.opcoes}}<label title="{{texto}}"><input type="checkbox" data-escolha="{{nome}}" {{#if marcada}}checked{{/if}} {{#unless @root.editavel}}disabled{{/unless}} /> {{nome}}{{#if efeito}} <i>({{efeito}})</i>{{/if}}</label>{{/each}}</div>{{/if}}
 			<div>
 				<b>Mostrar Detalhes?</b>
 				<input type="checkbox" class="sheet-section-show" title="repetindo_talento_X_descricao-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_talento.{{id}}.descricao_show" {{#if v.descricao_show}}checked{{/if}} /><span></span>
@@ -1521,7 +1526,7 @@
 		<input type="hidden" value="{{b.pm_outros}}" />
 		<div class="repcontainer" data-secao="pms">{{#each @root.reps.pms}}<div class="repitem" data-linha="{{id}}"><div class="itemcontrol"><button type="button" class="repcontrol_del" data-action="repApagar" title="Apagar">✕</button></div>
 			<div class="sheet-table">	
-				<span class="sheet-table-nome">PMs</span>		
+				<span class="sheet-table-nome">PMs <select class="t13-tradicao" name="system.rep_pms.{{id}}.xpm_tradicao" title="Magias desta tradição gastam PM desta reserva"><option value="" {{#if (eq v.xpm_tradicao "")}}selected{{/if}}>Arcanas e divinas</option><option value="Arcana" {{#if (eq v.xpm_tradicao "Arcana")}}selected{{/if}}>Arcanas</option><option value="Divina" {{#if (eq v.xpm_tradicao "Divina")}}selected{{/if}}>Divinas</option></select></span>		
 				<div class="sheet-table-row" style="vertical-align:top">
 					<span class="sheet-table-header" style="width:10%">Nivel</span>
 					<span class="sheet-table-header" style="width:10%">Base</span>
@@ -1583,7 +1588,7 @@
 					<div class="sheet-table-row">
 						<span class="sheet-table-header"></span>
 						<span class="sheet-table-header">Total</span>
-						<span class="sheet-table-header">BBA</span>
+						<span class="sheet-table-header">Nivel/2</span><span class="sheet-table-header">BBA</span>
 						<span class="sheet-table-header">Habilidade</span>
 						<span class="sheet-table-header">Mod</span>
 						<span class="sheet-table-header">Tamanho</span>
@@ -1593,7 +1598,7 @@
 					<div class="sheet-table-row">
 						<span class="sheet-table-row-nome"><button style="font-size:100%;" title="Ataque-Corpo-A-Corpo" type="button" data-action="rolar" data-macro=":melee_attack_roll_2">Corpo-a-Corpo</button></span>
 						<span class="sheet-table-data-center"><input type="text" disabled value="{{v.toque_cac}}" title="{{v.toque_cac}}" /></span>
-						<span class="sheet-table-data-center"><input type="text" disabled value="{{v.ataque_bba}}" title="{{v.ataque_bba}}" /></span>
+						<span class="sheet-table-data-center"><input type="text" disabled value="{{v.meio_nivel}}" title="{{v.meio_nivel}}" /></span><span class="sheet-table-data-center"><input type="text" disabled value="{{v.ataque_bba}}" title="{{v.ataque_bba}}" /></span>
 						<span class="sheet-table-data-center">
 							<select title="ataque-corpo-a-corpo-habilidade" name="system.toque_cac_mod">
 								<option value="0" {{#if (eq v.toque_cac_mod "0")}}selected{{/if}}>Nenhum</option>
@@ -1613,7 +1618,7 @@
 					<div class="sheet-table-row">
 						<span class="sheet-table-row-nome"><button style="font-size:100%;" title="Ataque-Corpo-A-Corpo" type="button" data-action="rolar" data-macro=":melee_attack_roll_3">Distancia</button></span>
 						<span class="sheet-table-data-center"><input type="text" disabled value="{{v.toque_dis}}" title="{{v.toque_dis}}" /></span>
-						<span class="sheet-table-data-center"><input type="text" disabled value="{{v.ataque_bba}}" title="{{v.ataque_bba}}" /></span>
+						<span class="sheet-table-data-center"><input type="text" disabled value="{{v.meio_nivel}}" title="{{v.meio_nivel}}" /></span><span class="sheet-table-data-center"><input type="text" disabled value="{{v.ataque_bba}}" title="{{v.ataque_bba}}" /></span>
 						<span class="sheet-table-data-center">
 							<select title="ataque-corpo-a-corpo-habilidade" name="system.toque_dis_mod">
 								<option value="0" {{#if (eq v.toque_dis_mod "0")}}selected{{/if}}>Nenhum</option>
@@ -2123,7 +2128,7 @@
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Descrição?</b>
 											<input type="checkbox" class="sheet-section-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_magias0.{{id}}.description_show" {{#if v.description_show}}checked{{/if}} /><span></span>
-											<textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias0.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
+											<div class="sheet-section t13-magia-extra"><label title="Rola Cura no lugar de Dano"><input type="checkbox" name="system.rep_magias0.{{id}}.xmagias_cura" {{#if v.xmagias_cura}}checked{{/if}} /> Cura</label> <label title="PM de cada Aprimorar; ao lançar, a ficha pergunta quantas vezes">Aprimorar: +<input type="number" min="0" name="system.rep_magias0.{{id}}.xmagias_aprimorar" value="{{v.xmagias_aprimorar}}" /> PM por vez</label></div><textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias0.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
 										</div>
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Macro?</b>
@@ -2253,7 +2258,7 @@
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Descrição?</b>
 											<input type="checkbox" class="sheet-section-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_magias1.{{id}}.description_show" {{#if v.description_show}}checked{{/if}} /><span></span>
-											<textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias1.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
+											<div class="sheet-section t13-magia-extra"><label title="Rola Cura no lugar de Dano"><input type="checkbox" name="system.rep_magias1.{{id}}.xmagias_cura" {{#if v.xmagias_cura}}checked{{/if}} /> Cura</label> <label title="PM de cada Aprimorar; ao lançar, a ficha pergunta quantas vezes">Aprimorar: +<input type="number" min="0" name="system.rep_magias1.{{id}}.xmagias_aprimorar" value="{{v.xmagias_aprimorar}}" /> PM por vez</label></div><textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias1.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
 										</div>
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Macro?</b>
@@ -2383,7 +2388,7 @@
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Descrição?</b>
 											<input type="checkbox" class="sheet-section-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_magias2.{{id}}.description_show" {{#if v.description_show}}checked{{/if}} /><span></span>
-											<textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias2.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
+											<div class="sheet-section t13-magia-extra"><label title="Rola Cura no lugar de Dano"><input type="checkbox" name="system.rep_magias2.{{id}}.xmagias_cura" {{#if v.xmagias_cura}}checked{{/if}} /> Cura</label> <label title="PM de cada Aprimorar; ao lançar, a ficha pergunta quantas vezes">Aprimorar: +<input type="number" min="0" name="system.rep_magias2.{{id}}.xmagias_aprimorar" value="{{v.xmagias_aprimorar}}" /> PM por vez</label></div><textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias2.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
 										</div>
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Macro?</b>
@@ -2513,7 +2518,7 @@
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Descrição?</b>
 											<input type="checkbox" class="sheet-section-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_magias3.{{id}}.description_show" {{#if v.description_show}}checked{{/if}} /><span></span>
-											<textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias3.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
+											<div class="sheet-section t13-magia-extra"><label title="Rola Cura no lugar de Dano"><input type="checkbox" name="system.rep_magias3.{{id}}.xmagias_cura" {{#if v.xmagias_cura}}checked{{/if}} /> Cura</label> <label title="PM de cada Aprimorar; ao lançar, a ficha pergunta quantas vezes">Aprimorar: +<input type="number" min="0" name="system.rep_magias3.{{id}}.xmagias_aprimorar" value="{{v.xmagias_aprimorar}}" /> PM por vez</label></div><textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias3.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
 										</div>
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Macro?</b>
@@ -2643,7 +2648,7 @@
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Descrição?</b>
 											<input type="checkbox" class="sheet-section-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_magias4.{{id}}.description_show" {{#if v.description_show}}checked{{/if}} /><span></span>
-											<textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias4.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
+											<div class="sheet-section t13-magia-extra"><label title="Rola Cura no lugar de Dano"><input type="checkbox" name="system.rep_magias4.{{id}}.xmagias_cura" {{#if v.xmagias_cura}}checked{{/if}} /> Cura</label> <label title="PM de cada Aprimorar; ao lançar, a ficha pergunta quantas vezes">Aprimorar: +<input type="number" min="0" name="system.rep_magias4.{{id}}.xmagias_aprimorar" value="{{v.xmagias_aprimorar}}" /> PM por vez</label></div><textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias4.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
 										</div>
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Macro?</b>
@@ -2773,7 +2778,7 @@
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Descrição?</b>
 											<input type="checkbox" class="sheet-section-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_magias5.{{id}}.description_show" {{#if v.description_show}}checked{{/if}} /><span></span>
-											<textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias5.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
+											<div class="sheet-section t13-magia-extra"><label title="Rola Cura no lugar de Dano"><input type="checkbox" name="system.rep_magias5.{{id}}.xmagias_cura" {{#if v.xmagias_cura}}checked{{/if}} /> Cura</label> <label title="PM de cada Aprimorar; ao lançar, a ficha pergunta quantas vezes">Aprimorar: +<input type="number" min="0" name="system.rep_magias5.{{id}}.xmagias_aprimorar" value="{{v.xmagias_aprimorar}}" /> PM por vez</label></div><textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias5.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
 										</div>
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Macro?</b>
@@ -2903,7 +2908,7 @@
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Descrição?</b>
 											<input type="checkbox" class="sheet-section-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_magias6.{{id}}.description_show" {{#if v.description_show}}checked{{/if}} /><span></span>
-											<textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias6.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
+											<div class="sheet-section t13-magia-extra"><label title="Rola Cura no lugar de Dano"><input type="checkbox" name="system.rep_magias6.{{id}}.xmagias_cura" {{#if v.xmagias_cura}}checked{{/if}} /> Cura</label> <label title="PM de cada Aprimorar; ao lançar, a ficha pergunta quantas vezes">Aprimorar: +<input type="number" min="0" name="system.rep_magias6.{{id}}.xmagias_aprimorar" value="{{v.xmagias_aprimorar}}" /> PM por vez</label></div><textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias6.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
 										</div>
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Macro?</b>
@@ -3033,7 +3038,7 @@
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Descrição?</b>
 											<input type="checkbox" class="sheet-section-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_magias7.{{id}}.description_show" {{#if v.description_show}}checked{{/if}} /><span></span>
-											<textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias7.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
+											<div class="sheet-section t13-magia-extra"><label title="Rola Cura no lugar de Dano"><input type="checkbox" name="system.rep_magias7.{{id}}.xmagias_cura" {{#if v.xmagias_cura}}checked{{/if}} /> Cura</label> <label title="PM de cada Aprimorar; ao lançar, a ficha pergunta quantas vezes">Aprimorar: +<input type="number" min="0" name="system.rep_magias7.{{id}}.xmagias_aprimorar" value="{{v.xmagias_aprimorar}}" /> PM por vez</label></div><textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias7.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
 										</div>
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Macro?</b>
@@ -3163,7 +3168,7 @@
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Descrição?</b>
 											<input type="checkbox" class="sheet-section-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_magias8.{{id}}.description_show" {{#if v.description_show}}checked{{/if}} /><span></span>
-											<textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias8.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
+											<div class="sheet-section t13-magia-extra"><label title="Rola Cura no lugar de Dano"><input type="checkbox" name="system.rep_magias8.{{id}}.xmagias_cura" {{#if v.xmagias_cura}}checked{{/if}} /> Cura</label> <label title="PM de cada Aprimorar; ao lançar, a ficha pergunta quantas vezes">Aprimorar: +<input type="number" min="0" name="system.rep_magias8.{{id}}.xmagias_aprimorar" value="{{v.xmagias_aprimorar}}" /> PM por vez</label></div><textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias8.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
 										</div>
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Macro?</b>
@@ -3293,7 +3298,7 @@
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Descrição?</b>
 											<input type="checkbox" class="sheet-section-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_magias9.{{id}}.description_show" {{#if v.description_show}}checked{{/if}} /><span></span>
-											<textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias9.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
+											<div class="sheet-section t13-magia-extra"><label title="Rola Cura no lugar de Dano"><input type="checkbox" name="system.rep_magias9.{{id}}.xmagias_cura" {{#if v.xmagias_cura}}checked{{/if}} /> Cura</label> <label title="PM de cada Aprimorar; ao lançar, a ficha pergunta quantas vezes">Aprimorar: +<input type="number" min="0" name="system.rep_magias9.{{id}}.xmagias_aprimorar" value="{{v.xmagias_aprimorar}}" /> PM por vez</label></div><textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias9.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
 										</div>
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Macro?</b>

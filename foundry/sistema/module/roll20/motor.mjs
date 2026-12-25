@@ -10,9 +10,13 @@
  * A tabela de campos (FICHA) é gerada pelo conversor a partir do HTML do Roll20.
  */
 import { FICHA } from "./campos.mjs";
+import { bonusDaRaca } from "./racas.mjs";
 
 export const norm = (nome) => String(nome).toLowerCase().replace(/-/g, "_").replace(/\$/g, "s");
 const ATRIBUTOS = ["for", "des", "con", "int", "sab", "car"];
+const PERICIAS = ["acrobacia", "adestrar_animais", "atletismo", "atuacao", "cavalgar", "conhecimento", "curar",
+  "diplomacia", "enganacao", "furtividade", "identificar_magia", "iniciativa", "intimidacao", "intuicao",
+  "ladinagem", "jogatina", "meditacao", "obter_informacao", "oficio", "percepcao", "sobrevivencia"];
 const REF = /@\{([^}]+)\}/g;
 const MAX_PROFUNDIDADE = 40;
 
@@ -229,13 +233,17 @@ export class FichaRoll20 {
    * on("change:repeating_mods"): cada modificador equipado soma (mod. de atributo + extra) no alvo escolhido;
    * os alvos gerais ("Testes", "Habilidades", "Ataques", "Danos", "Resistências", "Perícias"...)
    * se espalham para os específicos.
+   * Regra da mesa: bônus da mesma fonte (xmod_fonte) no mesmo valor não somam, vale o maior; penalidades também.
+   * Fontes diferentes somam, e a linha sem fonte soma sempre. As linhas de um mesmo talento contam juntas.
    * Diferença do original: lá a soma podia concatenar texto ("0" + "2"); aqui é sempre numérica.
    */
   scriptModificadores() {
     const lista = Object.fromEntries(FICHA.alvosDeModificador.map((k) => [k, 0]));
+    const comFonte = [];
     for (const l of this.reps.mods ?? []) {
       const hab = String(l.salvos.xmod_habilidade ?? "0").replace("@", "").replace("{", "").replace("}", "");
-      const extra = inteiro(l.salvos.xmod_extra);
+      // Decimal: deslocamento anda de 1,5 em 1,5 m (Movimento Rápido). No Roll20 era parseInt.
+      const extra = decimal(l.salvos.xmod_extra);
       const tipo = String(l.salvos.xmod_tipo ?? "").toLowerCase();
       const habMod = inteiro(this.bruto(hab) ?? 0);
       let total = habMod + extra;
@@ -244,13 +252,17 @@ export class FichaRoll20 {
       l.script.xmod_total = total;
       if (String(l.salvos.xmod_equip) === "1") {
         const alvo = `${tipo.replace("ç", "c").replace(" ", "_").replace("/", "")}_outros`;
-        lista[alvo] = (lista[alvo] ?? 0) + total;
+        const fonte = String(l.salvos.xmod_fonte ?? "");
+        l.script.xmod_coberto = "";
+        if (fonte && total) comFonte.push({ linha: l, fonte, alvo, total, grupo: String(l.salvos.xmod_origem || l.id).split("#")[0] });
+        else lista[alvo] = (lista[alvo] ?? 0) + total;
       }
     }
     const { testes_outros: testes, habilidades_outros: habilidades, ataques_outros: ataques,
       toques_outros: toques, danos_outros: danos, resistencias_outros: resistencias, pericias_outros: pericias } = lista;
     const progressao = this.atributosDaProgressao();
-    for (const a of ATRIBUTOS) lista[`${a}_outros`] += habilidades + (progressao[a] ?? 0);
+    const raca = bonusDaRaca({ raca: this.salvos.raca, xprog_raca: this.salvos.xprog_raca });
+    for (const a of ATRIBUTOS) lista[`${a}_outros`] += habilidades + (progressao[a] ?? 0) + (raca[a] ?? 0);
     lista.ataque_cac_outros += ataques + testes;
     lista.ataque_dis_outros += ataques + testes;
     lista.toque_cac_outros += toques + testes;
@@ -259,12 +271,13 @@ export class FichaRoll20 {
     lista.dano_dis_outros += danos;
     lista.dano_magia_outros += danos;
     for (const r of ["fortitude", "reflexo", "vontade"]) lista[`${r}_outros`] += resistencias + testes;
-    for (const p of ["acrobacia", "adestrar_animais", "atletismo", "atuacao", "cavalgar", "conhecimento", "curar",
-      "diplomacia", "enganacao", "furtividade", "identificar_magia", "iniciativa", "intimidacao", "intuicao",
-      "ladinagem", "jogatina", "meditacao", "obter_informacao", "oficio", "percepcao", "sobrevivencia"]) {
+    for (const p of PERICIAS) {
       lista[`${p}_outros`] += pericias + testes;
     }
+    maioresPorFonte(comFonte, lista);
     Object.assign(this.script, lista);
+    // Foundry: deslocamento base + Modificadores (aparece em "Com bônus", Outras Estatísticas)
+    this.script.deslocamento_total = decimal(this.salvos.deslocamento_valor) + lista.deslocamento_outros;
     this._cache.clear();
   }
 
@@ -370,6 +383,52 @@ export class FichaRoll20 {
 }
 
 /* ------------------------------------------------------------------------------------------ */
+
+/** Os valores que um parâmetro geral alcança ("Ataques" → ataque corpo a corpo e à distância), além dele mesmo. */
+function alcanceDoAlvo(alvo) {
+  const resistencias = ["fortitude", "reflexo", "vontade"];
+  const especificos = {
+    habilidades: ATRIBUTOS, ataques: ["ataque_cac", "ataque_dis"], toques: ["toque_cac", "toque_dis"],
+    danos: ["dano_cac", "dano_dis", "dano_magia"], resistencias, pericias: PERICIAS,
+    testes: ["ataque_cac", "ataque_dis", "toque_cac", "toque_dis", ...resistencias, ...PERICIAS]
+  }[alvo.replace(/_outros$/, "")] ?? [];
+  return [alvo, ...especificos.map((e) => `${e}_outros`)];
+}
+
+/**
+ * Soma em `lista` o maior bônus e a pior penalidade de cada fonte, valor por valor da ficha. A linha que não conta
+ * em nenhum valor guarda em xmod_coberto o nome da que vale no lugar dela.
+ */
+function maioresPorFonte(itens, lista) {
+  const porValor = new Map();
+  for (const item of itens) {
+    for (const valor of alcanceDoAlvo(item.alvo)) {
+      const chave = `${valor}|${item.fonte}`;
+      if (!porValor.has(chave)) porValor.set(chave, { valor, grupos: new Map() });
+      const { grupos } = porValor.get(chave);
+      const g = grupos.get(item.grupo) ?? { total: 0, itens: [] };
+      g.total += item.total;
+      g.itens.push(item);
+      grupos.set(item.grupo, g);
+    }
+  }
+  const contam = new Set();
+  const melhor = new Map();
+  for (const { valor, grupos } of porValor.values()) {
+    const todos = [...grupos.values()];
+    const bonus = todos.filter((g) => g.total > 0).reduce((m, g) => (g.total > (m?.total ?? 0) ? g : m), null);
+    const penalidade = todos.filter((g) => g.total < 0).reduce((m, g) => (g.total < (m?.total ?? 0) ? g : m), null);
+    for (const vale of [bonus, penalidade]) {
+      if (!vale) continue;
+      lista[valor] = (lista[valor] ?? 0) + vale.total;
+      for (const i of vale.itens) contam.add(i);
+      for (const g of todos) if (g !== vale && g.total * vale.total > 0) for (const i of g.itens) melhor.set(i, vale.itens[0]);
+    }
+  }
+  for (const i of itens) {
+    if (!contam.has(i) && melhor.has(i)) i.linha.script.xmod_coberto = String(melhor.get(i).linha.salvos.xmod_nome || "outro bônus");
+  }
+}
 
 function contar(texto, trecho) {
   let n = 0;

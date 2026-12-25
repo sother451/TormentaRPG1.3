@@ -39,7 +39,7 @@ assert.equal(v("ca"), 16, "10 + 1 (½ nível) + 4 + 1");
 assert.equal(v("ca_outros"), 0, "modificador desequipado não conta");
 assert.equal(v("pericia_treinada"), 5);
 assert.equal(v("acrobacia"), 9, "1 + Des 2 + treinada 5 + Testes 1");
-assert.equal(v("ataque_cac"), 8, "BBA 3 + For 4 + Testes 1");
+assert.equal(v("ataque_cac"), 9, "½ nível 1 + BBA 3 + For 4 + Testes 1");
 assert.equal(v("fortitude"), 3, "½ nível 1 + Con 1 (padrão da ficha) + Testes 1");
 assert.equal(v("carga"), 90);
 assert.equal(v("peso_total"), 4.5, "1,5 do dinheiro + 2 × 1,5");
@@ -90,13 +90,13 @@ const linha = fArma.linha("arma", "e");
 const macro = macroDeArma(FICHA.repetiveis.arma.salvos.macro_texto.inicial, arma.xarma_tipo);
 
 const critico = await executarMacro(macro, fArma, linha, roladorFixo([19, 5]));
-assert.equal(critico.rolagens[0].total, 28, "ataque: 19 + 8 + 1");
+assert.equal(critico.rolagens[0].total, 29, "ataque: 19 + 9 + 1");
 assert.equal(critico.rolagens[5].total, 20, "crítico x2: 2 × (5 + ½ nível 1 + For 4)");
 assert.match(critico.html, /Espada Longa/);
-assert.match(critico.html, /class="t13-rolagem critico"[^>]*>28</);
+assert.match(critico.html, /class="t13-rolagem critico"[^>]*>29</);
 
 const normal = await executarMacro(macro, fArma, linha, roladorFixo([10, 5]));
-assert.equal(normal.rolagens[0].total, 19);
+assert.equal(normal.rolagens[0].total, 20);
 assert.equal(normal.rolagens[5].total, 10, "sem crítico: 5 + 1 + 4");
 
 /* Botão simples com /em */

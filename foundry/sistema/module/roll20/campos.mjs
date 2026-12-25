@@ -1152,6 +1152,11 @@ export const FICHA = {
    "original": "(foundry)",
    "tipo": "texto",
    "inicial": ""
+  },
+  "xprog_raca": {
+   "original": "(foundry)",
+   "tipo": "texto",
+   "inicial": ""
   }
  },
  "calculados": {
@@ -1249,12 +1254,12 @@ export const FICHA = {
   "percepcao_outros": "0",
   "sobrevivencia": "(@{meio_nivel} + @{sobrevivencia_hab} + @{sobrevivencia_treinada}*@{pericia_treinada} + @{sobrevivencia_outros} + @{sobrevivencia_temp} )",
   "sobrevivencia_outros": "0",
-  "ataque_cac": "(@{bba} + @{ataque_cac_mod} + @{tamanho} + @{ataque_cac_outros} + @{ataque_cac_temp})",
+  "ataque_cac": "(@{meio_nivel} + @{bba} + @{ataque_cac_mod} + @{tamanho} + @{ataque_cac_outros} + @{ataque_cac_temp})",
   "ataque_bba": "@{bba}",
   "ataque_cac_hab": "@{ataque_cac_mod}",
   "ataque_corpo_a_corpo_tamanho": "@{tamanho}",
   "ataque_cac_outros": "0",
-  "ataque_dis": "(@{bba} + @{ataque_dis_mod} + @{tamanho} + @{ataque_dis_outros} + @{ataque_dis_temp})",
+  "ataque_dis": "(@{meio_nivel} + @{bba} + @{ataque_dis_mod} + @{tamanho} + @{ataque_dis_outros} + @{ataque_dis_temp})",
   "ataque_dis_hab": "@{ataque_dis_mod}",
   "ataque_dis_outros": "0",
   "dano_cac_outros": "0",
@@ -1262,10 +1267,10 @@ export const FICHA = {
   "danos_outros": "0",
   "usos_diarios_outros": "0",
   "pm_outros": "0",
-  "toque_cac": "(@{bba} + @{toque_cac_mod} + @{tamanho} + @{toque_cac_outros} + @{toque_cac_temp})",
+  "toque_cac": "(@{meio_nivel} + @{bba} + @{toque_cac_mod} + @{tamanho} + @{toque_cac_outros} + @{toque_cac_temp})",
   "toque_cac_hab": "@{toque_cac_mod}",
   "toque_cac_outros": "0",
-  "toque_dis": "(@{bba} + @{toque_dis_mod} + @{tamanho} + @{toque_dis_outros} + @{toque_dis_temp})",
+  "toque_dis": "(@{meio_nivel} + @{bba} + @{toque_dis_mod} + @{tamanho} + @{toque_dis_outros} + @{toque_dis_temp})",
   "toque_dis_hab": "@{toque_dis_mod}",
   "toque_dis_outros": "0",
   "magia_cd": "10+(@{magia_cd_nivel} + @{magia_cd_mod} + @{magia_cd_outros} + @{magia_cd_temp})",
@@ -1389,6 +1394,12 @@ export const FICHA = {
      "valorMarcado": "1"
     },
     "xarma_racial": {
+     "original": "(foundry)",
+     "tipo": "marcado",
+     "inicial": false,
+     "valorMarcado": "1"
+    },
+    "xarma_treinamento": {
      "original": "(foundry)",
      "tipo": "marcado",
      "inicial": false,
@@ -1663,6 +1674,17 @@ export const FICHA = {
      "original": "macro_texto",
      "tipo": "texto",
      "inicial": "&{template:default} {{name=[**@{xmagias_nome}**](#\" style=\"display:block;text-align:center;color:white)}} {{@{xmagias_procedencia} - @{xmagias_descritor} - Nivel @{xmagias_nivel}}}{{Tempo de execução: @{xmagias_tempo_execucao}}}{{Alcance: @{xmagias_alcance}}}{{Efeito: @{xmagias_efeito}}}{{Resistência: @{xmagias_resistencia}}}{{@{xmagias_descricao}}}{{Ataque: [[1d20+@{toque_cac}]]}}{{CD: [[@{magia_cd}]]}}{{Dano: [[@{xmagias_dano} + @{dano_magia} ]]}}"
+    },
+    "xmagias_cura": {
+     "original": "(foundry)",
+     "tipo": "marcado",
+     "inicial": false,
+     "valorMarcado": "1"
+    },
+    "xmagias_aprimorar": {
+     "original": "(foundry)",
+     "tipo": "numero",
+     "inicial": 0
     }
    },
    "calculados": {
@@ -1814,6 +1836,17 @@ export const FICHA = {
      "original": "macro_texto",
      "tipo": "texto",
      "inicial": "&{template:default} {{name=[**@{xmagias_nome}**](#\" style=\"display:block;text-align:center;color:white)}} {{@{xmagias_procedencia} - @{xmagias_descritor} - Nivel @{xmagias_nivel}}}{{Tempo de execução: @{xmagias_tempo_execucao}}}{{Alcance: @{xmagias_alcance}}}{{Efeito: @{xmagias_efeito}}}{{Resistência: @{xmagias_resistencia}}}{{@{xmagias_descricao}}}{{Ataque: [[1d20+@{toque_cac}]]}}{{CD: [[@{magia_cd}]]}}{{Dano: [[@{xmagias_dano} + @{dano_magia} ]]}}"
+    },
+    "xmagias_cura": {
+     "original": "(foundry)",
+     "tipo": "marcado",
+     "inicial": false,
+     "valorMarcado": "1"
+    },
+    "xmagias_aprimorar": {
+     "original": "(foundry)",
+     "tipo": "numero",
+     "inicial": 0
     }
    },
    "calculados": {
@@ -1965,6 +1998,17 @@ export const FICHA = {
      "original": "macro_texto",
      "tipo": "texto",
      "inicial": "&{template:default} {{name=[**@{xmagias_nome}**](#\" style=\"display:block;text-align:center;color:white)}} {{@{xmagias_procedencia} - @{xmagias_descritor} - Nivel @{xmagias_nivel}}}{{Tempo de execução: @{xmagias_tempo_execucao}}}{{Alcance: @{xmagias_alcance}}}{{Efeito: @{xmagias_efeito}}}{{Resistência: @{xmagias_resistencia}}}{{@{xmagias_descricao}}}{{Ataque: [[1d20+@{toque_cac}]]}}{{CD: [[@{magia_cd}]]}}{{Dano: [[@{xmagias_dano} + @{dano_magia} ]]}}"
+    },
+    "xmagias_cura": {
+     "original": "(foundry)",
+     "tipo": "marcado",
+     "inicial": false,
+     "valorMarcado": "1"
+    },
+    "xmagias_aprimorar": {
+     "original": "(foundry)",
+     "tipo": "numero",
+     "inicial": 0
     }
    },
    "calculados": {
@@ -2116,6 +2160,17 @@ export const FICHA = {
      "original": "macro_texto",
      "tipo": "texto",
      "inicial": "&{template:default} {{name=[**@{xmagias_nome}**](#\" style=\"display:block;text-align:center;color:white)}} {{@{xmagias_procedencia} - @{xmagias_descritor} - Nivel @{xmagias_nivel}}}{{Tempo de execução: @{xmagias_tempo_execucao}}}{{Alcance: @{xmagias_alcance}}}{{Efeito: @{xmagias_efeito}}}{{Resistência: @{xmagias_resistencia}}}{{@{xmagias_descricao}}}{{Ataque: [[1d20+@{toque_cac}]]}}{{CD: [[@{magia_cd}]]}}{{Dano: [[@{xmagias_dano} + @{dano_magia} ]]}}"
+    },
+    "xmagias_cura": {
+     "original": "(foundry)",
+     "tipo": "marcado",
+     "inicial": false,
+     "valorMarcado": "1"
+    },
+    "xmagias_aprimorar": {
+     "original": "(foundry)",
+     "tipo": "numero",
+     "inicial": 0
     }
    },
    "calculados": {
@@ -2267,6 +2322,17 @@ export const FICHA = {
      "original": "macro_texto",
      "tipo": "texto",
      "inicial": "&{template:default} {{name=[**@{xmagias_nome}**](#\" style=\"display:block;text-align:center;color:white)}} {{@{xmagias_procedencia} - @{xmagias_descritor} - Nivel @{xmagias_nivel}}}{{Tempo de execução: @{xmagias_tempo_execucao}}}{{Alcance: @{xmagias_alcance}}}{{Efeito: @{xmagias_efeito}}}{{Resistência: @{xmagias_resistencia}}}{{@{xmagias_descricao}}}{{Ataque: [[1d20+@{toque_cac}]]}}{{CD: [[@{magia_cd}]]}}{{Dano: [[@{xmagias_dano} + @{dano_magia} ]]}}"
+    },
+    "xmagias_cura": {
+     "original": "(foundry)",
+     "tipo": "marcado",
+     "inicial": false,
+     "valorMarcado": "1"
+    },
+    "xmagias_aprimorar": {
+     "original": "(foundry)",
+     "tipo": "numero",
+     "inicial": 0
     }
    },
    "calculados": {
@@ -2418,6 +2484,17 @@ export const FICHA = {
      "original": "macro_texto",
      "tipo": "texto",
      "inicial": "&{template:default} {{name=[**@{xmagias_nome}**](#\" style=\"display:block;text-align:center;color:white)}} {{@{xmagias_procedencia} - @{xmagias_descritor} - Nivel @{xmagias_nivel}}}{{Tempo de execução: @{xmagias_tempo_execucao}}}{{Alcance: @{xmagias_alcance}}}{{Efeito: @{xmagias_efeito}}}{{Resistência: @{xmagias_resistencia}}}{{@{xmagias_descricao}}}{{Ataque: [[1d20+@{toque_cac}]]}}{{CD: [[@{magia_cd}]]}}{{Dano: [[@{xmagias_dano} + @{dano_magia} ]]}}"
+    },
+    "xmagias_cura": {
+     "original": "(foundry)",
+     "tipo": "marcado",
+     "inicial": false,
+     "valorMarcado": "1"
+    },
+    "xmagias_aprimorar": {
+     "original": "(foundry)",
+     "tipo": "numero",
+     "inicial": 0
     }
    },
    "calculados": {
@@ -2569,6 +2646,17 @@ export const FICHA = {
      "original": "macro_texto",
      "tipo": "texto",
      "inicial": "&{template:default} {{name=[**@{xmagias_nome}**](#\" style=\"display:block;text-align:center;color:white)}} {{@{xmagias_procedencia} - @{xmagias_descritor} - Nivel @{xmagias_nivel}}}{{Tempo de execução: @{xmagias_tempo_execucao}}}{{Alcance: @{xmagias_alcance}}}{{Efeito: @{xmagias_efeito}}}{{Resistência: @{xmagias_resistencia}}}{{@{xmagias_descricao}}}{{Ataque: [[1d20+@{toque_cac}]]}}{{CD: [[@{magia_cd}]]}}{{Dano: [[@{xmagias_dano} + @{dano_magia} ]]}}"
+    },
+    "xmagias_cura": {
+     "original": "(foundry)",
+     "tipo": "marcado",
+     "inicial": false,
+     "valorMarcado": "1"
+    },
+    "xmagias_aprimorar": {
+     "original": "(foundry)",
+     "tipo": "numero",
+     "inicial": 0
     }
    },
    "calculados": {
@@ -2720,6 +2808,17 @@ export const FICHA = {
      "original": "macro_texto",
      "tipo": "texto",
      "inicial": "&{template:default} {{name=[**@{xmagias_nome}**](#\" style=\"display:block;text-align:center;color:white)}} {{@{xmagias_procedencia} - @{xmagias_descritor} - Nivel @{xmagias_nivel}}}{{Tempo de execução: @{xmagias_tempo_execucao}}}{{Alcance: @{xmagias_alcance}}}{{Efeito: @{xmagias_efeito}}}{{Resistência: @{xmagias_resistencia}}}{{@{xmagias_descricao}}}{{Ataque: [[1d20+@{toque_cac}]]}}{{CD: [[@{magia_cd}]]}}{{Dano: [[@{xmagias_dano} + @{dano_magia} ]]}}"
+    },
+    "xmagias_cura": {
+     "original": "(foundry)",
+     "tipo": "marcado",
+     "inicial": false,
+     "valorMarcado": "1"
+    },
+    "xmagias_aprimorar": {
+     "original": "(foundry)",
+     "tipo": "numero",
+     "inicial": 0
     }
    },
    "calculados": {
@@ -2871,6 +2970,17 @@ export const FICHA = {
      "original": "macro_texto",
      "tipo": "texto",
      "inicial": "&{template:default} {{name=[**@{xmagias_nome}**](#\" style=\"display:block;text-align:center;color:white)}} {{@{xmagias_procedencia} - @{xmagias_descritor} - Nivel @{xmagias_nivel}}}{{Tempo de execução: @{xmagias_tempo_execucao}}}{{Alcance: @{xmagias_alcance}}}{{Efeito: @{xmagias_efeito}}}{{Resistência: @{xmagias_resistencia}}}{{@{xmagias_descricao}}}{{Ataque: [[1d20+@{toque_cac}]]}}{{CD: [[@{magia_cd}]]}}{{Dano: [[@{xmagias_dano} + @{dano_magia} ]]}}"
+    },
+    "xmagias_cura": {
+     "original": "(foundry)",
+     "tipo": "marcado",
+     "inicial": false,
+     "valorMarcado": "1"
+    },
+    "xmagias_aprimorar": {
+     "original": "(foundry)",
+     "tipo": "numero",
+     "inicial": 0
     }
    },
    "calculados": {
@@ -3022,6 +3132,17 @@ export const FICHA = {
      "original": "macro_texto",
      "tipo": "texto",
      "inicial": "&{template:default} {{name=[**@{xmagias_nome}**](#\" style=\"display:block;text-align:center;color:white)}} {{@{xmagias_procedencia} - @{xmagias_descritor} - Nivel @{xmagias_nivel}}}{{Tempo de execução: @{xmagias_tempo_execucao}}}{{Alcance: @{xmagias_alcance}}}{{Efeito: @{xmagias_efeito}}}{{Resistência: @{xmagias_resistencia}}}{{@{xmagias_descricao}}}{{Ataque: [[1d20+@{toque_cac}]]}}{{CD: [[@{magia_cd}]]}}{{Dano: [[@{xmagias_dano} + @{dano_magia} ]]}}"
+    },
+    "xmagias_cura": {
+     "original": "(foundry)",
+     "tipo": "marcado",
+     "inicial": false,
+     "valorMarcado": "1"
+    },
+    "xmagias_aprimorar": {
+     "original": "(foundry)",
+     "tipo": "numero",
+     "inicial": 0
     }
    },
    "calculados": {
@@ -3102,7 +3223,8 @@ export const FICHA = {
       "Percepçao",
       "Sobrevivencia",
       "",
-      "Usos Diarios"
+      "Usos Diarios",
+      "Deslocamento"
      ]
     },
     "xmod_nome": {
@@ -3133,6 +3255,27 @@ export const FICHA = {
      "original": "(foundry)",
      "tipo": "texto",
      "inicial": ""
+    },
+    "xmod_fonte": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": "",
+     "opcoes": [
+      "",
+      "Classe",
+      "Raça",
+      "Magia",
+      "Item",
+      "Talento de Combate",
+      "Talento de Perícia",
+      "Talento de Magia",
+      "Talento de Destino",
+      "Poder Concedido",
+      "Talento da Tormenta",
+      "Talento Racial",
+      "Talento Moreau",
+      "Talento de Classe"
+     ]
     }
    },
    "calculados": {
@@ -3210,6 +3353,11 @@ export const FICHA = {
      "original": "xpm_atual",
      "tipo": "numero",
      "inicial": 0
+    },
+    "xpm_tradicao": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
     }
    },
    "calculados": {
@@ -3307,6 +3455,16 @@ export const FICHA = {
      "original": "(foundry)",
      "tipo": "texto",
      "inicial": ""
+    },
+    "xtal_semprereq": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
+    },
+    "xtal_escolhas": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
     }
    },
    "calculados": {
@@ -3318,12 +3476,12 @@ export const FICHA = {
   }
  },
  "macros": {
-  ":forcheck": "Teste de FORÇA de @{character_name}: [[1d20 + @{for_mod}]]",
-  ":des_check": "Teste de DESTREZA de @{character_name}: [[1d20 + @{des_mod}]]",
-  ":concheck": "Teste de CONSTITUIÇÃO de @{character_name}: [[1d20 + @{con_mod}]]",
-  ":intcheck": "Teste de INTELIGENCIA de @{character_name}: [[1d20 + @{int_mod}]]",
-  ":sabcheck": "Teste de SABEDORIA de @{character_name}: [[1d20 + @{sab_mod}]]",
-  ":carcheck": "Teste de CARISMA de @{character_name}: [[1d20 + @{car_mod}]]",
+  ":forcheck": "Teste de FORÇA de @{character_name}: [[1d20 + @{meio_nivel} + @{for_mod}]]",
+  ":des_check": "Teste de DESTREZA de @{character_name}: [[1d20 + @{meio_nivel} + @{des_mod}]]",
+  ":concheck": "Teste de CONSTITUIÇÃO de @{character_name}: [[1d20 + @{meio_nivel} + @{con_mod}]]",
+  ":intcheck": "Teste de INTELIGENCIA de @{character_name}: [[1d20 + @{meio_nivel} + @{int_mod}]]",
+  ":sabcheck": "Teste de SABEDORIA de @{character_name}: [[1d20 + @{meio_nivel} + @{sab_mod}]]",
+  ":carcheck": "Teste de CARISMA de @{character_name}: [[1d20 + @{meio_nivel} + @{car_mod}]]",
   ":fortitude_save": "/em testa sua FORTITUDE: [[1d20 + @{fortitude}]]",
   ":reflexo_save": "/em testa seu REFLEXO: [[1d20 + @{reflexo}]]",
   ":vontade_save": "/em testa sua VONTADE: [[1d20 + @{vontade}]]",
@@ -3418,6 +3576,7 @@ export const FICHA = {
   "toque_dis_outros",
   "toques_outros",
   "usos_diarios_outros",
-  "vontade_outros"
+  "vontade_outros",
+  "deslocamento_outros"
  ]
 };

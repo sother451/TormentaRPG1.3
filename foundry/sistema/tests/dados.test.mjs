@@ -6,7 +6,7 @@ const ESPERADO = {
   raca: { descricao: "string" },
   classe: { descricao: "string", nivel: "int", inicial: "boolean", bba: ["completo", "intermediario", "baixo"], pvInicial: "int", pvPorNivel: "int", pm: { base: "int?", porNivel: "int?", atual: "int" } },
   talento: { descricao: "string", grupo: "string", prerequisitos: "string", beneficio: "string", usos: { atual: "int", max: "int" } },
-  magia: { descricao: "string", ciclo: "int", procedencia: "string", escola: "string", tempo: "string", alcance: "string", alvo: "string", duracao: "string", resistencia: "string", custoPM: "int", dano: "string", reserva: "string", preparada: "boolean" },
+  magia: { descricao: "string", ciclo: "int", procedencia: "string", escola: "string", tempo: "string", alcance: "string", alvo: "string", duracao: "string", resistencia: "string", custoPM: "int", dano: "string", cura: "boolean", aprimorar: "int", reserva: "string", preparada: "boolean" },
   arma: { descricao: "string", categoria: "string", propriedades: "string", tipoDano: "string", tipoAtaque: ["corpo", "distancia", "arremesso"], habilidadeAtaque: ["", "for", "des", "con", "int", "sab", "car"], dano: "string", critico: "string", bonusAtaque: "string", bonusDano: "string", municao: "int?", peso: "number", quantidade: "int", preco: "string", equipada: "boolean" },
   armadura: { descricao: "string", escudo: "boolean", categoria: "string", ca: "int", maxDex: "int?", penalidade: "int", peso: "number", quantidade: "int", preco: "string", equipada: "boolean" },
   equipamento: { descricao: "string", peso: "number", quantidade: "int", preco: "string" },
@@ -28,7 +28,7 @@ function confere(spec, valor, caminho) {
 }
 
 let total = 0; const ids = new Set();
-for (const arquivo of readdirSync("data").filter((a) => a.endsWith(".json") && !["condicoes.json", "classes-progressao.json"].includes(a))) {
+for (const arquivo of readdirSync("data").filter((a) => a.endsWith(".json") && !["condicoes.json", "classes-progressao.json", "magias-indice.json", "racas-indice.json"].includes(a))) {
   const itens = JSON.parse(readFileSync(`data/${arquivo}`, "utf8"));
   const locais = new Set();
   for (const it of itens) {

@@ -71,7 +71,7 @@ assert.equal(magia.dados.xmagias_tempo_execucao, "Padrão");
 
 const druida = linhaDeItem(porNome("classes", "Druida"));
 assert.equal(druida.secao, "class");
-assert.equal(druida.dados.xclasse_bba, "1", "1.3: BBA = nível");
+assert.equal(druida.dados.xclasse_bba, "0.5", "BBA da tabela da classe");
 
 const armadura = linhaDeItem(dados("armaduras").find((a) => !a.system.escudo));
 assert.ok(armadura.campos.armadura_ca > 0);

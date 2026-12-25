@@ -1,0 +1,297 @@
+/**
+ * Pré-requisitos de talentos: o texto do compêndio ("4º nível, Destreza 14, Ataque Poderoso") vira condições
+ * conferidas na ficha.
+ *
+ * Cada condição dá:
+ * - true: cumprida;
+ * - false: não cumprida (o talento fica bloqueado);
+ * - null: a ficha não tem como saber ("Autorização do Narrador", "saber usar a arma escolhida"...): o talento
+ *   fica liberado, com o aviso "confira".
+ * O talento está liberado se nenhuma condição deu false.
+ *
+ * O que é conferido: nível de personagem e de classe, atributos (total), BBA, perícias treinadas, talentos e
+ * habilidades de classe da ficha (com a escolha entre parênteses), raça, tamanho, tendência, divindade (Devoto de X),
+ * proficiências (Usar Armas/Armaduras/Escudos: talentos adicionais das classes ou linhas de talento), conjuração
+ * (reservas de PM e magias da ficha), contagem de talentos da Tormenta e metamágicos.
+ *
+ * Particularidade dos dados: alguns pré-requisitos têm um trecho depois de ";" que veio do talento vizinho na
+ * extração (ex.: Mestre em Arma "…; 10º Nível, Pisotear"). Só o trecho antes do ";" vale; o resto vira "confira".
+ * Puro (testável em Node).
+ */
+import { identificarTalento } from "./bonus-talentos.mjs";
+import { chaveDaRaca } from "./racas.mjs";
+
+const sem = (t) => String(t ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const slug = (t) => sem(t).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+/** "Elfos do Mar" e "Elfo-do-Mar" ficam iguais: palavras sem o "s" do plural. */
+const raiz = (t) => slug(t).split("-").map((p) => (p.length > 3 ? p.replace(/s$/, "") : p)).join("-");
+
+const ATRIBUTOS = { forca: "for", destreza: "des", constituicao: "con", inteligencia: "int", sabedoria: "sab", carisma: "car" };
+const PERICIAS = ["acrobacia", "adestrar-animais", "atletismo", "atuacao", "cavalgar", "conhecimento", "curar", "diplomacia",
+  "enganacao", "furtividade", "identificar-magia", "iniciativa", "intimidacao", "intuicao", "ladinagem", "jogatina",
+  "meditacao", "obter-informacao", "oficio", "percepcao", "sobrevivencia"];
+const ALIAS_PERICIA = { cura: "curar", "identificar-magias": "identificar-magia", "obter-informacoes": "obter-informacao" };
+/** Chave de talento tolerante a gênero/plural ("Fintar Aprimorado" = "Fintar Aprimorada"). */
+const solta = (chave) => chave.split("-").map((w) => (w.length > 4 ? w.replace(/[ao]s?$/, "") : w)).join("-");
+const NUMEROS = { um: 1, uma: 1, outro: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5 };
+
+const ordenadas = (secao) => Object.entries(secao ?? {}).sort(([, a], [, b]) => (Number(a.ordem) || 0) - (Number(b.ordem) || 0));
+const marcado = (v) => v === true || v === "1" || v === 1 || v === "on";
+
+/** Proficiências escritas como "Usar Armaduras (leves, médias e pesadas), Usar Armas (simples e marciais), Usar Escudos". */
+export function proficienciasDoTexto(texto) {
+  const p = new Set();
+  for (const m of sem(texto).matchAll(/usar\s+(armaduras?|armas?|escudos?|venenos?)\s*(?:\(([^)]*)\)|((?:leves?|medias?|pesadas?|simples|marciais|exoticas?)(?:\s*(?:,|e)\s*(?:leves?|medias?|pesadas?|simples|marciais|exoticas?))*))?/g)) {
+    const tipo = m[1].replace(/s$/, "");
+    const qual = m[2] ?? m[3] ?? "";
+    if (tipo === "escudo" || tipo === "veneno") { p.add(tipo); continue; }
+    const partes = qual.split(/,|\be\b/).map((s) => s.trim().replace(/s$/, "")).filter(Boolean);
+    if (!partes.length) p.add(tipo);
+    for (const q of partes) p.add(`${tipo}-${q.replace(/^marciai$/, "marcial").replace(/^simple$/, "simples").replace(/^exotica$/, "exotica")}`);
+  }
+  return p;
+}
+
+/**
+ * O que a ficha tem, para conferir pré-requisitos.
+ * @param {object} system  system._source
+ * @param {import("./motor.mjs").FichaRoll20} ficha
+ * @param {{talentos: object[], classes: object[]}} catalogo  montarCatalogo
+ * @param {Record<string, object>} [racas]  data/racas-indice.json (nomes e texto das raças)
+ * @param {boolean} [opcoes.mestre]  quem confere é o mestre ("Autorização do Narrador" fica liberada)
+ */
+export function contextoDaFicha(system, ficha, catalogo, racas = {}, { mestre = false } = {}) {
+  const talentos = ordenadas(system.rep_talento).map(([, t]) => ({ ...identificarTalento(t.nome), nome: String(t.nome ?? ""),
+    concedido: String(t.xtal_concedido ?? "") }));
+  const classes = ordenadas(system.rep_class).map(([, l]) => {
+    const s = slug(l.xclass_nome);
+    const dados = catalogo.classes.find((c) => c.id === s || slug(c.nome) === s)
+      ?? catalogo.classes.find((c) => s && (c.id.startsWith(`${s}-`) || s.startsWith(`${c.id}-`))) ?? null;
+    return { id: dados?.id ?? s, nome: dados?.nome ?? String(l.xclass_nome ?? ""), nivel: Number(l.xclasse_nivel) || 0, dados };
+  });
+  // Proficiências: talentos adicionais da primeira classe (na multiclasse, o talento adicional escolhido da classe
+  // nova vira uma linha de talento: "Usar Armas Marciais") e linhas de talento.
+  const proficiencias = new Set();
+  for (const p of proficienciasDoTexto(classes[0]?.dados?.talentosAdicionais ?? "")) proficiencias.add(p);
+  for (const t of talentos) for (const p of proficienciasDoTexto(t.nome)) proficiencias.add(p);
+  const grupoDe = new Map(catalogo.talentos.map((t) => [slug(t.nome), t]));
+  const magias = [];
+  for (let c = 0; c <= 9; c++) for (const m of Object.values(system[`rep_magias${c}`] ?? {})) magias.push({ ciclo: c, procedencia: m.xmagias_procedencia });
+  const pms = Object.values(system.rep_pms ?? {});
+  return {
+    nivel: ficha.numero("nivel"),
+    bba: ficha.numero("bba"),
+    atributos: Object.fromEntries(Object.values(ATRIBUTOS).map((a) => [a, ficha.numero(a)])),
+    treinadas: new Set(PERICIAS.filter((p) => marcado(system[`${p.replace(/-/g, "_")}_treinada`]))),
+    oficios: Object.values(system.rep_oficio ?? {}).map((o) => slug(o.xoficio_nome)),
+    conhecimentos: Object.values(system.rep_conhecimento ?? {}).map((o) => slug(o.xconhecimento_nome)),
+    talentos,
+    classes,
+    proficiencias,
+    tormenta: talentos.filter((t) => grupoDe.get(t.chave)?.categoria === "tormenta").length,
+    metamagicos: talentos.filter((t) => grupoDe.get(t.chave)?.grupo === "Metamágicos").length,
+    raca: chaveDaRaca(system.raca),
+    // Traços (Faro, Asas, Arma natural...): texto da raça, nomes e descrições das linhas de talento/habilidade
+    tracos: slug([
+      Object.entries(racas).find(([nome]) => chaveDaRaca(nome) === chaveDaRaca(system.raca))?.[1]?.texto ?? "",
+      ...Object.values(system.rep_talento ?? {}).flatMap((t) => [t.nome, t.descricao])
+    ].join(" ")),
+    mestre,
+    racas: new Set(Object.keys(racas).map(chaveDaRaca)),
+    tamanho: Number(system.tamanho) || 0,
+    tendencia: String(system.tendencia ?? "N"),
+    divindade: slug(system.divindade),
+    conjurador: {
+      algum: pms.length > 0 || magias.length > 0,
+      arcana: pms.some((p) => p.xpm_tradicao === "Arcana") || magias.some((m) => m.procedencia === "Arcana"),
+      divina: pms.some((p) => p.xpm_tradicao === "Divina") || magias.some((m) => m.procedencia === "Divina"),
+      maxCiclo: magias.length ? Math.max(...magias.map((m) => m.ciclo)) : -1
+    },
+    catalogo: new Set(catalogo.talentos.map((t) => solta(slug(t.nome))))
+  };
+}
+
+/* -------------------------------------------------------------------------------------------- */
+
+const ou = (resultados) => (resultados.some((r) => r === true) ? true : resultados.some((r) => r === null) ? null : false);
+const todos = (resultados) => (resultados.some((r) => r === false) ? false : resultados.some((r) => r === null) ? null : true);
+
+function temTalento(ctx, texto) {
+  const { chave, escolhas } = identificarTalento(texto);
+  const linhas = ctx.talentos.filter((t) => solta(t.chave) === solta(chave) || (t.concedido && solta(t.concedido.split(":").pop()) === solta(chave)));
+  if (!linhas.length) return false;
+  const pedidas = escolhas.filter((e) => !/^qualquer|^arma-escolhida|^a-escolhida/.test(e));
+  if (!pedidas.length) return true;
+  // Escolha pedida ("Foco em Perícia (Percepção)"): alguma linha com a mesma escolha.
+  if (linhas.some((l) => pedidas.every((p) => l.escolhas.some((e) => raiz(e).startsWith(raiz(p)) || raiz(p).startsWith(raiz(e)))))) return true;
+  return linhas.some((l) => !l.escolhas.length) ? null : false;
+}
+
+function pericia(ctx, nome) {
+  const s = slug(nome.replace(/\(.*?\)/g, ""));
+  const p = ALIAS_PERICIA[s] ?? s;
+  if (!PERICIAS.includes(p)) return null;
+  if (!ctx.treinadas.has(p)) return false;
+  const sub = slug((/\(([^)]*)\)/.exec(nome) ?? [])[1] ?? "");
+  if (sub && p === "oficio" && ctx.oficios.length) return ctx.oficios.some((o) => o.includes(sub)) ? true : null;
+  return true;
+}
+
+function ehRaca(ctx, token) {
+  const r = chaveDaRaca(token);
+  return [...ctx.racas].some((x) => x === r || x.startsWith(`${r}-`) && r.split("-").length > 1)
+    ? r : null;
+}
+
+/**
+ * Uma condição do texto.
+ * @returns {{texto, ok: boolean|null, nota?: string}}
+ */
+function condicao(ctx, original) {
+  const texto = original.trim().replace(/\.+$/, "").trim();
+  const t = sem(texto);
+  const r = (ok, nota) => ({ texto, ok, ...(nota ? { nota } : {}) });
+  if (!t || t === "nenhum" || t === "nenhuma") return null;
+  if (/\(opcional\)/.test(t)) return null;
+
+  // Nível de personagem / de classe
+  let m = /^(\d+)\s*[ºo°]?\s*nivel(?: de personagem)?$/.exec(t);
+  if (m) return r(ctx.nivel >= Number(m[1]));
+  m = /^(\d+)\s*[ºo°]?\s*nivel (?:de|na classe) (.+)$/.exec(t);
+  if (m) {
+    const c = ctx.classes.find((x) => slug(x.nome) === slug(m[2]) || x.id === slug(m[2]) || slug(x.nome).startsWith(slug(m[2])));
+    return r(Boolean(c) && c.nivel >= Number(m[1]));
+  }
+  // BBA
+  m = /^(?:bba|bonus base de ataque)\s*:?\s*\+?(\d+)$/.exec(t);
+  if (m) return r(ctx.bba >= Number(m[1]));
+  // Atributos: "Destreza 14", "Inteligência ou Sabedoria 16", "Carisma 7 ou menos"
+  m = /^((?:forca|destreza|constituicao|inteligencia|sabedoria|carisma)(?:\s+ou\s+(?:forca|destreza|constituicao|inteligencia|sabedoria|carisma))*)\s+(\d+)(\s+ou menos)?$/.exec(t);
+  if (m) {
+    const valores = m[1].split(/\s+ou\s+/).map((a) => ctx.atributos[ATRIBUTOS[a]]);
+    return r(m[3] ? valores.some((v) => v <= Number(m[2])) : valores.some((v) => v >= Number(m[2])));
+  }
+  // Perícias treinadas: "Treinado em Cura e Iniciativa", "Treinado em Ofício ou Sobrevivência"
+  m = /^(?:treinado|treino|treinamento)\s+(?:em|na pericia)\s+(.+)$/.exec(texto.toLowerCase());
+  if (m) {
+    const resto = original.trim().replace(/^\S+\s+\S+\s+/, "").replace(/\.+$/, "");
+    if (/\bou\b/i.test(resto)) return r(ou(resto.split(/\s+ou\s+/i).map((p) => pericia(ctx, p))));
+    return r(todos(resto.split(/\s*,\s*|\s+e\s+/i).map((p) => pericia(ctx, p))));
+  }
+  // Divindade
+  m = /^devoto de (.+)$/.exec(t);
+  if (m) return r(Boolean(ctx.divindade) && (ctx.divindade.includes(slug(m[1])) || slug(m[1]).includes(ctx.divindade)));
+  // Tendência
+  m = /^tendencia (nao )?(leal|caotica|bondosa|boa|maligna|maldosa|ma|neutra)$/.exec(t);
+  if (m) {
+    const tend = ctx.tendencia;
+    const tem = { leal: tend[0] === "L", caotica: tend[0] === "C", bondosa: tend.endsWith("B"), boa: tend.endsWith("B"),
+      maligna: tend.endsWith("M"), maldosa: tend.endsWith("M"), ma: tend.endsWith("M"), neutra: tend.includes("N") }[m[2]];
+    return r(m[1] ? !tem : tem);
+  }
+  // Tamanho
+  if (/^tamanho pequeno ou menor$/.test(t)) return r(ctx.tamanho >= 1);
+  m = /^tamanho (minimo|pequeno|medio|grande|enorme)$/.exec(t);
+  if (m) return r(ctx.tamanho === { minimo: 2, pequeno: 1, medio: 0, grande: -1, enorme: -2 }[m[1]]);
+  // "Não Humano"
+  m = /^nao (.+)$/.exec(t);
+  if (m && ehRaca(ctx, m[1])) return r(ctx.raca !== chaveDaRaca(m[1]));
+  // Classe conjuradora / que prepare magias
+  if (/^(classe conjuradora|possuir uma classe que (prepare|lance|conjure) magias)$/.test(t)) return r(ctx.conjurador.algum ? true : false);
+  // Talentos da Tormenta / metamágicos
+  m = /^(um|uma|outro|dois|duas|tres|quatro|cinco)\s+(?:outros?\s+)?talentos? da tormenta(?: quaisquer)?$/.exec(t);
+  if (m) return r(ctx.tormenta >= NUMEROS[m[1]]);
+  if (/^qualquer talento metamagico$/.test(t)) return r(ctx.metamagicos > 0);
+  // Conjuração
+  m = /^capacidade de (?:lancar|conjurar) (?:pelo menos uma )?magias?(?: (arcanas?|divinas?))?(?: de (\d+)\s*[ºo°]? nivel)?$/.exec(t);
+  if (m) {
+    const c = ctx.conjurador;
+    if (!c.algum) return r(false);
+    if (m[1] && !(m[1].startsWith("arcan") ? c.arcana : c.divina)) return r(c.arcana || c.divina ? false : null);
+    if (m[2] && c.maxCiclo < Number(m[2])) return r(c.maxCiclo < 0 ? null : false);
+    return r(true);
+  }
+  // Habilidade de classe
+  m = /^habilidade de classe (.+)$/.exec(texto.toLowerCase());
+  if (m) {
+    const nomes = original.trim().replace(/^habilidade de classe\s+/i, "").replace(/\.+$/, "").split(/\s+ou\s+|\//i);
+    return r(ou(nomes.map((n) => ctx.talentos.some((tl) => slug(tl.nome).startsWith(slug(n.replace(/\(.*?\)/g, "")))))));
+  }
+  // Proficiências: "Usar Escudo", "Usar Armas Marciais", "Usar Armaduras Leves"
+  if (/^usar\s+(armaduras?|armas?|escudos?|venenos?)\b/.test(t)) {
+    const pedidas = [...proficienciasDoTexto(texto)];
+    if (!pedidas.length) return r(null, "confira");
+    const tem = (p) => ctx.proficiencias.has(p) || (p.startsWith("armadura-") && ctx.proficiencias.has("armadura"))
+      || (p.startsWith("arma-") && ctx.proficiencias.has("arma"));
+    return r(pedidas.every(tem) ? true : ctx.classes.some((c) => c.dados) ? false : null);
+  }
+  if (/^(saber usar|saber utilizar|proficiencia)/.test(t)) return r(null, "confira");
+  if (/^treinado na pericia escolhida$/.test(t)) return r(ctx.treinadas.size ? null : false, "confira");
+  // Autorização do Narrador: só o mestre adiciona (para o mestre, fica "confira")
+  if (/autorizacao do (narrador|mestre)/.test(t)) return ctx.mestre ? r(null, "com o mestre") : r(false, "só o mestre adiciona");
+  if (/cumpridor|obrigacoes/.test(t)) return r(null, "com o mestre");
+  // Raça (uma ou várias: "Gnoll, Lefou, Orc ou Trog")
+  const opcoesRaca = texto.split(/\s+ou\s+/i).map((x) => ehRaca(ctx, x));
+  if (opcoesRaca.length && opcoesRaca.every(Boolean)) return r(opcoesRaca.some((x) => x === ctx.raca || ctx.raca.startsWith(`${x}-`) && x.split("-").length > 1));
+  // Talento (ou habilidade de classe) pelo nome
+  const nomes = texto.split(/\s+ou\s+/i);
+  if (nomes.every((n) => ctx.catalogo.has(solta(slug(n.replace(/\(.*?\)/g, "")))))) return r(ou(nomes.map((n) => temTalento(ctx, n))));
+  if (ctx.catalogo.has(solta(identificarTalento(texto).chave))) return r(temTalento(ctx, texto));
+  // Alternativas de tipos diferentes: "Minotauro ou Força 18"
+  if (/\s+ou\s+/i.test(texto) && !/\(/.test(texto)) {
+    const partes = texto.split(/\s+ou\s+/i).map((x) => condicao(ctx, x)).filter(Boolean);
+    if (partes.length > 1) return r(ou(partes.map((x) => x.ok)));
+  }
+  // Traço racial ou de talento ("Faro", "Asas", "Arma Natural (Chifres)"): achado no texto da raça ou das linhas
+  // de talento → cumprido; não achado → "confira" (pode vir de outra fonte).
+  if (traco(ctx, texto)) return r(true);
+  return r(null, "confira");
+}
+
+/** O traço aparece no texto da raça ou das linhas de talento? (com a escolha: "Arma Natural (Chifres)") */
+function traco(ctx, texto) {
+  if (!ctx.tracos || texto.length > 40) return false;
+  const base = slug(texto.replace(/\(.*?\)/g, " "));
+  const escolha = slug((/\(([^)]*)\)/.exec(texto) ?? [])[1] ?? "");
+  if (base.length < 3) return false;
+  const tem = (p) => new RegExp(`(^|-)${p}(-|$)`).test(ctx.tracos);
+  // "Arma natural" também aparece como "ataque natural" nas raças (Minotauro: "ataque natural de chifres")
+  const achou = tem(base) || (base === "arma-natural" && tem("ataque-natural"));
+  return achou && (!escolha || tem(escolha.replace(/s$/, "")) || tem(escolha));
+}
+
+/** Junta raças separadas por vírgula ("Elfo, Elfo-do-Mar, Elfo-do-Céu ou Meio-Elfo") num grupo "ou". */
+function separar(ctx, trecho) {
+  // Vírgulas fora de parênteses ("Especialização em Arma (Pistola, mosquete...)" fica inteiro)
+  const partes = [];
+  let atual = "", nivel = 0;
+  for (const ch of trecho) {
+    if (ch === "(") nivel++;
+    if (ch === ")") nivel = Math.max(0, nivel - 1);
+    if (ch === "," && nivel === 0) { partes.push(atual); atual = ""; } else atual += ch;
+  }
+  partes.push(atual);
+  const saida = [];
+  for (let p of partes.map((x) => x.trim()).filter(Boolean)) {
+    const anterior = saida.at(-1);
+    const todasRacas = (x) => x.split(/\s+ou\s+/i).every((y) => ehRaca(ctx, y));
+    // ", ou X" continua a alternativa anterior
+    if (anterior && /^ou\s+/i.test(p)) { saida[saida.length - 1] = `${anterior} ou ${p.replace(/^ou\s+/i, "")}`; continue; }
+    if (anterior && todasRacas(p) && todasRacas(anterior)) saida[saida.length - 1] = `${anterior} ou ${p}`;
+    else saida.push(p);
+  }
+  return saida;
+}
+
+/**
+ * Confere o texto de pré-requisito.
+ * @returns {{ok: boolean|null, itens: {texto, ok, nota?}[], falta: string[], confira: string[]}}
+ */
+export function conferirPrerequisitos(texto, ctx) {
+  const [principal, ...extra] = String(texto ?? "").split(";");
+  const itens = separar(ctx, principal).map((p) => condicao(ctx, p)).filter(Boolean);
+  for (const e of extra) if (e.trim()) itens.push({ texto: e.trim().replace(/\.+$/, ""), ok: null, nota: "confira" });
+  const falta = itens.filter((i) => i.ok === false).map((i) => i.texto);
+  const confira = itens.filter((i) => i.ok === null).map((i) => i.texto);
+  return { ok: falta.length ? false : confira.length ? null : true, itens, falta, confira };
+}

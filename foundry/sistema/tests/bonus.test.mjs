@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { FichaRoll20 } from "../module/roll20/motor.mjs";
 import { executarMacro, macroDeArma } from "../module/roll20/macro.mjs";
 import { FICHA } from "../module/roll20/campos.mjs";
-import { slug } from "../module/roll20/progressao.mjs";
+import { montarCatalogo, slug } from "../module/roll20/progressao.mjs";
 import { BONUS_DE_TALENTOS, TALENTOS_DE_ARMA, identificarTalento, modificadoresDosTalentos, sincronizacaoDeModificadores, bonusDeArma, resumoDeArma }
   from "../module/roll20/bonus-talentos.mjs";
 
@@ -127,7 +127,45 @@ function rolador(resultados) {
   };
 }
 const r = await executarMacro(macro, f, f.linha("arma", "e"), rolador([17, 5]));
-assert.equal(r.rolagens[0].total, 17 + 8 + 3 + 1, "ataque: 17 + BBA 8 + For 3 + Especialização 1");
+assert.equal(r.rolagens[0].total, 17 + 4 + 8 + 3 + 1, "ataque: 17 + ½ nível 4 + BBA 8 + For 3 + Especialização 1");
 assert.equal(r.rolagens[5].total, 2 * (5 + 4 + 3 + 2), "crítico com 17: 2 × (5 + ½ nível 4 + For 3 + 2)");
+
+/* Da mesma fonte só vale o maior; fontes diferentes somam (motor.mjs) */
+const linhaMod = (xmod_tipo, xmod_extra, xmod_fonte, xmod_nome, outros = {}) => ({ xmod_equip: true, xmod_habilidade: "0", xmod_tipo, xmod_extra, xmod_fonte, xmod_nome, ...outros });
+const comMods = (...linhas) => new FichaRoll20({ rep_mods: Object.fromEntries(linhas.map((l, i) => [`m${i}`, { ordem: i, ...l }])) });
+let fm = comMods(linhaMod("CA", 2, "Magia", "Escudo"), linhaMod("CA", 4, "Magia", "Escudo Maior"), linhaMod("CA", 1, "Item", "Anel"), linhaMod("CA", 1, "", "Mestre"), linhaMod("CA", 1, "", "Outro"));
+assert.equal(fm.numero("ca_outros"), 7, "magia 4 (não 6) + item 1 + sem fonte 1 + 1");
+assert.equal(fm.linha("mods", "m0").script.xmod_coberto, "Escudo Maior");
+assert.equal(fm.linha("mods", "m1").script.xmod_coberto, "");
+fm = comMods(linhaMod("Ataques", 1, "Classe", "Geral"), linhaMod("Ataque CaC", 3, "Classe", "Só corpo a corpo"));
+assert.deepEqual([fm.numero("ataque_cac_outros"), fm.numero("ataque_dis_outros")], [3, 1], "geral e específico, valor por valor");
+assert.equal(fm.linha("mods", "m0").script.xmod_coberto, "", "ainda conta à distância");
+fm = comMods(linhaMod("CA", -2, "Classe", "Fúria"), linhaMod("CA", -3, "Classe", "Outra"), linhaMod("CA", 2, "Classe", "Bônus"));
+assert.equal(fm.numero("ca_outros"), -1, "a pior penalidade e o maior bônus");
+fm = comMods(linhaMod("FOR", 2, "Talento de Destino", "Ao Sabor", { xmod_origem: "t1#3" }), linhaMod("FOR", 2, "Talento de Destino", "Ao Sabor", { xmod_origem: "t1#4" }), linhaMod("FOR", 2, "Talento de Destino", "Outro", { xmod_origem: "t2#0" }));
+assert.equal(fm.numero("for_outros"), 4, "o mesmo talento se acumula; outro do mesmo grupo não");
+
+// A sincronização grava a fonte de cada talento
+const lerData = (a) => JSON.parse(readFileSync(new URL(`../data/${a}.json`, import.meta.url), "utf8"));
+const cat = montarCatalogo(lerData("talentos"), lerData("classes-progressao"));
+const pedidas = modificadoresDosTalentos({ rep_class: { a: { xclass_nome: "Bárbaro", xclasse_nivel: 9 } }, rep_talento: {
+  a: { ordem: 1, nome: "Foco em Perícia (Atuação)" }, b: { ordem: 2, nome: "Artista em Conjunto/Solo" }, c: { ordem: 3, nome: "Dom dos Justos" },
+  d: { ordem: 4, nome: "Revanche" }, e: { ordem: 5, nome: "Movimento Rápido", xtal_concedido: "barbaro:movimento-rapido" } } }, cat);
+const fontePedida = (id) => [...pedidas].find(([k]) => k.startsWith(`${id}#`))[1].fonte;
+assert.deepEqual(["a", "b", "c", "d", "e"].map(fontePedida), ["Talento de Perícia", "", "Poder Concedido", "Talento de Classe", "Classe"],
+  "Artista em Conjunto/Solo diz que se acumula: sem fonte");
+for (const chave of Object.keys(BONUS_DE_TALENTOS)) assert.ok(cat.talentos.some((t) => slug(t.nome) === chave && t.grupo), `${chave}: grupo no catálogo`);
+
+// Na arma: Especialização (combate) entra só no que passa do que Modificadores já soma de combate
+const comTorcida = { ...guerreiro, rep_mods: { t: { ...linhaMod("Ataques", 2, "Talento de Combate", "Torcida"), xmod_origem: "x#0" } } };
+assert.deepEqual([bonusDeArma(comTorcida, espada).ataque, bonusDeArma(comTorcida, espada).dano], [0, 2]);
+const valk = { ...guerreiro, rep_talento: { ...guerreiro.rep_talento, v: { nome: "Arma de Valkaria" } }, rep_mods: {
+  a: linhaMod("Ataques", 1, "Poder Concedido", "Arma de Valkaria", { xmod_origem: "v#0" }), b: linhaMod("Dano CaC", 2, "Poder Concedido", "Arma de Valkaria", { xmod_origem: "v#1" }) } };
+assert.deepEqual([bonusDeArma(valk, espada).ataque, bonusDeArma(valk, espada).dano], [0, 0], "Valkaria não acumula com a Especialização");
+
+/* Metade do nível em toda rolagem */
+const n8 = new FichaRoll20({ for_valor: 14, rep_class: { a: { xclasse_nivel: 8, xclasse_bba: "0.75" } } });
+assert.deepEqual([n8.numero("toque_cac") - n8.numero("bba"), n8.numero("bba")], [4, 6]);
+assert.equal((await executarMacro(FICHA.macros[":forcheck"], n8, null, rolador([10]))).rolagens.at(-1).total, 16, "teste de Força: 10 + 4 + 2");
 
 console.log("bonus.test.mjs: todos os testes passaram");

@@ -115,7 +115,7 @@
 .tormenta13-r20 .charsheet .t13-vazio { color: #666; font-style: italic; margin: 2px 6px; }
 .tormenta13-r20 .charsheet .t13-recolher-todos { text-align: right; margin: 2px 0; }
 .tormenta13-r20 .charsheet .t13-recolher-todos button { font-size: 11px; margin-left: 4px; }
-.tormenta13-r20 .charsheet .repitem[data-recolhido="sim"] > .sheet-table ~ * { display: none !important; }
+.tormenta13-r20 .charsheet .repitem[data-recolhido="sim"] > .sheet-table ~ *:not(.t13-escolhas) { display: none !important; }
 .tormenta13-r20 .charsheet .repitem[data-recolhido] { padding-right: 110px; }
 .tormenta13-r20 .charsheet .itemcontrol .t13-recolher { border: 1px solid #777; border-radius: 3px; background: #e6e6e6;
   padding: 1px 6px; margin-right: 4px; font-size: 12px; font-weight: bold; line-height: 18px; color: #000; white-space: nowrap; width: auto; height: auto; }
@@ -134,8 +134,33 @@
 .tormenta13-r20 .t13-condicoes { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 6px 6px; font-size: 12px; }
 .tormenta13-r20 .t13-condicao { background: #fbe9e7; border: 1px solid #d84315; border-radius: 4px; padding: 1px 6px; color: #4e1a0d; }
 .tormenta13-r20 .t13-condicao.substituida { opacity: 0.55; text-decoration: line-through; }
+/* Bônus que não conta: outro da mesma fonte é maior */
+.tormenta13-r20 .charsheet .repitem.t13-coberto { opacity: 0.55; }
+.tormenta13-r20 .charsheet .repitem.t13-coberto input[readonly] { text-decoration: line-through; }
 .tormenta13-r20 .repitem.t13-auto.t13-cond { border-left-color: #d84315; background: #fbe9e7; }
 
 /* Botões de descanso abaixo do quadro de PV */
 .tormenta13-r20 .t13-descanso { display: flex; gap: 6px; justify-content: center; margin-top: 6px; }
 .tormenta13-r20 .t13-descanso button { width: auto; padding: 2px 10px; font-size: 12px; line-height: 20px; }
+
+/* Magias: tradição da reserva de PM; Cura e Aprimorar junto da descrição */
+.tormenta13-r20 .charsheet select.t13-tradicao { width: auto; min-width: 150px; height: 20px; font-size: 12px; margin-left: 6px; }
+.tormenta13-r20 .charsheet .t13-magia-extra { display: flex; gap: 14px; align-items: center; font-size: 12px; margin: 2px 0; }
+.tormenta13-r20 .charsheet .t13-magia-extra label { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; width: auto; }
+.tormenta13-r20 .charsheet .t13-magia-extra input[type="number"] { width: 3.5em !important; flex: 0 0 auto; height: 20px; }
+
+/* Habilidades: família dos talentos e talento sem o pré-requisito */
+.tormenta13-r20 .charsheet .t13-familia-titulo { font-size: 11px; font-weight: bold; text-transform: uppercase; color: #555;
+  border-bottom: 1px solid #bbb; margin: 6px 0 2px; padding-left: 2px; }
+.tormenta13-r20 .charsheet .repitem.t13-sem-prereq { border-left: 4px solid #c62828; background: #fdecea; }
+
+/* Escolhas feitas na linha do talento (Aspecto da Corrupção, Heranças Moreau, Técnicas de Ranger...) */
+.tormenta13-r20 .charsheet .t13-escolhas { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin: 2px 0 4px 5%;
+  font-size: 11px; }
+.tormenta13-r20 .charsheet .t13-escolhas-rotulo { font-weight: bold; }
+.tormenta13-r20 .charsheet .t13-escolhas label { display: inline-flex; align-items: center; gap: 2px; cursor: pointer; }
+.tormenta13-r20 .charsheet .t13-escolhas label i { color: #1b5e20; }
+.tormenta13-r20 .charsheet .repitem.t13-sem-prereq .t13-escolhas { opacity: .6; }
+/* Deslocamento somado com os Modificadores */
+.tormenta13-r20 .charsheet .t13-desloc-total input { font-weight: bold; color: #1b5e20; }
+.tormenta13-r20 .charsheet .t13-desloc-total .t13-dica { font-size: 11px; color: #555; }

@@ -9,9 +9,13 @@ import path from "node:path";
 import Handlebars from "handlebars";
 import { FichaRoll20 } from "../../module/roll20/motor.mjs";
 import { linhaDeInventario } from "../../module/roll20/inventario.mjs";
-import { sincronizacaoDeModificadores, bonusDeArma, resumoDeArma } from "../../module/roll20/bonus-talentos.mjs";
+import { linhaDeItem } from "../../module/roll20/do-item.mjs";
+import { atualizacaoDeRaca, blocoDaRaca } from "../../module/roll20/racas.mjs";
+import { contextoDaFicha, conferirPrerequisitos } from "../../module/roll20/prerequisitos.mjs";
+import { sincronizacaoDeModificadores, bonusDeArma, resumoDeArma, escolhasDaLinha } from "../../module/roll20/bonus-talentos.mjs";
 import { faixaDeCondicoes } from "../../module/roll20/condicoes.mjs";
-import { montarCatalogo, montarProgressao, sincronizacaoDeHabilidades, gruposDeTalentos } from "../../module/roll20/progressao.mjs";
+import { montarCatalogo, montarProgressao, sincronizacaoDeHabilidades, gruposDeTalentos, talentoDoCatalogo, linhaDeTalento }
+  from "../../module/roll20/progressao.mjs";
 
 const RAIZ = path.resolve(import.meta.dirname, "..", "..");
 const saida = process.argv[2] ?? path.join(RAIZ, "previa.html");
@@ -46,9 +50,11 @@ const fonte = {
   pv: 30, ca_base: "floor(@{nivel}/2)", pv_formula_hab: "@{con_mod}", ataque_cac_mod: "@{for_mod}", ataque_dis_mod: "@{des_mod}",
   armadura_equipado: true, armadura: "Cota de Malha", armadura_ca: 4, armadura_max_des: 2, armadura_penalidade: -2,
   atletismo_treinada: true, percepcao_treinada: true, iniciativa_treinada: true, conhecimento_treinada: true,
-  rep_class: { a: { ordem: 1, xclass_nome: "Guerreiro", xclasse_nivel: 8, xclasse_bba: "1", xclasse_pv: "5" } },
+  rep_class: { a: { ordem: 1, xclass_nome: "Guerreiro", xclasse_nivel: 8, xclasse_bba: "1", xclasse_pv: "5" },
+    // Multiclasse: Ladino de 1º nível (vaga de um talento adicional do Ladino na aba Progressão)
+    l: { ordem: 2, xclass_nome: "Ladino", xclasse_nivel: 1, xclasse_bba: "1", xclasse_pv: "3" } },
   rep_arma: {
-    e: { ordem: 1, xarma_nome: "Espada Longa", xarma_tipo: "@{ataque_cac}", xarma_dano: "1d8", xarma_habilidade: "@{for_mod}", xarma_critico: 19, xarma_multiplicador: 2, xarma_especializada: true },
+    e: { ordem: 1, xarma_nome: "Espada Longa", xarma_tipo: "@{ataque_cac}", xarma_dano: "1d8", xarma_habilidade: "@{for_mod}", xarma_critico: 19, xarma_multiplicador: 2, xarma_especializada: true, xarma_treinamento: true },
     b: { ordem: 2, xarma_nome: "Arco Curto", xarma_tipo: "@{ataque_dis}", xarma_dano: "1d6", xarma_habilidade: "0", xarma_critico: 20, xarma_multiplicador: 3, xarma_municao: "20" }
   },
   // Vagas já preenchidas na aba Progressão (1º nível e o de classe do 4º)
@@ -60,10 +66,16 @@ const fonte = {
     y: { ordem: 4, nome: "Resistência Aprimorada (Vontade)", tipo: "Talento", descricao: "", xtal_vaga: "n5-geral" },
     z: { ordem: 5, nome: "Torcida", tipo: "Talento", descricao: "", xtal_vaga: "n7-geral" },
     w: { ordem: 6, nome: "Especialização em Arma (Espada Longa, Arco Curto, Adaga)", tipo: "Talento", descricao: "", xtal_vaga: "n4-combate" },
-    k: { ordem: 7, nome: "Acerto Crítico Aprimorado", tipo: "Talento", descricao: "", xtal_vaga: "n8-classe" }
+    k: { ordem: 7, nome: "Acerto Crítico Aprimorado", tipo: "Talento", descricao: "", xtal_vaga: "n8-classe" },
+    // Deslocamento +3m; Herança do Coelho (escolhas na linha) num Humano: sem o pré-requisito, desligada
+    r: { ordem: 8, nome: "Corrida", tipo: "Talento", descricao: "", xtal_vaga: "n9-geral" },
+    // Sem o pré-requisito (Sab 14): borda vermelha, aviso na Progressão, linha de Modificadores desligada
+    q: { ordem: 10, nome: "Visão Ampla", tipo: "Talento", descricao: "" }
   },
   xprog_atributos: JSON.stringify({ 2: "FOR", 4: "CON" }),
-  rep_mods: { m: { ordem: 1, xmod_equip: true, xmod_nome: "Anel de Proteção", xmod_tipo: "CA", xmod_habilidade: "0", xmod_extra: 1 } },
+  rep_mods: { m: { ordem: 1, xmod_equip: true, xmod_nome: "Anel de Proteção", xmod_tipo: "CA", xmod_fonte: "Item", xmod_habilidade: "0", xmod_extra: 1 },
+    // Da mesma fonte só vale o maior: o Anel não conta
+    m2: { ordem: 1, xmod_equip: true, xmod_nome: "Manto de Proteção", xmod_tipo: "CA", xmod_fonte: "Item", xmod_habilidade: "0", xmod_extra: 2 } },
   rep_itens: {
     i: { ordem: 1, xitem_nome: "Poção de Cura", xitem_qtd: 2, xitem_peso: 0.5 },
     // Itens vindos do compêndio (com a caixa Equipar); a Cota de Malha está equipada
@@ -72,8 +84,23 @@ const fonte = {
     m: { ordem: 4, ...linhaDeInventario(doCompendio("itens-magicos", 0)) },
     e: { ordem: 5, ...linhaDeInventario(doCompendio("equipamentos", 0)) }
   },
-  ts: 120
+  ts: 120,
+  // Magias (aba Magias, 1º círculo): duas reservas de PM, uma por tradição
+  rep_pms: {
+    a: { ordem: 1, xpm_tradicao: "Arcana", xpm_nivel: 8, xpm_base: 4, xpm_habilidade: "@{int_mod}", xpm_pmnivel: "2", xpm_uso: true, xpm_atual: 12 },
+    d: { ordem: 2, xpm_tradicao: "Divina", xpm_nivel: 2, xpm_base: 2, xpm_habilidade: "@{sab_mod}", xpm_pmnivel: "1", xpm_atual: 3 }
+  }
 };
+{
+  const h = linhaDeTalento(catalogo0().talentos.find((t) => t.nome === "Herança do Coelho"), "n1-extra");
+  fonte.rep_talento.c = { ordem: 9, ...h, xtal_escolhas: "Deslocamento +3m|+4 em testes de Percepção" };
+}
+function catalogo0() { return montarCatalogo(lerDados("talentos"), lerDados("classes-progressao")); }
+for (const [n, nome] of ["Mãos Flamejantes", "Curar Ferimentos Leves", "Toque Chocante"].entries()) {
+  const m = doCompendio("magias", nome);
+  const { secao, dados } = linhaDeItem({ type: "magia", name: m.name, system: m.system });
+  (fonte[`rep_${secao}`] ??= {})[`s${n}`] = { ordem: n + 1, ...dados };
+}
 
 // Habilidades de classe concedidas pelo nível (o que a ficha faz sozinha ao mudar o nível da classe)
 const catalogo = montarCatalogo(lerDados("talentos"), lerDados("classes-progressao"));
@@ -81,12 +108,34 @@ let contadorIds = 0;
 aplicar(fonte, sincronizacaoDeHabilidades(fonte, catalogo, {
   novoId: () => `h${++contadorIds}`, apagar: (caminho, chave) => ({ [`${caminho}.-=${chave}`]: null })
 }));
+// Raça antes (o deslocamento base vem dela)
+const racas = lerDados("racas-indice");
+aplicar(fonte, atualizacaoDeRaca(fonte, racas, { raca: true }));
+// Escolhas da linha: Treinamento de Armas (dois grupos no 8º)
+const treino = Object.entries(fonte.rep_talento).find(([, t]) => t.xtal_concedido === "guerreiro:treinamento-arma")?.[0];
+if (treino) fonte.rep_talento[treino].xtal_escolhas = "Espadas de uma mão|Arcos";
+// Pré-requisitos dos talentos da ficha (o que TormentaActor.#marcarPrerequisitos faz, conferindo como mestre)
+{
+  const ctx = contextoDaFicha(fonte, new FichaRoll20(structuredClone(fonte)), catalogo, racas, { mestre: true });
+  for (const t of Object.values(fonte.rep_talento)) {
+    if (t.xtal_concedido) continue;
+    const c = talentoDoCatalogo(catalogo, t.nome);
+    const r = c?.prerequisito ? conferirPrerequisitos(c.prerequisito, ctx) : null;
+    t.xtal_semprereq = r?.ok === false ? r.falta.join(", ") : "";
+  }
+}
 // Condições no token da prévia: Abalado e Cego (que traz Desprevenido)
 const condicoes = ["abalado", "cego"];
 aplicar(fonte, sincronizacaoDeModificadores(fonte, {
   novoId: () => `b${++contadorIds}`, apagar: (caminho, chave) => ({ [`${caminho}.-=${chave}`]: null })
-}, condicoes));
-const prog = montarProgressao(fonte, catalogo);
+}, condicoes, { classes: catalogo.classes, talentos: catalogo.talentos }));
+// Raça: Humano com +4 FOR, +2 CON, −2 CAR (bloco Raça da aba Progressão)
+aplicar(fonte, atualizacaoDeRaca(fonte, racas, { pacote: "4/2/-2" }));
+for (const [i, a] of ["FOR", "CON", "CAR"].entries()) aplicar(fonte, atualizacaoDeRaca(fonte, racas, { atributo: { indice: i, valor: a } }));
+const ctxPre = contextoDaFicha(fonte, new FichaRoll20(structuredClone(fonte)), catalogo, racas);
+const prog = montarProgressao(fonte, catalogo, { conferir: (t) => conferirPrerequisitos(t, ctxPre), mestre: process.env.MESTRE === "1" });
+prog.raca = blocoDaRaca(fonte, racas);
+prog.pendentes += prog.raca.pendentes;
 // Igual a bonusDasArmas (module/sheets/ficha-roll20.mjs, que depende do Foundry)
 const bonus_armas = Object.fromEntries(Object.entries(fonte.rep_arma).map(([id, arma]) => {
   const bonus = bonusDeArma(fonte, arma);
@@ -98,8 +147,10 @@ const { v, b, reps } = ficha.paraTemplate(fonte);
 for (const linha of reps.mods ?? []) linha.cond = String(linha.v?.xmod_origem ?? "").startsWith("cond:");
 const compilar = (arquivo) => Handlebars.compile(fs.readFileSync(path.join(RAIZ, "templates/actor", arquivo), "utf8"));
 // Na prévia, a primeira habilidade de classe aparece aberta (as outras recolhidas, como no padrão)
-const abertos = { [gruposDeTalentos(reps.talento).habilidades[0]?.id]: true };
-const contexto = { actor: { name: "Valen" }, v, b, reps, prog, grupos_talento: gruposDeTalentos(reps.talento), bonus_armas,
+const grupos = gruposDeTalentos(reps.talento, { catalogo, avisos: prog.avisos });
+for (const lista of Object.values(grupos)) for (const l of lista) l.escolhas = escolhasDaLinha(fonte, l.id, { classes: catalogo.classes });
+const abertos = { [grupos.habilidades[0]?.id]: true };
+const contexto = { actor: { name: "Valen" }, v, b, reps, prog, grupos_talento: grupos, bonus_armas,
   condicoes: faixaDeCondicoes(condicoes), editavel: true,
   ui: { aba, tab_magias: 1, tab_filtro: 0, filtro_cor: 0, abertos } };
 const abas = compilar("ficha-roll20-abas.hbs")(contexto);

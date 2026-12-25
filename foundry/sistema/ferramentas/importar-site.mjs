@@ -1,0 +1,415 @@
+/**
+ * Traz os dados do site (a wiki, fonte mais correta das regras) para os compêndios do Foundry (data/*.json).
+ *
+ *   node ferramentas/importar-site.mjs [ref]      ref do git; padrão origin/main (a versão publicada)
+ *
+ * Lê src/data do site nesse ref, sem usar a pasta de trabalho. Os sourceId são os ids do site: enquanto não mudam lá, os _id dos compêndios
+ * e os links continuam valendo. O que só existe no Foundry (tipo de ataque, BBA, PV, PM) fica como está.
+ * Depois: node ferramentas/montar-pacotes.mjs
+ *
+ * Magias: as versões mais fortes (Aprimorar) ficam dentro da magia base, no texto e em data/magias-indice.json
+ * (campo "versoes"), de onde a ficha tira a escolha ao lançar. Magia com círculo diferente em cada lista vira dois
+ * itens: "Antipatia (Arcana)" e "Antipatia (Divina)".
+ */
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import module from "node:module";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { aprimorarDaMagia, danoDaMagia } from "./enriquecer-magias.mjs";
+
+const RAIZ = path.resolve(import.meta.dirname, "..");
+const ref = process.argv[2] ?? "origin/main";
+
+/* -------------------------------------------------------------------------------------------- */
+/*  Leitura do site                                                                               */
+/* -------------------------------------------------------------------------------------------- */
+
+const repositorio = execFileSync("git", ["-C", RAIZ, "rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
+const git = (...args) => execFileSync("git", ["-C", repositorio, ...args], { maxBuffer: 1 << 28 });
+const versao = git("rev-parse", "--short", ref).toString().trim();
+const temporaria = fs.mkdtempSync(path.join(os.tmpdir(), "tormenta-site-"));
+for (const arquivo of git("ls-tree", "-r", "-z", "--name-only", ref, "src/data").toString().split("\0").filter(Boolean)) {
+  const destino = path.join(temporaria, arquivo);
+  fs.mkdirSync(path.dirname(destino), { recursive: true });
+  fs.writeFileSync(destino, git("show", `${ref}:${arquivo}`));
+}
+
+// O site é montado pelo Vite: imports sem extensão, "?raw", JSON e import.meta.glob.
+module.registerHooks({
+  resolve(especificador, contexto, seguinte) {
+    if (especificador.startsWith(".") && contexto.parentURL?.includes("tormenta-site-")) {
+      const [caminho, consulta] = especificador.split("?");
+      const base = fileURLToPath(new URL(caminho, contexto.parentURL));
+      const achado = [base, `${base}.ts`, path.join(base, "index.ts")].find((c) => fs.existsSync(c) && fs.statSync(c).isFile());
+      if (achado) return { url: pathToFileURL(achado).href + (consulta ? `?${consulta}` : ""), format: "module", shortCircuit: true };
+    }
+    return seguinte(especificador, contexto);
+  },
+  load(url, contexto, seguinte) {
+    if (!url.includes("tormenta-site-")) return seguinte(url, contexto);
+    const texto = fs.readFileSync(fileURLToPath(url.split("?")[0]), "utf8");
+    if (url.endsWith("?raw")) return { format: "module", shortCircuit: true, source: `export default ${JSON.stringify(texto)}` };
+    if (url.endsWith(".json")) return { format: "module", shortCircuit: true, source: `export default ${texto}` };
+    const js = module.stripTypeScriptTypes(texto, { mode: "transform" });
+    return { format: "module", shortCircuit: true, source: js.replace(/import\.meta\.glob/g, "(() => ({}))") };
+  }
+});
+const doSite = (arquivo) => import(pathToFileURL(path.join(temporaria, "src", "data", `${arquivo}.ts`)).href);
+
+const { spellViews, spellClasses } = await doSite("magias-view");
+const { talents } = await doSite("talentos");
+const { races } = await doSite("racas");
+const { conditions } = await doSite("condicoes");
+const { classDetails } = await doSite("class-details/index");
+const { weapons, technologicalWeapons, ammunition } = await doSite("equipamentos/armas");
+const { armors, specialMaterials } = await doSite("equipamentos/armaduras");
+const { armorNotes, weaponNotes, technologicalNotes } = await doSite("equipamentos/notas");
+const { magicItemsCatalog } = await doSite("equipamentos/cardapio-itens-magicos");
+fs.rmSync(temporaria, { recursive: true, force: true });
+
+/* -------------------------------------------------------------------------------------------- */
+/*  Ajuda                                                                                         */
+/* -------------------------------------------------------------------------------------------- */
+
+const ler = (nome) => JSON.parse(fs.readFileSync(path.join(RAIZ, "data", `${nome}.json`), "utf8"));
+const gravar = (nome, dados, fim = "") => fs.writeFileSync(path.join(RAIZ, "data", `${nome}.json`), JSON.stringify(dados) + fim, "utf8");
+const slug = (t) => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+const esc = (t) => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const p = (t) => `<p>${esc(String(t).trim())}</p>`;
+const campo = (rotulo, valor) => (valor === undefined || valor === null || valor === "" ? "" : `<p><strong>${esc(rotulo)}:</strong> ${esc(valor)}</p>`);
+
+/** Parágrafos do site: linhas com "* " viram lista. */
+function paragrafos(linhas) {
+  let html = "", lista = [];
+  const fechar = () => { if (lista.length) html += `<ul>${lista.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>`; lista = []; };
+  for (const linha of linhas.map((l) => String(l).trim()).filter(Boolean)) {
+    if (/^\*\s/.test(linha)) lista.push(linha.replace(/^\*\s+/, ""));
+    else { fechar(); html += p(linha); }
+  }
+  fechar();
+  return html;
+}
+const tabela = (cabecalhos, linhas) =>
+  `<table>${cabecalhos?.length ? `<thead><tr>${cabecalhos.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead>` : ""}`
+  + `<tbody>${linhas.map((l) => `<tr>${l.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+
+const flagsDe = (sourceId, extra = {}) => ({ tormenta13: { source: "tormenta-1.3", sourceId, rulesVersion: "1.3", ...extra } });
+const porSourceId = (nome) => new Map(ler(nome).map((i) => [i.flags.tormenta13.sourceId, i]));
+const resumo = [];
+function salvar(nome, itens) {
+  const antes = new Set(ler(nome).map((i) => i.flags.tormenta13.sourceId));
+  const depois = new Set(itens.map((i) => i.flags.tormenta13.sourceId));
+  resumo.push(`${nome}: ${itens.length} (${[...depois].filter((i) => !antes.has(i)).length} novos, ${[...antes].filter((i) => !depois.has(i)).length} retirados)`);
+  gravar(nome, itens);
+}
+/** Peso em kg: "0,5Kg" → 0.5; "250g (2 Kg)" → 0.25. */
+function quilos(texto) {
+  const m = /(\d+(?:[.,]\d+)?)\s*(k?g)?/i.exec(String(texto ?? ""));
+  if (!m) return 0;
+  const valor = Number(m[1].replace(",", "."));
+  return (m[2] ?? "").toLowerCase() === "g" ? valor / 1000 : valor;
+}
+const inteiro = (t, padrao) => (/^[+-]?\d+$/.test(String(t ?? "").trim()) ? Number(t) : padrao);
+
+/* -------------------------------------------------------------------------------------------- */
+/*  Magias                                                                                        */
+/* -------------------------------------------------------------------------------------------- */
+
+const NOME_DA_LISTA = { arcana: "Arcana", divina: "Divina" };
+const rotuloDaClasse = new Map(spellClasses.map((c) => [c.value, c.label]));
+const DE_UMA_LISTA = { arcana: ["mago", "feiticeiro"], divina: ["clerigo", "abencoado", "druida", "paladino", "ranger"] };
+const NO_CAMPO = new Set(["Tempo de Execução", "Alcance", "Duração", "Teste de Resistência"]);
+const ehAlvo = (nome) => /^(Alvo|Área|Efeito)/.test(nome);
+
+/**
+ * Versões da magia que se lança pagando mais PM: { nome, pm, dano, cura, listas? }.
+ * "listas" ({ Arcana: 3, Divina: 4 }) só quando o custo muda, ou a versão só existe, em uma das listas da magia.
+ */
+function versoesDaMagia(m, listas, circulo) {
+  const versoes = m.upgrades.filter((u) => listas.some((l) => u.levels[l] !== undefined)).map((u) => {
+    const custos = listas.filter((l) => u.levels[l] !== undefined).map((l) => [NOME_DA_LISTA[l], u.levels[l]]);
+    const pm = Math.min(...custos.map(([, n]) => n));
+    const iguais = custos.length === listas.length && custos.every(([, n]) => n === pm);
+    return { nome: u.name, pm, ...danoDaMagia(u.paragraphs.join(" ")), ...(iguais ? {} : { listas: Object.fromEntries(custos) }) };
+  });
+  // Tabela "escolha a versão" (Invocar Monstro I a IX, Espírito Animal...)
+  if (m.versions?.kind === "escolha") {
+    const coluna = (nome) => m.versions.headers.indexOf(nome);
+    for (const linha of m.versions.rows) {
+      const pm = Number(linha[coluna("Nível")]);
+      if (pm === circulo) continue;
+      const formula = coluna("Dano") >= 0 ? /\d+d\d+(?:\+\d+)?/.exec(linha[coluna("Dano")])?.[0] : "";
+      versoes.push({ nome: `${m.name} ${linha[0]}`, pm, dano: formula ?? "", cura: false });
+    }
+  }
+  return versoes.sort((a, b) => a.pm - b.pm);
+}
+
+function descricaoDaMagia(m, listas) {
+  const u = m.upgrade;
+  const v = m.versions;
+  return [
+    paragrafos(m.paragraphs),
+    ...m.facts.filter(([nome]) => !NO_CAMPO.has(nome) && !ehAlvo(nome)).map(([nome, valor]) => campo(nome, valor)),
+    m.note ? campo("Regra do 1.3", m.note) : "",
+    u ? p(`Aprimorar (${u.cost}): ${u.text}`) : "",
+    v ? `<h4>${esc(v.title ?? "Versões")}</h4>${v.intro ? p(v.intro) : ""}${tabela(v.headers, v.rows)}${paragrafos(v.notes ?? [])}` : "",
+    ...m.upgrades.filter((x) => listas.some((l) => x.levels[l] !== undefined)).map((x) =>
+      `<h4>Aprimorar: ${esc(x.name)} (${esc(x.cost)})</h4>${x.facts.map(([n, valor]) => campo(n, valor)).join("")}${paragrafos(x.paragraphs)}`),
+    campo("Classes", m.classes.map((c) => rotuloDaClasse.get(c)).join(", ")),
+    campo("Fonte", m.source)
+  ].join("");
+}
+
+const magias = [];
+const indiceDeMagias = {};
+for (const m of spellViews) {
+  const porLista = m.levels.some((n) => n.list);
+  const grupos = porLista ? m.levels.map((n) => ({ circulo: n.level, listas: [n.list] })) : [{ circulo: m.levels[0].level, listas: m.traditions }];
+  const fato = Object.fromEntries(m.facts);
+  const texto = m.paragraphs.join(" ");
+  grupos.forEach(({ circulo, listas }, i) => {
+    const nome = porLista ? `${m.name} (${NOME_DA_LISTA[listas[0]]})` : m.name;
+    const classes = m.classes.filter((c) => listas.length > 1 || !Object.entries(DE_UMA_LISTA).some(([l, cs]) => l !== listas[0] && cs.includes(c)));
+    const { dano, cura } = danoDaMagia(texto);
+    const aprimorar = m.upgrade ? aprimorarDaMagia(`Aprimorar (${m.upgrade.cost})`) : 0;
+    const lista = listas.map((l, n) => (n ? l : NOME_DA_LISTA[l])).join(" e ");
+    magias.push({
+      name: nome, type: "magia", img: "icons/svg/explosion.svg",
+      system: {
+        descricao: descricaoDaMagia(m, listas), ciclo: circulo,
+        procedencia: classes.length ? `${lista} (${classes.map((c) => rotuloDaClasse.get(c)).join(", ")})` : lista,
+        escola: m.schoolText, tempo: fato["Tempo de Execução"] ?? "", alcance: fato.Alcance ?? "",
+        alvo: m.facts.filter(([n]) => ehAlvo(n)).map(([, valor]) => valor).join("; "),
+        duracao: fato["Duração"] ?? "", resistencia: fato["Teste de Resistência"] ?? "",
+        custoPM: circulo, dano, reserva: "", preparada: false, cura, aprimorar
+      },
+      pasta: `${circulo}º ciclo`,
+      flags: flagsDe(i ? `${m.id}:${listas[0]}` : m.id, { ciclos: [circulo], ...(m.status === "nova" ? { nova13: true } : {}) })
+    });
+    const versoes = versoesDaMagia(m, listas, circulo);
+    const entrada = { pm: circulo, dano, cura, aprimorar, ...(versoes.length ? { versoes } : {}) };
+    indiceDeMagias[nome] = entrada;
+    // Fichas antigas: a magia sem o nome da lista vale pelo menor círculo.
+    if (porLista && !(indiceDeMagias[m.name]?.pm <= circulo)) indiceDeMagias[m.name] = entrada;
+  });
+}
+// Fichas antigas também têm as versões como magias separadas ("Raio Ardente"): custo e dano pelo nome delas.
+for (const { versoes = [] } of Object.values(indiceDeMagias)) {
+  for (const v of versoes) indiceDeMagias[v.nome] ??= { pm: v.pm, dano: v.dano, cura: v.cura, aprimorar: 0 };
+}
+salvar("magias", magias);
+gravar("magias-indice", indiceDeMagias, "\n");
+
+/* -------------------------------------------------------------------------------------------- */
+/*  Talentos                                                                                      */
+/* -------------------------------------------------------------------------------------------- */
+
+const talentosAntes = porSourceId("talentos");
+const pastaDoGrupo = new Map([...talentosAntes.values()].map((t) => [t.flags.tormenta13.grupo, { grupo: t.system.grupo, pasta: t.pasta }]));
+salvar("talentos", talents.map((t) => {
+  const g = pastaDoGrupo.get(t.groupSlug) ?? { grupo: t.group, pasta: t.group };
+  const pre = t.prerequisites.join("; ");
+  return {
+    name: t.name, type: "talento", img: "icons/svg/upgrade.svg",
+    system: {
+      descricao: campo("Pré-requisitos", pre) + campo("Custo", t.costs.join("; "))
+        + t.blocks.map((b) => (b.kind === "subheading" ? `<h4>${esc(b.text)}</h4>` : p(b.text))).join(""),
+      grupo: g.grupo, prerequisitos: pre, beneficio: "", usos: { atual: 0, max: 0 }
+    },
+    pasta: g.pasta, flags: flagsDe(t.id, { grupo: t.groupSlug })
+  };
+}));
+
+/* -------------------------------------------------------------------------------------------- */
+/*  Classes                                                                                       */
+/* -------------------------------------------------------------------------------------------- */
+
+/** Regras confirmadas pelo mestre que o site ainda não traz (quando o texto do site mudar, a troca não acha nada). */
+const CONFIRMADAS = [["por esta habilidade como uma Ação Livre. A partir do 9º", "por esta habilidade como uma Ação Livre uma vez por rodada. A partir do 9º"]];
+const manter = (texto) => CONFIRMADAS.reduce((t, [de, para]) => t.replace(de, para), String(texto));
+
+const classesAntes = porSourceId("classes");
+const tituloLimpo = (t) => String(t ?? "").replace(/\s*:\s*$/, "").trim();
+const secaoEmHtml = (s) => {
+  const h = s.level === 1 ? "h2" : s.level >= 4 ? "h4" : "h3";
+  return (s.title ? `<${h}>${esc(tituloLimpo(s.title))}</${h}>` : "") + paragrafos(s.paragraphs.map(manter))
+    + (s.tables ?? []).map((t) => (Array.isArray(t) ? tabela(null, t) : tabela(t.headers, t.rows))).join("");
+};
+salvar("classes", classDetails.map((c) => {
+  const antes = classesAntes.get(c.slug);
+  if (!antes) throw new Error(`Classe nova no site, sem PV/BBA no Foundry: ${c.name}`);
+  const b = c.basics;
+  return {
+    ...antes, name: c.name,
+    system: {
+      ...antes.system,
+      descricao: campo("Pontos de vida", b.hitPoints) + campo("Perícias treinadas", b.trainedSkills) + campo("Perícias de classe", b.classSkills)
+        + campo("Talentos de bônus", b.bonusTalents) + `<h3>Progressão</h3>${tabela(c.progression.headers, c.progression.rows)}`
+        + c.sections.map(secaoEmHtml).join("")
+    }
+  };
+}));
+
+const formaEmHtml = (f) => `<h4>${esc(f.name)}</h4>${paragrafos(f.traits.map((t) => `* ${t}`))}`;
+salvar("talentos-de-classe", classDetails.flatMap((c) => c.classTalents.map((t) => ({
+  name: t.name, type: "talento", img: "icons/svg/upgrade.svg",
+  system: {
+    descricao: `<p><em>Talento de classe.</em></p>${paragrafos(t.paragraphs)}${(t.forms ?? []).map(formaEmHtml).join("")}`,
+    grupo: `Talentos de ${c.name}`, prerequisitos: t.prerequisite, beneficio: "", usos: { atual: 0, max: 0 }
+  },
+  pasta: c.name, flags: flagsDe(`${c.slug}:${t.id}`, { classe: c.slug, nivelMinimo: t.prerequisiteLevel })
+}))));
+
+/** Mesmo texto com correções (acento, digitação, frase nova): semelhança de palavras. */
+function parecido(a, b) {
+  const palavras = (t) => new Set(slug(t).split("-").filter((w) => w.length > 2));
+  const x = palavras(a), y = palavras(b);
+  if (!x.size || !y.size) return 0;
+  return [...x].filter((w) => y.has(w)).length / Math.max(x.size, y.size);
+}
+const ID_NO_SITE = { "cavaleiro-nobre-vassalo": "cavaleiro", "mestre-das-bonecas-wip": "mestre-das-bonecas" };
+const progressao = ler("classes-progressao");
+const semPar = [];
+const acrescimos = [];
+let corrigidos = 0;
+/**
+ * Corrige linha por linha, pelo trecho igual do site: a descrição do Foundry pode reunir várias seções e guarda
+ * marcadores de lista e tabelas, que continuam.
+ */
+function corrigirLinhas(texto, trechos) {
+  return texto.split("\n").map((linha) => {
+    const puro = linha.replace(/^\*\s*/, "").trim();
+    if (!puro || trechos.includes(puro)) return linha;
+    const igual = trechos.find((t) => slug(t) === slug(puro));
+    if (igual) return linha.replace(puro, () => igual);
+    if (slug(puro).split("-").length < 6) return linha;
+    const [nota, achado] = trechos.reduce((m, t) => { const n = parecido(puro, t); return n > m[0] ? [n, t] : m; }, [0, ""]);
+    return nota >= 0.8 ? linha.replace(puro, () => achado) : linha;
+  }).join("\n");
+}
+for (const c of progressao) {
+  const site = classDetails.find((x) => x.slug === (ID_NO_SITE[c.id] ?? c.id));
+  if (!site) continue;
+  c.talentosAdicionais = site.basics.bonusTalents || c.talentosAdicionais;
+  // O título que se repete (a habilidade e a lista dela): vale o primeiro com texto.
+  const secoes = new Map(site.sections.filter((s) => s.paragraphs.length).reverse().map((s) => [slug(s.title), s]));
+  const trechos = [...site.sections.flatMap((s) => s.paragraphs), ...site.classTalents.flatMap((t) => [...t.paragraphs, ...(t.forms ?? []).flatMap((f) => f.traits)])].flatMap((t) => t.split("\n"))
+    .map((t) => manter(t).replace(/^\*\s*/, "").trim()).filter(Boolean);
+  const talentos = new Map(site.classTalents.map((t) => [slug(t.name), t]));
+  const trocar = (alvo, linhas) => {
+    const antes = alvo.descricao;
+    let texto = corrigirLinhas(antes, trechos);
+    // Parágrafos que só o site tem entram depois do anterior deles.
+    let anterior = "";
+    for (const linha of linhas.flatMap((l) => l.split("\n")).map((l) => manter(l).replace(/^\*\s*/, "").trim()).filter(Boolean)) {
+      if (!slug(texto).includes(slug(linha))) {
+        texto = !texto ? linha : anterior && texto.includes(anterior) ? texto.replace(anterior, () => `${anterior}\n${linha}`) : `${texto}\n${linha}`;
+        acrescimos.push(`${c.id}, ${alvo.nome}: ${linha.slice(0, 80)}`);
+      }
+      anterior = linha;
+    }
+    if (texto !== antes) { alvo.descricao = texto; corrigidos++; }
+  };
+  for (const h of c.habilidades) if (secoes.has(slug(h.nome))) trocar(h, secoes.get(slug(h.nome)).paragraphs);
+  for (const t of c.talentos) {
+    const igual = talentos.get(slug(t.nome));
+    if (!igual) { semPar.push(`${c.id}: ${t.nome}`); continue; }
+    t.nome = igual.name; t.prerequisito = igual.prerequisite;
+    trocar(t, [...igual.paragraphs, ...(igual.forms ?? []).flatMap((f) => [`${f.name}:`, ...f.traits])]);
+  }
+}
+gravar("classes-progressao", progressao);
+
+/* -------------------------------------------------------------------------------------------- */
+/*  Raças e condições                                                                             */
+/* -------------------------------------------------------------------------------------------- */
+
+const ID_DA_RACA = { lefou: "lefeu" };  // sourceId antigo, para o _id não mudar
+const racasAntes = porSourceId("racas");
+salvar("racas", races.map((r) => {
+  const id = racasAntes.has(r.slug) ? r.slug : ID_DA_RACA[r.slug] ?? r.slug;
+  return {
+    name: r.name, type: "raca", img: "icons/svg/mystery-man.svg",
+    system: { descricao: campo("Habilidades", r.abilityRule) + campo("Tamanho", r.size) + campo("Deslocamento", r.movement) + campo("Visão", r.vision)
+      + `<ul>${r.traits.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` },
+    pasta: "", flags: flagsDe(id)
+  };
+}));
+gravar("condicoes", conditions.map(({ id, name, description }) => ({ id, name, description })));
+
+/* -------------------------------------------------------------------------------------------- */
+/*  Armas, armaduras, materiais, munição                                                          */
+/* -------------------------------------------------------------------------------------------- */
+
+const armasAntes = porSourceId("armas");
+const nota = (texto) => (texto ? `<p><strong>Especial:</strong> ${esc(texto).replace(/\n+/g, "<br>")}</p>` : "");
+const arma = (a, sourceId, pasta, { propriedades, alcance, especial }) => {
+  const antes = armasAntes.get(sourceId)?.system;
+  return {
+    name: a.name, type: "arma", img: "icons/svg/sword.svg",
+    system: {
+      descricao: campo("Categoria", a.category) + campo("Alcance", alcance) + campo("Propriedades", alcance === undefined ? propriedades : "")
+        + campo("Tipo de dano", a.type) + campo("Preço", a.price) + campo("Peso", a.weight) + nota(especial),
+      categoria: a.category, propriedades, tipoDano: a.type,
+      tipoAtaque: antes?.tipoAtaque ?? (/^Alcance|, *Alcance/.test(propriedades) ? "distancia" : "corpo"),
+      habilidadeAtaque: antes?.habilidadeAtaque ?? "", dano: a.damage, critico: a.critical, bonusAtaque: "", bonusDano: "",
+      municao: antes?.municao ?? null, peso: quilos(a.weight), quantidade: 1, preco: a.price, equipada: false
+    },
+    pasta, flags: flagsDe(sourceId)
+  };
+};
+salvar("armas", [
+  ...weapons.map((a) => arma(a, `arma:${slug(a.name)}`, a.category, { propriedades: a.properties, especial: weaponNotes[a.name] })),
+  ...technologicalWeapons.map((a) => arma(a, `arma-tec:${slug(a.name)}`, "Armas tecnológicas",
+    { propriedades: a.range && a.range !== "---" ? `Alcance: ${a.range}` : "", alcance: a.range, especial: technologicalNotes[a.name] }))
+]);
+salvar("armaduras", armors.map((a) => ({
+  name: a.name, type: "armadura", img: "icons/svg/shield.svg",
+  system: {
+    descricao: campo("Categoria", a.category) + campo("Bônus na CA", a.ca) + campo("Bônus máximo de Des", a.maxDex)
+      + campo("Penalidade de armadura", a.armorPenalty) + campo("Preço", a.price) + campo("Peso", a.weight) + nota(armorNotes[a.name]),
+    escudo: /escudo/i.test(a.category), categoria: a.category, ca: inteiro(a.ca, 0), maxDex: inteiro(a.maxDex, null),
+    penalidade: inteiro(a.armorPenalty, 0), peso: quilos(a.weight), quantidade: 1, preco: a.price, equipada: false
+  },
+  pasta: a.category, flags: flagsDe(`armadura:${slug(a.name)}`)
+})));
+
+const CUSTOS = [["weapon", "Arma"], ["lightArmor", "Armadura leve"], ["mediumArmor", "Armadura média"], ["heavyArmor", "Armadura pesada"],
+  ["lightShield", "Escudo leve"], ["heavyShield", "Escudo pesado"], ["bodyShield", "Escudo de corpo"]];
+const equipamento = (name, sourceId, pasta, descricao, preco) => ({
+  name, type: "equipamento", img: "icons/svg/chest.svg",
+  system: { descricao, peso: 0, quantidade: 1, preco }, pasta, flags: flagsDe(sourceId)
+});
+salvar("equipamentos", [
+  ...specialMaterials.map((m) => {
+    const nome = m.description.split(".")[0].trim();
+    return equipamento(nome, `material:${slug(nome)}`, "Materiais especiais",
+      `${p(m.description)}<p><strong>Custos:</strong></p><ul>${CUSTOS.map(([k, r]) => `<li>${r}: ${esc(m.costs[k] || "-")}</li>`).join("")}</ul>`, m.costs.weapon);
+  }),
+  ...ammunition.map((a) => equipamento(a.name, `municao:${slug(a.name)}`, "Munição",
+    campo("Dano", a.damage) + campo("Crítico", a.critical) + campo("Propriedades", a.properties) + campo("Preço", a.price), a.price))
+]);
+
+/* -------------------------------------------------------------------------------------------- */
+/*  Itens mágicos                                                                                 */
+/* -------------------------------------------------------------------------------------------- */
+
+salvar("itens-magicos", magicItemsCatalog.map((i) => {
+  const aura = i.aura === "Sem Aura" ? "Sem aura (únicos)" : `Aura ${i.aura}`;
+  return {
+    name: i.name, type: "itemMagico", img: "icons/svg/item-bag.svg",
+    system: { descricao: i.paragraphs.map(p).join(""), peso: quilos(i.weight), quantidade: 1, preco: i.price ?? "", equipado: false },
+    pasta: aura, flags: flagsDe(`cardapio:${i.id}`, { aura })
+  };
+}));
+
+console.log(`Site ${ref} (${versao})`);
+for (const linha of resumo) console.log(`- ${linha}`);
+console.log(`- classes-progressao: ${corrigidos} textos corrigidos`);
+if (acrescimos.length) console.log(`  trechos acrescentados:\n  ${acrescimos.join("\n  ")}`);
+if (semPar.length) console.log(`  talentos sem par no site: ${semPar.join("; ")}`);
+
+await import("./enriquecer-racas.mjs");

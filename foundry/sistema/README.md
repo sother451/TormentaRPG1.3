@@ -1,9 +1,10 @@
-# Tormenta RPG 1.3 para Foundry VTT (v14) — versão 0.6.1
+# Tormenta RPG 1.3 para Foundry VTT (v14) — versão 0.7.0
 
 Sistema com **a ficha do Roll20 do grupo** (mesmo visual, mesmos campos, mesmas fórmulas e scripts),
-**compêndios prontos** (1.926 itens do compendium Tormenta 1.3) e **importação de personagens do Roll20**.
+**compêndios prontos** (1.805 itens, com os textos do site do Tormenta 1.3) e **importação de personagens do Roll20**.
 
-> Ainda não foi testado dentro do Foundry. Ao instalar, abra o console (F12) e envie os erros que aparecerem.
+> **Versão 0.7.0: para testes.** Passou nos testes automáticos, mas ainda não foi testada dentro do Foundry. Faça uma
+> cópia do mundo antes de atualizar, abra o console (F12) e envie os erros que aparecerem.
 
 ## Como instalar
 
@@ -38,8 +39,7 @@ Novas versões aparecem na mesma tela com o botão **Update**.
   (▸ abre os detalhes; "Expandir tudo"/"Recolher tudo" no topo).
 - **Progressão (aba nova):** vagas de talento por nível de personagem (talento nos níveis ímpares e um extra no 1º;
   combate/magia/Tormenta/poder no 4º e 12º; perícia no 6º e 14º; destino ou classe no 4º, 8º, 12º e 16º), o talento do
-  20º da classe e o +1 de atributo nos níveis pares (soma em Outros do atributo). Cada vaga lista só os talentos que cabem nela (pré-requisitos não
-  são bloqueados). As habilidades da tabela da classe entram e saem sozinhas em Habilidades conforme o nível da classe.
+  20º da classe e o +1 de atributo nos níveis pares (soma em Outros do atributo). Cada vaga lista só os talentos que cabem nela. As habilidades da tabela da classe entram e saem sozinhas em Habilidades conforme o nível da classe.
 - **Bônus de talentos:** talentos com bônus numérico simples (Vitalidade, Resistência Aprimorada, Foco em Perícia,
   Poder Mágico, Heranças Moreau, Carapaça…) criam sozinhos uma linha em Modificadores (borda azul), que acompanha o
   nível e some se o talento sair. Os situacionais (Torcida, Fúria Guerreira…) entram desmarcados. Talentos de escolha
@@ -49,6 +49,11 @@ Novas versões aparecem na mesma tela com o botão **Update**.
 - **Condições:** colocar uma condição no token cria as penalidades em Modificadores (linhas vermelhas), que saem
   junto com ela; uma faixa abaixo das abas lembra o que cada condição ativa faz. Cego, Agarrado, Atordoado e
   Surpreendido trazem Desprevenido; Inconsciente e Paralisado, Indefeso; Apavorado substitui Abalado e Exausto, Fatigado.
+- **Metade do nível:** toda rolagem soma: ataques, toques, dano, perícias, resistências, testes de habilidade e magias de
+  cura (cura acelerada não). A coluna Nivel/2 mostra o valor em Ataques e Toques.
+- **Fonte do bônus:** em Modificadores, bônus da mesma Fonte (Magia, Item, Classe, cada grupo de talentos) no mesmo valor
+  não somam: vale o maior, e a linha que não conta fica apagada. "Outra" soma sempre; condições também.
+- **Lançar magias:** gasta o PM da reserva da tradição e pergunta a versão e quantas vezes Aprimorar, quando houver.
 - **Descanso:** botões abaixo do PV (e no menu ⋮). Rápido: teste de Constituição, recupera o resultado em PV (×2 no
   5º nível, ×3 no 10º, ×4 no 15º). Longo: todos os PV e PM, usos diários e 1 ponto de dano de habilidade (Temp negativo).
 - **Token:** a barra mostra PV atual / PV máximo; mudar a barra muda o PV da ficha. Iniciativa = `1d20 + @iniciativa`.
@@ -61,8 +66,9 @@ Novas versões aparecem na mesma tela com o botão **Update**.
 
 - Os modificadores (aba Parâmetros) somam sempre como número. No script original, dois modificadores no mesmo alvo
   podiam virar texto concatenado ("1" + "2" = "12").
-- BBA = nível em todas as classes (Tormenta 1.3): classes novas, arrastadas ou criadas com "+ Adicionar", começam com BBA "1".
-  A coluna de BBA das tabelas dos documentos de classe não é usada.
+- BBA: a classe arrastada do compêndio vem com o BBA da tabela dela (1, 3/4 ou 1/2). A linha criada com "+ Adicionar"
+  começa com 1; ajuste na coluna BBA. Fichas anteriores à 0.7.0 não mudam sozinhas.
+- Metade do nível entra também em ataques, toques e testes de habilidade.
 - O botão de dado usa o ícone d20 do Foundry no lugar da fonte de dados do Roll20.
 
 ## Para desenvolver
@@ -75,6 +81,7 @@ npm test                 # regras, compêndios, motor da ficha, importação
 npm run pacotes          # monta os compêndios em packs/ (LevelDB, com o CLI oficial do Foundry)
 npm run converter        # regera ficha, CSS e campos a partir da ficha do Roll20
 python ferramentas/extrair_classes_drive.py   # relê as classes do compêndio original (Drive) -> data/classes-progressao.json
+node ferramentas/importar-site.mjs   # relê os textos do site (git origin/main) -> data/*.json
 node ferramentas/roll20/previa.mjs previa.html ataque   # prévia da ficha no navegador, sem Foundry
 ```
 
@@ -104,12 +111,11 @@ Para mudar a ficha, mude o HTML/CSS original (ou o conversor) e rode `npm run co
 | `module/sheets/ficha-roll20.mjs` | A ficha no Foundry: abas, botões, seções, arrastar e soltar |
 | `module/documents/actor.mjs` | Rolagens no chat, gastos de munição/usos/PM, barra do token |
 | `ferramentas/montar-pacotes.mjs` | `data/*.json` → compêndios LevelDB (`_id` fixo por item) |
-| `data/*.json` | Itens dos compêndios (gerados do compendium) |
+| `data/*.json` | Itens dos compêndios (gerados do site) |
 
 ## O que os compêndios têm e não têm
 
-- **Magias:** catálogo-base com o overlay 1.3 aplicado. Custo em PM e dano não estão no compendium como campos:
-  ficam 0 e você preenche na ficha.
+- **Magias:** textos do site, com custo em PM, dano, cura e versões lidos do texto; confira as que não têm dano preenchido.
 - **Classes:** PV/nível lido do texto da classe.
 - **Armas:** corpo a corpo ou à distância deduzido das propriedades; confira as de arremesso.
 - **Itens mágicos:** vêm do "cardápio" em texto; o preço pode faltar em alguns.

@@ -46,6 +46,8 @@ ALVOS_DE_MODIFICADOR = [
     "obter_informacao_outros", "oficio_outros", "percepcao_outros", "pericias_outros", "pm_outros", "pv_outros",
     "pvnivel_outros", "reflexo_outros", "resistencias_outros", "sab_outros", "sobrevivencia_outros", "testes_outros",
     "toque_cac_outros", "toque_dis_outros", "toques_outros", "usos_diarios_outros", "vontade_outros",
+    # Foundry: Deslocamento (soma no deslocamento base; Passo Ninja, Movimento Rápido, Corrida...)
+    "deslocamento_outros",
 ]
 SAIDAS_DE_SCRIPT |= set(ALVOS_DE_MODIFICADOR)
 
@@ -452,6 +454,16 @@ def regras_de_treino(template):
     return template
 
 
+# Fontes de bônus do 1.3 (página Bônus e Níveis do site): cada grupo de talentos é uma fonte.
+FONTES_DE_BONUS = ["Classe", "Raça", "Magia", "Item", "Talento de Combate", "Talento de Perícia", "Talento de Magia",
+                   "Talento de Destino", "Poder Concedido", "Talento da Tormenta", "Talento Racial", "Talento Moreau",
+                   "Talento de Classe"]
+
+# A coluna é estreita: rótulo curto, nome completo na dica.
+ROTULO_DA_FONTE = {"": "Outra", "Talento de Combate": "Combate", "Talento de Perícia": "Perícia", "Talento de Magia": "T. Magia",
+                   "Talento de Destino": "Destino", "Poder Concedido": "Poder", "Talento da Tormenta": "Tormenta",
+                   "Talento Racial": "T. Racial", "Talento Moreau": "Moreau", "Talento de Classe": "T. Classe"}
+
 # Campos que não existem na ficha do Roll20 (só do Foundry):
 # - inventário: de que tipo é o item do compêndio, os dados para equipar e se está equipado;
 # - armas: de qual linha do inventário a arma veio (para desequipar).
@@ -467,17 +479,36 @@ CAMPOS_EXTRAS = {
         "xarma_especializada": {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"},
         "xarma_mestre": {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"},
         "xarma_racial": {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"},
+        "xarma_treinamento": {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"},
     },
     # Linha de Modificadores criada por um talento ("<linha do talento>#<n>")
-    "mods": {"xmod_origem": {"original": "(foundry)", "tipo": "texto", "inicial": ""}},
+    # e a fonte do bônus: da mesma fonte só vale o maior ("" = soma sempre)
+    "mods": {"xmod_origem": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
+             "xmod_fonte": {"original": "(foundry)", "tipo": "texto", "inicial": "", "opcoes": ["", *FONTES_DE_BONUS]}},
     # Progressão: vaga que o talento ocupa / habilidade de classe concedida pelo nível
     "talento": {
         "xtal_vaga": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
         "xtal_concedido": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
+        # O que falta do pré-requisito ("" = cumpre): os bônus automáticos do talento ficam desligados
+        "xtal_semprereq": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
+        # Escolhas feitas na linha (Aspecto da Corrupção, Heranças Moreau...), separadas por "|"
+        "xtal_escolhas": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
     },
     # Progressão: atributo escolhido em cada nível par (JSON {"2": "FOR", ...})
-    "": {"xprog_atributos": {"original": "(foundry)", "tipo": "texto", "inicial": ""}},
+    "": {
+        "xprog_atributos": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
+        # Progressão: escolhas da raça (JSON {raca, pacote: "4/2/-2", atributos: [...], tamanho}; module/roll20/racas.mjs)
+        "xprog_raca": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
+    },
+    # Reserva de PM: tradição que ela paga ("" = qualquer; magia de tradição sem reserva própria usa a marcada "Uso")
+    "pms": {"xpm_tradicao": {"original": "(foundry)", "tipo": "texto", "inicial": ""}},
 }
+# Magias: rolam como Cura; PM de cada "Aprimorar (+X PM)" (ferramentas/enriquecer-magias.mjs)
+for _ciclo in range(10):
+    CAMPOS_EXTRAS[f"magias{_ciclo}"] = {
+        "xmagias_cura": {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"},
+        "xmagias_aprimorar": {"original": "(foundry)", "tipo": "numero", "inicial": 0},
+    }
 
 # Abas só do Foundry (depois das do Roll20): botão na barra e conteúdo vindo de um template próprio.
 ABAS_FOUNDRY = [("progressao", "Progressão", "systems/tormenta13/templates/actor/progressao.hbs")]
@@ -519,6 +550,7 @@ def talentos_nas_armas(template):
              '{{#if ba.xarma_especializada}}' + caixa.format(campo="xarma_especializada", rotulo="Especialização em Arma") + '{{/if}}'
              '{{#if ba.xarma_mestre}}' + caixa.format(campo="xarma_mestre", rotulo="Mestre em Arma") + '{{/if}}'
              '{{#if ba.xarma_racial}}' + caixa.format(campo="xarma_racial", rotulo="Arma racial") + '{{/if}}'
+             '{{#if ba.xarma_treinamento}}' + caixa.format(campo="xarma_treinamento", rotulo="Treinamento de Armas") + '{{/if}}'
              '{{#if ba.resumo}}<span class="t13-arma-bonus" title="{{ba.fontes}}">{{ba.resumo}} na rolagem</span>{{/if}}'
              '</div>{{/if}}{{/with}}\n\t\t\t\t')
     trecho = trecho.replace(rotulo, bloco + rotulo)
@@ -530,6 +562,105 @@ def talentos_nas_armas(template):
         '<div class="repitem{{#if v.xmod_origem}} t13-auto{{/if}}{{#if cond}} t13-cond{{/if}}" data-linha="{{id}}"'
         '{{#if cond}} title="Criada pela condição do token: sai quando a condição sai. Desmarque a caixa para não somar."'
         '{{else if v.xmod_origem}} title="Criada pelo talento: o valor acompanha o nível. Desmarque a caixa para não somar."{{/if}}>'))
+
+
+def meio_nivel_nas_rolagens(calculados, macros, template):
+    """Regra da mesa: toda rolagem soma metade do nível. A ficha do Roll20 não somava em ataques, toques e testes de
+    habilidade; as tabelas de Ataques e Toques ganham a coluna Nível/2."""
+    for campo in ("ataque_cac", "ataque_dis", "toque_cac", "toque_dis"):
+        formula = calculados[""][campo]["padrao"]
+        assert formula.startswith("(@{bba} + "), campo
+        calculados[""][campo]["padrao"] = formula.replace("(@{bba} + ", "(@{meio_nivel} + @{bba} + ", 1)
+    for a, chave in (("for", "forcheck"), ("des", "des_check"), ("con", "concheck"), ("int", "intcheck"),
+                     ("sab", "sabcheck"), ("car", "carcheck")):
+        antes = f"[[1d20 + @{{{a}_mod}}]]"
+        assert antes in macros[f":{chave}"], chave
+        macros[f":{chave}"] = macros[f":{chave}"].replace(antes, f"[[1d20 + @{{meio_nivel}} + @{{{a}_mod}}]]")
+    cabecalho = '<span class="sheet-table-header">BBA</span>'
+    celula = ('<span class="sheet-table-data-center"><input type="text" disabled value="{{v.ataque_bba}}" '
+              'title="{{v.ataque_bba}}" /></span>')
+    assert (template.count(cabecalho), template.count(celula)) == (2, 4), "tabelas de Ataques e Toques"
+    template = template.replace(cabecalho, '<span class="sheet-table-header">Nivel/2</span>' + cabecalho)
+    return template.replace(celula, celula.replace("ataque_bba", "meio_nivel") + celula)
+
+
+def fonte_dos_modificadores(template):
+    """Modificadores: coluna Fonte (da mesma fonte só vale o maior) e aviso na linha que não conta."""
+    i = template.index('<span class="sheet-table-nome">Modificadores</span>')
+    j = template.index('data-action="repAdicionar" data-secao="mods"', i)
+    t = template[i:j]
+
+    def trocar(a, b):
+        nonlocal t
+        assert t.count(a) == 1, f"Modificadores: {a[:60]}"
+        t = t.replace(a, b)
+
+    trocar('style="width:30%">Parametro', 'style="width:23%">Parametro')
+    trocar('style="width:25%">Nome</span>', 'style="width:23%">Nome</span><span class="sheet-table-header" style="width:19%">Fonte</span>')
+    trocar('style="width:15%">Hab<', 'style="width:10%">Hab<')
+    trocar('style="width:15%">Extra<', 'style="width:10%">Extra<')
+    trocar('style="width:30%">\n', 'style="width:23%">\n')
+    trocar('style="width:15% ">', 'style="width:10% ">')
+    trocar('style="width:15%"><input type="number"', 'style="width:10%"><input type="number"')
+    trocar('style="width:25%"><input type="text" placeholder="Nome"', 'style="width:23%"><input type="text" placeholder="Nome"')
+    nome = 'value="{{v.xmod_nome}}" title="{{v.xmod_nome}}" /></span>'
+    opcoes = "".join(f'<option value="{f}" {{{{#if (eq v.xmod_fonte "{f}")}}}}selected{{{{/if}}}} title="{f or "Soma sempre"}">{ROTULO_DA_FONTE.get(f, f)}</option>'
+                     for f in ["", *FONTES_DE_BONUS])
+    trocar(nome, nome + '<span class="sheet-table-data-center" style="width:19%"><select name="system.rep_mods.{{id}}.xmod_fonte" '
+           'title="{{#if v.xmod_fonte}}{{v.xmod_fonte}}: da mesma fonte, vale só o maior{{else}}Outra: soma sempre{{/if}}" {{#if v.xmod_origem}}disabled{{/if}}>' + opcoes + '</select></span>')
+    trocar('{{#if cond}} t13-cond{{/if}}"', '{{#if cond}} t13-cond{{/if}}{{#if b.xmod_coberto}} t13-coberto{{/if}}"')
+    trocar('{{#if cond}} title="', '{{#if b.xmod_coberto}} title="Não soma: {{b.xmod_coberto}} é da mesma fonte e é maior."{{else if cond}} title="')
+    return template[:i] + t + template[j:]
+
+
+def tradicao_dos_pms(template):
+    """Linha de PM: seletor da tradição que a reserva paga (Arcana, Divina ou qualquer)."""
+    i = template.index('<div class="repcontainer" data-secao="pms">')
+    titulo = '<span class="sheet-table-nome">PMs</span>'
+    j = template.index(titulo, i)
+    seletor = ('<span class="sheet-table-nome">PMs <select class="t13-tradicao" name="system.rep_pms.{{id}}.xpm_tradicao" '
+               'title="Magias desta tradição gastam PM desta reserva">'
+               '<option value="" {{#if (eq v.xpm_tradicao "")}}selected{{/if}}>Arcanas e divinas</option>'
+               '<option value="Arcana" {{#if (eq v.xpm_tradicao "Arcana")}}selected{{/if}}>Arcanas</option>'
+               '<option value="Divina" {{#if (eq v.xpm_tradicao "Divina")}}selected{{/if}}>Divinas</option></select></span>')
+    return template[:j] + seletor + template[j + len(titulo):]
+
+
+def extras_das_magias(template):
+    """Magias: "Cura" e PM por Aprimorar aparecem junto da descrição (Mostrar Descrição?)."""
+    def bloco(m):
+        c = m.group(1)
+        return ('<div class="sheet-section t13-magia-extra">'
+                f'<label title="Rola Cura no lugar de Dano"><input type="checkbox" name="system.rep_magias{c}.{{{{id}}}}.xmagias_cura" '
+                '{{#if v.xmagias_cura}}checked{{/if}} /> Cura</label> '
+                f'<label title="PM de cada Aprimorar; ao lançar, a ficha pergunta quantas vezes">Aprimorar: +<input type="number" min="0" '
+                f'name="system.rep_magias{c}.{{{{id}}}}.xmagias_aprimorar" value="{{{{v.xmagias_aprimorar}}}}" /> PM por vez</label></div>'
+                + m.group(0))
+    padrao = re.compile(r'<textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" '
+                        r'name="system\.rep_magias(\d)\.\{\{id\}\}\.xmagias_descricao">')
+    template, n = padrao.subn(bloco, template)
+    assert n == 10, f"descrição das magias: {n}"
+    return template
+
+
+def deslocamento(template):
+    """Modificadores: parâmetro "Deslocamento"; Outras Estatísticas: linha com o deslocamento somado."""
+    opcao = '<option {{#if (eq v.xmod_tipo "CA")}}selected{{/if}}>CA</option>'
+    assert template.count(opcao) == 1, "opção CA dos Modificadores não encontrada"
+    template = template.replace(opcao, opcao + '\n\t\t\t\t\t\t\t\t\t\t<option {{#if (eq v.xmod_tipo "Deslocamento")}}selected{{/if}}>'
+                                'Deslocamento</option>')
+    fim = '<input title="deslocamento-escalada" type="number" min="0" name="system.deslocamento_escalada" value="{{v.deslocamento_escalada}}" /></span>\n\t\t\t\t\t\t</div>'
+    assert template.count(fim) == 1, "linha de deslocamento não encontrada"
+    total = ('\n\t\t\t\t\t\t{{#if b.deslocamento_outros}}<div class="sheet-table-row t13-desloc-total" '
+             'title="Base + Modificadores (talentos e habilidades de classe)">'
+             '<span class="sheet-table-row-nome">Com bônus</span>'
+             '<span class="sheet-table-data-center"><input type="text" readonly value="{{b.deslocamento_total}}" /></span>'
+             '<span class="sheet-table-data-center t13-dica" style="text-align:left">'
+             'Modificadores: {{b.deslocamento_outros}}m</span></div>{{/if}}')
+    extra = '<input type="number" name="system.rep_mods.{{id}}.xmod_extra"'
+    assert template.count(extra) == 1, "Extra dos Modificadores não encontrado"
+    template = template.replace(extra, extra.replace('type="number"', 'type="number" step="any"'))
+    return template.replace(fim, fim + total)
 
 
 def condicoes_e_descanso(abas, template):
@@ -562,8 +693,19 @@ def grupos_de_talento(template):
     # Linha recolhível: estado só da interface (ui.abertos), recolhida por padrão.
     linha = '<div class="repitem" data-linha="{{id}}">'
     assert bloco.count(linha) == 1
-    bloco = bloco.replace(linha, '<div class="repitem" data-linha="{{id}}" data-recolhido='
-                                 '"{{#if (lookup @root.ui.abertos id)}}nao{{else}}sim{{/if}}">')
+    # Família do talento (subtítulo no grupo "Talentos") e talento sem o pré-requisito (borda vermelha + dica).
+    bloco = bloco.replace(linha, '{{#if cabecalho}}<div class="t13-familia-titulo">{{cabecalho}}</div>{{/if}}'
+                                 '<div class="repitem{{#if aviso}} t13-sem-prereq{{/if}}" data-linha="{{id}}" data-recolhido='
+                                 '"{{#if (lookup @root.ui.abertos id)}}nao{{else}}sim{{/if}}"'
+                                 '{{#if aviso}} title="Sem o pré-requisito: {{aviso}}"{{/if}}>')
+    detalhes = '\n\t\t\t<div>\n\t\t\t\t<b>Mostrar Detalhes?</b>'
+    assert bloco.count(detalhes) == 1, "detalhes do talento não encontrados"
+    escolhas = ('\n\t\t\t{{#if escolhas}}<div class="t13-escolhas" data-max="{{escolhas.max}}">'
+                '<span class="t13-escolhas-rotulo">{{escolhas.rotulo}} ({{escolhas.feitas}} de {{escolhas.max}}):</span>'
+                '{{#each escolhas.opcoes}}<label title="{{texto}}"><input type="checkbox" data-escolha="{{nome}}" '
+                '{{#if marcada}}checked{{/if}} {{#unless @root.editavel}}disabled{{/unless}} /> {{nome}}'
+                '{{#if efeito}} <i>({{efeito}})</i>{{/if}}</label>{{/each}}</div>{{/if}}')
+    bloco = bloco.replace(detalhes, escolhas + detalhes)
     apagar = '<div class="itemcontrol">'
     bloco = bloco.replace(apagar, apagar + '<button type="button" class="t13-recolher" data-action="recolher" '
                                            'title="Mostrar/esconder detalhes"></button>', 1)
@@ -640,6 +782,8 @@ def main():
         salvos.setdefault(secao, {}).update(campos)
     # Tormenta 1.3: BBA = nível em todas as classes. A ficha do Roll20 começava a linha de classe com BBA 0.
     salvos["class"]["xclasse_bba"]["inicial"] = "1"
+    # Foundry: parâmetro Deslocamento na tabela Modificadores (a opção entra no template em deslocamento())
+    salvos["mods"]["xmod_tipo"]["opcoes"].append("Deslocamento")
 
     conv = Conversor(salvos, calculados)
     conv.feed(corpo)
@@ -652,6 +796,11 @@ def main():
     template = grupos_de_talento(template)
     template = talentos_nas_armas(template)
     abas, template = condicoes_e_descanso(abas, template)
+    template = deslocamento(template)
+    template = tradicao_dos_pms(template)
+    template = extras_das_magias(template)
+    template = fonte_dos_modificadores(template)
+    template = meio_nivel_nas_rolagens(calculados, inv.macros, template)
     aviso = "{{!-- Gerado por ferramentas/roll20/converter.py a partir da ficha do Roll20. Não edite à mão. --}}\n"
     (SISTEMA / "templates" / "actor" / "ficha-roll20.hbs").write_text(
         aviso + '<div class="charsheet">\n' + template.strip() + "\n</div>\n", encoding="utf-8")

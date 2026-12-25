@@ -9,9 +9,11 @@ import { linhaDeItem } from "../roll20/do-item.mjs";
 import { linhaDeInventario, TIPOS_DE_INVENTARIO } from "../roll20/inventario.mjs";
 import { importarDoRoll20 } from "../roll20/importar.mjs";
 import { apagar } from "../documents/actor.mjs";
-import { montarProgressao, gruposDeTalentos } from "../roll20/progressao.mjs";
-import { carregarCatalogo } from "../roll20/catalogo.mjs";
-import { bonusDeArma, resumoDeArma, marcarModificadoresIguais } from "../roll20/bonus-talentos.mjs";
+import { montarProgressao, gruposDeTalentos, podeAdicionarTalento } from "../roll20/progressao.mjs";
+import { contextoDaFicha, conferirPrerequisitos } from "../roll20/prerequisitos.mjs";
+import { carregarCatalogo, carregarIndiceDeRacas } from "../roll20/catalogo.mjs";
+import { blocoDaRaca } from "../roll20/racas.mjs";
+import { bonusDeArma, resumoDeArma, marcarModificadoresIguais, escolhasDaLinha } from "../roll20/bonus-talentos.mjs";
 import { faixaDeCondicoes } from "../roll20/condicoes.mjs";
 
 const { HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
@@ -82,13 +84,29 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const ficha = new FichaRoll20(fonte, { nome: this.actor.name, filtrando: this.ui.filtro_cor === 1 });
     const { v, b, reps } = ficha.paraTemplate(fonte);
     let prog = { nivel: 0, classes: [], niveis: [], pendentes: 0 };
+    let racas = {};
+    let catalogo = null;
     try {
-      prog = montarProgressao(fonte, await carregarCatalogo());
+      racas = await carregarIndiceDeRacas();
+    } catch (erro) {
+      console.error("tormenta13 | raças", erro);
+    }
+    try {
+      catalogo = await carregarCatalogo();
+      const ctx = contextoDaFicha(fonte, ficha, catalogo, racas, { mestre: game.user.isGM });
+      prog = montarProgressao(fonte, catalogo, { conferir: (texto) => conferirPrerequisitos(texto, ctx), mestre: game.user.isGM });
     } catch (erro) {
       console.error("tormenta13 | progressão", erro);
     }
+    prog.raca = blocoDaRaca(fonte, racas);
+    prog.pendentes += prog.raca.pendentes;
+    // Aba Habilidades: grupos por família e caixas de escolha na linha (Aspecto da Corrupção, Heranças Moreau...)
+    const grupos = gruposDeTalentos(reps.talento, { catalogo, avisos: prog.avisos ?? [] });
+    for (const lista of Object.values(grupos)) {
+      for (const l of lista) l.escolhas = escolhasDaLinha(fonte, l.id, { classes: catalogo?.classes ?? [] });
+    }
     return Object.assign(contexto, {
-      actor: this.actor, v, b, reps: marcarModificadores(reps), prog, condicoes: faixaDeCondicoes(this.actor.condicoesAtivas()), grupos_talento: gruposDeTalentos(reps.talento), bonus_armas: bonusDasArmas(fonte),
+      actor: this.actor, v, b, reps: marcarModificadores(reps), prog, condicoes: faixaDeCondicoes(this.actor.condicoesAtivas()), grupos_talento: grupos, bonus_armas: bonusDasArmas(fonte),
       ui: this.ui, editavel: this.isEditable
     });
   }
@@ -96,7 +114,10 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** Personagens criados antes dos bônus automáticos: a tabela Modificadores é acertada ao abrir a ficha. */
   async _onFirstRender(context, options) {
     await super._onFirstRender(context, options);
-    if (this.isEditable) this.actor.sincronizarBonusDeTalentos();
+    if (this.isEditable) {
+      this.actor.sincronizarBonusDeTalentos();
+      this.actor.sincronizarMagias();
+    }
   }
 
   /**
@@ -120,6 +141,26 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         if (!this.isEditable) return;
         const id = caixa.closest(".repitem")?.dataset.linha;
         if (id) this.actor.update(marcarModificadoresIguais(this.actor.system._source, id, caixa.checked));
+      });
+    }
+    // Aba Progressão: bloco Raça (pacote, atributos, tamanho)
+    for (const campo of this.element.querySelectorAll("select[data-raca]")) {
+      campo.addEventListener("change", (event) => {
+        event.stopPropagation();
+        if (!this.isEditable) return;
+        const tipo = campo.dataset.raca;
+        const mudanca = tipo === "atributo" ? { atributo: { indice: Number(campo.dataset.indice), valor: campo.value } }
+          : { [tipo]: campo.value };
+        this.actor.escolherRaca(mudanca);
+      });
+    }
+    // Aba Habilidades: escolhas feitas na linha do talento
+    for (const caixa of this.element.querySelectorAll(".t13-escolhas input[data-escolha]")) {
+      caixa.addEventListener("change", async (event) => {
+        event.stopPropagation();
+        if (!this.isEditable) return;
+        const id = caixa.closest(".repitem")?.dataset.linha;
+        if (id && !(await this.actor.escolherNaLinha(id, caixa.dataset.escolha, caixa.checked))) caixa.checked = !caixa.checked;
       });
     }
     for (const campo of this.element.querySelectorAll(".t13-vaga-select")) {
@@ -239,6 +280,19 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       ui.notifications.info(`${item.name} foi para o Inventário.`);
       return null;
     }
+    // Talento: pré-requisitos e "só um talento do 20º nível". O mestre pode passar por cima (com aviso).
+    if (item.type === "talento") {
+      const pode = await this.#podeAdicionarTalento(item.name);
+      if (!pode.ok) {
+        if (!game.user.isGM) {
+          ui.notifications.warn(`${item.name}: ${pode.motivo}. Só o mestre pode adicionar mesmo assim.`);
+          return null;
+        }
+        ui.notifications.warn(`${item.name} adicionado pelo mestre sem o pré-requisito (${pode.motivo}).`);
+      } else if (pode.confira.length) {
+        ui.notifications.info(`${item.name}: confira com o mestre — ${pode.confira.join(", ")}.`);
+      }
+    }
     const r = linhaDeItem(item);
     if (!r) {
       ui.notifications.warn(`A ficha não tem onde colocar itens do tipo "${item.type}".`);
@@ -251,6 +305,19 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }
     ui.notifications.info(`${item.name} adicionado à ficha.`);
     return null;
+  }
+
+  /** Pode adicionar o talento? (pré-requisitos e talento do 20º nível) */
+  async #podeAdicionarTalento(nome) {
+    try {
+      const fonte = this.actor.system.toObject(false);
+      const catalogo = await carregarCatalogo();
+      const ctx = contextoDaFicha(fonte, this.actor.system.ficha, catalogo, await carregarIndiceDeRacas(), { mestre: game.user.isGM });
+      return podeAdicionarTalento(fonte, catalogo, nome, (texto) => conferirPrerequisitos(texto, ctx));
+    } catch (erro) {
+      console.error("tormenta13 | pré-requisitos", erro);
+      return { ok: true, motivo: "", confira: [] };
+    }
   }
 
   static #descansoRapido() {

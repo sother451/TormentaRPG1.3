@@ -9,7 +9,8 @@ import { parseCritico } from "../rules.mjs";
 /** HTML da descrição → texto (as caixas de texto da ficha são texto puro). */
 export function textoDeHtml(html) {
   return String(html ?? "")
-    .replace(/<\/(p|li|h\d|div)>|<br\s*\/?>/gi, "\n")
+    .replace(/<\/t[dh]>(?=<t[dh]>)/gi, " | ")
+    .replace(/<\/(p|li|h\d|div|tr)>|<br\s*\/?>/gi, "\n")
     .replace(/<[^>]+>/g, "")
     .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
     .replace(/&quot;/g, "\"").replace(/&#39;/g, "'")
@@ -22,8 +23,12 @@ const semAcento = (t) => String(t ?? "").normalize("NFD").replace(/[̀-ͯ]/g, ""
 
 function procedencia(texto) {
   const t = semAcento(texto);
-  const arcana = /mago|feiticeiro|bardo/.test(t);
-  const divina = /clerigo|druida|abencoado|paladino|ranger/.test(t);
+  // Compêndio: "Arcana (Bardo, Mago)", "Arcana e divina (...)".
+  const direta = /^(arcana|divina)( e divina)?\b/.exec(t);
+  if (direta) return direta[2] ? "Nenhum" : direta[1] === "arcana" ? "Arcana" : "Divina";
+  // Lista de classes (livro base) ou a tradição escrita direto (magias novas da 1.3: "Arcano", "Divino").
+  const arcana = /mago|feiticeiro|bardo|arcan/.test(t);
+  const divina = /clerigo|druida|abencoado|paladino|ranger|divin/.test(t);
   if (arcana && !divina) return "Arcana";
   if (divina && !arcana) return "Divina";
   return "Nenhum";
@@ -112,12 +117,14 @@ export function linhaDeItem(item) {
         dados: {
           xmagias_nome: item.name, xmagias_pm: Number(s.custoPM) || 0,
           xmagias_procedencia: escolher(secao, "xmagias_procedencia", procedencia(s.procedencia)),
-          xmagias_descritor: escolher(secao, "xmagias_descritor", s.escola),
+          xmagias_descritor: escolher(secao, "xmagias_descritor",
+            String(s.escola ?? "").split(/,\s*/).find((e) => opcoes(secao, "xmagias_descritor").includes(e))),
           xmagias_tempo_execucao: escolher(secao, "xmagias_tempo_execucao", tempoDeExecucao(s.tempo)),
           xmagias_alcance: escolher(secao, "xmagias_alcance", alcance(s.alcance)),
           xmagias_efeito: escolher(secao, "xmagias_efeito", efeito(s.alvo)),
           xmagias_resistencia: escolher(secao, "xmagias_resistencia", resistencia(s.resistencia)),
           xmagias_dano: s.dano || "0",
+          xmagias_cura: Boolean(s.cura), xmagias_aprimorar: Number(s.aprimorar) || 0,
           xmagias_descricao: [detalhes, descricao].filter(Boolean).join("\n\n")
         }
       };
@@ -130,8 +137,8 @@ export function linhaDeItem(item) {
         secao: "class",
         dados: {
           xclass_nome: item.name, xclasse_nivel: 1,
-          // Tormenta 1.3: BBA = nível em todas as classes (a ficha ainda deixa escolher a fração).
-          xclasse_bba: "1",
+          // Cada classe tem o seu BBA (tabela da classe): nível, 3/4 ou 1/2.
+          xclasse_bba: BBA[s.bba] ?? "1",
           xclasse_pv: escolher("class", "xclasse_pv", String(s.pvPorNivel ?? ""), "0")
         }
       };
@@ -148,6 +155,3 @@ export function linhaDeItem(item) {
       return null;
   }
 }
-
-/** BBA do compêndio como fração do Roll20 (exportado para quem preferir o valor do livro). */
-export const fracaoBBA = (tipo) => BBA[tipo] ?? "1";

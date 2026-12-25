@@ -14,7 +14,8 @@
         <option value="">— escolher talento —</option>
         {{#each grupos}}
         <optgroup label="{{grupo}}">
-          {{#each opcoes}}<option value="{{id}}" title="{{#if prerequisito}}Pré-requisito: {{prerequisito}}{{/if}}">{{nome}}</option>{{/each}}
+          {{#each opcoes}}<option value="{{id}}" {{#if travado}}disabled{{/if}}
+            title="{{#if prerequisito}}Pré-requisito: {{prerequisito}}{{/if}}{{#if falta}} | Falta: {{falta}}{{/if}}{{#if confira}} | Confira: {{confira}}{{/if}}">{{nome}}{{#if bloqueado}} — falta: {{falta}}{{else}}{{#if confira}} (confira){{/if}}{{/if}}</option>{{/each}}
         </optgroup>
         {{/each}}
       </select>
@@ -34,7 +35,58 @@
   {{#if prog.pendentes}}
   <p class="t13-prog-pendentes">{{prog.pendentes}} escolha(s) pendente(s).</p>
   {{/if}}
-  <p class="t13-dica">Os pré-requisitos não são bloqueados: passe o mouse sobre um talento da lista para ver o dele.</p>
+  <p class="t13-dica">Talentos sem o pré-requisito ficam bloqueados no fim de cada lista (com o que falta); o mestre pode escolhê-los mesmo assim. "(confira)": a ficha
+    não tem como saber parte do pré-requisito (autorização do mestre, arma escolhida...).</p>
+  {{#if prog.avisos.length}}
+  <div class="t13-prog-aviso"><b>Talentos na ficha sem o pré-requisito:</b>
+    <ul>{{#each prog.avisos}}<li>{{nome}} — falta: {{falta}}</li>{{/each}}</ul>
+  </div>
+  {{/if}}
+
+  {{#with prog.raca as |raca|}}
+  <section class="t13-prog-raca">
+    <h3>Raça{{#if raca.nome}} — {{raca.nome}}{{/if}}</h3>
+    {{#unless raca.nome}}
+    <p class="t13-prog-aviso">Arraste uma raça do compêndio para a ficha (ou escreva o nome em <b>Raça</b>, aba Personagem).</p>
+    {{else}}
+    {{#unless raca.conhecida}}
+    <p class="t13-prog-aviso">Raça "{{raca.nome}}" não encontrada no compêndio: atributos, tamanho e deslocamento ficam à mão.</p>
+    {{else}}
+    <p class="t13-dica">{{raca.resumo}} (entram sozinhos ao escolher a raça).</p>
+    {{#if raca.tamanhos.length}}
+    <div class="t13-vaga feita">
+      <span class="t13-vaga-rotulo">Tamanho</span>
+      <select class="t13-atributo" data-raca="tamanho">
+        {{#each raca.tamanhos}}<option value="{{id}}" {{#if escolhido}}selected{{/if}}>{{rotulo}}</option>{{/each}}
+      </select>
+    </div>
+    {{/if}}
+    <div class="t13-vaga {{#if raca.pacote}}feita{{else}}pendente{{/if}}">
+      <span class="t13-vaga-rotulo">Atributos da raça</span>
+      {{#if raca.pacotes.length}}
+      <select class="t13-atributo" data-raca="pacote">
+        <option value="">— escolher pacote —</option>
+        {{#each raca.pacotes}}<option value="{{id}}" {{#if escolhido}}selected{{/if}}>{{rotulo}}</option>{{/each}}
+      </select>
+      {{else}}
+      <span class="t13-vaga-escolha">{{raca.pacoteUnico}}</span>
+      {{/if}}
+      {{#if raca.nota}}<span class="t13-dica">({{raca.nota}})</span>{{/if}}
+    </div>
+    {{#each raca.campos}}
+    <div class="t13-vaga {{#if escolhido}}feita{{else}}pendente{{/if}}">
+      <span class="t13-vaga-rotulo">{{rotulo}} em</span>
+      <select class="t13-atributo" data-raca="atributo" data-indice="{{indice}}">
+        <option value="">— escolher —</option>
+        {{#each opcoes}}<option value="{{id}}" {{#if (eq ../escolhido id)}}selected{{/if}} {{#if bloqueado}}disabled{{/if}}>{{id}}</option>{{/each}}
+      </select>
+    </div>
+    {{/each}}
+    {{#if raca.campos.length}}<p class="t13-dica">Os valores somam em Outros do atributo (aba Personagem); cada atributo só uma vez.</p>{{/if}}
+    {{/unless}}
+    {{/unless}}
+  </section>
+  {{/with}}
 
   {{#each prog.classes}}
   <section class="t13-prog-classe">

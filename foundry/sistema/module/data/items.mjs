@@ -53,6 +53,8 @@ export class MagiaData extends ItemBase {
       duracao: texto(), resistencia: texto(),
       custoPM: int(0, { min: 0 }),
       dano: texto(),               // fórmula livre, ex.: 3d6 ou 2d8+@mdc
+      cura: new BooleanField({ initial: false }),  // o dano é cura (rola "Cura")
+      aprimorar: int(0, { min: 0 }),               // PM de cada Aprimorar (+X PM)
       reserva: texto(),            // id da classe que paga o PM (vazio = primeira reserva)
       preparada: new BooleanField({ initial: false })
     };
