@@ -37,7 +37,7 @@ export const weaponProperties = [
   },
   {
     "name": "Acuidade",
-    "text": "Esta arma permite que o usuário utilize o modificador ou de Força ou de Destreza nas jogadas de ataque com a mesma."
+    "text": "Você pode usar Força ou Destreza nas jogadas de ataque com esta arma. O dano continua usando Força, a menos que você tenha o talento Ataque Sagaz."
   },
   {
     "name": "Alcance",

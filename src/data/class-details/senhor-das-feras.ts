@@ -172,7 +172,7 @@ export const classDetail = {
       "title": "Devoto",
       "level": 3,
       "paragraphs": [
-        "Você deve escolher uma divindade padroeira entre aquelas disponíveis para Senhor das Feras (Allihanna, Megalokk, Oceano, Kallyadranoch ou Nimb), e atuar como seu devoto. Sua divindade determina quais talentos de poderes concedidos você pode ter."
+        "Você deve escolher uma divindade padroeira entre os reinos disponíveis para Senhor das Feras (Natureza, Monstros, Mares, Dragões ou Caos), e atuar como seu devoto. Sua divindade determina quais talentos de poderes concedidos você pode ter."
       ],
       "tables": []
     },

@@ -31,8 +31,8 @@ const link = (text: string, owner: TalentEntry) => {
   for (const match of flat(text).matchAll(finder)) {
     const before = flat(text).slice(0, match.index);
     const after = flat(text).slice(match.index + match[0].length);
-    // "Devoto de Nimb" é a divindade; "Treinado em..." é perícia; "talento da Tormenta" é o grupo.
-    if (/^ d[eo] /.test(after) && match[0] === 'devoto') continue;
+    // "Devoto do Caos" é o reino da divindade; "Treinado em..." é perícia; "talento da Tormenta" é o grupo.
+    if (/^ d(e|as?|os?) /.test(after) && match[0] === 'devoto') continue;
     if (/treinado em [^,;]*$/.test(before)) continue;
     const target = targets.find(([name]) => name === match[0])![1];
     if (target.id === owner.id) continue;
@@ -57,7 +57,7 @@ const views: TalentView[] = talents.map((talent) => {
   return {
     ...talent,
     level: levelOf(text),
-    deity: text.match(/^Devoto de ([^,.]+)/)?.[1].trim() ?? null,
+    deity: text.match(/^Devoto d(?:as?|os?) ([^,.]+)/)?.[1].trim() ?? null,
     races: raceNames.filter((race) => words.includes(race)),
     requires: talent.prerequisites.map((item) => link(item, talent)),
     opens: []

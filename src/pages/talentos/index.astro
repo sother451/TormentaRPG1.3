@@ -15,9 +15,10 @@ const groups = talentGroups.map((group) => {
   return { ...group, short: group.name.replace(/^Talentos (de |da )?/, ''), items };
 });
 const intro: Record<string, string> = {
-  'poder-concedido': 'Dádivas dos deuses. Só quem é devoto da divindade pode escolher.',
+  'poder-concedido': 'Dádivas dos deuses. Só quem é devoto do reino pode escolher.',
   raciais: 'Dependem da raça ou de algo do corpo do personagem.',
-  metamagicos: 'Mudam uma magia em troca de mais PM. O custo aparece ao lado do nome.'
+  metamagicos: 'Mudam uma magia em troca de mais PM. O custo aparece ao lado do nome.',
+  tormenta: 'Cada talento da Tormenta reduz o Carisma do personagem em 2, e as reduções se somam. A única exceção é o talento que o Lefou recebe pela raça.'
 };
 ---
 <BaseLayout title="Talentos" activePath="/talentos/">
@@ -50,9 +51,9 @@ const intro: Record<string, string> = {
         </select>
       </label>
       <label class="select-field">
-        <span>Divindade</span>
+        <span>Reino</span>
         <select id="talent-deity">
-          <option value="">Todas</option>
+          <option value="">Todos</option>
           {talentDeities.map((deity) => <option>{deity}</option>)}
         </select>
       </label>
@@ -120,7 +121,7 @@ const intro: Record<string, string> = {
 
     input.addEventListener('input', apply);
     level.addEventListener('change', apply);
-    // Divindade e raça não se combinam em nenhum talento: escolher uma solta a outra.
+    // Reino e raça não se combinam em nenhum talento: escolher uma solta a outra.
     deity.addEventListener('change', () => { race.value = ''; apply(); });
     race.addEventListener('change', () => { deity.value = ''; apply(); });
     clear.addEventListener('click', () => { reset(); input.focus(); });
@@ -135,17 +136,9 @@ const intro: Record<string, string> = {
       target.scrollIntoView({ behavior: 'instant' });
     };
     window.addEventListener('hashchange', openTarget);
-    document.querySelectorAll('.talent-groups a, .talent-path a:not([data-copy-link])').forEach((link) => {
+    document.querySelectorAll('.talent-groups a, .talent-path a').forEach((link) => {
       link.addEventListener('click', () => { if (link.hash === location.hash) openTarget(); });
     });
-    document.querySelectorAll('[data-copy-link]').forEach((link) => link.addEventListener('click', async (event) => {
-      event.preventDefault();
-      history.replaceState(null, '', link.hash);
-      let done = 'Link copiado';
-      try { await navigator.clipboard.writeText(link.href); } catch { done = 'Copie da barra de endereço'; }
-      link.textContent = done;
-      setTimeout(() => { link.textContent = 'Copiar link'; }, 2000);
-    }));
     apply();
     openTarget();
   })();

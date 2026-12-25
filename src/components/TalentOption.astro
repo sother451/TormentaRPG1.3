@@ -1,17 +1,18 @@
 ---
 /** Um talento: nome e pré-requisito à vista, texto ao abrir. O visual é o das listas de classe. */
 import RuleText from './RuleText.astro';
+import { devoteeRealms } from '../data/devoto-reinos';
 import type { TalentView } from '../data/talentos-view';
 
 const { talent, hideDeity = false } = Astro.props as { talent: TalentView; hideDeity?: boolean };
 const summary = talent.prerequisites
-  .map((item) => (hideDeity ? item.replace(/^Devoto de [^,.]+[,.]?\s*/, '') : item).replace(/\.$/, ''))
+  .map((item) => (hideDeity ? item.replace(/^Devoto d(?:as?|os?) [^,.]+[,.]?\s*/, '') : item).replace(/\.$/, ''))
   .filter(Boolean);
 const texts = talent.blocks.map((block) => block.text);
 // Nas heranças moreau, a primeira linha manda escolher entre as seguintes.
 const choices = talent.groupSlug === 'moreau' && texts[0]?.endsWith(':') ? texts.slice(1) : [];
 const paragraphs = choices.length ? texts.slice(0, 1) : texts;
-const linked = talent.requires.flat().some((piece) => piece.id);
+const realms = talent.id === 'destino-devoto' ? devoteeRealms : [];
 ---
 <details
   class="class-option talent-option"
@@ -19,20 +20,30 @@ const linked = talent.requires.flat().some((piece) => piece.id);
   data-level={talent.level}
   data-deity={talent.deity}
   data-races={talent.races.join('|') || null}
-  data-search={[talent.name, ...talent.prerequisites, ...talent.costs, ...texts].join(' ')}
+  data-search={[talent.name, ...talent.prerequisites, ...talent.costs, ...texts, ...realms.map((realm) => realm.name)].join(' ')}
 >
   <summary>
     <strong>{talent.name}</strong>
     {(talent.costs.length > 0 || summary.length > 0) && <span>{[...talent.costs, ...summary].join(' · ')}</span>}
   </summary>
   <div class="class-option-body">
-    {paragraphs.map((text) => <RuleText text={text} />)}
-    {choices.length > 0 && <ul class="talent-choices">{choices.map((text) => <li>{text}</li>)}</ul>}
-    {linked && (
+    {talent.prerequisites.length > 0 && (
       <p class="talent-path">
         <strong>Pré-requisito:</strong>{' '}
         {talent.requires.map((pieces, index) => <>{index > 0 && ' · '}{pieces.map((piece) => piece.id ? <a href={`#${piece.id}`}>{piece.text}</a> : piece.text)}</>)}
       </p>
+    )}
+    {paragraphs.map((text) => <RuleText text={text} />)}
+    {choices.length > 0 && <ul class="talent-choices">{choices.map((text) => <li>{text}</li>)}</ul>}
+    {realms.length > 0 && (
+      <div class="class-options talent-realms">
+        {realms.map((realm) => (
+          <details class="class-option">
+            <summary><strong>{realm.name}</strong></summary>
+            <ul class="talent-choices">{realm.rules.map((rule) => <li>{rule}</li>)}</ul>
+          </details>
+        ))}
+      </div>
     )}
     {talent.opens.length > 0 && (
       <p class="talent-path">
@@ -40,6 +51,5 @@ const linked = talent.requires.flat().some((piece) => piece.id);
         {talent.opens.map((item, index) => <>{index > 0 && ', '}<a href={`#${item.id}`}>{item.name}</a></>)}
       </p>
     )}
-    <p class="talent-path"><a href={`#${talent.id}`} data-copy-link>Copiar link</a></p>
   </div>
 </details>

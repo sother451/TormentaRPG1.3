@@ -2348,7 +2348,7 @@
         "Duração": "1 hora",
         "Teste de Resistência": "Nenhum"
       },
-      "description": "A arma afetada cria espinhos muito afiados. Todos os ataques feitos com ela causam 1d6 pontos de dano adicional de perfuração. Este dano adicional não é multiplicado no caso de um acerto crítico. Esta magia só funciona sobre cajados, clavas ou porretes mundanos.\nEsta magia só pode ser aprendida e lançada por devotos de Allihanna, Megalokk ou Oceano (no caso de devotos do Oceano, a arma fica recoberta de coral pontiagudo).",
+      "description": "A arma afetada cria espinhos muito afiados. Todos os ataques feitos com ela causam 1d6 pontos de dano adicional de perfuração. Este dano adicional não é multiplicado no caso de um acerto crítico. Esta magia só funciona sobre cajados, clavas ou porretes mundanos.\nEsta magia só pode ser aprendida e lançada por devotos da Natureza, dos Monstros ou dos Mares (no caso de devotos dos Mares, a arma fica recoberta de coral pontiagudo).",
       "source": "Manual do Devoto. 83",
       "subtitle": "Transmutação de Nível 1",
       "levels": [
@@ -2387,7 +2387,7 @@
         "Duração": "1 hora",
         "Teste de Resistência": "Nenhum"
       },
-      "description": "A arma afetada cria espinhos muito afiados. Todos os ataques feitos com ela causam 2d6 pontos de dano adicional de perfuração. Além disto, a margem de ameaça da arma aumenta em +1.\nEste dano adicional não é multiplicado no caso de um acerto crítico. Esta magia só funciona sobre cajados, clavas ou porretes mundanos.\nEsta magia só pode ser aprendida e lançada por devotos de Allihanna, Megalokk ou Oceano (no caso de devotos do Oceano, a arma fica recoberta de coral pontiagudo).",
+      "description": "A arma afetada cria espinhos muito afiados. Todos os ataques feitos com ela causam 2d6 pontos de dano adicional de perfuração. Além disto, a margem de ameaça da arma aumenta em +1.\nEste dano adicional não é multiplicado no caso de um acerto crítico. Esta magia só funciona sobre cajados, clavas ou porretes mundanos.\nEsta magia só pode ser aprendida e lançada por devotos da Natureza, dos Monstros ou dos Mares (no caso de devotos dos Mares, a arma fica recoberta de coral pontiagudo).",
       "source": "Manual do Devoto. 83",
       "subtitle": "Transmutação de Nível 3",
       "levels": [
@@ -2424,7 +2424,7 @@
         "Duração": "1 hora",
         "Teste de Resistência": "Nenhum"
       },
-      "description": "A arma afetada cria espinhos muito afiados. Todos os ataques feitos com ela causam 3d6 pontos de dano adicional de perfuração. Além disto, a margem de ameaça da arma aumenta em +2.\nEste dano adicional não é multiplicado no caso de um acerto crítico. Esta magia só funciona sobre cajados, clavas ou porretes mundanos.\nEsta magia só pode ser aprendida e lançada por devotos de Allihanna, Megalokk ou Oceano (no caso de devotos do Oceano, a arma fica recoberta de coral pontiagudo).",
+      "description": "A arma afetada cria espinhos muito afiados. Todos os ataques feitos com ela causam 3d6 pontos de dano adicional de perfuração. Além disto, a margem de ameaça da arma aumenta em +2.\nEste dano adicional não é multiplicado no caso de um acerto crítico. Esta magia só funciona sobre cajados, clavas ou porretes mundanos.\nEsta magia só pode ser aprendida e lançada por devotos da Natureza, dos Monstros ou dos Mares (no caso de devotos dos Mares, a arma fica recoberta de coral pontiagudo).",
       "source": "Manual do Devoto. 83",
       "subtitle": "Transmutação de Nível 5",
       "levels": [
@@ -4981,7 +4981,7 @@
         "Duração": "1 minuto",
         "Teste de Resistência": "Nenhum"
       },
-      "description": "Esta magia invoca 1d4+1 caveiras fantasmagóricas que flutuam a 1,5m do solo. Você escolhe a posição de cada caveira ao lançar a magia (dentro do alcance). Quando a magia é lançada e no início de cada turno seu, cada caveira causa 1 ponto de dano (sônico e necromancia) em qualquer criatura a até 3m dela. Você recupera uma quantidade de PV igual ao dano causado por todas as caveiras. As caveiras causam dano em mortos-vivos e construtos (pelo componente sônico), mas você não recupera PV destas fontes. Cada caveira tem CA 12 e 1 PV. Esta magia só pode ser aprendida e lançada por devotos de Hyninn, Ragnar, Sszzaas e Tenebra.",
+      "description": "Esta magia invoca 1d4+1 caveiras fantasmagóricas que flutuam a 1,5m do solo. Você escolhe a posição de cada caveira ao lançar a magia (dentro do alcance). Quando a magia é lançada e no início de cada turno seu, cada caveira causa 1 ponto de dano (sônico e necromancia) em qualquer criatura a até 3m dela. Você recupera uma quantidade de PV igual ao dano causado por todas as caveiras. As caveiras causam dano em mortos-vivos e construtos (pelo componente sônico), mas você não recupera PV destas fontes. Cada caveira tem CA 12 e 1 PV. Esta magia só pode ser aprendida e lançada por devotos da Trapaça, da Morte, da Traição e das Trevas.",
       "source": "Manual do Devoto. 84",
       "subtitle": "Necromancia/Sônico de Nível 2",
       "levels": [
@@ -5020,7 +5020,7 @@
         "Duração": "1 minuto",
         "Teste de Resistência": "Nenhum"
       },
-      "description": "Esta magia invoca 1d4+1 caveiras fantasmagóricas que flutuam a 1,5m do solo. Você escolhe a posição de cada caveira ao lançar a magia (dentro do alcance). Quando a magia é lançada e no início de cada turno seu, cada caveira causa 2 pontos de dano (sônico e necromancia) em qualquer criatura a até 3m dela. Você recupera uma quantidade de PV igual ao dano causado por todas as caveiras. As caveiras causam dano em mortos-vivos e construtos (pelo componente sônico), mas você não recupera PV destas fontes. Cada caveira tem CA 15, 5 PV e RD 10.\nEsta magia só pode ser aprendida e lançada por devotos de Hyninn, Ragnar, Sszzaas e Tenebra.",
+      "description": "Esta magia invoca 1d4+1 caveiras fantasmagóricas que flutuam a 1,5m do solo. Você escolhe a posição de cada caveira ao lançar a magia (dentro do alcance). Quando a magia é lançada e no início de cada turno seu, cada caveira causa 2 pontos de dano (sônico e necromancia) em qualquer criatura a até 3m dela. Você recupera uma quantidade de PV igual ao dano causado por todas as caveiras. As caveiras causam dano em mortos-vivos e construtos (pelo componente sônico), mas você não recupera PV destas fontes. Cada caveira tem CA 15, 5 PV e RD 10.\nEsta magia só pode ser aprendida e lançada por devotos da Trapaça, da Morte, da Traição e das Trevas.",
       "source": "Manual do Devoto. 84",
       "subtitle": "Necromancia/Sônico de Nível 4",
       "levels": [
@@ -5059,7 +5059,7 @@
         "Duração": "1 minuto",
         "Teste de Resistência": "Nenhum"
       },
-      "description": "Esta magia invoca 1d4+1 caveiras fantasmagóricas que flutuam a 1,5m do solo. Você escolhe a posição de cada caveira ao lançar a magia (dentro do alcance). Quando a magia é lançada e no início de cada turno seu, cada caveira causa 3 pontos de dano (sônico e necromancia) em qualquer criatura a até 3m dela. Você recupera uma quantidade de PV igual ao dano causado por todas as caveiras. As caveiras causam dano em mortos-vivos e construtos (pelo componente sônico), mas você não recupera PV destas fontes. Cada caveira tem CA 18, 10 PV e RD 10.\nEsta magia só pode ser aprendida e lançada por devotos de Hyninn, Ragnar, Sszzaas e Tenebra.",
+      "description": "Esta magia invoca 1d4+1 caveiras fantasmagóricas que flutuam a 1,5m do solo. Você escolhe a posição de cada caveira ao lançar a magia (dentro do alcance). Quando a magia é lançada e no início de cada turno seu, cada caveira causa 3 pontos de dano (sônico e necromancia) em qualquer criatura a até 3m dela. Você recupera uma quantidade de PV igual ao dano causado por todas as caveiras. As caveiras causam dano em mortos-vivos e construtos (pelo componente sônico), mas você não recupera PV destas fontes. Cada caveira tem CA 18, 10 PV e RD 10.\nEsta magia só pode ser aprendida e lançada por devotos da Trapaça, da Morte, da Traição e das Trevas.",
       "source": "Manual do Devoto. 84",
       "subtitle": "Necromancia/Sônico de Nível 6",
       "levels": [
@@ -10305,7 +10305,7 @@
         "Duração": "10 minutos",
         "Teste de Resistência": "Nenhum"
       },
-      "description": "Você é cercado por um domo invisível com 60m de raio que acompanha seus movimentos. Todos os não devotos de Khalmyr dentro deste domo perdem todos os benefícios de itens mágicos e de magias que tenham sido lançadas sobre eles. Essas magias não são dissipadas, apenas suprimidas dentro do domo.\nMagias lançadas por não devotos de Khalmyr dentro do domo que tenham efeitos numéricos causam apenas metade do efeito, arredondado para baixo (6d6 pontos de dano tornam-se 3d6, 4d8 pontos de cura tornam-se 2d8, etc.) e duram apenas metade do tempo normal.",
+      "description": "Você é cercado por um domo invisível com 60m de raio que acompanha seus movimentos. Todos os não devotos da Justiça dentro deste domo perdem todos os benefícios de itens mágicos e de magias que tenham sido lançadas sobre eles. Essas magias não são dissipadas, apenas suprimidas dentro do domo.\nMagias lançadas por não devotos da Justiça dentro do domo que tenham efeitos numéricos causam apenas metade do efeito, arredondado para baixo (6d6 pontos de dano tornam-se 3d6, 4d8 pontos de cura tornam-se 2d8, etc.) e duram apenas metade do tempo normal.",
       "source": "Manual do Devoto. 92",
       "subtitle": "Bem/Ordem de Nível 9",
       "levels": [
@@ -17153,7 +17153,7 @@
         "Duração": "Igual à magia imitada",
         "Teste de Resistência": "Igual à magia imitada"
       },
-      "description": "Magia curinga I imita qualquer magia arcana ou divina de 1º nível. O descritor, tempo de execução, alcance, alvos, duração e teste de resistência são todos iguais à magia imitada. Contudo, magia curinga I pode falhar.\nEsta magia tem apenas 50% de chance de ser lançada (resultado 1 ou 2 em 1d4) quando imitar outra magia divina, e apenas 25% de chance de ser lançada (resultado 1 em 1d4) quando imitar uma magia arcana.\nEsta magia só pode ser aprendida e lançada por devotos de Wynna.\nQuando você imitar uma magia que já conheça, as chances de imitar a magia aumentam em 25% (tanto para magias divinas quanto arcanas).\nOu seja, se você imitar uma magia divina que conheça, a chance de sucesso é de 75% (1 a 3 em 1d4); se imitar uma magia arcana que conheça, a chance de sucesso é de 50% (1 ou 2 em 1d4).",
+      "description": "Magia curinga I imita qualquer magia arcana ou divina de 1º nível. O descritor, tempo de execução, alcance, alvos, duração e teste de resistência são todos iguais à magia imitada. Contudo, magia curinga I pode falhar.\nEsta magia tem apenas 50% de chance de ser lançada (resultado 1 ou 2 em 1d4) quando imitar outra magia divina, e apenas 25% de chance de ser lançada (resultado 1 em 1d4) quando imitar uma magia arcana.\nEsta magia só pode ser aprendida e lançada por devotos da Magia.\nQuando você imitar uma magia que já conheça, as chances de imitar a magia aumentam em 25% (tanto para magias divinas quanto arcanas).\nOu seja, se você imitar uma magia divina que conheça, a chance de sucesso é de 75% (1 a 3 em 1d4); se imitar uma magia arcana que conheça, a chance de sucesso é de 50% (1 ou 2 em 1d4).",
       "source": "Manual do Devoto.88",
       "subtitle": "Descritor igual a magia imitada de Nível 1",
       "levels": [
@@ -17181,7 +17181,7 @@
         "Duração": "Igual à magia imitada",
         "Teste de Resistência": "Igual à magia imitada"
       },
-      "description": "Magia curinga II imita qualquer magia arcana ou divina de 2º nível. O descritor, tempo de execução, alcance, alvos, duração e teste de resistência são todos iguais à magia imitada. Contudo, magia curinga II pode falhar.\nEsta magia tem apenas 50% de chance de ser lançada (resultado 1 ou 2 em 1d4) quando imitar outra magia divina, e apenas 25% de chance de ser lançada (resultado 1 em 1d4) quando imitar uma magia arcana.\nEsta magia só pode ser aprendida e lançada por devotos de Wynna.\nQuando você imitar uma magia que já conheça, as chances de imitar a magia aumentam em 25% (tanto para magias divinas quanto arcanas).\nOu seja, se você imitar uma magia divina que conheça, a chance de sucesso é de 75% (1 a 3 em 1d4); se imitar uma magia arcana que conheça, a chance de sucesso é de 50% (1 ou 2 em 1d4).",
+      "description": "Magia curinga II imita qualquer magia arcana ou divina de 2º nível. O descritor, tempo de execução, alcance, alvos, duração e teste de resistência são todos iguais à magia imitada. Contudo, magia curinga II pode falhar.\nEsta magia tem apenas 50% de chance de ser lançada (resultado 1 ou 2 em 1d4) quando imitar outra magia divina, e apenas 25% de chance de ser lançada (resultado 1 em 1d4) quando imitar uma magia arcana.\nEsta magia só pode ser aprendida e lançada por devotos da Magia.\nQuando você imitar uma magia que já conheça, as chances de imitar a magia aumentam em 25% (tanto para magias divinas quanto arcanas).\nOu seja, se você imitar uma magia divina que conheça, a chance de sucesso é de 75% (1 a 3 em 1d4); se imitar uma magia arcana que conheça, a chance de sucesso é de 50% (1 ou 2 em 1d4).",
       "source": "Manual do Devoto.88",
       "subtitle": "Descritor igual a magia imitada de Nível 2",
       "levels": [
@@ -17209,7 +17209,7 @@
         "Duração": "Igual à magia imitada",
         "Teste de Resistência": "Igual à magia imitada"
       },
-      "description": "Magia curinga III imita qualquer magia arcana ou divina de 3º nível. O descritor, tempo de execução, alcance, alvos, duração e teste de resistência são todos iguais à magia imitada. Contudo, magia curinga III pode falhar.\nEsta magia tem apenas 50% de chance de ser lançada (resultado 1 ou 2 em 1d4) quando imitar outra magia divina, e apenas 25% de chance de ser lançada (resultado 1 em 1d4) quando imitar uma magia arcana.\nEsta magia só pode ser aprendida e lançada por devotos de Wynna.\nQuando você imitar uma magia que já conheça, as chances de imitar a magia aumentam em 25% (tanto para magias divinas quanto arcanas).\nOu seja, se você imitar uma magia divina que conheça, a chance de sucesso é de 75% (1 a 3 em 1d4); se imitar uma magia arcana que conheça, a chance de sucesso é de 50% (1 ou 2 em 1d4).",
+      "description": "Magia curinga III imita qualquer magia arcana ou divina de 3º nível. O descritor, tempo de execução, alcance, alvos, duração e teste de resistência são todos iguais à magia imitada. Contudo, magia curinga III pode falhar.\nEsta magia tem apenas 50% de chance de ser lançada (resultado 1 ou 2 em 1d4) quando imitar outra magia divina, e apenas 25% de chance de ser lançada (resultado 1 em 1d4) quando imitar uma magia arcana.\nEsta magia só pode ser aprendida e lançada por devotos da Magia.\nQuando você imitar uma magia que já conheça, as chances de imitar a magia aumentam em 25% (tanto para magias divinas quanto arcanas).\nOu seja, se você imitar uma magia divina que conheça, a chance de sucesso é de 75% (1 a 3 em 1d4); se imitar uma magia arcana que conheça, a chance de sucesso é de 50% (1 ou 2 em 1d4).",
       "source": "Manual do Devoto.88",
       "subtitle": "Descritor igual a magia imitada de Nível 3",
       "levels": [
@@ -17237,7 +17237,7 @@
         "Duração": "Igual à magia imitada",
         "Teste de Resistência": "Igual à magia imitada"
       },
-      "description": "Magia curinga IV imita qualquer magia arcana ou divina de 4º nível. O descritor, tempo de execução, alcance, alvos, duração e teste de resistência são todos iguais à magia imitada. Contudo, magia curinga IV pode falhar.\nEsta magia tem apenas 50% de chance de ser lançada (resultado 1 ou 2 em 1d4) quando imitar outra magia divina, e apenas 25% de chance de ser lançada (resultado 1 em 1d4) quando imitar uma magia arcana.\nEsta magia só pode ser aprendida e lançada por devotos de Wynna.\nQuando você imitar uma magia que já conheça, as chances de imitar a magia aumentam em 25% (tanto para magias divinas quanto arcanas).\nOu seja, se você imitar uma magia divina que conheça, a chance de sucesso é de 75% (1 a 3 em 1d4); se imitar uma magia arcana que conheça, a chance de sucesso é de 50% (1 ou 2 em 1d4).",
+      "description": "Magia curinga IV imita qualquer magia arcana ou divina de 4º nível. O descritor, tempo de execução, alcance, alvos, duração e teste de resistência são todos iguais à magia imitada. Contudo, magia curinga IV pode falhar.\nEsta magia tem apenas 50% de chance de ser lançada (resultado 1 ou 2 em 1d4) quando imitar outra magia divina, e apenas 25% de chance de ser lançada (resultado 1 em 1d4) quando imitar uma magia arcana.\nEsta magia só pode ser aprendida e lançada por devotos da Magia.\nQuando você imitar uma magia que já conheça, as chances de imitar a magia aumentam em 25% (tanto para magias divinas quanto arcanas).\nOu seja, se você imitar uma magia divina que conheça, a chance de sucesso é de 75% (1 a 3 em 1d4); se imitar uma magia arcana que conheça, a chance de sucesso é de 50% (1 ou 2 em 1d4).",
       "source": "Manual do Devoto.88",
       "subtitle": "Descritor igual a magia imitada de Nível 4",
       "levels": [
@@ -17265,7 +17265,7 @@
         "Duração": "Igual à magia imitada",
         "Teste de Resistência": "Igual à magia imitada"
       },
-      "description": "Magia curinga V imita qualquer magia arcana ou divina de 5º nível. O descritor, tempo de execução, alcance, alvos, duração e teste de resistência são todos iguais à magia imitada. Contudo, magia curinga V pode falhar.\nEsta magia tem apenas 50% de chance de ser lançada (resultado 1 ou 2 em 1d4) quando imitar outra magia divina, e apenas 25% de chance de ser lançada (resultado 1 em 1d4) quando imitar uma magia arcana.\nEsta magia só pode ser aprendida e lançada por devotos de Wynna.\nQuando você imitar uma magia que já conheça, as chances de imitar a magia aumentam em 25% (tanto para magias divinas quanto arcanas).\nOu seja, se você imitar uma magia divina que conheça, a chance de sucesso é de 75% (1 a 3 em 1d4); se imitar uma magia arcana que conheça, a chance de sucesso é de 50% (1 ou 2 em 1d4).",
+      "description": "Magia curinga V imita qualquer magia arcana ou divina de 5º nível. O descritor, tempo de execução, alcance, alvos, duração e teste de resistência são todos iguais à magia imitada. Contudo, magia curinga V pode falhar.\nEsta magia tem apenas 50% de chance de ser lançada (resultado 1 ou 2 em 1d4) quando imitar outra magia divina, e apenas 25% de chance de ser lançada (resultado 1 em 1d4) quando imitar uma magia arcana.\nEsta magia só pode ser aprendida e lançada por devotos da Magia.\nQuando você imitar uma magia que já conheça, as chances de imitar a magia aumentam em 25% (tanto para magias divinas quanto arcanas).\nOu seja, se você imitar uma magia divina que conheça, a chance de sucesso é de 75% (1 a 3 em 1d4); se imitar uma magia arcana que conheça, a chance de sucesso é de 50% (1 ou 2 em 1d4).",
       "source": "Manual do Devoto.88",
       "subtitle": "Descritor igual a magia imitada de Nível 5",
       "levels": [
@@ -17293,7 +17293,7 @@
         "Duração": "Igual à magia imitada",
         "Teste de Resistência": "Igual à magia imitada"
       },
-      "description": "Magia curinga VI imita qualquer magia arcana ou divina de 6º nível. O descritor, tempo de execução, alcance, alvos, duração e teste de resistência são todos iguais à magia imitada. Contudo, magia curinga VI pode falhar.\nEsta magia tem apenas 50% de chance de ser lançada (resultado 1 ou 2 em 1d4) quando imitar outra magia divina, e apenas 25% de chance de ser lançada (resultado 1 em 1d4) quando imitar uma magia arcana.\nEsta magia só pode ser aprendida e lançada por devotos de Wynna.\nQuando você imitar uma magia que já conheça, as chances de imitar a magia aumentam em 25% (tanto para magias divinas quanto arcanas).\nOu seja, se você imitar uma magia divina que conheça, a chance de sucesso é de 75% (1 a 3 em 1d4); se imitar uma magia arcana que conheça, a chance de sucesso é de 50% (1 ou 2 em 1d4).",
+      "description": "Magia curinga VI imita qualquer magia arcana ou divina de 6º nível. O descritor, tempo de execução, alcance, alvos, duração e teste de resistência são todos iguais à magia imitada. Contudo, magia curinga VI pode falhar.\nEsta magia tem apenas 50% de chance de ser lançada (resultado 1 ou 2 em 1d4) quando imitar outra magia divina, e apenas 25% de chance de ser lançada (resultado 1 em 1d4) quando imitar uma magia arcana.\nEsta magia só pode ser aprendida e lançada por devotos da Magia.\nQuando você imitar uma magia que já conheça, as chances de imitar a magia aumentam em 25% (tanto para magias divinas quanto arcanas).\nOu seja, se você imitar uma magia divina que conheça, a chance de sucesso é de 75% (1 a 3 em 1d4); se imitar uma magia arcana que conheça, a chance de sucesso é de 50% (1 ou 2 em 1d4).",
       "source": "Manual do Devoto.88",
       "subtitle": "Descritor igual a magia imitada de Nível 6",
       "levels": [
@@ -17321,7 +17321,7 @@
         "Duração": "Igual à magia imitada",
         "Teste de Resistência": "Igual à magia imitada"
       },
-      "description": "Magia curinga VII imita qualquer magia arcana ou divina de 7º nível. O descritor, tempo de execução, alcance, alvos, duração e teste de resistência são todos iguais à magia imitada. Contudo, magia curinga VII pode falhar.\nEsta magia tem apenas 50% de chance de ser lançada (resultado 1 ou 2 em 1d4) quando imitar outra magia divina, e apenas 25% de chance de ser lançada (resultado 1 em 1d4) quando imitar uma magia arcana.\nEsta magia só pode ser aprendida e lançada por devotos de Wynna.\nQuando você imitar uma magia que já conheça, as chances de imitar a magia aumentam em 25% (tanto para magias divinas quanto arcanas).\nOu seja, se você imitar uma magia divina que conheça, a chance de sucesso é de 75% (1 a 3 em 1d4); se imitar uma magia arcana que conheça, a chance de sucesso é de 50% (1 ou 2 em 1d4).",
+      "description": "Magia curinga VII imita qualquer magia arcana ou divina de 7º nível. O descritor, tempo de execução, alcance, alvos, duração e teste de resistência são todos iguais à magia imitada. Contudo, magia curinga VII pode falhar.\nEsta magia tem apenas 50% de chance de ser lançada (resultado 1 ou 2 em 1d4) quando imitar outra magia divina, e apenas 25% de chance de ser lançada (resultado 1 em 1d4) quando imitar uma magia arcana.\nEsta magia só pode ser aprendida e lançada por devotos da Magia.\nQuando você imitar uma magia que já conheça, as chances de imitar a magia aumentam em 25% (tanto para magias divinas quanto arcanas).\nOu seja, se você imitar uma magia divina que conheça, a chance de sucesso é de 75% (1 a 3 em 1d4); se imitar uma magia arcana que conheça, a chance de sucesso é de 50% (1 ou 2 em 1d4).",
       "source": "Manual do Devoto.88",
       "subtitle": "Descritor igual a magia imitada de Nível 7",
       "levels": [
@@ -17349,7 +17349,7 @@
         "Duração": "Igual à magia imitada",
         "Teste de Resistência": "Igual à magia imitada"
       },
-      "description": "Magia curinga VIII imita qualquer magia arcana ou divina de 8º nível. O descritor, tempo de execução, alcance, alvos, duração e teste de resistência são todos iguais à magia imitada. Contudo, magia curinga VIII pode falhar.\nEsta magia tem apenas 50% de chance de ser lançada (resultado 1 ou 2 em 1d4) quando imitar outra magia divina, e apenas 25% de chance de ser lançada (resultado 1 em 1d4) quando imitar uma magia arcana.\nEsta magia só pode ser aprendida e lançada por devotos de Wynna.\nQuando você imitar uma magia que já conheça, as chances de imitar a magia aumentam em 25% (tanto para magias divinas quanto arcanas).\nOu seja, se você imitar uma magia divina que conheça, a chance de sucesso é de 75% (1 a 3 em 1d4); se imitar uma magia arcana que conheça, a chance de sucesso é de 50% (1 ou 2 em 1d4).",
+      "description": "Magia curinga VIII imita qualquer magia arcana ou divina de 8º nível. O descritor, tempo de execução, alcance, alvos, duração e teste de resistência são todos iguais à magia imitada. Contudo, magia curinga VIII pode falhar.\nEsta magia tem apenas 50% de chance de ser lançada (resultado 1 ou 2 em 1d4) quando imitar outra magia divina, e apenas 25% de chance de ser lançada (resultado 1 em 1d4) quando imitar uma magia arcana.\nEsta magia só pode ser aprendida e lançada por devotos da Magia.\nQuando você imitar uma magia que já conheça, as chances de imitar a magia aumentam em 25% (tanto para magias divinas quanto arcanas).\nOu seja, se você imitar uma magia divina que conheça, a chance de sucesso é de 75% (1 a 3 em 1d4); se imitar uma magia arcana que conheça, a chance de sucesso é de 50% (1 ou 2 em 1d4).",
       "source": "Manual do Devoto.88",
       "subtitle": "Descritor igual a magia imitada de Nível 8",
       "levels": [
@@ -25953,7 +25953,7 @@
         "Duração": "Instantânea",
         "Teste de Resistência": "Nenhum"
       },
-      "description": "Você ergue diversos mortos do chão. Os mortos agem em conjunto, formando uma unidade, e podem segui-lo ou proteger um local específico, à sua escolha. Eles duram até serem destruídos, e você só pode ter uma unidade de mortos sob seu comando por vez. Esta magia só pode ser aprendida e lançada por devotos de Tenebra.\n\nUnidade de Zumbis: morto-vivo 6, Grande, Neutro; desl. 6m; PV 70; CA 11; corpo-a-corpo: pancada +12 (1d6+2, mais 1d6+2 para cada 3 pontos pelos quais o resultado da jogada de ataque superou a CA da vítima); hab. imunidades de unidade, redução de dano 5/corte, visão no escuro, vulnerabilidades de unidade; Fort +1, Ref +0, Von +3; For 12, Des 8, Con –, Int –, Sab 10, Car 1.\n\nImunidades de unidade: uma unidade é imune a efeitos que afetam apenas uma criatura e não causam dano. Por exemplo, enfeitiçar pessoa (afeta apenas uma criatura e não causa dano) não tem efeito sobre uma unidade. Já doença plena (afeta apenas uma criatura, mas causa dano) e sono (não causa dano, mas afeta uma área) afetam a unidade normalmente.\n\nVulnerabilidades de unidade: uma unidade sofre 50% a mais de dano por efeitos de área. Um personagem com o talento Trespassar que acerte uma unidade tem direito a fazer um ataque adicional (ou dois, com Trespassar Aprimorado). Um personagem com Ataque Giratório pode usá-lo para fazer um ataque que causa dano dobrado.\nPara as regras completas de unidades, consulte o suplemento Guerras Táuricas.",
+      "description": "Você ergue diversos mortos do chão. Os mortos agem em conjunto, formando uma unidade, e podem segui-lo ou proteger um local específico, à sua escolha. Eles duram até serem destruídos, e você só pode ter uma unidade de mortos sob seu comando por vez. Esta magia só pode ser aprendida e lançada por devotos das Trevas.\n\nUnidade de Zumbis: morto-vivo 6, Grande, Neutro; desl. 6m; PV 70; CA 11; corpo-a-corpo: pancada +12 (1d6+2, mais 1d6+2 para cada 3 pontos pelos quais o resultado da jogada de ataque superou a CA da vítima); hab. imunidades de unidade, redução de dano 5/corte, visão no escuro, vulnerabilidades de unidade; Fort +1, Ref +0, Von +3; For 12, Des 8, Con –, Int –, Sab 10, Car 1.\n\nImunidades de unidade: uma unidade é imune a efeitos que afetam apenas uma criatura e não causam dano. Por exemplo, enfeitiçar pessoa (afeta apenas uma criatura e não causa dano) não tem efeito sobre uma unidade. Já doença plena (afeta apenas uma criatura, mas causa dano) e sono (não causa dano, mas afeta uma área) afetam a unidade normalmente.\n\nVulnerabilidades de unidade: uma unidade sofre 50% a mais de dano por efeitos de área. Um personagem com o talento Trespassar que acerte uma unidade tem direito a fazer um ataque adicional (ou dois, com Trespassar Aprimorado). Um personagem com Ataque Giratório pode usá-lo para fazer um ataque que causa dano dobrado.\nPara as regras completas de unidades, consulte o suplemento Guerras Táuricas.",
       "source": "Manual do Devoto. 90",
       "subtitle": "Necromancia de Nível 5",
       "levels": [

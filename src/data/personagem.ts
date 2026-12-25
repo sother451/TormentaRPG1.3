@@ -85,7 +85,7 @@ export const characterLevelBenefits: RuleBlock[] = [
   },
   {
     title: 'Talentos',
-    paragraphs: ['Todo personagem recebe um talento no 1º nível e a cada dois níveis seguintes (ou seja, todos os níveis ímpares). Para maiores detalhes veja Talentos. Além destes, no 1º nível todo personagem recebe um talento qualquer a escolha. No 4º, 12º nível o personagem recebe um talento de combate, magia, tormenta ou poder concedido. No 6º e 14º Recebe um talento de perícia. No 4º, 8º, 12º e 16º Recebe um talento de destino ou de classe. Você deve cumprir todos os pré-requisitos de qualquer talento que escolha.']
+    paragraphs: ['Todo personagem recebe um talento no 1º nível e a cada dois níveis seguintes (ou seja, todos os níveis ímpares). Para maiores detalhes veja Talentos. Além destes, no 1º nível todo personagem recebe um talento qualquer a escolha. No 4º, 12º nível o personagem recebe um talento de combate, magia, tormenta ou poder concedido. No 6º e 14º Recebe um talento de perícia. No 4º, 8º, 12º e 16º Recebe um talento de destino ou de classe. Você deve cumprir todos os pré-requisitos de qualquer talento que escolha. Um talento à escolha não pode ser um talento de classe. Talentos de classe só entram nas escolhas de destino ou de classe (4º, 8º, 12º e 16º níveis) ou quando uma habilidade os concede.']
   },
   {
     title: 'Aumento de Habilidade',
@@ -107,7 +107,10 @@ export const multiclassRules: RuleBlock[] = [
   },
   {
     title: 'Perícias e Talentos',
-    paragraphs: ['Sempre que adquirir uma nova classe o jogador deve optar por receber um Talento ou uma Perícia da nova classe.']
+    paragraphs: [
+      'Sempre que adquirir uma nova classe básica, o jogador escolhe uma opção: um dos talentos adicionais que a classe dá no 1º nível, ou uma perícia treinada da lista de perícias de classe dela. Não é um talento de combate, magia ou outro grupo à escolha.',
+      'Ex: Um Guerreiro que adquire um nível de Ladino pode receber Resistência Aprimorada (Reflexo), Usar Venenos ou uma perícia da lista do Ladino.'
+    ]
   },
   {
     title: 'Bônus Base de Ataque',

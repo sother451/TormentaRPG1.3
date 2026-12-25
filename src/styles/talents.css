@@ -19,6 +19,11 @@
 .class-option-body .talent-path{color:var(--muted)}
 .talent-path strong{color:var(--text)}
 .talent-path a{color:var(--accent2);text-underline-offset:3px}
+/* Os reinos do Devoto abrem dentro do talento: o estado de fora não passa para eles. */
+.talent-realms{max-width:74ch;margin:12px 0}
+.talent-option .talent-realms .class-option:not([open]) summary strong{color:var(--text)}
+.talent-option .talent-realms .class-option:not([open]) summary::after{margin-top:-4px;rotate:45deg}
+.talent-realms .talent-choices{padding-inline:calc(6px + 1.1em) 6px}
 
 @media(max-width:760px){
   .talent-groups{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}

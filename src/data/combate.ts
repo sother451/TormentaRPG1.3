@@ -148,6 +148,16 @@ export const combat: Record<RuleKey, CombatRule[]> & {
       ]
     },
     {
+      "id": "bba",
+      "title": "Bônus Base de Ataque (BBA)",
+      "meta": "Só no ataque",
+      "paragraphs": [
+        "O BBA entra nas jogadas de ataque e muda conforme a classe. A tabela de cada classe mostra o valor por nível.",
+        "O BBA nunca entra no dano, seja de arma, de magia ou de outro efeito.",
+        "Para cumprir pré-requisitos de talentos e outras opções, considere o BBA completo (igual ao nível), qualquer que seja a classe."
+      ]
+    },
+    {
       "id": "outros-modificadores-do-ataque",
       "title": "Outros modificadores do ataque",
       "paragraphs": [
@@ -164,8 +174,10 @@ export const combat: Record<RuleKey, CombatRule[]> & {
     {
       "id": "atacar-usando-destreza",
       "title": "Atacar usando Destreza",
+      "meta": "Armas com acuidade",
       "paragraphs": [
-        "Armas leves e armas que permitam o uso de “Acuidade com arma” podem utilizar destreza como habilidade para ataques em Jogadas de ataque corpo-a-corpo ou arremesso."
+        "Armas com a propriedade Acuidade podem usar Destreza no lugar de Força nas jogadas de ataque corpo-a-corpo ou de arremesso. O dano continua usando Força.",
+        "Com o talento Ataque Sagaz, o dano dessas armas troca Força por Destreza, Inteligência, Carisma ou Sabedoria, à sua escolha."
       ]
     },
     {
@@ -185,6 +197,8 @@ export const combat: Record<RuleKey, CombatRule[]> & {
         "Você rola outros dados para descobrir quanto dano causou. O tipo de dano depende da arma ou ataque utilizado por exemplo, 1d4 para uma adaga ou 2d6 para uma espada grande. O dano de cada arma é descrito na página Equipamento.",
         "* Dano com arma de corpo-a-corpo ou de arremesso: Dano da arma + metade do nível do atacante + modificador de Força do atacante.",
         "* Dano com arma de disparo: dano da arma + metade do nível do atacante + modificador de Destreza do atacante.",
+        "* Dano de magia: dados da magia + metade do nível do conjurador. O modificador de conjuração só entra se um talento ou habilidade permitir.",
+        "O BBA não entra em nenhuma jogada de dano.",
         "Então um personagem de 5º nível, com Força 16 e usando uma espada longa causa 1d8+5 pontos de dano (1d8 da espada longa, +2 por metade do nível, +3 pelo modificador de Força).",
         "Aqui também pode haver outros modificadores, oferecidos por talentos (como Especialização em Arma), magias, armas mágicas e outras condições."
       ]
@@ -200,7 +214,7 @@ export const combat: Record<RuleKey, CombatRule[]> & {
       "id": "dano-de-arremesso-com-outra-habilidade",
       "title": "Dano de arremesso com outra habilidade",
       "paragraphs": [
-        "O talento Ataque Sagaz permite substituir o modificador de Força em jogadas de arremesso."
+        "O talento Ataque Sagaz também vale para o dano de arremesso com armas com acuidade: o modificador escolhido substitui o de Força."
       ]
     },
     {

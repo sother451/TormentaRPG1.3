@@ -17,7 +17,7 @@ export const creationSteps = [
   },
   {
     title: 'Treine as perícias',
-    text: 'A classe diz quantas são e quais pode escolher; o modificador de Inteligência entra na conta. No 1º nível, perícia treinada começa com +4 e as outras com +0, mais o modificador da habilidade.',
+    text: 'Você treina a perícia fixa da classe e mais 4 + modificador de Inteligência, escolhidas na lista dela (mínimo de 1 no total). No 1º nível, perícia treinada começa com +4 e as outras com +0, mais o modificador da habilidade.',
     links: [{ label: 'Ver perícias', href: '/pericias/' }]
   },
   {
@@ -43,11 +43,12 @@ export const creationSteps = [
 
 export const finalValues = [
   { name: 'Classe de Armadura', formula: '10 + MdN + Mod. Des + armadura + escudo' },
-  { name: 'Ataque corpo-a-corpo', formula: '1d20 + MdN + BBA + Mod. For' },
+  { name: 'Ataque corpo-a-corpo', formula: '1d20 + MdN + BBA + Mod. For (ou Des, com acuidade)' },
   { name: 'Ataque à distância', formula: '1d20 + MdN + BBA + Mod. Des' },
   { name: 'Teste de Resistência', formula: '1d20 + MdN + Mod. de Habilidade' },
   { name: 'Dano corpo-a-corpo', formula: 'Arma + MdN + Mod. For' },
   { name: 'Dano com arma de disparo', formula: 'Arma + MdN + Mod. Des' },
+  { name: 'Dano de magia', formula: 'Dados da magia + MdN' },
   { name: 'Perícia treinada', formula: '1d20 + nível + 3 + Mod. de Habilidade' },
   { name: 'Outras perícias', formula: '1d20 + MdN + Mod. de Habilidade' }
 ];

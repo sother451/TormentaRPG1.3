@@ -2726,6 +2726,14 @@ export const talents: TalentEntry[] = [
       {
         "kind": "paragraph",
         "text": "Escolha duas magias divinas de nível 0. Você pode lançar esta magia até três vezes por dia, como se fosse um clérigo. Este talento funciona como a habilidade de classe devoto (de clérigos, druidas e paladinos), permitindo que você adquira talentos de Poder Concedido de sua divindade padroeira."
+      },
+      {
+        "kind": "paragraph",
+        "text": "Obrigações e Restrições: se a sua classe não concede a habilidade Devoto e você escolheu este talento, pode seguir as obrigações e restrições do reino da sua divindade. Se fizer isso, recebe um talento de magia ou de poder concedido adicional. Se violar qualquer uma delas, perde todos os seus poderes e magias divinas até cumprir uma penitência."
+      },
+      {
+        "kind": "paragraph",
+        "text": "Para quem recebe Devoto pela classe, nada muda."
       }
     ]
   },
@@ -3002,7 +3010,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Allihanna"
+      "Devoto da Natureza"
     ],
     "costs": [],
     "blocks": [
@@ -3019,7 +3027,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Allihanna"
+      "Devoto da Natureza"
     ],
     "costs": [],
     "blocks": [
@@ -3036,7 +3044,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Allihanna"
+      "Devoto da Natureza"
     ],
     "costs": [],
     "blocks": [
@@ -3053,7 +3061,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Allihanna"
+      "Devoto da Natureza"
     ],
     "costs": [],
     "blocks": [
@@ -3070,7 +3078,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Allihanna"
+      "Devoto da Natureza"
     ],
     "costs": [],
     "blocks": [
@@ -3087,7 +3095,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Azgher"
+      "Devoto do Sol"
     ],
     "costs": [],
     "blocks": [
@@ -3104,7 +3112,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Azgher, 10º Nível"
+      "Devoto do Sol, 10º Nível"
     ],
     "costs": [],
     "blocks": [
@@ -3121,7 +3129,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Azgher"
+      "Devoto do Sol"
     ],
     "costs": [],
     "blocks": [
@@ -3138,7 +3146,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Azgher"
+      "Devoto do Sol"
     ],
     "costs": [],
     "blocks": [
@@ -3155,7 +3163,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Azgher"
+      "Devoto do Sol"
     ],
     "costs": [],
     "blocks": [
@@ -3172,7 +3180,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Grande Oceano"
+      "Devoto dos Mares"
     ],
     "costs": [],
     "blocks": [
@@ -3189,7 +3197,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Grande Oceano"
+      "Devoto dos Mares"
     ],
     "costs": [],
     "blocks": [
@@ -3206,7 +3214,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Grande Oceano"
+      "Devoto dos Mares"
     ],
     "costs": [],
     "blocks": [
@@ -3223,7 +3231,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Grande Oceano"
+      "Devoto dos Mares"
     ],
     "costs": [],
     "blocks": [
@@ -3240,7 +3248,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Grande Oceano"
+      "Devoto dos Mares"
     ],
     "costs": [],
     "blocks": [
@@ -3257,7 +3265,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Hyninn"
+      "Devoto da Trapaça"
     ],
     "costs": [],
     "blocks": [
@@ -3274,7 +3282,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Hyninn"
+      "Devoto da Trapaça"
     ],
     "costs": [],
     "blocks": [
@@ -3291,7 +3299,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Hyninn"
+      "Devoto da Trapaça"
     ],
     "costs": [],
     "blocks": [
@@ -3308,7 +3316,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Hyninn"
+      "Devoto da Trapaça"
     ],
     "costs": [],
     "blocks": [
@@ -3325,7 +3333,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Hyninn, Domínio da Trapaça"
+      "Devoto da Trapaça, Domínio da Trapaça"
     ],
     "costs": [],
     "blocks": [
@@ -3342,7 +3350,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Keen"
+      "Devoto da Guerra"
     ],
     "costs": [],
     "blocks": [
@@ -3359,7 +3367,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Keen"
+      "Devoto da Guerra"
     ],
     "costs": [],
     "blocks": [
@@ -3376,7 +3384,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Keen"
+      "Devoto da Guerra"
     ],
     "costs": [],
     "blocks": [
@@ -3393,7 +3401,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Keen, 2º Nível"
+      "Devoto da Guerra, 2º Nível"
     ],
     "costs": [],
     "blocks": [
@@ -3410,7 +3418,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Keen"
+      "Devoto da Guerra"
     ],
     "costs": [],
     "blocks": [
@@ -3427,7 +3435,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Khalmyr"
+      "Devoto da Justiça"
     ],
     "costs": [],
     "blocks": [
@@ -3444,7 +3452,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Khalmyr"
+      "Devoto da Justiça"
     ],
     "costs": [],
     "blocks": [
@@ -3461,7 +3469,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Khalmyr"
+      "Devoto da Justiça"
     ],
     "costs": [],
     "blocks": [
@@ -3478,7 +3486,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Khalmyr, 4º Nível"
+      "Devoto da Justiça, 4º Nível"
     ],
     "costs": [],
     "blocks": [
@@ -3495,7 +3503,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Khalmyr"
+      "Devoto da Justiça"
     ],
     "costs": [],
     "blocks": [
@@ -3512,7 +3520,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Kallyadranoch, 4º Nível de Personagem"
+      "Devoto dos Dragões, 4º Nível de Personagem"
     ],
     "costs": [],
     "blocks": [
@@ -3549,7 +3557,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Kallyadranoch, 4º Nível de Personagem."
+      "Devoto dos Dragões, 4º Nível de Personagem."
     ],
     "costs": [],
     "blocks": [
@@ -3590,7 +3598,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Kallyadranoch"
+      "Devoto dos Dragões"
     ],
     "costs": [],
     "blocks": [
@@ -3607,7 +3615,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Kallyadranoch, 4º Nível de Personagem."
+      "Devoto dos Dragões, 4º Nível de Personagem."
     ],
     "costs": [],
     "blocks": [
@@ -3624,7 +3632,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Kallyadranoch"
+      "Devoto dos Dragões"
     ],
     "costs": [],
     "blocks": [
@@ -3641,7 +3649,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Lena"
+      "Devoto da Vida"
     ],
     "costs": [],
     "blocks": [
@@ -3658,7 +3666,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Lena"
+      "Devoto da Vida"
     ],
     "costs": [],
     "blocks": [
@@ -3675,7 +3683,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Lena, 4º Nível de Personagem."
+      "Devoto da Vida, 4º Nível de Personagem."
     ],
     "costs": [],
     "blocks": [
@@ -3692,7 +3700,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Lena, 4º Nível de Personagem."
+      "Devoto da Vida, 4º Nível de Personagem."
     ],
     "costs": [],
     "blocks": [
@@ -3709,7 +3717,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Lena"
+      "Devoto da Vida"
     ],
     "costs": [],
     "blocks": [
@@ -3726,7 +3734,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Lin-Wu"
+      "Devoto da Honra"
     ],
     "costs": [],
     "blocks": [
@@ -3743,7 +3751,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Lin-Wu"
+      "Devoto da Honra"
     ],
     "costs": [],
     "blocks": [
@@ -3760,7 +3768,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Lin-Wu, 4º Nível de Personagem."
+      "Devoto da Honra, 4º Nível de Personagem."
     ],
     "costs": [],
     "blocks": [
@@ -3777,7 +3785,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Lin-Wu"
+      "Devoto da Honra"
     ],
     "costs": [],
     "blocks": [
@@ -3794,7 +3802,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Lin-Wu, 12º Nível"
+      "Devoto da Honra, 12º Nível"
     ],
     "costs": [],
     "blocks": [
@@ -3811,7 +3819,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Marah"
+      "Devoto da Paz"
     ],
     "costs": [],
     "blocks": [
@@ -3828,7 +3836,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Marah, Aparência Inofensiva"
+      "Devoto da Paz, Aparência Inofensiva"
     ],
     "costs": [],
     "blocks": [
@@ -3845,7 +3853,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Marah"
+      "Devoto da Paz"
     ],
     "costs": [],
     "blocks": [
@@ -3862,7 +3870,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Marah"
+      "Devoto da Paz"
     ],
     "costs": [],
     "blocks": [
@@ -3879,7 +3887,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Marah"
+      "Devoto da Paz"
     ],
     "costs": [],
     "blocks": [
@@ -3896,7 +3904,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Megalokk"
+      "Devoto dos Monstros"
     ],
     "costs": [],
     "blocks": [
@@ -3913,7 +3921,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Megalokk"
+      "Devoto dos Monstros"
     ],
     "costs": [],
     "blocks": [
@@ -3930,7 +3938,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Megalokk"
+      "Devoto dos Monstros"
     ],
     "costs": [],
     "blocks": [
@@ -3947,7 +3955,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Megalokk"
+      "Devoto dos Monstros"
     ],
     "costs": [],
     "blocks": [
@@ -3964,7 +3972,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Megalokk"
+      "Devoto dos Monstros"
     ],
     "costs": [],
     "blocks": [
@@ -3981,7 +3989,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Nimb"
+      "Devoto do Caos"
     ],
     "costs": [],
     "blocks": [
@@ -3998,7 +4006,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Nimb"
+      "Devoto do Caos"
     ],
     "costs": [],
     "blocks": [
@@ -4015,7 +4023,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Nimb"
+      "Devoto do Caos"
     ],
     "costs": [],
     "blocks": [
@@ -4032,7 +4040,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Nimb"
+      "Devoto do Caos"
     ],
     "costs": [],
     "blocks": [
@@ -4049,7 +4057,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Nimb"
+      "Devoto do Caos"
     ],
     "costs": [],
     "blocks": [
@@ -4066,7 +4074,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Ragnar"
+      "Devoto da Morte"
     ],
     "costs": [],
     "blocks": [
@@ -4083,7 +4091,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Ragnar"
+      "Devoto da Morte"
     ],
     "costs": [],
     "blocks": [
@@ -4100,7 +4108,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Ragnar"
+      "Devoto da Morte"
     ],
     "costs": [],
     "blocks": [
@@ -4117,7 +4125,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Ragnar, Treinado em Conhecimento (Religião)"
+      "Devoto da Morte, Treinado em Conhecimento (Religião)"
     ],
     "costs": [],
     "blocks": [
@@ -4134,7 +4142,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Ragnar, 4º Nível de Personagem"
+      "Devoto da Morte, 4º Nível de Personagem"
     ],
     "costs": [],
     "blocks": [
@@ -4167,7 +4175,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Sszzaas"
+      "Devoto da Traição"
     ],
     "costs": [],
     "blocks": [
@@ -4184,7 +4192,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Sszzaas"
+      "Devoto da Traição"
     ],
     "costs": [],
     "blocks": [
@@ -4201,7 +4209,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Sszzaas"
+      "Devoto da Traição"
     ],
     "costs": [],
     "blocks": [
@@ -4218,7 +4226,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Sszzaas, 8º Nível de Personagem"
+      "Devoto da Traição, 8º Nível de Personagem"
     ],
     "costs": [],
     "blocks": [
@@ -4235,7 +4243,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Sszzaas"
+      "Devoto da Traição"
     ],
     "costs": [],
     "blocks": [
@@ -4252,7 +4260,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Tanna-Toh"
+      "Devoto do Conhecimento"
     ],
     "costs": [],
     "blocks": [
@@ -4269,7 +4277,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Tanna-Toh"
+      "Devoto do Conhecimento"
     ],
     "costs": [],
     "blocks": [
@@ -4286,7 +4294,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Tanna-Toh"
+      "Devoto do Conhecimento"
     ],
     "costs": [],
     "blocks": [
@@ -4303,7 +4311,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Tanna-Toh"
+      "Devoto do Conhecimento"
     ],
     "costs": [],
     "blocks": [
@@ -4320,7 +4328,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Tanna-Toh"
+      "Devoto do Conhecimento"
     ],
     "costs": [],
     "blocks": [
@@ -4337,7 +4345,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Tauron"
+      "Devoto da Força"
     ],
     "costs": [],
     "blocks": [
@@ -4354,7 +4362,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Tauron"
+      "Devoto da Força"
     ],
     "costs": [],
     "blocks": [
@@ -4371,7 +4379,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Tauron"
+      "Devoto da Força"
     ],
     "costs": [],
     "blocks": [
@@ -4388,7 +4396,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Tauron, 4º Nível de Personagem"
+      "Devoto da Força, 4º Nível de Personagem"
     ],
     "costs": [],
     "blocks": [
@@ -4405,7 +4413,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Tauron, Explosão de Força"
+      "Devoto da Força, Explosão de Força"
     ],
     "costs": [],
     "blocks": [
@@ -4422,7 +4430,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Tenebra"
+      "Devoto das Trevas"
     ],
     "costs": [],
     "blocks": [
@@ -4439,7 +4447,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Tenebra, Véu da Noite"
+      "Devoto das Trevas, Véu da Noite"
     ],
     "costs": [],
     "blocks": [
@@ -4456,7 +4464,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Tenebra"
+      "Devoto das Trevas"
     ],
     "costs": [],
     "blocks": [
@@ -4473,7 +4481,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Tenebra"
+      "Devoto das Trevas"
     ],
     "costs": [],
     "blocks": [
@@ -4490,7 +4498,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Tenebra"
+      "Devoto das Trevas"
     ],
     "costs": [],
     "blocks": [
@@ -4507,7 +4515,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Thyatis, 6º Nível de Personagem"
+      "Devoto da Ressurreição, 6º Nível de Personagem"
     ],
     "costs": [],
     "blocks": [
@@ -4524,7 +4532,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Thyatis"
+      "Devoto da Ressurreição"
     ],
     "costs": [],
     "blocks": [
@@ -4541,7 +4549,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Thyatis"
+      "Devoto da Ressurreição"
     ],
     "costs": [],
     "blocks": [
@@ -4558,7 +4566,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Thyatis, 8º Nível de Personagem."
+      "Devoto da Ressurreição, 8º Nível de Personagem."
     ],
     "costs": [],
     "blocks": [
@@ -4575,7 +4583,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Thyatis"
+      "Devoto da Ressurreição"
     ],
     "costs": [],
     "blocks": [
@@ -4592,7 +4600,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Valkaria"
+      "Devoto da Ambição"
     ],
     "costs": [],
     "blocks": [
@@ -4609,7 +4617,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Valkaria"
+      "Devoto da Ambição"
     ],
     "costs": [],
     "blocks": [
@@ -4626,7 +4634,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Valkaria"
+      "Devoto da Ambição"
     ],
     "costs": [],
     "blocks": [
@@ -4643,7 +4651,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Valkaria"
+      "Devoto da Ambição"
     ],
     "costs": [],
     "blocks": [
@@ -4660,7 +4668,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Valkaria"
+      "Devoto da Ambição"
     ],
     "costs": [],
     "blocks": [
@@ -4677,7 +4685,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Wynna"
+      "Devoto da Magia"
     ],
     "costs": [],
     "blocks": [
@@ -4694,7 +4702,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Wynna"
+      "Devoto da Magia"
     ],
     "costs": [],
     "blocks": [
@@ -4711,7 +4719,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Wynna"
+      "Devoto da Magia"
     ],
     "costs": [],
     "blocks": [
@@ -4728,7 +4736,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Wynna"
+      "Devoto da Magia"
     ],
     "costs": [],
     "blocks": [
@@ -4745,7 +4753,7 @@ export const talents: TalentEntry[] = [
     "groupSlug": "poder-concedido",
     "sourceGroup": "TALENTOS DE PODER CONCEDIDO",
     "prerequisites": [
-      "Devoto de Wynna"
+      "Devoto da Magia"
     ],
     "costs": [],
     "blocks": [

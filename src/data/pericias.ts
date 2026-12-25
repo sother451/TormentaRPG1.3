@@ -26,7 +26,7 @@ export const generalSkillRules: GeneralSkillRule[] = [
   {
     "title": "Tipos de Perícias",
     "paragraphs": [
-      "Perícias de Classe: são aquelas que aparecem na descrição de cada classe. Por exemplo, as perícias de classe do bárbaro são: Adestrar Animais, Atletismo, Cavalgar, Iniciativa, Intimidação, Ofício, Percepção e Sobrevivência.\nPerícias de Outra Classe: são todas as outras perícias que não aparecem entre aquelas da classe escolhida. Uma perícia que não seja de classe pode ser treinada em troca de duas perícias.\nPerícias Treinadas: todo personagem tem certo número de perícias treinadas, que depende de sua classe e modificador de Inteligência.                                                                             \nIndependente de sua classe, humanos ganham +2 perícias treinadas, que podem ser escolhidas entre perícias de outra classe.\nMesmo que a soma final seja zero ou menos (devido a um modificador de Inteligência negativo), ainda assim o personagem tem pelo menos uma perícia treinada.\nVocê escolhe suas perícias treinadas no 1º nível. Uma vez escolhidas, elas não podem ser trocadas."
+      "Perícias de Classe: são aquelas que aparecem na descrição de cada classe. Por exemplo, as perícias de classe do bárbaro são: Adestrar Animais, Atletismo, Cavalgar, Iniciativa, Intimidação, Ofício, Percepção e Sobrevivência.\nPerícias de Outra Classe: são todas as outras perícias que não aparecem entre aquelas da classe escolhida. Uma perícia que não seja de classe pode ser treinada, mas custa duas escolhas. As 2 perícias extras dos humanos são livres e não pagam esse custo.\nPerícias Treinadas: todo personagem básico treina a perícia fixa de sua classe e mais 4 + modificador de Inteligência, escolhidas entre as perícias de classe. Se o modificador for negativo, ele diminui esse número. O bardo é uma exceção: ele treina de graça três perícias de Atuação, uma para cada instrumento.                                                                             \nIndependente de sua classe, humanos ganham +2 perícias treinadas, que podem ser escolhidas entre perícias de outra classe.\nO mínimo é 1 perícia treinada no total, mesmo com modificador de Inteligência negativo.\nVocê escolhe suas perícias treinadas no 1º nível. Uma vez escolhidas, elas não podem ser trocadas.\nCada especialidade de Conhecimento, Ofício e Atuação é uma perícia diferente. Conhecimento (Arcano) e Conhecimento (Religião), por exemplo, contam como duas perícias treinadas."
     ]
   },
   {
@@ -39,9 +39,10 @@ export const generalSkillRules: GeneralSkillRule[] = [
   {
     "title": "Escolhendo as Perícias",
     "paragraphs": [
-      "Você escolhe suas perícias treinadas no 1º nível, entre suas perícias de classe. Uma vez escolhidas, elas não podem ser trocadas.\nNovas Perícias: após o 1º nível, um personagem pode adquirir mais perícias de duas maneiras:",
+      "Você escolhe suas perícias treinadas no 1º nível, entre suas perícias de classe. Para treinar uma perícia que a sua classe não pode escolher, gaste duas escolhas em vez de uma. Uma vez escolhidas, elas não podem ser trocadas.\nNovas Perícias: após o 1º nível, um personagem pode adquirir mais perícias de três maneiras:",
       "* Inteligência: caso sua Inteligência aumente (em geral através de evolução do personagem), você ganha uma nova perícia para cada aumento de +1 no modificador de habilidade. Aumentos de inteligência temporários (por magia ou itens mágicos, por exemplo) não concedem mais perícias. Essa perícia pode ser “guardada” para treinar uma perícia não de classe em níveis futuros.",
-      "* Treino em Perícia: este talento oferece perícias treinadas adicionais, que podem ser escolhidas entre todas as perícias."
+      "* Treino em Perícia: este talento oferece perícias treinadas adicionais, que podem ser escolhidas entre todas as perícias.",
+      "* Multiclasse: ao adquirir uma nova classe básica, você pode escolher uma perícia treinada da lista dela no lugar de um dos talentos adicionais."
     ]
   },
   {

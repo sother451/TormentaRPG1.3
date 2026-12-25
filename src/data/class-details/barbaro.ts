@@ -10,7 +10,7 @@ export const classDetail = {
   "editorialNotes": [],
   "basics": {
     "hitPoints": "um Bárbaro começa com 24 pontos de vida (+ Mod. de Con) e ganha 6 PV (+ Mod. Con) por nível seguinte.",
-    "trainedSkills": "Conhecimento (Natureza) e outras 4 + mod. Inteligência. (Mínimo 4)",
+    "trainedSkills": "Conhecimento (Natureza) e outras 4 + mod. Inteligência.",
     "classSkills": "Adestrar Animais (Car), Atletismo (For), Cavalgar (Des), Iniciativa (Des), Intimidação (Car), Ofício (Int), Percepção (Sab), Sobrevivência (Sab).",
     "bonusTalents": "Usar Armaduras (leves e médias), Usar Armas (simples e marciais), Usar Escudos, Resistência Aprimorada (Fortitude)."
   },

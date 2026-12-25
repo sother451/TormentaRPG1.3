@@ -18,13 +18,14 @@ const guide = [
 
 const formulas = [
   { title: 'Ataque', rows: [
-    ['Corpo-a-corpo ou arremesso', '1d20 + MdN + BBA + Mod. For'],
+    ['Corpo-a-corpo ou arremesso', '1d20 + MdN + BBA + Mod. For (ou Des, com acuidade)'],
     ['À distância', '1d20 + MdN + BBA + Mod. Des'],
     ['De toque', '1d20 + MdN + BBA + Mod. Conjuração']
   ], example: combat.attack[0].paragraphs.at(-1)! },
   { title: 'Dano', rows: [
     ['Corpo-a-corpo ou arremesso', 'Arma + MdN + Mod. For'],
-    ['Arma de disparo', 'Arma + MdN + Mod. Des']
+    ['Arma de disparo', 'Arma + MdN + Mod. Des'],
+    ['Magia', 'Dados da magia + MdN']
   ], example: combat.damage[0].paragraphs.find((text) => text.startsWith('Então um personagem'))! },
   { title: 'Defesa', rows: [
     ['Classe de Armadura', '10 + MdN + Mod. Des + armadura + escudo'],

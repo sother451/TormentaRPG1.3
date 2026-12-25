@@ -10,7 +10,7 @@ export const classDetail = {
   "editorialNotes": [],
   "basics": {
     "hitPoints": "um Artífice começa com 12 pontos de vida (+ Mod. de Con) e ganha 3 PV (+mod. Con) por nível seguinte.",
-    "trainedSkills": "Conhecimento (Engenharia) e outras 4 + mod. Inteligência. (Mínimo 4)",
+    "trainedSkills": "Conhecimento (Engenharia) e outras 4 + mod. Inteligência.",
     "classSkills": "Conhecimento (Int), Diplomacia (Car), Identificar Magia (Int), Intuição (Sab), Obter Informação (Car), Ofício (Int), Percepção (Sab).",
     "bonusTalents": "Usar Armaduras (leves, médias), Usar Armas Simples, Usar Escudos, Resistência Aprimorada (Vontade)."
   },
