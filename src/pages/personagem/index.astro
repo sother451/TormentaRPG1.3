@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageGuide from '../../components/PageGuide.astro';
 import RuleText from '../../components/RuleText.astro';
+import NullAbilities from '../../components/NullAbilities.astro';
 import {
   abilities,
   abilityModifierTable,
@@ -16,6 +17,7 @@ import { glossary } from '../../data/glossario';
 const guide = [
   { id: 'habilidades', label: 'Habilidades' },
   { id: 'regras-habilidades', label: 'Aplicação e limites' },
+  { id: 'atributos-nulos', label: 'Atributos nulos' },
   { id: 'beneficios', label: 'Progressão por nível' },
   { id: 'multiclasse', label: 'Multiclasse' },
   { id: 'legenda', label: 'Legenda' }
@@ -72,6 +74,11 @@ const href = (path: string) => base + path;
           </article>
         ))}
       </div>
+    </div>
+
+    <div id="atributos-nulos" class="rule-section rule-subsection">
+      <h3 class="subheading">Atributos nulos</h3>
+      <NullAbilities />
     </div>
   </section>
 

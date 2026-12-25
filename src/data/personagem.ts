@@ -150,8 +150,43 @@ export const abilityRules: RuleBlock[] = [
 export const personagemIntro = [
   'Todo personagem tem seis números que indicam seus valores de habilidades: Força (For), Destreza (des), Constituição (Con), Inteligência (Int), Sabedoria (Sab) e Carisma (Car).',
   'Um modificador de habilidade é o número que você soma ou subtrai de uma jogada de dado quando seu personagem tenta fazer algo ligado àquela habilidade. Por exemplo, você usará o modificador de Destreza para atingir um alvo com um ataque à distância. Algumas vezes um modificador também será aplicado a algo que não depende de rolar dados seu modificador de Destreza também será somado à classe de armadura para determinar sua CA final.',
-  'Cada habilidade tem seu modificador, de acordo com a tabela a seguir. Ele será positivo quando a habilidade é alta (12 ou mais), negativo quando a habilidade é baixa (9 ou menos), ou nulo quando a habilidade é mediana (10 ou 11).',
+  'Cada habilidade tem seu modificador, de acordo com a tabela a seguir. Ele será positivo quando a habilidade é alta (12 ou mais), negativo quando a habilidade é baixa (9 ou menos), ou zero (+0) quando a habilidade é mediana (10 ou 11).',
   'Um modificador positivo é chamado de bônus, enquanto um modificador negativo é chamado de penalidade.'
+];
+
+/** Atributo em 0 ou nulo. Efeito padrão definido pelo usuário; as caixinhas vêm do Manual Revisado, Criação de Monstros e Bestiário 1. */
+export const nullAbilityNote = 'Por padrão, um atributo que chega a 0 ou se torna nulo causa o efeito da tabela.';
+export const nullAbilityTable = {
+  headers: ['Atributo em 0 ou nulo', 'Efeito imediato', 'Consequências'],
+  rows: [
+    { name: 'Força', effect: 'Paralisado', condition: 'paralisado', text: 'Fica indefeso e não se move, mas pode realizar ações puramente mentais, como lançar magias sem gestos nem palavras.' },
+    { name: 'Destreza', effect: 'Paralisado', condition: 'paralisado', text: 'Fica indefeso e não se move, mas continua consciente e pode realizar ações puramente mentais.' },
+    { name: 'Constituição', effect: 'Morte', condition: null, text: 'Morre imediatamente. Não recupera mais pontos naturalmente: só volta com magia de ressurreição.' },
+    { name: 'Inteligência', effect: 'Inconsciente', condition: 'inconsciente', text: 'Fica indefeso e não realiza nenhuma ação, nem as mentais.' },
+    { name: 'Sabedoria', effect: 'Inconsciente', condition: 'inconsciente', text: 'Fica indefeso e não pode agir.' },
+    { name: 'Carisma', effect: 'Inconsciente', condition: 'inconsciente', text: 'Fica indefeso e não pode agir.' }
+  ]
+};
+export const nullAbilityException = 'Nesses casos, os efeitos da tabela não se aplicam. O modificador do atributo nulo conta como +0, e vale o que a raça, a classe ou o efeito disser. As criaturas abaixo já são assim por natureza.';
+export const nullAbilities = [
+  { title: 'Força nula', hint: 'Criaturas incorpóreas', lines: [
+    'Atravessa objetos sólidos, mas não pode manipulá-los.',
+    'Usa o modificador de Destreza no bônus de ataque, e seus ataques são sempre de toque.',
+    'É imune a manobras de combate, como agarrar e empurrar.'
+  ] },
+  { title: 'Constituição nula', hint: 'Construtos e mortos-vivos', lines: [
+    'Não soma Constituição nos pontos de vida nem em Fortitude.',
+    'É destruída quando seus PV chegam a 0.',
+    'Não recupera pontos de vida normalmente. Mortos-vivos sofrem dano com magias de cura e recuperam PV com magias de necromancia.',
+    'Não precisa respirar, se alimentar nem dormir.',
+    'É imune a atordoamento, dano não letal, doença, encantamento, fadiga, paralisia, necromancia, sono e veneno.',
+    'Dano de habilidade: construtos são imunes a todos. Mortos-vivos são imunes só em Força, Destreza e Constituição.',
+    'Construtos só fazem testes de Fortitude contra efeitos que também afetem objetos.'
+  ] },
+  { title: 'Inteligência nula', hint: 'Criaturas sem mente', lines: [
+    'Não tem pensamento próprio: só segue ordens ou a própria programação.',
+    'Não é afetada por encantamentos nem ilusões, a menos que a magia diga o contrário.'
+  ] }
 ];
 
 /** Progressão do 1º ao 20º nível, calculada pelas regras de characterLevelBenefits. */

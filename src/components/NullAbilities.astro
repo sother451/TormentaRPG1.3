@@ -1,0 +1,33 @@
+---
+/** Atributo em 0 ou nulo: efeito padrão e exceções. Usado em Personagem e no Escudo do Mestre. */
+import { nullAbilities, nullAbilityException, nullAbilityNote, nullAbilityTable } from '../data/personagem';
+import '../styles/classes.css';
+import '../styles/combat.css';
+import '../styles/equipment.css';
+const base = import.meta.env.BASE_URL;
+const { headers, rows } = nullAbilityTable;
+---
+<div class="null-abilities">
+  <p>{nullAbilityNote}</p>
+  <div class="stack-wrap">
+    <table class="rules-table stack-table">
+      <thead><tr>{headers.map((header) => <th>{header}</th>)}</tr></thead>
+      <tbody>{rows.map((row) => <tr data-item><th scope="row">{row.name}</th><td data-label={headers[1]} class="stack-strong">{row.condition ? <a href={`${base}condicoes/#${row.condition}`}>{row.effect}</a> : row.effect}</td><td data-label={headers[2]}>{row.text}</td></tr>)}</tbody>
+    </table>
+  </div>
+  <p><strong>Indefeso:</strong> CA 5 + modificador de tamanho, e pode sofrer golpes de misericórdia.</p>
+  <h3>Quando o nulo vem de raça, classe ou efeito benéfico</h3>
+  <p>{nullAbilityException}</p>
+  <div class="class-options">
+    {nullAbilities.map((item) => (
+      <details class="class-option" data-item>
+        <summary><strong>{item.title}</strong><span>{item.hint}</span></summary>
+        <div class="class-option-body combat-text"><ul>{item.lines.map((line) => <li>{line}</li>)}</ul></div>
+      </details>
+    ))}
+  </div>
+</div>
+<style>
+  .null-abilities>p{max-width:74ch;color:var(--text-2)}
+  .null-abilities>h3{margin:1.5rem 0 .5rem}
+</style>

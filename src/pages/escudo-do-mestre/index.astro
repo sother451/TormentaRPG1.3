@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import CombatText from '../../components/CombatText.astro';
 import CombatTracker from '../../components/CombatTracker.astro';
 import DamageCalculator from '../../components/DamageCalculator.astro';
+import NullAbilities from '../../components/NullAbilities.astro';
 import NegativeLevels from '../../components/NegativeLevels.astro';
 import SkillTable from '../../components/SkillTable.astro';
 import { combat } from '../../data/combate';
@@ -161,6 +162,10 @@ const hazardTables = [
       <h2>Condições</h2>
       <p class="gm-note">Várias condições somam os efeitos. Se entrarem em conflito, vale o mais severo.</p>
       <dl class="fact-list gm-conditions">{conditions.map((condition) => <div data-item><dt><a href={`${base}condicoes/#${condition.id}`}>{condition.name}</a></dt><dd>{condition.summary}</dd></div>)}</dl>
+    </div>
+    <div data-group>
+      <h2>Atributos nulos</h2>
+      <NullAbilities />
     </div>
   </section>
 
