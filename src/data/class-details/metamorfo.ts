@@ -7,9 +7,7 @@ export const classDetail = {
   "sourceDocId": "115COKjfkTDU_e8mOIqSkPzGZTGakN-qkaA9oLG7ArXw",
   "sourceTitle": "Metamorfo",
   "status": "complete",
-  "editorialNotes": [
-    "Alguns pré-requisitos internos da fonte usam a expressão “7º Nível de Druida” dentro do documento do Metamorfo. O compêndio preserva o texto como está na fonte."
-  ],
+  "editorialNotes": [],
   "basics": {
     "hitPoints": "um Metamorfo começa com 20 pontos de vida (+ Mod. de Con) e ganha 5 PV (+mod. Con) por nível seguinte.",
     "trainedSkills": "Conhecimento(Natureza) e outras 4 + mod. Inteligência.",
@@ -343,7 +341,7 @@ export const classDetail = {
       "title": "Agarrar Instantâneo",
       "level": 4,
       "paragraphs": [
-        "Pré-requisito: 7º Nível de Druida",
+        "Pré-requisito: 7º Nível de Metamorfo",
         "A primeira vez na rodada que você acerta um ataque corpo-a-corpo, pode começar uma manobra de agarrar contra a criatura atingida como uma ação livre."
       ],
       "tables": []
@@ -370,7 +368,7 @@ export const classDetail = {
       "title": "Ferrão",
       "level": 4,
       "paragraphs": [
-        "Pré-requisito: 7º Nível de Druida",
+        "Pré-requisito: 7º Nível de Metamorfo",
         "Você recebe um ataque natural de ferrão, que causa dano equivalente a uma Espada longa para seu tamanho(1d8 para uma criatura Média), seu primeiro ataque com esta arma toda rodada se acertar, reduz a CA de seu alvo em -2 por 1 minuto até um máximo de -8."
       ],
       "tables": []
@@ -379,7 +377,7 @@ export const classDetail = {
       "title": "Bico",
       "level": 4,
       "paragraphs": [
-        "Pré-requisito: 7º Nível de Druida",
+        "Pré-requisito: 7º Nível de Metamorfo",
         "Você ganha um ataque natural com um bico. Este ataque causa o mesmo dano que uma Espada longa para uma criatura do seu tamanho, mas seu crítico é 19-20/x3 e seu tipo é perfuração."
       ],
       "tables": []
@@ -388,7 +386,7 @@ export const classDetail = {
       "title": "Astúcia",
       "level": 4,
       "paragraphs": [
-        "Pré-requisito: 7º Nível de Druida",
+        "Pré-requisito: 7º Nível de Metamorfo",
         "Você recebe +4 em  Destreza ou Sabedoria. A partir do 11º Nível o bônus fornecido aumenta para +6."
       ],
       "tables": []
@@ -406,7 +404,7 @@ export const classDetail = {
       "title": "Planta",
       "level": 4,
       "paragraphs": [
-        "Pré-requisito: 7º Nível de Druida",
+        "Pré-requisito: 7º Nível de Metamorfo",
         "Você recebe imunidade a sono, paralisia e atordoamento. Além disso, recebe dois ataques naturais de pancada, que causam dano equivalente a uma clava própria para seu tamanho (1d6 para uma criatura Média). A partir do 11º Nível o dano de suas clavas aumentam para 1d10."
       ],
       "tables": []
@@ -424,7 +422,7 @@ export const classDetail = {
       "title": "Teia",
       "level": 4,
       "paragraphs": [
-        "Pré-requisito: 7º Nível de Druida",
+        "Pré-requisito: 7º Nível de Metamorfo",
         "Você pode lançar uma teia em uma criatura a até 18m como uma ação padrão. Faça um ataque de toque à distância. Se você acertar, a vítima fica imobilizada. Ela pode escapar com uma ação completa e um teste bem-sucedido de Força ou Acrobacia (CD 25)."
       ],
       "tables": []
@@ -433,7 +431,7 @@ export const classDetail = {
       "title": "Veneno",
       "level": 4,
       "paragraphs": [
-        "Pré-requisito: 7º Nível de Druida",
+        "Pré-requisito: 7º Nível de Metamorfo",
         "Uma criatura atingida por seu ataque natural deve fazer um teste de Fortitude (CD 10 + MdN + modificador de Constituição). Se falhar, sofre 1d2 pontos de dano na constituição. A partir do 11º Nível este valor aumenta para 2d2."
       ],
       "tables": []
@@ -442,7 +440,7 @@ export const classDetail = {
       "title": "Resiliência",
       "level": 4,
       "paragraphs": [
-        "Pré-requisito: 7º Nível de Druida",
+        "Pré-requisito: 7º Nível de Metamorfo",
         "Você recebe +4 em Constituição ou Força. A partir do 11º Nível o bônus fornecido aumenta para +6."
       ],
       "tables": []
@@ -451,7 +449,7 @@ export const classDetail = {
       "title": "Voar",
       "level": 4,
       "paragraphs": [
-        "Pré-requisito: 7º Nível de Druida",
+        "Pré-requisito: 7º Nível de Metamorfo",
         "Você pode voar com deslocamento de 9m. A partir do 11º Nível este bônus aumenta para 12m."
       ],
       "tables": []
@@ -469,7 +467,7 @@ export const classDetail = {
       "title": "Pisotear",
       "level": 4,
       "paragraphs": [
-        "Pré-requisito: 7º Nível de Druida",
+        "Pré-requisito: 7º Nível de Metamorfo",
         "Quando se movimenta, você pode passar por cima de criaturas duas ou mais categorias de tamanho menores que você, causando 4d6 + MdN + Mod. For. Essas criaturas podem fazer um teste de Reflexos (CD 10 + MdN + Mod For.) para reduzir o dano à metade."
       ],
       "tables": []
@@ -478,7 +476,7 @@ export const classDetail = {
       "title": "Lebre",
       "level": 4,
       "paragraphs": [
-        "Pré-requisito: 7º Nível de Druida",
+        "Pré-requisito: 7º Nível de Metamorfo",
         "Quando se movimenta, você pode ignorar quadrados ocupados por criaturas com uma ou mais categorias de tamanho acima de você, você recebe +10 em testes de Atletismo e Acrobacia."
       ],
       "tables": []

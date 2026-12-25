@@ -570,7 +570,7 @@ export const classDetail = {
       "title": "Escola dos Movimentos:",
       "level": 4,
       "paragraphs": [
-        "Pré-Requisitos: Mobilidade Perfeita, Torcida, Golpe Ferir a Perna, Golpe Ferir o Braço, Postura Corrida Do Avestruz",
+        "Pré-Requisitos: Mobilidade Perfeita, Torcida, Golpe Ferir a Perna, Golpe Ferir o Braço, Postura Corrida Selvagem",
         "Enquanto estiver na postura Corrida Selvagem, a primeira vez em cada rodada que você atacar um oponente após se locomover, pode fazer um teste oposto de acrobacia como ação livre, caso bem sucedido, o oponente sofre uma penalidade de -3m de deslocamento e -1 de Reflexos até o final do combate. A penalidade aplicada aos testes de reflexo é cumulativa, mas pode ser removida com uma ação padrão.",
         "Além disso, os golpes Ferir a perna e ferir o braço podem utilizar destreza no lugar de força para cálculos de CD."
       ],
