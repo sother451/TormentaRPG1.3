@@ -5,7 +5,7 @@ import { FichaRoll20 } from "../module/roll20/motor.mjs";
 import { executarMacro } from "../module/roll20/macro.mjs";
 import { linhaDeItem } from "../module/roll20/do-item.mjs";
 import { danoDaMagia, aprimorarDaMagia } from "../ferramentas/enriquecer-magias.mjs";
-import { atualizacaoDeMagias, custoDoLancamento, macroDeMagia, curaAcelerada, conteudoDoLancamento, magiaDoIndice, limparTextoAntigo, maiorNivelDeMagia, reservaDaMagia, semDano, versoesDaMagia } from "../module/roll20/magias.mjs";
+import { atualizacaoDeMagias, custoDoLancamento, macroDeMagia, curaAcelerada, conteudoDoLancamento, magiaDoIndice, limparTextoAntigo, dadosDoNivelZero, maiorNivelDeMagia, reservaDaMagia, semDano, versoesDaMagia } from "../module/roll20/magias.mjs";
 
 const ler = (arquivo) => JSON.parse(readFileSync(new URL(`../data/${arquivo}.json`, import.meta.url), "utf8"));
 const magias = ler("magias");
@@ -93,6 +93,15 @@ assert.ok(macroMisseis.includes("{{Dano: [[4d6+8 + @{dano_magia} ]]}}") && macro
 const conjurador = (...cs) => maiorNivelDeMagia({ rep_class: Object.fromEntries(cs.map(([xclass_nome, xclasse_nivel], i) => [i, { xclass_nome, xclasse_nivel }])) });
 assert.deepEqual([conjurador(["Necromante", 1]), conjurador(["Clérigo", 5]), conjurador(["Druida", 20]), conjurador(["Ranger", 7]), conjurador(["Ranger", 20]),
   conjurador(["Geomante (Naturalista)", 3], ["Guerreiro", 9]), conjurador(["Guerreiro", 9])], [1, 3, 9, 3, 6, 2, null]);
+
+/* Nível 0: dados de dano a mais = maior nível de magia − 2 */
+assert.deepEqual([null, 1, 2, 3, 5, 9].map(dadosDoNivelZero), [0, 0, 0, 1, 3, 7]);
+const macro0 = FICHA.repetiveis.magias0.salvos.macro_texto.inicial;
+const zero = (info) => macroDeMagia(macro0, { dano: "1d3", dadosExtras: 3, ...info });
+assert.ok(zero().includes("{{Dano: [[4d3 + @{dano_magia} ]]}}") && zero().includes("{{Nível 0: +3 dados de dano"));
+assert.ok(zero({ dadosExtras: 0 }).includes("{{Dano: [[@{xmagias_dano} + @{dano_magia} ]]}}"));
+assert.ok(zero({ versao: opcao("Raio de Frio", 8), gasto: 8 }).includes("{{Dano: [[15d6 + @{dano_magia} ]]}}"), "Raio Polar é de 8º nível: sem o bônus");
+assert.ok(!zero({ cura: true }).includes("4d3") && !zero({ semDano: true }).includes("Dano:"), "só dados de dano");
 
 /* Texto da magia: só a regra, sem o que as caixas já mostram, sem listas e fonte */
 const raio = paraFicha("Raio de Frio");

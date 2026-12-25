@@ -76,6 +76,12 @@ export function maiorNivelDeMagia(system) {
   return niveis.length ? Math.max(...niveis) : null;
 }
 
+/** Magia de nível 0: dados de dano a mais = maior nível de magia que o personagem usa − 2 (nunca negativo). */
+export const dadosDoNivelZero = (maximo) => Math.max(0, (maximo ?? 0) - 2);
+
+/** "1d3+1" com 3 dados a mais → "4d3+1". */
+export const somarDadosDeDano = (dano, mais) => String(dano ?? "").replace(/(\d+)d(\d+)/, (_, n, faces) => `${Number(n) + mais}d${faces}`);
+
 const LINHA_DANO = "{{Dano: [[@{xmagias_dano} + @{dano_magia} ]]}}";
 
 /**
@@ -83,7 +89,7 @@ const LINHA_DANO = "{{Dano: [[@{xmagias_dano} + @{dano_magia} ]]}}";
  * Macros que o jogador reescreveu (sem a linha de dano padrão) só ganham a linha de PM.
  * @param {{cura?: boolean, acelerada?: boolean, semDano?: boolean, gasto?: number, extra?: number, restante?: number|null, versao?: object|null}} info
  */
-export function macroDeMagia(macro, { cura = false, acelerada = false, semDano = false, gasto = 0, extra = 0, restante = null, versao = null, efeito = "", detalhes = "" } = {}) {
+export function macroDeMagia(macro, { cura = false, acelerada = false, semDano = false, gasto = 0, extra = 0, restante = null, versao = null, efeito = "", detalhes = "", dano = "", dadosExtras = 0 } = {}) {
   let texto = String(macro ?? "");
   // Versão com dano ou cura próprios: rola os dela.
   if (versao?.dano) {
@@ -91,7 +97,10 @@ export function macroDeMagia(macro, { cura = false, acelerada = false, semDano =
     [cura, semDano] = [versao.cura, false];
   }
   const linhaDano = versao?.dano ? LINHA_DANO.replace("@{xmagias_dano}", versao.dano) : LINHA_DANO;
-  if (texto.includes(linhaDano)) {
+  if (dadosExtras > 0 && !versao && !cura && !semDano && /\d+d\d+/.test(dano) && texto.includes(linhaDano)) {
+    texto = texto.replace(linhaDano, linhaDano.replace("@{xmagias_dano}", somarDadosDeDano(dano, dadosExtras)));
+    texto += `{{Nível 0: +${dadosExtras} dado${dadosExtras > 1 ? "s" : ""} de dano (maior nível de magia − 2)}}`;
+  } else if (texto.includes(linhaDano)) {
     if (semDano) texto = texto.replace(linhaDano, "");
     else if (cura) texto = texto.replace(linhaDano, `{{Cura: [[${versao?.dano || "@{xmagias_dano}"}${acelerada ? "" : " + @{meio_nivel}"}]]}}`);
   }

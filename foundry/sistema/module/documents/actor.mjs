@@ -6,7 +6,7 @@ import { linhaDeTalento, montarProgressao, sincronizacaoDeHabilidades, talentoDo
 import { contextoDaFicha, conferirPrerequisitos } from "../roll20/prerequisitos.mjs";
 import { carregarCatalogo, carregarIndiceDeMagias, carregarTextosDeMagias, carregarIndiceDeRacas } from "../roll20/catalogo.mjs";
 import { atualizacaoDeRaca } from "../roll20/racas.mjs";
-import { atualizacaoDeMagias, conteudoDoLancamento, curaAcelerada, custoDoLancamento, macroDeMagia, magiaDoIndice, maiorNivelDeMagia, reservaDaMagia, semDano, temTextoAntigo,
+import { atualizacaoDeMagias, conteudoDoLancamento, curaAcelerada, custoDoLancamento, macroDeMagia, magiaDoIndice, maiorNivelDeMagia, dadosDoNivelZero, reservaDaMagia, semDano, temTextoAntigo,
   versoesDaMagia } from "../roll20/magias.mjs";
 import { atualizacaoDeEscolha, bonusDeArma, sincronizacaoDeModificadores } from "../roll20/bonus-talentos.mjs";
 import { descansoLongo, descansoRapido } from "../roll20/descanso.mjs";
@@ -356,11 +356,12 @@ export class TormentaActor extends foundry.documents.Actor {
       const ref = magiaDoIndice(indice, dados.xmagias_nome);
       const opcoes = versoesDaMagia(dados, indice);
       const reserva = reservaDaMagia(this.system._source, dados.xmagias_procedencia);
+      const maximo = maiorNivelDeMagia(this.system._source);
       let [versao, extra] = [null, 0];
       if (dados.xmagias_aprimora !== false && (opcoes.length || !ref)) {
         const escolha = await this.#perguntarAprimorar({
           nome: dados.xmagias_nome || "magia", base: inteiro(dados.xmagias_pm), opcoes, regra: ref?.regra,
-          maximo: maiorNivelDeMagia(this.system._source), disponivel: reserva ? inteiro(this.system.rep_pms[reserva].xpm_atual) : null
+          maximo, disponivel: reserva ? inteiro(this.system.rep_pms[reserva].xpm_atual) : null
         });
         if (!escolha) return null;
         ({ versao, extra } = escolha);
@@ -373,7 +374,8 @@ export class TormentaActor extends foundry.documents.Actor {
       }
       const macro = macroDeMagia(dados.macro_texto ?? "", {
         cura: Boolean(dados.xmagias_cura), acelerada: curaAcelerada(dados), semDano: semDano(dados), gasto, extra, restante, versao,
-        efeito: ref?.dano === dados.xmagias_dano ? ref?.efeito : "", detalhes: dados.xmagias_detalhes
+        efeito: ref?.dano === dados.xmagias_dano ? ref?.efeito : "", detalhes: dados.xmagias_detalhes,
+        dano: dados.xmagias_dano, dadosExtras: secao === "magias0" && gasto === 0 ? dadosDoNivelZero(maximo) : 0
       });
       return this.executarMacro(macro, this.linha(secao, id));
     }

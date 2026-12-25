@@ -1,9 +1,9 @@
-# Tormenta RPG 1.3 para Foundry VTT (v14) — versão 0.7.1
+# Tormenta RPG 1.3 para Foundry VTT (v14) — versão 0.7.2
 
 Sistema com **a ficha do Roll20 do grupo** (mesmo visual, mesmos campos, mesmas fórmulas e scripts),
 **compêndios prontos** (1.805 itens, com os textos do site do Tormenta 1.3) e **importação de personagens do Roll20**.
 
-> **Versão 0.7.1: para testes.** Passou nos testes automáticos, mas ainda não foi testada dentro do Foundry. Faça uma
+> **Versão 0.7.2: para testes.** Passou nos testes automáticos, mas ainda não foi testada dentro do Foundry. Faça uma
 > cópia do mundo antes de atualizar, abra o console (F12) e envie os erros que aparecerem.
 
 ## Como instalar
@@ -55,6 +55,7 @@ Novas versões aparecem na mesma tela com o botão **Update**.
   não somam: vale o maior, e a linha que não conta fica apagada. "Outra" soma sempre; condições também.
 - **Lançar magias:** gasta o PM da reserva da tradição. Se a magia tem Aprimorar, a janela tem a caixa **Aprimorar** e a
   lista de quantos PM gastar, com o nome, o dano e o efeito de cada custo. A caixa Aprimorar na linha da magia desliga a pergunta.
+  Magias de nível 0 rolam dados de dano a mais: o maior nível de magia do personagem menos 2.
 - **Descanso:** botões abaixo do PV (e no menu ⋮). Rápido: teste de Constituição, recupera o resultado em PV (×2 no
   5º nível, ×3 no 10º, ×4 no 15º). Longo: todos os PV e PM, usos diários e 1 ponto de dano de habilidade (Temp negativo).
 - **Token:** a barra mostra PV atual / PV máximo; mudar a barra muda o PV da ficha. Iniciativa = `1d20 + @iniciativa`.
