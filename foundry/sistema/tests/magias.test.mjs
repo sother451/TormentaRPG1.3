@@ -5,7 +5,7 @@ import { FichaRoll20 } from "../module/roll20/motor.mjs";
 import { executarMacro } from "../module/roll20/macro.mjs";
 import { linhaDeItem } from "../module/roll20/do-item.mjs";
 import { danoDaMagia, aprimorarDaMagia } from "../ferramentas/enriquecer-magias.mjs";
-import { atualizacaoDeMagias, custoDoLancamento, macroDeMagia, curaAcelerada, conteudoDoLancamento, magiaDoIndice, reservaDaMagia, semDano, versoesDaMagia } from "../module/roll20/magias.mjs";
+import { atualizacaoDeMagias, custoDoLancamento, macroDeMagia, curaAcelerada, conteudoDoLancamento, magiaDoIndice, limparTextoAntigo, maiorNivelDeMagia, reservaDaMagia, semDano, versoesDaMagia } from "../module/roll20/magias.mjs";
 
 const ler = (arquivo) => JSON.parse(readFileSync(new URL(`../data/${arquivo}.json`, import.meta.url), "utf8"));
 const magias = ler("magias");
@@ -23,10 +23,10 @@ assert.equal(aprimorarDaMagia("... Aprimorar (+2 PM): mais 1d8 de dano."), 2);
 assert.equal(magia("Bola de Fogo").system.dano, "6d6");
 assert.equal(magia("Curar Ferimentos Leves").system.cura, true);
 assert.equal(magia("Lâmina Fantasma").system.dano, "1d4");
-assert.ok(magias.filter((m) => m.system.aprimorar).length >= 20, "magias com Aprimorar");
 const { versoes: versoesCFL, ...baseCFL } = indice["Curar Ferimentos Leves"];
-assert.deepEqual(baseCFL, { pm: 1, dano: "1d8+1", cura: true, aprimorar: 1 });
-assert.deepEqual(versoesCFL[0], { nome: "Curar Ferimentos Leves em Massa", pm: 5, dano: "1d8+9", cura: true });
+assert.deepEqual(baseCFL, { pm: 1, dano: "1d8+1", cura: true });
+const massa = versoesCFL.find((v) => v.nome.endsWith("Leves em Massa"));
+assert.deepEqual(massa, { nome: "Curar Ferimentos Leves em Massa", pm: 5, dano: "1d8+9", cura: true });
 assert.equal(new Set(magias.map((m) => m.name)).size, magias.length, "sem nomes repetidos");
 
 /* Arrastar do compêndio: a linha já vem com custo, dano, cura e Aprimorar */
@@ -36,7 +36,6 @@ assert.equal(secao, "magias1");
 assert.equal(dados.xmagias_pm, 1);
 assert.equal(dados.xmagias_dano, "1d8+1");
 assert.equal(dados.xmagias_cura, true);
-assert.equal(dados.xmagias_aprimorar, 1);
 assert.equal(linhaDeItem({ type: "magia", name: "Raio de Luz", system: magia("Raio de Luz").system }).dados.xmagias_procedencia, "Divina");
 
 const paraFicha = (nome) => linhaDeItem({ type: "magia", name: nome, system: magia(nome).system }).dados;
@@ -55,15 +54,65 @@ assert.ok(!nomes({ xmagias_nome: "Escuridão", xmagias_procedencia: "Arcana" }).
 assert.deepEqual(nomes({ xmagias_nome: "Magia Inventada" }), []);
 assert.equal(nomes({ xmagias_nome: "Invocar Monstro" }).length, 8, "I é a magia base; II a IX são versões");
 assert.equal(magiaDoIndice(indice, "Misseis Mágicos"), indice["Mísseis Mágicos"], "nome antigo sem acento");
-const massa = versoesCFL[0];
-assert.equal(custoDoLancamento({ xmagias_pm: 1, xmagias_aprimorar: 1 }, 0, massa), 5);
+assert.equal(custoDoLancamento({ xmagias_pm: 1 }, massa), 5);
 const comVersao = macroDeMagia(FICHA.repetiveis.magias1.salvos.macro_texto.inicial, { cura: true, gasto: 5, versao: massa });
 assert.ok(comVersao.includes("{{Cura: [[1d8+9 + @{meio_nivel}]]}}") && !comVersao.includes("{{Dano:"));
 assert.ok(comVersao.includes("{{Versão: Curar Ferimentos Leves em Massa}}"));
 assert.ok(macroDeMagia(FICHA.repetiveis.magias1.salvos.macro_texto.inicial, { versao: { nome: "X", pm: 3, dano: "", cura: false } }).includes("@{xmagias_dano} + @{dano_magia}"), "versão sem dano próprio usa o da base");
-const janela = conteudoDoLancamento("Curar Ferimentos Leves", 1, 1, versoesCFL);
-assert.ok(janela.includes("Curar Ferimentos Leves em Massa (5 PM)") && janela.includes('name="vezes"'));
-assert.ok(!conteudoDoLancamento("Bola de Fogo", 3, 0, versoesCFL).includes('name="vezes"'));
+const janela = conteudoDoLancamento({ nome: "Curar Ferimentos Leves", base: 1, opcoes: versoesCFL, maximo: 3, disponivel: 2 });
+assert.ok(janela.includes('type="checkbox" name="aprimorar"') && janela.includes("2 PM — Curar Ferimentos Moderados: 2d8+3<"));
+assert.ok(janela.includes("5 PM — Curar Ferimentos Leves em Massa: 1d8+9 (acima do seu máximo, 3 PM; faltam PM)"));
+assert.ok(conteudoDoLancamento({ nome: "Inventada", base: 1 }).includes('name="extra"'), "fora do compêndio: PM a mais livre");
+
+/* Aprimorar: cada custo com o nome, o dano e o efeito das tabelas do site */
+const opcao = (nome, pm, filtro = () => true) => indice[nome].versoes.find((v) => v.pm === pm && filtro(v));
+assert.equal(indice["Mísseis Mágicos"].dano, "2d4+2", "1 PM: dois dardos");
+assert.deepEqual([2, 3, 5, 9].map((pm) => { const o = opcao("Mísseis Mágicos", pm); return `${o.nome}|${o.dano}|${o.efeito}`; }), [
+  "Mísseis Mágicos|3d4+3|3 dardos de 1d4+1 cada", "Mísseis Mágicos Maior|4d6+8|4 dardos de 1d6+2 cada",
+  "Mísseis Mágicos Supremo|6d8+18|6 dardos de 1d8+3 cada", "Mísseis Mágicos Supremo|10d8+30|10 dardos de 1d8+3 cada"]);
+// O custo é o nível da versão, sem somar ao da magia base
+const lista = (nome) => indice[nome].versoes.map((v) => `${v.pm} ${v.nome}${v.dano ? ` ${v.dano}` : ""}`);
+assert.deepEqual(lista("Combustão"), ["3 Combustão em Massa"]);
+assert.deepEqual(lista("Ataque Certeiro"), ["4 Ataque Certeiro Maior"]);
+assert.deepEqual(lista("Toque Chocante"), ["3 Toque Chocante Maior 4d8"]);
+assert.deepEqual(lista("Choque Estático"), ["6 Choque Estático Maior 8d8"]);
+assert.deepEqual(versoesCFL.map((v) => `${v.pm} ${v.dano}`), ["2 2d8+3", "3 3d8+5", "4 4d8+7", "5 1d8+9", "6 2d8+11", "7 3d8+13", "8 4d8+15"]);
+const armaMagica = (xmagias_procedencia) => nomes({ xmagias_nome: "Arma Mágica", xmagias_procedencia });
+assert.deepEqual(armaMagica("Arcana"), ["Arma Mágica Maior 3", "Arma Mágica Suprema 5"]);
+assert.deepEqual(armaMagica("Divina"), ["Arma Mágica Maior 4", "Arma Mágica Suprema 6"]);
+assert.ok(!/\+3 PM/.test(paraFicha("Combustão").xmagias_descricao));
+assert.equal(opcao("Aumentar Pessoa", 8).nome, "Aumentar Pessoa em Massa", "massa 4 PM + Aprimorar 4 PM");
+assert.equal(indice["Escudo Arcano"].versoes.length, 2, "Maior e Supremo");
+assert.equal(indice["Espírito Animal"].versoes.length, 4, "\"escolha a versão\" não soma +1 PM");
+for (const [nome, m] of Object.entries(indice)) for (const v of m.versoes ?? []) assert.ok(v.pm >= m.pm && v.pm <= 9, `${nome}: ${v.nome} ${v.pm} PM`);
+const macroMisseis = macroDeMagia(FICHA.repetiveis.magias1.salvos.macro_texto.inicial, { gasto: 3, restante: 4, versao: opcao("Mísseis Mágicos", 3), detalhes: "x" });
+assert.ok(macroMisseis.includes("{{Dano: [[4d6+8 + @{dano_magia} ]]}}") && macroMisseis.includes("{{Versão: Mísseis Mágicos Maior: 4 dardos de 1d6+2 cada}}")
+  && macroMisseis.includes("{{@{xmagias_detalhes}}}{{@{xmagias_descricao}}}"));
+
+/* Maior nível de magia: um a cada 2 níveis (a cada 3 em ranger, cruzado...) */
+const conjurador = (...cs) => maiorNivelDeMagia({ rep_class: Object.fromEntries(cs.map(([xclass_nome, xclasse_nivel], i) => [i, { xclass_nome, xclasse_nivel }])) });
+assert.deepEqual([conjurador(["Necromante", 1]), conjurador(["Clérigo", 5]), conjurador(["Druida", 20]), conjurador(["Ranger", 7]), conjurador(["Ranger", 20]),
+  conjurador(["Geomante (Naturalista)", 3], ["Guerreiro", 9]), conjurador(["Guerreiro", 9])], [1, 3, 9, 3, 6, 2, null]);
+
+/* Texto da magia: só a regra, sem o que as caixas já mostram, sem listas e fonte */
+const raio = paraFicha("Raio de Frio");
+assert.ok(raio.xmagias_descricao.startsWith("Você dispara um raio de frio. Faça um ataque de toque à distância. Se acertar, o alvo sofre 1d3"));
+assert.equal(raio.xmagias_detalhes, "Alcance: 9 metros · Duração: Instantânea");
+for (const m of magias) {
+  const t = paraFicha(m.name).xmagias_descricao;
+  assert.ok(!/^(Procedência|Escola|Execução):|\n(Listas|Classes|Fonte): /.test(t), `${m.name}: texto só com a regra`);
+}
+const textos = ler("magias-textos");
+const velha = "Procedência: Bardo, Feiticeiro, Mago\nEscola: Frio\nExecução: Ação Padrão\nAlcance: 9 metros\nAlvo/Área: Raio\nDuração: Instantânea\nResistência: Reflexos\n\n"
+  + "Você dispara um raio de frio. Faça um\nataque de toque à distância. Se acertar, o alvo\nsofre 1d3 pontos de dano.\nListas: Bardo, Feiticeiro, Mago\nFonte: Manual Básico.206";
+assert.equal(limparTextoAntigo(velha), "Você dispara um raio de frio. Faça um ataque de toque à distância. Se acertar, o alvo sofre 1d3 pontos de dano.");
+const comVelha = { rep_magias0: { a: { xmagias_nome: "Raio de Frio", xmagias_dano: "0", xmagias_descricao: `${velha}\nMinha anotação` },
+  b: { xmagias_nome: "Raio Inventado", xmagias_descricao: velha }, c: { xmagias_nome: "Raio de Frio", xmagias_dano: "2d3", xmagias_descricao: "texto do jogador" } },
+  rep_magias1: { m: { xmagias_nome: "Mísseis Mágicos", xmagias_pm: 1, xmagias_dano: "1d4+1" } } };
+assert.deepEqual(atualizacaoDeMagias(comVelha, indice, textos), {
+  "system.rep_magias0.a.xmagias_descricao": `${raio.xmagias_descricao}\n\nMinha anotação`, "system.rep_magias0.a.xmagias_detalhes": raio.xmagias_detalhes,
+  "system.rep_magias0.a.xmagias_dano": "1d3", "system.rep_magias0.b.xmagias_descricao": limparTextoAntigo(velha), "system.rep_magias1.m.xmagias_dano": "2d4+2"
+}, "texto antigo trocado, anotação e o que o jogador escreveu ficam");
 
 /* Reserva de PM pela tradição */
 const multi = { rep_pms: {
@@ -78,15 +127,15 @@ assert.equal(reservaDaMagia({ rep_pms: { a: { ordem: 1 }, b: { ordem: 2 } } }, "
 assert.equal(reservaDaMagia({}, "Arcana"), null);
 
 /* Custo com Aprimorar */
-assert.equal(custoDoLancamento({ xmagias_pm: 1, xmagias_aprimorar: 2 }, 3), 7);
+assert.equal(custoDoLancamento({ xmagias_pm: 1 }, null, 3), 4);
 assert.equal(custoDoLancamento({ xmagias_pm: 3 }), 3);
 
 /* Macro: Cura no lugar de Dano; sem dano some a linha; gasto de PM no fim */
 const padrao = FICHA.repetiveis.magias1.salvos.macro_texto.inicial;
 assert.ok(padrao.includes("{{Dano: [[@{xmagias_dano} + @{dano_magia} ]]}}"), "linha de dano padrão do Roll20");
-const comCura = macroDeMagia(padrao, { cura: true, gasto: 3, vezes: 2, restante: 7 });
+const comCura = macroDeMagia(padrao, { cura: true, gasto: 3, extra: 2, restante: 7 });
 assert.ok(comCura.includes("{{Cura: [[@{xmagias_dano} + @{meio_nivel}]]}}") && !comCura.includes("{{Dano:"));
-assert.ok(comCura.endsWith("{{PM: 3 PM, aprimorada 2×, restam 7}}"));
+assert.ok(comCura.endsWith("{{PM: 3 PM, 2 a mais em Aprimorar, restam 7}}"));
 assert.ok(!macroDeMagia(padrao, { semDano: true }).includes("Dano"));
 assert.equal(macroDeMagia("minha macro", { cura: true }), "minha macro", "macro reescrita pelo jogador não muda");
 assert.equal(semDano({ xmagias_dano: "0" }), true);
@@ -114,7 +163,7 @@ const antiga = { rep_magias1: {
 } };
 assert.deepEqual(atualizacaoDeMagias(antiga, indice), {
   "system.rep_magias1.a.xmagias_pm": 1, "system.rep_magias1.a.xmagias_dano": "1d8+1",
-  "system.rep_magias1.a.xmagias_cura": true, "system.rep_magias1.a.xmagias_aprimorar": 1
+  "system.rep_magias1.a.xmagias_cura": true
 });
 
 console.log("magias.test.mjs: todos os testes passaram");

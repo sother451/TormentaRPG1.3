@@ -18,6 +18,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { aprimorarDaMagia, danoDaMagia } from "./enriquecer-magias.mjs";
+import { textoDaMagia } from "../module/roll20/do-item.mjs";
 
 const RAIZ = path.resolve(import.meta.dirname, "..");
 const ref = process.argv[2] ?? "origin/main";
@@ -141,29 +142,92 @@ function versoesDaMagia(m, listas, circulo) {
       const pm = Number(linha[coluna("Nível")]);
       if (pm === circulo) continue;
       const formula = coluna("Dano") >= 0 ? /\d+d\d+(?:\+\d+)?/.exec(linha[coluna("Dano")])?.[0] : "";
-      versoes.push({ nome: `${m.name} ${linha[0]}`, pm, dano: formula ?? "", cura: false });
+      versoes.push({ nome: `${m.name} ${linha[0].replace(/^Em /, "em ")}`, pm, dano: formula ?? "", cura: false });
     }
   }
+  versoes.push(...passosDoAprimorar(m, circulo, listas));
   return versoes.sort((a, b) => a.pm - b.pm);
+}
+
+/** Tabela "Dardos por PM" (Mísseis Mágicos): PM | Dardos | Dano de cada um | Todos no mesmo alvo. */
+const tabelaPorPM = (m) => (m.versions?.headers[0] === "PM" ? m.versions.rows.map(([pm, dardos, cada, todos]) => ({
+  nome: `${m.name}${Number(pm) >= 5 ? " Supremo" : Number(pm) >= 3 ? " Maior" : ""}`,
+  pm: Number(pm), dano: todos, cura: false, efeito: `${dardos} dardos de ${cada} cada`
+})) : null);
+
+/** Tabela "Versão | Nível | ..." de magias que eram separadas (Combustão, 2; Combustão em Massa, 3). */
+const temTabelaDeVersoes = (m) => m.versions?.kind === "aprimorar" && m.versions.headers[1] === "Nível";
+
+/**
+ * Regra da mesa: a versão mais forte custa o nível dela em PM, sem somar ao custo da magia base (Combustão 2 PM,
+ * Combustão em Massa 3 PM). "3 arcana, 4 divina" vira { Arcana: 3, Divina: 4 }.
+ */
+function versoesDaTabela(m, listas) {
+  const [, , ...colunas] = m.versions.headers;
+  return m.versions.rows.slice(1).flatMap(([rotulo, nivel, ...valores]) => {
+    const porLista = Object.fromEntries([...nivel.matchAll(/(\d+)\s*(arcana|divina)/g)]
+      .filter(([, , l]) => listas.includes(l)).map(([, n, l]) => [NOME_DA_LISTA[l], Number(n)]));
+    const temLista = /arcana|divina/.test(nivel);
+    if (temLista && !Object.keys(porLista).length) return [];
+    const nome = / Leves$/.test(m.name) ? m.name.replace(/Leves$/, rotulo) : `${m.name} ${rotulo.replace(/^Em /, "em ")}`;
+    const ehDano = (c) => /^(Dano|PV recuperados)$/.test(c);
+    const dano = valores[colunas.findIndex(ehDano)] ?? "";
+    const efeito = colunas.map((c, n) => (ehDano(c) ? "" : `${c}: ${valores[n]}`)).filter(Boolean).join(", ");
+    return [{ nome, pm: temLista ? Math.min(...Object.values(porLista)) : Number(nivel), dano, cura: colunas.includes("PV recuperados"),
+      ...(efeito ? { efeito } : {}), ...(temLista ? { listas: porLista } : {}) }];
+  });
+}
+
+/**
+ * Opções de Aprimorar que não são versões com nome próprio: { nome, pm (total), dano, cura, efeito }.
+ * Só somam PM as magias sem tabela de versões ("+2 PM: o bônus aumenta em +1") e os Mísseis Mágicos (tabela por PM).
+ * Versão em massa soma o Aprimorar da magia (Aumentar Pessoa em Massa, 4 + 4 PM).
+ */
+function passosDoAprimorar(m, circulo, listas) {
+  const porPM = tabelaPorPM(m);
+  if (porPM) return porPM.filter((o) => o.pm !== circulo);
+  if (temTabelaDeVersoes(m)) return versoesDaTabela(m, listas);
+  const passo = m.upgrade && m.versions?.kind !== "escolha" ? aprimorarDaMagia(`Aprimorar (${m.upgrade.cost})`) : 0;
+  // O Aprimorar já é uma versão com nome (Toque Chocante +2 PM = Toque Chocante Maior, 3 PM).
+  if (!passo || m.upgrades.some((u) => !/em massa$/i.test(u.name) && Object.values(u.levels).includes(circulo + passo))) return [];
+  const gerar = (nome, base) => {
+    const saida = [];
+    for (let n = 1; base + n * passo <= 9; n++) saida.push({ nome, pm: base + n * passo, dano: "", cura: false, efeito: `aprimorada ${n}×` });
+    return saida;
+  };
+  return [...gerar(m.name, circulo), ...m.upgrades.filter((u) => /em massa$/i.test(u.name)).flatMap((u) => gerar(u.name, Math.min(...Object.values(u.levels))))];
+}
+
+/** Parágrafos que o site partiu no meio da frase ("... pontos de dano de" / "Constituição por rodada") viram um só. */
+function juntarPartidos(linhas) {
+  const saida = [];
+  for (const linha of linhas) {
+    const antes = saida.at(-1);
+    const continua = antes && !/^\*\s/.test(linha) && !/[.!?:;…]["”)]?$/.test(antes.trim())
+      && (/\s(?:de|do|da|um|uma|o|a|e|ou|em|com|para|por)$/i.test(antes.trim()) || /^[—a-zà-ú]/.test(linha.trim()));
+    if (continua) saida[saida.length - 1] = `${antes.trim()} ${linha.trim()}`;
+    else saida.push(linha);
+  }
+  return saida;
 }
 
 function descricaoDaMagia(m, listas) {
   const u = m.upgrade;
   const v = m.versions;
   return [
-    paragrafos(m.paragraphs),
+    paragrafos(juntarPartidos(m.paragraphs)),
     ...m.facts.filter(([nome]) => !NO_CAMPO.has(nome) && !ehAlvo(nome)).map(([nome, valor]) => campo(nome, valor)),
     m.note ? campo("Regra do 1.3", m.note) : "",
-    u ? p(`Aprimorar (${u.cost}): ${u.text}`) : "",
-    v ? `<h4>${esc(v.title ?? "Versões")}</h4>${v.intro ? p(v.intro) : ""}${tabela(v.headers, v.rows)}${paragrafos(v.notes ?? [])}` : "",
+    // Com tabela de versões, o custo é o nível de cada uma: o "+X PM" do texto não se aplica.
+    u && !temTabelaDeVersoes(m) ? p(`Aprimorar (${u.cost}): ${u.text}`) : "",
+    v ? `<h4>${esc(v.title ?? "Versões")}</h4>${v.intro ? p(v.intro) : ""}${tabela(temTabelaDeVersoes(m) ? v.headers.map((c) => (c === "Nível" ? "PM" : c)) : v.headers, v.rows)}${paragrafos(v.notes ?? [])}` : "",
     ...m.upgrades.filter((x) => listas.some((l) => x.levels[l] !== undefined)).map((x) =>
-      `<h4>Aprimorar: ${esc(x.name)} (${esc(x.cost)})</h4>${x.facts.map(([n, valor]) => campo(n, valor)).join("")}${paragrafos(x.paragraphs)}`),
-    campo("Classes", m.classes.map((c) => rotuloDaClasse.get(c)).join(", ")),
-    campo("Fonte", m.source)
+      `<h4>Aprimorar: ${esc(x.name)} (${esc(x.cost)})</h4>${x.facts.map(([n, valor]) => campo(n, valor)).join("")}${paragrafos(juntarPartidos(x.paragraphs))}`)
   ].join("");
 }
 
 const magias = [];
+const textosDeMagias = {};
 const indiceDeMagias = {};
 for (const m of spellViews) {
   const porLista = m.levels.some((n) => n.list);
@@ -173,8 +237,11 @@ for (const m of spellViews) {
   grupos.forEach(({ circulo, listas }, i) => {
     const nome = porLista ? `${m.name} (${NOME_DA_LISTA[listas[0]]})` : m.name;
     const classes = m.classes.filter((c) => listas.length > 1 || !Object.entries(DE_UMA_LISTA).some(([l, cs]) => l !== listas[0] && cs.includes(c)));
-    const { dano, cura } = danoDaMagia(texto);
-    const aprimorar = m.upgrade ? aprimorarDaMagia(`Aprimorar (${m.upgrade.cost})`) : 0;
+    // Mísseis Mágicos: o dano é o de todos os dardos.
+    const porPM = tabelaPorPM(m)?.find((o) => o.pm === circulo);
+    const lido = danoDaMagia(texto);
+    const { dano, cura } = porPM ?? lido;
+    const aprimorar = m.upgrade && m.versions?.kind !== "escolha" && !temTabelaDeVersoes(m) ? aprimorarDaMagia(`Aprimorar (${m.upgrade.cost})`) : 0;
     const lista = listas.map((l, n) => (n ? l : NOME_DA_LISTA[l])).join(" e ");
     magias.push({
       name: nome, type: "magia", img: "icons/svg/explosion.svg",
@@ -190,7 +257,11 @@ for (const m of spellViews) {
       flags: flagsDe(i ? `${m.id}:${listas[0]}` : m.id, { ciclos: [circulo], ...(m.status === "nova" ? { nova13: true } : {}) })
     });
     const versoes = versoesDaMagia(m, listas, circulo);
-    const entrada = { pm: circulo, dano, cura, aprimorar, ...(versoes.length ? { versoes } : {}) };
+    const entrada = { pm: circulo, dano, cura, ...(porPM ? { efeito: porPM.efeito, danoAntigo: lido.dano } : {}),
+      ...(m.upgrade && !temTabelaDeVersoes(m) ? { regra: `Aprimorar (${m.upgrade.cost}): ${m.upgrade.text}` } : {}), ...(versoes.length ? { versoes } : {}) };
+    textosDeMagias[nome] = textoDaMagia(magias.at(-1).system);
+    textosDeMagias[m.name] ??= textosDeMagias[nome];
+    for (const u of m.upgrades) textosDeMagias[u.name] ??= { ...textosDeMagias[nome], texto: juntarPartidos(u.paragraphs).join("\n"), detalhes: u.facts.map(([n, valor]) => `${n}: ${valor}`).join(" · ") };
     indiceDeMagias[nome] = entrada;
     // Fichas antigas: a magia sem o nome da lista vale pelo menor círculo.
     if (porLista && !(indiceDeMagias[m.name]?.pm <= circulo)) indiceDeMagias[m.name] = entrada;
@@ -198,10 +269,11 @@ for (const m of spellViews) {
 }
 // Fichas antigas também têm as versões como magias separadas ("Raio Ardente"): custo e dano pelo nome delas.
 for (const { versoes = [] } of Object.values(indiceDeMagias)) {
-  for (const v of versoes) indiceDeMagias[v.nome] ??= { pm: v.pm, dano: v.dano, cura: v.cura, aprimorar: 0 };
+  for (const v of versoes) indiceDeMagias[v.nome] ??= { pm: v.pm, dano: v.dano, cura: v.cura };
 }
 salvar("magias", magias);
 gravar("magias-indice", indiceDeMagias, "\n");
+gravar("magias-textos", textosDeMagias, "\n");
 
 /* -------------------------------------------------------------------------------------------- */
 /*  Talentos                                                                                      */

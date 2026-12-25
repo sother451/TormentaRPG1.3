@@ -96,7 +96,7 @@ const fonte = {
   fonte.rep_talento.c = { ordem: 9, ...h, xtal_escolhas: "Deslocamento +3m|+4 em testes de Percepção" };
 }
 function catalogo0() { return montarCatalogo(lerDados("talentos"), lerDados("classes-progressao")); }
-for (const [n, nome] of ["Mãos Flamejantes", "Curar Ferimentos Leves", "Toque Chocante"].entries()) {
+for (const [n, nome] of ["Raio de Frio", "Mísseis Mágicos", "Curar Ferimentos Leves", "Toque Chocante"].entries()) {
   const m = doCompendio("magias", nome);
   const { secao, dados } = linhaDeItem({ type: "magia", name: m.name, system: m.system });
   (fonte[`rep_${secao}`] ??= {})[`s${n}`] = { ordem: n + 1, ...dados };

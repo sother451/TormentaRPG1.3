@@ -40,7 +40,7 @@ export function carregarIndiceDeRacas() {
 
 let indiceDeMagias = null;
 
-/** Custo, dano, cura e Aprimorar das magias do compêndio, por nome (data/magias-indice.json). */
+/** Custo, dano, cura e versões (Aprimorar) das magias do compêndio, por nome (data/magias-indice.json). */
 export function carregarIndiceDeMagias() {
   indiceDeMagias ??= fetch("systems/tormenta13/data/magias-indice.json")
     .then((r) => {
@@ -52,4 +52,11 @@ export function carregarIndiceDeMagias() {
       throw erro;
     });
   return indiceDeMagias;
+}
+
+/** Texto e detalhes das magias, por nome (data/magias-textos.json): só para trocar o texto antigo das fichas. */
+export async function carregarTextosDeMagias() {
+  const r = await fetch("systems/tormenta13/data/magias-textos.json");
+  if (!r.ok) throw new Error(`Não foi possível ler data/magias-textos.json (${r.status})`);
+  return r.json();
 }

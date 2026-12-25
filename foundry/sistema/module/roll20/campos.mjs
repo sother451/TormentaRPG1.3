@@ -1681,10 +1681,16 @@ export const FICHA = {
      "inicial": false,
      "valorMarcado": "1"
     },
-    "xmagias_aprimorar": {
+    "xmagias_aprimora": {
      "original": "(foundry)",
-     "tipo": "numero",
-     "inicial": 0
+     "tipo": "marcado",
+     "inicial": true,
+     "valorMarcado": "1"
+    },
+    "xmagias_detalhes": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
     }
    },
    "calculados": {
@@ -1843,10 +1849,16 @@ export const FICHA = {
      "inicial": false,
      "valorMarcado": "1"
     },
-    "xmagias_aprimorar": {
+    "xmagias_aprimora": {
      "original": "(foundry)",
-     "tipo": "numero",
-     "inicial": 0
+     "tipo": "marcado",
+     "inicial": true,
+     "valorMarcado": "1"
+    },
+    "xmagias_detalhes": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
     }
    },
    "calculados": {
@@ -2005,10 +2017,16 @@ export const FICHA = {
      "inicial": false,
      "valorMarcado": "1"
     },
-    "xmagias_aprimorar": {
+    "xmagias_aprimora": {
      "original": "(foundry)",
-     "tipo": "numero",
-     "inicial": 0
+     "tipo": "marcado",
+     "inicial": true,
+     "valorMarcado": "1"
+    },
+    "xmagias_detalhes": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
     }
    },
    "calculados": {
@@ -2167,10 +2185,16 @@ export const FICHA = {
      "inicial": false,
      "valorMarcado": "1"
     },
-    "xmagias_aprimorar": {
+    "xmagias_aprimora": {
      "original": "(foundry)",
-     "tipo": "numero",
-     "inicial": 0
+     "tipo": "marcado",
+     "inicial": true,
+     "valorMarcado": "1"
+    },
+    "xmagias_detalhes": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
     }
    },
    "calculados": {
@@ -2329,10 +2353,16 @@ export const FICHA = {
      "inicial": false,
      "valorMarcado": "1"
     },
-    "xmagias_aprimorar": {
+    "xmagias_aprimora": {
      "original": "(foundry)",
-     "tipo": "numero",
-     "inicial": 0
+     "tipo": "marcado",
+     "inicial": true,
+     "valorMarcado": "1"
+    },
+    "xmagias_detalhes": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
     }
    },
    "calculados": {
@@ -2491,10 +2521,16 @@ export const FICHA = {
      "inicial": false,
      "valorMarcado": "1"
     },
-    "xmagias_aprimorar": {
+    "xmagias_aprimora": {
      "original": "(foundry)",
-     "tipo": "numero",
-     "inicial": 0
+     "tipo": "marcado",
+     "inicial": true,
+     "valorMarcado": "1"
+    },
+    "xmagias_detalhes": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
     }
    },
    "calculados": {
@@ -2653,10 +2689,16 @@ export const FICHA = {
      "inicial": false,
      "valorMarcado": "1"
     },
-    "xmagias_aprimorar": {
+    "xmagias_aprimora": {
      "original": "(foundry)",
-     "tipo": "numero",
-     "inicial": 0
+     "tipo": "marcado",
+     "inicial": true,
+     "valorMarcado": "1"
+    },
+    "xmagias_detalhes": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
     }
    },
    "calculados": {
@@ -2815,10 +2857,16 @@ export const FICHA = {
      "inicial": false,
      "valorMarcado": "1"
     },
-    "xmagias_aprimorar": {
+    "xmagias_aprimora": {
      "original": "(foundry)",
-     "tipo": "numero",
-     "inicial": 0
+     "tipo": "marcado",
+     "inicial": true,
+     "valorMarcado": "1"
+    },
+    "xmagias_detalhes": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
     }
    },
    "calculados": {
@@ -2977,10 +3025,16 @@ export const FICHA = {
      "inicial": false,
      "valorMarcado": "1"
     },
-    "xmagias_aprimorar": {
+    "xmagias_aprimora": {
      "original": "(foundry)",
-     "tipo": "numero",
-     "inicial": 0
+     "tipo": "marcado",
+     "inicial": true,
+     "valorMarcado": "1"
+    },
+    "xmagias_detalhes": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
     }
    },
    "calculados": {
@@ -3139,10 +3193,16 @@ export const FICHA = {
      "inicial": false,
      "valorMarcado": "1"
     },
-    "xmagias_aprimorar": {
+    "xmagias_aprimora": {
      "original": "(foundry)",
-     "tipo": "numero",
-     "inicial": 0
+     "tipo": "marcado",
+     "inicial": true,
+     "valorMarcado": "1"
+    },
+    "xmagias_detalhes": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
     }
    },
    "calculados": {

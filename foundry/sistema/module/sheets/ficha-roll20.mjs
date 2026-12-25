@@ -302,6 +302,8 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       await this.actor.update(Object.fromEntries(Object.entries(r.campos).map(([k, v]) => [`system.${k}`, v])));
     } else {
       await this.actor.adicionarLinha(r.secao, r.dados);
+      // Item copiado para o mundo numa versão antiga: completa pelo compêndio atual.
+      if (r.secao.startsWith("magias")) await this.actor.sincronizarMagias();
     }
     ui.notifications.info(`${item.name} adicionado à ficha.`);
     return null;

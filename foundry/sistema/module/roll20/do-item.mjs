@@ -10,11 +10,25 @@ import { parseCritico } from "../rules.mjs";
 export function textoDeHtml(html) {
   return String(html ?? "")
     .replace(/<\/t[dh]>(?=<t[dh]>)/gi, " | ")
+    .replace(/<h\d>/gi, "\n")
+    .replace(/<li>/gi, "• ")
     .replace(/<\/(p|li|h\d|div|tr)>|<br\s*\/?>/gi, "\n")
     .replace(/<[^>]+>/g, "")
     .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
     .replace(/&quot;/g, "\"").replace(/&#39;/g, "'")
     .replace(/\n{3,}/g, "\n\n").trim();
+}
+
+/**
+ * Texto da magia para a ficha: só a regra (o que já está nas caixas da linha não se repete) e, à parte, os detalhes que
+ * as caixas não mostram por inteiro ("Metros" → "Alcance: 9 metros"; a duração não tem caixa).
+ */
+export function textoDaMagia(s) {
+  const simples = /^(ação (padrão|completa|livre|de movimento)|nenhum[a]?|toque|pessoal|ilimitado|raio|fortitude|reflexos?|vontade|1 criatura|você)$/i;
+  const detalhes = [["Execução", s.tempo], ["Alcance", s.alcance], ["Alvo/Área", s.alvo], ["Resistência", s.resistencia], ["Duração", s.duracao]]
+    .filter(([rotulo, valor]) => valor && (rotulo === "Duração" || !simples.test(String(valor).trim())))
+    .map(([rotulo, valor]) => `${rotulo}: ${String(valor).trim()}`).join(" · ");
+  return { texto: textoDeHtml(s.descricao).replace(/([^\n])\n(?=Aprimorar \()/g, "$1\n\n"), detalhes };
 }
 
 const opcoes = (secao, campo) => FICHA.repetiveis[secao]?.salvos[campo]?.opcoes ?? [];
@@ -107,11 +121,7 @@ export function linhaDeItem(item) {
     case "magia": {
       const ciclo = Math.min(9, Math.max(0, Number(s.ciclo) || 0));
       const secao = `magias${ciclo}`;
-      const detalhes = [
-        s.procedencia && `Procedência: ${s.procedencia}`, s.escola && `Escola: ${s.escola}`,
-        s.tempo && `Execução: ${s.tempo}`, s.alcance && `Alcance: ${s.alcance}`, s.alvo && `Alvo/Área: ${s.alvo}`,
-        s.duracao && `Duração: ${s.duracao}`, s.resistencia && `Resistência: ${s.resistencia}`
-      ].filter(Boolean).join("\n");
+      const { texto, detalhes } = textoDaMagia(s);
       return {
         secao,
         dados: {
@@ -124,8 +134,7 @@ export function linhaDeItem(item) {
           xmagias_efeito: escolher(secao, "xmagias_efeito", efeito(s.alvo)),
           xmagias_resistencia: escolher(secao, "xmagias_resistencia", resistencia(s.resistencia)),
           xmagias_dano: s.dano || "0",
-          xmagias_cura: Boolean(s.cura), xmagias_aprimorar: Number(s.aprimorar) || 0,
-          xmagias_descricao: [detalhes, descricao].filter(Boolean).join("\n\n")
+          xmagias_cura: Boolean(s.cura), xmagias_detalhes: detalhes, xmagias_descricao: texto
         }
       };
     }

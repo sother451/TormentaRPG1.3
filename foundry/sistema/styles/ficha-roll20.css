@@ -508,7 +508,12 @@
 .tormenta13-r20 .charsheet select.t13-tradicao { width: auto; min-width: 150px; height: 20px; font-size: 12px; margin-left: 6px; }
 .tormenta13-r20 .charsheet .t13-magia-extra { display: flex; gap: 14px; align-items: center; font-size: 12px; margin: 2px 0; }
 .tormenta13-r20 .charsheet .t13-magia-extra label { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; width: auto; }
-.tormenta13-r20 .charsheet .t13-magia-extra input[type="number"] { width: 3.5em !important; flex: 0 0 auto; height: 20px; }
+.tormenta13-r20 .charsheet .t13-magia-extra input.t13-magia-detalhes { flex: 1 1 auto; width: auto !important; min-width: 0; height: 20px; }
+
+/* Janela "Lançar": as opções só aparecem com Aprimorar marcado */
+.t13-lancar-opcoes { display: none; margin-top: 6px; }
+.t13-lancar:has(input[name="aprimorar"]:checked) .t13-lancar-opcoes { display: block; }
+.t13-lancar select { max-width: 100%; }
 
 /* Habilidades: família dos talentos e talento sem o pré-requisito */
 .tormenta13-r20 .charsheet .t13-familia-titulo { font-size: 11px; font-weight: bold; text-transform: uppercase; color: #555;

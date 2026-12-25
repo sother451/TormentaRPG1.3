@@ -4,9 +4,10 @@ import { inteiro } from "../roll20/motor.mjs";
 import { atualizacaoDeEquipar } from "../roll20/inventario.mjs";
 import { linhaDeTalento, montarProgressao, sincronizacaoDeHabilidades, talentoDoCatalogo, talentoPorId } from "../roll20/progressao.mjs";
 import { contextoDaFicha, conferirPrerequisitos } from "../roll20/prerequisitos.mjs";
-import { carregarCatalogo, carregarIndiceDeMagias, carregarIndiceDeRacas } from "../roll20/catalogo.mjs";
+import { carregarCatalogo, carregarIndiceDeMagias, carregarTextosDeMagias, carregarIndiceDeRacas } from "../roll20/catalogo.mjs";
 import { atualizacaoDeRaca } from "../roll20/racas.mjs";
-import { atualizacaoDeMagias, conteudoDoLancamento, curaAcelerada, custoDoLancamento, macroDeMagia, reservaDaMagia, semDano, versoesDaMagia } from "../roll20/magias.mjs";
+import { atualizacaoDeMagias, conteudoDoLancamento, curaAcelerada, custoDoLancamento, macroDeMagia, magiaDoIndice, maiorNivelDeMagia, reservaDaMagia, semDano, temTextoAntigo,
+  versoesDaMagia } from "../roll20/magias.mjs";
 import { atualizacaoDeEscolha, bonusDeArma, sincronizacaoDeModificadores } from "../roll20/bonus-talentos.mjs";
 import { descansoLongo, descansoRapido } from "../roll20/descanso.mjs";
 
@@ -176,18 +177,18 @@ export class TormentaActor extends foundry.documents.Actor {
   }
 
   /** Janela de lançar: qual versão e quantas vezes Aprimorar; null = cancelou. */
-  async #perguntarAprimorar(nome, base, porVez, versoes) {
+  async #perguntarAprimorar(info) {
     const { DialogV2 } = foundry.applications.api;
     try {
       return await DialogV2.prompt({
-        window: { title: `Lançar ${nome}` },
-        content: conteudoDoLancamento(nome, base, porVez, versoes),
+        window: { title: `Lançar ${info.nome}` },
+        content: conteudoDoLancamento(info),
         ok: {
           label: "Lançar",
           callback: (_evento, botao) => {
             const campos = botao.form.elements;
-            const versao = versoes[campos.versao?.value] ?? null;
-            return { versao, vezes: versao ? 0 : Math.max(0, Number(campos.vezes?.value) || 0) };
+            if (!campos.aprimorar?.checked) return { versao: null, extra: 0 };
+            return { versao: info.opcoes[campos.versao?.value] ?? null, extra: Math.max(0, Math.floor(Number(campos.extra?.value) || 0)) };
           }
         },
         rejectClose: true
@@ -197,11 +198,12 @@ export class TormentaActor extends foundry.documents.Actor {
     }
   }
 
-  /** Fichas antigas: magias com PM 0 recebem custo, dano, cura e Aprimorar do compêndio (pelo nome). */
+  /** Fichas antigas: magias com PM 0 recebem custo, dano e cura do compêndio (pelo nome); o texto antigo vira o do site. */
   async sincronizarMagias() {
     if (!this.isOwner) return;
     try {
-      const update = atualizacaoDeMagias(this.system._source, await carregarIndiceDeMagias());
+      const fonte = this.system._source;
+      const update = atualizacaoDeMagias(fonte, await carregarIndiceDeMagias(), temTextoAntigo(fonte) ? await carregarTextosDeMagias() : {});
       if (Object.keys(update).length) await this.update(update, { tormenta13Sincronizacao: true });
     } catch (erro) {
       console.error("tormenta13 | magias", erro);
@@ -349,25 +351,29 @@ export class TormentaActor extends foundry.documents.Actor {
       return this.executarMacro(dados.macro ?? "", this.linha(secao, id));
     }
     if (/^magias\d$/.test(secao)) {
-      // Versões e Aprimorar (+X PM): pergunta qual e quantas vezes (cancelar não lança).
-      let vezes = 0;
-      let versao = null;
-      const versoes = versoesDaMagia(dados, await carregarIndiceDeMagias().catch(() => ({})));
-      const porVez = inteiro(dados.xmagias_aprimorar);
-      if (porVez > 0 || versoes.length) {
-        const escolha = await this.#perguntarAprimorar(dados.xmagias_nome, inteiro(dados.xmagias_pm), porVez, versoes);
-        if (!escolha) return null;
-        ({ vezes, versao } = escolha);
-      }
-      const gasto = custoDoLancamento(dados, vezes, versao);
+      // Aprimorar: pergunta se quer e quantos PM gastar (cancelar não lança). A caixa na linha da magia desliga a pergunta.
+      const indice = await carregarIndiceDeMagias().catch(() => ({}));
+      const ref = magiaDoIndice(indice, dados.xmagias_nome);
+      const opcoes = versoesDaMagia(dados, indice);
       const reserva = reservaDaMagia(this.system._source, dados.xmagias_procedencia);
+      let [versao, extra] = [null, 0];
+      if (dados.xmagias_aprimora !== false && (opcoes.length || !ref)) {
+        const escolha = await this.#perguntarAprimorar({
+          nome: dados.xmagias_nome || "magia", base: inteiro(dados.xmagias_pm), opcoes, regra: ref?.regra,
+          maximo: maiorNivelDeMagia(this.system._source), disponivel: reserva ? inteiro(this.system.rep_pms[reserva].xpm_atual) : null
+        });
+        if (!escolha) return null;
+        ({ versao, extra } = escolha);
+      }
+      const gasto = custoDoLancamento(dados, versao, extra);
       let restante = null;
       if (reserva && gasto > 0) {
         restante = inteiro(this.system.rep_pms[reserva].xpm_atual) - gasto;
         await this.update({ [`system.rep_pms.${reserva}.xpm_atual`]: restante });
       }
       const macro = macroDeMagia(dados.macro_texto ?? "", {
-        cura: Boolean(dados.xmagias_cura), acelerada: curaAcelerada(dados), semDano: semDano(dados), gasto, vezes, restante, versao
+        cura: Boolean(dados.xmagias_cura), acelerada: curaAcelerada(dados), semDano: semDano(dados), gasto, extra, restante, versao,
+        efeito: ref?.dano === dados.xmagias_dano ? ref?.efeito : "", detalhes: dados.xmagias_detalhes
       });
       return this.executarMacro(macro, this.linha(secao, id));
     }

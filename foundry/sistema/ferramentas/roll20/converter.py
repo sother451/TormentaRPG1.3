@@ -503,11 +503,12 @@ CAMPOS_EXTRAS = {
     # Reserva de PM: tradição que ela paga ("" = qualquer; magia de tradição sem reserva própria usa a marcada "Uso")
     "pms": {"xpm_tradicao": {"original": "(foundry)", "tipo": "texto", "inicial": ""}},
 }
-# Magias: rolam como Cura; PM de cada "Aprimorar (+X PM)" (ferramentas/enriquecer-magias.mjs)
+# Magias: rolam como Cura; perguntar o Aprimorar ao lançar; alcance, alvo e duração por extenso
 for _ciclo in range(10):
     CAMPOS_EXTRAS[f"magias{_ciclo}"] = {
         "xmagias_cura": {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"},
-        "xmagias_aprimorar": {"original": "(foundry)", "tipo": "numero", "inicial": 0},
+        "xmagias_aprimora": {"original": "(foundry)", "tipo": "marcado", "inicial": True, "valorMarcado": "1"},
+        "xmagias_detalhes": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
     }
 
 # Abas só do Foundry (depois das do Roll20): botão na barra e conteúdo vindo de um template próprio.
@@ -627,14 +628,16 @@ def tradicao_dos_pms(template):
 
 
 def extras_das_magias(template):
-    """Magias: "Cura" e PM por Aprimorar aparecem junto da descrição (Mostrar Descrição?)."""
+    """Magias: "Cura", "Aprimorar" e os detalhes aparecem junto da descrição (Mostrar Descrição?)."""
     def bloco(m):
         c = m.group(1)
         return ('<div class="sheet-section t13-magia-extra">'
                 f'<label title="Rola Cura no lugar de Dano"><input type="checkbox" name="system.rep_magias{c}.{{{{id}}}}.xmagias_cura" '
                 '{{#if v.xmagias_cura}}checked{{/if}} /> Cura</label> '
-                f'<label title="PM de cada Aprimorar; ao lançar, a ficha pergunta quantas vezes">Aprimorar: +<input type="number" min="0" '
-                f'name="system.rep_magias{c}.{{{{id}}}}.xmagias_aprimorar" value="{{{{v.xmagias_aprimorar}}}}" /> PM por vez</label></div>'
+                f'<label title="Ao lançar, a ficha pergunta se quer aprimorar e quantos PM gastar"><input type="checkbox" '
+                f'name="system.rep_magias{c}.{{{{id}}}}.xmagias_aprimora" {{{{#if v.xmagias_aprimora}}}}checked{{{{/if}}}} /> Aprimorar</label>'
+                f'<input type="text" class="t13-magia-detalhes" title="Alcance, alvo e duração por extenso" placeholder="Alcance, duração..." '
+                f'name="system.rep_magias{c}.{{{{id}}}}.xmagias_detalhes" value="{{{{v.xmagias_detalhes}}}}" /></div>'
                 + m.group(0))
     padrao = re.compile(r'<textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" '
                         r'name="system\.rep_magias(\d)\.\{\{id\}\}\.xmagias_descricao">')
