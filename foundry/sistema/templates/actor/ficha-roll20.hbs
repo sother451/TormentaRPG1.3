@@ -35,7 +35,7 @@
 						<input type="text" name="system.character_sex" value="{{v.character_sex}}" title="{{v.character_sex}}" />
 					</span>
 					<span class="sheet-table-data-left"><b>Idade: </b></span> <span class="sheet-table-data-left" style="width:20%;"><input title="idade" type="number" name="system.idade" value="{{v.idade}}" /></span>
-					<span class="sheet-table-data-left"><b>Divindade: </b></span> <span class="sheet-table-data-left" style="width:30%;"><input type="text" name="system.divindade" value="{{v.divindade}}" title="{{v.divindade}}" /></span>
+					<span class="sheet-table-data-left"><b>Divindade: </b></span> <span class="sheet-table-data-left" style="width:30%;"><input type="text" list="t13-reinos" placeholder="Reino" name="system.divindade" value="{{v.divindade}}" title="{{v.divindade}}" /><datalist id="t13-reinos">{{#each @root.reinos}}<option value="{{this}}"></option>{{/each}}</datalist></span>
 					<span class="sheet-table-data-left"><b>Tamanho: </b></span> 
 					<span class="sheet-table-data-left" style="width:20%;">
 						<select title="tamanho" name="system.tamanho">
@@ -458,7 +458,7 @@
 						</div>
 					</div>				
 					<div style="text-align:justify;">
-						<div class="repcontainer" data-secao="mods">{{#each @root.reps.mods}}<div class="repitem{{#if v.xmod_origem}} t13-auto{{/if}}{{#if cond}} t13-cond{{/if}}{{#if b.xmod_coberto}} t13-coberto{{/if}}" data-linha="{{id}}"{{#if b.xmod_coberto}} title="Não soma: {{b.xmod_coberto}} é da mesma fonte e é maior."{{else if cond}} title="Criada pela condição do token: sai quando a condição sai. Desmarque a caixa para não somar."{{else if v.xmod_origem}} title="Criada pelo talento: o valor acompanha o nível. Desmarque a caixa para não somar."{{/if}}><div class="itemcontrol"><button type="button" class="repcontrol_del" data-action="repApagar" title="Apagar">✕</button></div>
+						<div class="repcontainer" data-secao="mods">{{#each @root.reps.mods}}<div class="repitem{{#if v.xmod_origem}} t13-auto{{/if}}{{#if cond}} t13-cond{{/if}}{{#if b.xmod_coberto}} t13-coberto{{/if}}" data-linha="{{id}}"{{#if b.xmod_coberto}} title="Não soma: {{b.xmod_coberto}} é da mesma fonte e é maior."{{else if cond}} title="Criada pela condição do token: sai quando a condição sai. Desmarque a caixa para não somar."{{else if v.xmod_origem}} title="Criada pelo talento ou pela raça: o valor acompanha o nível. Desmarque a caixa para não somar."{{/if}}><div class="itemcontrol"><button type="button" class="repcontrol_del" data-action="repApagar" title="Apagar">✕</button></div>
 							<div class="sheet-table-row">
 								<span class="sheet-table-data-center" style="width:5% ">
 									<input type="checkbox" name="system.rep_mods.{{id}}.xmod_equip" {{#if v.xmod_equip}}checked{{/if}} />
@@ -556,7 +556,7 @@
 					&nbsp;
 				</div>
 				<div class="sheet-table-data-center" style="vertical-align:top; width:50%">
-					<div class="sheet-table">
+					{{#with @root.pericias_conta as |pc|}}<div class="t13-pericias-conta{{#if pc.excedeu}} excedeu{{/if}}" title="{{pc.texto}}">Treinadas: <b>{{pc.gasto}} de {{pc.total}}</b>{{#if pc.sobra}} — pode marcar mais {{pc.sobra}}{{/if}}{{#if pc.excedeu}} — passou do limite{{/if}}<br><span>Da classe: {{pc.fixa}}{{#if pc.aviso}}. {{pc.aviso}}{{/if}}</span></div>{{/with}}<div class="sheet-table">
 						<input type="hidden" value="{{b.pericia_treinada}}" />
 						<span class="sheet-table-nome">Perícias</span>
 						<div class="sheet-table-row">
@@ -1086,7 +1086,7 @@
 								<div class="repcontainer" data-secao="atuacao">{{#each @root.reps.atuacao}}<div class="repitem" data-linha="{{id}}"><div class="itemcontrol"><button type="button" class="repcontrol_del" data-action="repApagar" title="Apagar">✕</button></div>
 									<div class="sheet-table-row">
 										<div class="sheet-table-data-center">
-											<button type="button" data-action="rolar" data-macro="atuacao:xatuacao_teste"><i class="fa-solid fa-dice-d20"></i></button>
+											<span class="t13-especialidade">{{#if @root.v.atuacao_treinada}}<input type="checkbox" title="Treinada nesta especialidade (conta como uma perícia)" name="system.rep_atuacao.{{id}}.xatuacao_treinada" {{#if v.xatuacao_treinada}}checked{{/if}} />{{/if}}<button type="button" data-action="rolar" data-macro="atuacao:xatuacao_teste"><i class="fa-solid fa-dice-d20"></i></button></span>
 										</div>
 										<div class="sheet-table-data-center" style="vertical-align: top;width:70%">
 											<input type="text" name="system.rep_atuacao.{{id}}.xatuacao_nome" value="{{v.xatuacao_nome}}" title="{{v.xatuacao_nome}}" />
@@ -1105,7 +1105,7 @@
 									<div class="repcontainer" data-secao="conhecimento">{{#each @root.reps.conhecimento}}<div class="repitem" data-linha="{{id}}"><div class="itemcontrol"><button type="button" class="repcontrol_del" data-action="repApagar" title="Apagar">✕</button></div>
 										<div class="sheet-table-row">
 											<div class="sheet-table-data-center">
-												<button type="button" data-action="rolar" data-macro="conhecimento:xconhecimento_teste"><i class="fa-solid fa-dice-d20"></i></button>
+												<span class="t13-especialidade">{{#if @root.v.conhecimento_treinada}}<input type="checkbox" title="Treinada nesta especialidade (conta como uma perícia)" name="system.rep_conhecimento.{{id}}.xconhecimento_treinada" {{#if v.xconhecimento_treinada}}checked{{/if}} />{{/if}}{{#if v.xconhecimento_treinada}}<button type="button" data-action="rolar" data-macro="conhecimento:xconhecimento_teste"><i class="fa-solid fa-dice-d20"></i></button>{{/if}}</span>
 											</div>
 											<div class="sheet-table-data-center" style="vertical-align: top;width:70%">
 												<input type="text" name="system.rep_conhecimento.{{id}}.xconhecimento_nome" value="{{v.xconhecimento_nome}}" title="{{v.xconhecimento_nome}}" />
@@ -1123,7 +1123,7 @@
 								<div class="repcontainer" data-secao="oficio">{{#each @root.reps.oficio}}<div class="repitem" data-linha="{{id}}"><div class="itemcontrol"><button type="button" class="repcontrol_del" data-action="repApagar" title="Apagar">✕</button></div>
 									<div class="sheet-table-row">
 										<div class="sheet-table-data-center">
-											<button type="button" data-action="rolar" data-macro="oficio:xatuacao_teste"><i class="fa-solid fa-dice-d20"></i></button>
+											<span class="t13-especialidade">{{#if @root.v.oficio_treinada}}<input type="checkbox" title="Treinada nesta especialidade (conta como uma perícia)" name="system.rep_oficio.{{id}}.xoficio_treinada" {{#if v.xoficio_treinada}}checked{{/if}} />{{/if}}<button type="button" data-action="rolar" data-macro="oficio:xatuacao_teste"><i class="fa-solid fa-dice-d20"></i></button></span>
 										</div>
 										<div class="sheet-table-data-center" style="vertical-align: top;width:70%">
 											<input type="text" name="system.rep_oficio.{{id}}.xoficio_nome" value="{{v.xoficio_nome}}" title="{{v.xoficio_nome}}" />
@@ -1253,7 +1253,7 @@
 						<input class="municao" type="text" name="system.rep_arma.{{id}}.xarma_municao" value="{{v.xarma_municao}}" title="{{v.xarma_municao}}" />
 					</span>
 				</div>				
-				{{#with (lookup @root.bonus_armas id) as |ba|}}{{#if ba.algum}}<div class="t13-arma-talentos">Talentos nesta arma: {{#if ba.xarma_especializada}}<label title="Especialização em Arma"><input type="checkbox" name="system.rep_arma.{{../id}}.xarma_especializada" {{#if ../v.xarma_especializada}}checked{{/if}} /> Especialização em Arma</label>{{/if}}{{#if ba.xarma_mestre}}<label title="Mestre em Arma"><input type="checkbox" name="system.rep_arma.{{../id}}.xarma_mestre" {{#if ../v.xarma_mestre}}checked{{/if}} /> Mestre em Arma</label>{{/if}}{{#if ba.xarma_racial}}<label title="Arma racial"><input type="checkbox" name="system.rep_arma.{{../id}}.xarma_racial" {{#if ../v.xarma_racial}}checked{{/if}} /> Arma racial</label>{{/if}}{{#if ba.xarma_treinamento}}<label title="Treinamento de Armas"><input type="checkbox" name="system.rep_arma.{{../id}}.xarma_treinamento" {{#if ../v.xarma_treinamento}}checked{{/if}} /> Treinamento de Armas</label>{{/if}}{{#if ba.resumo}}<span class="t13-arma-bonus" title="{{ba.fontes}}">{{ba.resumo}} na rolagem</span>{{/if}}</div>{{/if}}{{/with}}
+				{{#with (lookup @root.bonus_armas id) as |ba|}}{{#if ba.cac}}<div class="t13-arma-talentos t13-acuidade">{{#unless ba.peloNome}}<label title="A arma tem a propriedade Acuidade"><input type="checkbox" name="system.rep_arma.{{../id}}.xarma_acuidade" {{#if ../v.xarma_acuidade}}checked{{/if}} /> Acuidade</label>{{else}}<span title="Pela tabela de armas">Acuidade:</span>{{/unless}}{{#if ba.acuidade}}<label>ataque com <select name="system.rep_arma.{{../id}}.xarma_hab_ataque"><option value="">{{ba.padrao}}</option><option value="@{des_mod}" {{#if ba.comDestreza}}selected{{/if}}>DES</option></select></label>{{/if}}{{#if ba.sagaz}}<label title="Ataque Sagaz: a habilidade escolhida entra no dano no lugar de Força">dano com (Ataque Sagaz) <select data-campo="system.rep_arma.{{../id}}.xarma_habilidade"><option value="@{for_mod}" {{#if (eq ../v.xarma_habilidade "@{for_mod}")}}selected{{/if}}>FOR</option><option value="@{des_mod}" {{#if (eq ../v.xarma_habilidade "@{des_mod}")}}selected{{/if}}>DES</option><option value="@{int_mod}" {{#if (eq ../v.xarma_habilidade "@{int_mod}")}}selected{{/if}}>INT</option><option value="@{sab_mod}" {{#if (eq ../v.xarma_habilidade "@{sab_mod}")}}selected{{/if}}>SAB</option><option value="@{car_mod}" {{#if (eq ../v.xarma_habilidade "@{car_mod}")}}selected{{/if}}>CAR</option></select></label>{{/if}}</div>{{/if}}{{#if ba.algum}}<div class="t13-arma-talentos">Talentos nesta arma: {{#if ba.xarma_especializada}}<label title="Especialização em Arma"><input type="checkbox" name="system.rep_arma.{{../id}}.xarma_especializada" {{#if ../v.xarma_especializada}}checked{{/if}} /> Especialização em Arma</label>{{/if}}{{#if ba.xarma_mestre}}<label title="Mestre em Arma"><input type="checkbox" name="system.rep_arma.{{../id}}.xarma_mestre" {{#if ../v.xarma_mestre}}checked{{/if}} /> Mestre em Arma</label>{{/if}}{{#if ba.xarma_racial}}<label title="Arma racial"><input type="checkbox" name="system.rep_arma.{{../id}}.xarma_racial" {{#if ../v.xarma_racial}}checked{{/if}} /> Arma racial</label>{{/if}}{{#if ba.xarma_treinamento}}<label title="Treinamento de Armas"><input type="checkbox" name="system.rep_arma.{{../id}}.xarma_treinamento" {{#if ../v.xarma_treinamento}}checked{{/if}} /> Treinamento de Armas</label>{{/if}}{{#if ba.resumo}}<span class="t13-arma-bonus" title="{{ba.fontes}}">{{ba.resumo}} na rolagem</span>{{/if}}</div>{{/if}}{{/with}}
 				<b>Mostrar Texto do Macro?</b>
 				<input type="checkbox" class="sheet-section-show" title="repetindo_arma_X_macro-texto-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_arma.{{id}}.macro_texto_show" {{#if v.macro_texto_show}}checked{{/if}} /><span></span>
 				<textarea class="sheet-section" title="repetindo_arma_X_macro-texto" name="system.rep_arma.{{id}}.macro_texto">{{v.macro_texto}}</textarea>
@@ -1278,7 +1278,7 @@
 				<span class="sheet-table-header" style="width:8%;">Máx</span>
 			</div>
 		</div>
-		<div class="t13-recolher-todos"><button type="button" data-action="recolherTodos" data-abrir="1">Expandir tudo</button><button type="button" data-action="recolherTodos" data-abrir="0">Recolher tudo</button></div><div class="t13-grupo-talento" data-grupo="habilidades"><div class="sheet-table"><span class="sheet-table-nome t13-subtitulo">Habilidades de Classe (entram sozinhas conforme o nível da classe)</span></div>{{#unless @root.grupos_talento.habilidades.length}}<p class="t13-vazio">Nenhum.</p>{{/unless}}<div class="repcontainer" data-secao="talento">{{#each @root.grupos_talento.habilidades}}{{#if cabecalho}}<div class="t13-familia-titulo">{{cabecalho}}</div>{{/if}}<div class="repitem{{#if aviso}} t13-sem-prereq{{/if}}" data-linha="{{id}}" data-recolhido="{{#if (lookup @root.ui.abertos id)}}nao{{else}}sim{{/if}}"{{#if aviso}} title="Sem o pré-requisito: {{aviso}}"{{/if}}><div class="itemcontrol"><button type="button" class="t13-recolher" data-action="recolher" title="Mostrar/esconder detalhes"></button><button type="button" class="repcontrol_del" data-action="repApagar" title="Apagar">✕</button></div>  
+		<div class="t13-recolher-todos"><button type="button" data-action="recolherTodos" data-abrir="1">Expandir tudo</button><button type="button" data-action="recolherTodos" data-abrir="0">Recolher tudo</button></div><div class="t13-grupo-talento" data-grupo="raca"><div class="sheet-table"><span class="sheet-table-nome t13-subtitulo">Traços da Raça (entram sozinhos com a raça)</span></div>{{#unless @root.grupos_talento.raca.length}}<p class="t13-vazio">Nenhum.</p>{{/unless}}<div class="repcontainer" data-secao="talento">{{#each @root.grupos_talento.raca}}{{#if cabecalho}}<div class="t13-familia-titulo">{{cabecalho}}</div>{{/if}}<div class="repitem{{#if aviso}} t13-sem-prereq{{/if}}" data-linha="{{id}}" data-recolhido="{{#if (lookup @root.ui.abertos id)}}nao{{else}}sim{{/if}}"{{#if aviso}} title="Sem o pré-requisito: {{aviso}}"{{/if}}><div class="itemcontrol"><button type="button" class="t13-recolher" data-action="recolher" title="Mostrar/esconder detalhes"></button><button type="button" class="repcontrol_del" data-action="repApagar" title="Apagar">✕</button></div>  
 			<div class="sheet-table">
 				<span class="sheet-table-data-center" style="width:5%">
 					<button style="font-family: &#x27;dicefontd20&#x27;; vertical-align: top;border-radius:5px" type="button" data-action="repRolar"><i class="fa-solid fa-dice-d20"></i></button>  
@@ -1298,13 +1298,168 @@
 				<span class="sheet-table-data-center" style="width:8%;"><input title="repetindo_talento_X_uso|max" type="number" disabled value="{{v.max_usos}}" /></span>
 			</div>
 
-			{{#if escolhas}}<div class="t13-escolhas" data-max="{{escolhas.max}}"><span class="t13-escolhas-rotulo">{{escolhas.rotulo}} ({{escolhas.feitas}} de {{escolhas.max}}):</span>{{#each escolhas.opcoes}}<label title="{{texto}}"><input type="checkbox" data-escolha="{{nome}}" {{#if marcada}}checked{{/if}} {{#unless @root.editavel}}disabled{{/unless}} /> {{nome}}{{#if efeito}} <i>({{efeito}})</i>{{/if}}</label>{{/each}}</div>{{/if}}
+			{{#with uso}}<div class="t13-escolhas t13-uso">{{#if postura}}<label><input type="checkbox" data-postura {{#if ativa}}checked{{/if}} {{#unless @root.editavel}}disabled{{/unless}} /> Em uso (uma postura por vez)</label>{{/if}}{{#if usavel}}<button type="button" data-action="usarOpcao" title="Desconta o custo e manda o texto ao chat">Usar</button><label>custo <input type="number" min="0" class="t13-custo" name="system.rep_talento.{{../id}}.xtal_custo" value="{{custoBase}}" /></label>{{#unless (eq custo custoBase)}}<i>agora custa {{custo}}</i>{{/unless}}{{#if reserva}}<span>{{reserva.nome}}: <b>{{reserva.atual}}</b></span>{{/if}}{{/if}}</div>{{/with}}{{#with reserva}}<div class="t13-escolhas t13-uso"><b>{{nome}}</b>{{#if recupera}}<button type="button" data-action="mexerReserva" data-acao="recuperar" title="Ação completa">Recuperar {{recupera}} (ação completa)</button>{{/if}}{{#if furia}}<button type="button" data-action="mexerReserva" data-acao="encher">Entrar em fúria</button><button type="button" data-action="mexerReserva" data-acao="rodada">Passou 1 rodada</button>{{/if}}</div>{{/with}}{{#with lamina}}<div class="t13-escolhas t13-uso"><label><input type="checkbox" data-postura {{#if ativa}}checked{{/if}} {{#unless @root.editavel}}disabled{{/unless}} /> Em uso (golpes custam menos)</label></div>{{/with}}
+			{{#each escolhas}}<div class="t13-escolhas{{#if pendentes}} pendente{{/if}}" data-max="{{max}}">{{#if fechado}}<details class="t13-regras" data-detalhe="{{chave}}" {{#if (lookup @root.ui.detalhes chave)}}open{{/if}}><summary><b>{{rotulo}} ({{feitas}} de {{max}})</b>{{#if resumo}}: {{resumo}}{{/if}}</summary><div class="t13-escolhas-lista">{{else}}<span class="t13-escolhas-rotulo">{{rotulo}} ({{feitas}} de {{max}}):</span>{{/if}}{{#each campos}}{{#if ../texto}}<input type="text" data-escolha-indice="{{indice}}" value="{{valor}}" list="t13-{{../chave}}" {{#unless @root.editavel}}disabled{{/unless}} />{{else}}<select data-escolha-indice="{{indice}}" {{#unless @root.editavel}}disabled{{/unless}}><option value="">— escolher —</option>{{#each opcoes}}<option value="{{nome}}" {{#if escolhida}}selected{{/if}}>{{nome}}</option>{{/each}}</select>{{/if}}{{/each}}{{#if sugestoes}}<datalist id="t13-{{chave}}">{{#each sugestoes}}<option value="{{this}}"></option>{{/each}}</datalist>{{/if}}{{#each opcoes}}<label title="{{texto}}{{#if falta}} | Falta: {{falta}}{{/if}}"{{#if travada}} class="t13-travada"{{/if}}><input type="checkbox" data-escolha="{{nome}}" {{#if travada}}disabled{{/if}} {{#if marcada}}checked{{/if}} {{#unless @root.editavel}}disabled{{/unless}} /> {{nome}}{{#if efeito}} <i>({{efeito}})</i>{{else if ../caixa}} <i>{{texto}}</i>{{/if}}</label>{{/each}}{{#if fechado}}</div>{{#if textos.length}}<ul>{{#each textos}}<li><b>{{nome}}:</b> {{texto}}</li>{{/each}}</ul>{{/if}}</details>{{/if}}{{#if regras.length}}<details class="t13-regras"><summary>Obrigações e restrições</summary><ul>{{#each regras}}<li>{{this}}</li>{{/each}}</ul></details>{{/if}}</div>{{/each}}
 			<div>
-				<b>Mostrar Detalhes?</b>
-				<input type="checkbox" class="sheet-section-show" title="repetindo_talento_X_descricao-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_talento.{{id}}.descricao_show" {{#if v.descricao_show}}checked{{/if}} /><span></span>
-				<div class="sheet-section">
+				<div class="t13-detalhes">
 					<div class="sheet-table"><span class="sheet-table-nome">Descrição</span></div>
-					<textarea style="height:50px;" title="repetindo_talento_X_descricao" name="system.rep_talento.{{id}}.descricao">{{v.descricao}}</textarea>
+					<textarea class="t13-descricao-talento" title="repetindo_talento_X_descricao" name="system.rep_talento.{{id}}.descricao">{{v.descricao}}</textarea>
+					<div>
+						<b>Mostrar Formula de Usos?</b>
+						<input type="checkbox" class="sheet-section-usos-show" title="repetindo_talento_X_descricao-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_talento.{{id}}.usos_formula_show" {{#if v.usos_formula_show}}checked{{/if}} /><span></span>
+						<div class="sheet-table sheet-section-usos">
+							<span class="sheet-table-nome">Formula Usos</span>
+							<div class="sheet-table-row">
+								<span class="sheet-table-header" style="width:20%;">Total</span>
+								<span class="sheet-table-header" style="width:5%;"></span>
+								<span class="sheet-table-header" style="width:15%;">Nivel</span>
+								<span class="sheet-table-header" style="width:15%;">Habilidade</span>
+								<span class="sheet-table-header" style="width:15%;">Mod</span>
+								<span class="sheet-table-header" style="width:10%;">Outros</span>
+								<span class="sheet-table-header" style="width:20%;">Temp</span>
+							</div>
+							<div class="sheet-table-row">
+								<span class="sheet-table-data-center" style="width:20%;"><input type="number" disabled value="{{v.usos_total}}" /></span>
+								<span class="sheet-table-data-center" style="width:5%;"> = </span>
+								<span class="sheet-table-data-center" style="width:15%;">
+									<select name="system.rep_talento.{{id}}.usos_nivel">
+										<option value="0" {{#if (eq v.usos_nivel "0")}}selected{{/if}}>Nenhum</option>
+										<option value="@{nivel}" {{#if (eq v.usos_nivel "@{nivel}")}}selected{{/if}}>1</option>
+										<option value="@{meio_nivel}" {{#if (eq v.usos_nivel "@{meio_nivel}")}}selected{{/if}}>1/2</option>
+									</select>
+								</span>
+								<span class="sheet-table-data-center" style="width:15%;">
+									<select name="system.rep_talento.{{id}}.usos_habilidade">
+										<option value="0" {{#if (eq v.usos_habilidade "0")}}selected{{/if}}>Nenhum</option>
+										<option value="@{for_mod}" {{#if (eq v.usos_habilidade "@{for_mod}")}}selected{{/if}}>FOR</option>
+										<option value="@{des_mod}" {{#if (eq v.usos_habilidade "@{des_mod}")}}selected{{/if}}>DES</option>
+										<option value="@{con_mod}" {{#if (eq v.usos_habilidade "@{con_mod}")}}selected{{/if}}>CON</option>
+										<option value="@{int_mod}" {{#if (eq v.usos_habilidade "@{int_mod}")}}selected{{/if}}>INT</option>
+										<option value="@{sab_mod}" {{#if (eq v.usos_habilidade "@{sab_mod}")}}selected{{/if}}>SAB</option>
+										<option value="@{car_mod}" {{#if (eq v.usos_habilidade "@{car_mod}")}}selected{{/if}}>CAR</option>
+									</select>
+								</span>
+								<span class="sheet-table-data-center" style="width:15%;"><input type="number" disabled value="{{v.usos_mod}}" /></span>
+								<span class="sheet-table-data-center" style="width:10%;"><input type="number" disabled value="{{v.xusos_outros}}" /></span>
+								<span class="sheet-table-data-center" style="width:20%;"><input type="number" name="system.rep_talento.{{id}}.usos_temp" value="{{v.usos_temp}}" /></span>
+							</div>
+						</div>
+					</div>
+					<div>
+						<b>Mostrar Macro?</b>
+						<input type="checkbox" class="sheet-section-macro-show" title="repetindo_talento_X_descricao-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_talento.{{id}}.descricao_macro_show" {{#if v.descricao_macro_show}}checked{{/if}} /><span></span>
+						<div class="sheet-section-macro">
+							<div class="sheet-table"><span class="sheet-table-nome">Macro</span></div>
+							<textarea style="height:50px;" class="sheet-section-macro" title="repetindo_talento_X_descricao" name="system.rep_talento.{{id}}.macro">{{v.macro}}</textarea>
+						</div>
+					</div>
+				</div>
+				<hr>
+			</div>
+		</div>{{/each}}</div></div><div class="t13-grupo-talento" data-grupo="habilidades"><div class="sheet-table"><span class="sheet-table-nome t13-subtitulo">Habilidades de Classe (entram sozinhas conforme o nível da classe)</span></div>{{#unless @root.grupos_talento.habilidades.length}}<p class="t13-vazio">Nenhum.</p>{{/unless}}<div class="repcontainer" data-secao="talento">{{#each @root.grupos_talento.habilidades}}{{#if cabecalho}}<div class="t13-familia-titulo">{{cabecalho}}</div>{{/if}}<div class="repitem{{#if aviso}} t13-sem-prereq{{/if}}" data-linha="{{id}}" data-recolhido="{{#if (lookup @root.ui.abertos id)}}nao{{else}}sim{{/if}}"{{#if aviso}} title="Sem o pré-requisito: {{aviso}}"{{/if}}><div class="itemcontrol"><button type="button" class="t13-recolher" data-action="recolher" title="Mostrar/esconder detalhes"></button><button type="button" class="repcontrol_del" data-action="repApagar" title="Apagar">✕</button></div>  
+			<div class="sheet-table">
+				<span class="sheet-table-data-center" style="width:5%">
+					<button style="font-family: &#x27;dicefontd20&#x27;; vertical-align: top;border-radius:5px" type="button" data-action="repRolar"><i class="fa-solid fa-dice-d20"></i></button>  
+				</span>
+				<span class="sheet-table-data-center" style="width:15%;">
+					<select title="repetindo_talento_X_tipo" name="system.rep_talento.{{id}}.tipo">
+						<option value="Nenhum" {{#if (eq v.tipo "Nenhum")}}selected{{/if}}>Nenhum</option>
+						<option value="Racial" {{#if (eq v.tipo "Racial")}}selected{{/if}}>Racial</option>
+						<option value="Classe" {{#if (eq v.tipo "Classe")}}selected{{/if}}>Classe</option>
+						<option value="Talento" {{#if (eq v.tipo "Talento")}}selected{{/if}}>Talento</option>
+						<option value="Outro" {{#if (eq v.tipo "Outro")}}selected{{/if}}>Outro</option>
+					</select>
+				</span>
+				<span class="sheet-table-data-center"><input type="text" name="system.rep_talento.{{id}}.nome" value="{{v.nome}}" title="{{v.nome}}" /></span>
+				<span class="sheet-table-data-center" style="width:8%;"><input title="repetindo_talento_X_usado" type="number" min="0" step="1" name="system.rep_talento.{{id}}.usos_atual" value="{{v.usos_atual}}" /></span>
+				<span class="sheet-table-data-center" style="width:2%;vertical-align:middle;font-size:150%;">/</span>
+				<span class="sheet-table-data-center" style="width:8%;"><input title="repetindo_talento_X_uso|max" type="number" disabled value="{{v.max_usos}}" /></span>
+			</div>
+
+			{{#with uso}}<div class="t13-escolhas t13-uso">{{#if postura}}<label><input type="checkbox" data-postura {{#if ativa}}checked{{/if}} {{#unless @root.editavel}}disabled{{/unless}} /> Em uso (uma postura por vez)</label>{{/if}}{{#if usavel}}<button type="button" data-action="usarOpcao" title="Desconta o custo e manda o texto ao chat">Usar</button><label>custo <input type="number" min="0" class="t13-custo" name="system.rep_talento.{{../id}}.xtal_custo" value="{{custoBase}}" /></label>{{#unless (eq custo custoBase)}}<i>agora custa {{custo}}</i>{{/unless}}{{#if reserva}}<span>{{reserva.nome}}: <b>{{reserva.atual}}</b></span>{{/if}}{{/if}}</div>{{/with}}{{#with reserva}}<div class="t13-escolhas t13-uso"><b>{{nome}}</b>{{#if recupera}}<button type="button" data-action="mexerReserva" data-acao="recuperar" title="Ação completa">Recuperar {{recupera}} (ação completa)</button>{{/if}}{{#if furia}}<button type="button" data-action="mexerReserva" data-acao="encher">Entrar em fúria</button><button type="button" data-action="mexerReserva" data-acao="rodada">Passou 1 rodada</button>{{/if}}</div>{{/with}}{{#with lamina}}<div class="t13-escolhas t13-uso"><label><input type="checkbox" data-postura {{#if ativa}}checked{{/if}} {{#unless @root.editavel}}disabled{{/unless}} /> Em uso (golpes custam menos)</label></div>{{/with}}
+			{{#each escolhas}}<div class="t13-escolhas{{#if pendentes}} pendente{{/if}}" data-max="{{max}}">{{#if fechado}}<details class="t13-regras" data-detalhe="{{chave}}" {{#if (lookup @root.ui.detalhes chave)}}open{{/if}}><summary><b>{{rotulo}} ({{feitas}} de {{max}})</b>{{#if resumo}}: {{resumo}}{{/if}}</summary><div class="t13-escolhas-lista">{{else}}<span class="t13-escolhas-rotulo">{{rotulo}} ({{feitas}} de {{max}}):</span>{{/if}}{{#each campos}}{{#if ../texto}}<input type="text" data-escolha-indice="{{indice}}" value="{{valor}}" list="t13-{{../chave}}" {{#unless @root.editavel}}disabled{{/unless}} />{{else}}<select data-escolha-indice="{{indice}}" {{#unless @root.editavel}}disabled{{/unless}}><option value="">— escolher —</option>{{#each opcoes}}<option value="{{nome}}" {{#if escolhida}}selected{{/if}}>{{nome}}</option>{{/each}}</select>{{/if}}{{/each}}{{#if sugestoes}}<datalist id="t13-{{chave}}">{{#each sugestoes}}<option value="{{this}}"></option>{{/each}}</datalist>{{/if}}{{#each opcoes}}<label title="{{texto}}{{#if falta}} | Falta: {{falta}}{{/if}}"{{#if travada}} class="t13-travada"{{/if}}><input type="checkbox" data-escolha="{{nome}}" {{#if travada}}disabled{{/if}} {{#if marcada}}checked{{/if}} {{#unless @root.editavel}}disabled{{/unless}} /> {{nome}}{{#if efeito}} <i>({{efeito}})</i>{{else if ../caixa}} <i>{{texto}}</i>{{/if}}</label>{{/each}}{{#if fechado}}</div>{{#if textos.length}}<ul>{{#each textos}}<li><b>{{nome}}:</b> {{texto}}</li>{{/each}}</ul>{{/if}}</details>{{/if}}{{#if regras.length}}<details class="t13-regras"><summary>Obrigações e restrições</summary><ul>{{#each regras}}<li>{{this}}</li>{{/each}}</ul></details>{{/if}}</div>{{/each}}
+			<div>
+				<div class="t13-detalhes">
+					<div class="sheet-table"><span class="sheet-table-nome">Descrição</span></div>
+					<textarea class="t13-descricao-talento" title="repetindo_talento_X_descricao" name="system.rep_talento.{{id}}.descricao">{{v.descricao}}</textarea>
+					<div>
+						<b>Mostrar Formula de Usos?</b>
+						<input type="checkbox" class="sheet-section-usos-show" title="repetindo_talento_X_descricao-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_talento.{{id}}.usos_formula_show" {{#if v.usos_formula_show}}checked{{/if}} /><span></span>
+						<div class="sheet-table sheet-section-usos">
+							<span class="sheet-table-nome">Formula Usos</span>
+							<div class="sheet-table-row">
+								<span class="sheet-table-header" style="width:20%;">Total</span>
+								<span class="sheet-table-header" style="width:5%;"></span>
+								<span class="sheet-table-header" style="width:15%;">Nivel</span>
+								<span class="sheet-table-header" style="width:15%;">Habilidade</span>
+								<span class="sheet-table-header" style="width:15%;">Mod</span>
+								<span class="sheet-table-header" style="width:10%;">Outros</span>
+								<span class="sheet-table-header" style="width:20%;">Temp</span>
+							</div>
+							<div class="sheet-table-row">
+								<span class="sheet-table-data-center" style="width:20%;"><input type="number" disabled value="{{v.usos_total}}" /></span>
+								<span class="sheet-table-data-center" style="width:5%;"> = </span>
+								<span class="sheet-table-data-center" style="width:15%;">
+									<select name="system.rep_talento.{{id}}.usos_nivel">
+										<option value="0" {{#if (eq v.usos_nivel "0")}}selected{{/if}}>Nenhum</option>
+										<option value="@{nivel}" {{#if (eq v.usos_nivel "@{nivel}")}}selected{{/if}}>1</option>
+										<option value="@{meio_nivel}" {{#if (eq v.usos_nivel "@{meio_nivel}")}}selected{{/if}}>1/2</option>
+									</select>
+								</span>
+								<span class="sheet-table-data-center" style="width:15%;">
+									<select name="system.rep_talento.{{id}}.usos_habilidade">
+										<option value="0" {{#if (eq v.usos_habilidade "0")}}selected{{/if}}>Nenhum</option>
+										<option value="@{for_mod}" {{#if (eq v.usos_habilidade "@{for_mod}")}}selected{{/if}}>FOR</option>
+										<option value="@{des_mod}" {{#if (eq v.usos_habilidade "@{des_mod}")}}selected{{/if}}>DES</option>
+										<option value="@{con_mod}" {{#if (eq v.usos_habilidade "@{con_mod}")}}selected{{/if}}>CON</option>
+										<option value="@{int_mod}" {{#if (eq v.usos_habilidade "@{int_mod}")}}selected{{/if}}>INT</option>
+										<option value="@{sab_mod}" {{#if (eq v.usos_habilidade "@{sab_mod}")}}selected{{/if}}>SAB</option>
+										<option value="@{car_mod}" {{#if (eq v.usos_habilidade "@{car_mod}")}}selected{{/if}}>CAR</option>
+									</select>
+								</span>
+								<span class="sheet-table-data-center" style="width:15%;"><input type="number" disabled value="{{v.usos_mod}}" /></span>
+								<span class="sheet-table-data-center" style="width:10%;"><input type="number" disabled value="{{v.xusos_outros}}" /></span>
+								<span class="sheet-table-data-center" style="width:20%;"><input type="number" name="system.rep_talento.{{id}}.usos_temp" value="{{v.usos_temp}}" /></span>
+							</div>
+						</div>
+					</div>
+					<div>
+						<b>Mostrar Macro?</b>
+						<input type="checkbox" class="sheet-section-macro-show" title="repetindo_talento_X_descricao-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_talento.{{id}}.descricao_macro_show" {{#if v.descricao_macro_show}}checked{{/if}} /><span></span>
+						<div class="sheet-section-macro">
+							<div class="sheet-table"><span class="sheet-table-nome">Macro</span></div>
+							<textarea style="height:50px;" class="sheet-section-macro" title="repetindo_talento_X_descricao" name="system.rep_talento.{{id}}.macro">{{v.macro}}</textarea>
+						</div>
+					</div>
+				</div>
+				<hr>
+			</div>
+		</div>{{/each}}</div></div><div class="t13-grupo-talento" data-grupo="opcoes"><div class="sheet-table"><span class="sheet-table-nome t13-subtitulo">Golpes, Gritos e Outras Escolhas da Classe (escolha na aba Progressão)</span></div>{{#unless @root.grupos_talento.opcoes.length}}<p class="t13-vazio">Nenhum.</p>{{/unless}}<div class="repcontainer" data-secao="talento">{{#each @root.grupos_talento.opcoes}}{{#if cabecalho}}<div class="t13-familia-titulo">{{cabecalho}}</div>{{/if}}<div class="repitem{{#if aviso}} t13-sem-prereq{{/if}}" data-linha="{{id}}" data-recolhido="{{#if (lookup @root.ui.abertos id)}}nao{{else}}sim{{/if}}"{{#if aviso}} title="Sem o pré-requisito: {{aviso}}"{{/if}}><div class="itemcontrol"><button type="button" class="t13-recolher" data-action="recolher" title="Mostrar/esconder detalhes"></button><button type="button" class="repcontrol_del" data-action="repApagar" title="Apagar">✕</button></div>  
+			<div class="sheet-table">
+				<span class="sheet-table-data-center" style="width:5%">
+					<button style="font-family: &#x27;dicefontd20&#x27;; vertical-align: top;border-radius:5px" type="button" data-action="repRolar"><i class="fa-solid fa-dice-d20"></i></button>  
+				</span>
+				<span class="sheet-table-data-center" style="width:15%;">
+					<select title="repetindo_talento_X_tipo" name="system.rep_talento.{{id}}.tipo">
+						<option value="Nenhum" {{#if (eq v.tipo "Nenhum")}}selected{{/if}}>Nenhum</option>
+						<option value="Racial" {{#if (eq v.tipo "Racial")}}selected{{/if}}>Racial</option>
+						<option value="Classe" {{#if (eq v.tipo "Classe")}}selected{{/if}}>Classe</option>
+						<option value="Talento" {{#if (eq v.tipo "Talento")}}selected{{/if}}>Talento</option>
+						<option value="Outro" {{#if (eq v.tipo "Outro")}}selected{{/if}}>Outro</option>
+					</select>
+				</span>
+				<span class="sheet-table-data-center"><input type="text" name="system.rep_talento.{{id}}.nome" value="{{v.nome}}" title="{{v.nome}}" /></span>
+				<span class="sheet-table-data-center" style="width:8%;"><input title="repetindo_talento_X_usado" type="number" min="0" step="1" name="system.rep_talento.{{id}}.usos_atual" value="{{v.usos_atual}}" /></span>
+				<span class="sheet-table-data-center" style="width:2%;vertical-align:middle;font-size:150%;">/</span>
+				<span class="sheet-table-data-center" style="width:8%;"><input title="repetindo_talento_X_uso|max" type="number" disabled value="{{v.max_usos}}" /></span>
+			</div>
+
+			{{#with uso}}<div class="t13-escolhas t13-uso">{{#if postura}}<label><input type="checkbox" data-postura {{#if ativa}}checked{{/if}} {{#unless @root.editavel}}disabled{{/unless}} /> Em uso (uma postura por vez)</label>{{/if}}{{#if usavel}}<button type="button" data-action="usarOpcao" title="Desconta o custo e manda o texto ao chat">Usar</button><label>custo <input type="number" min="0" class="t13-custo" name="system.rep_talento.{{../id}}.xtal_custo" value="{{custoBase}}" /></label>{{#unless (eq custo custoBase)}}<i>agora custa {{custo}}</i>{{/unless}}{{#if reserva}}<span>{{reserva.nome}}: <b>{{reserva.atual}}</b></span>{{/if}}{{/if}}</div>{{/with}}{{#with reserva}}<div class="t13-escolhas t13-uso"><b>{{nome}}</b>{{#if recupera}}<button type="button" data-action="mexerReserva" data-acao="recuperar" title="Ação completa">Recuperar {{recupera}} (ação completa)</button>{{/if}}{{#if furia}}<button type="button" data-action="mexerReserva" data-acao="encher">Entrar em fúria</button><button type="button" data-action="mexerReserva" data-acao="rodada">Passou 1 rodada</button>{{/if}}</div>{{/with}}{{#with lamina}}<div class="t13-escolhas t13-uso"><label><input type="checkbox" data-postura {{#if ativa}}checked{{/if}} {{#unless @root.editavel}}disabled{{/unless}} /> Em uso (golpes custam menos)</label></div>{{/with}}
+			{{#each escolhas}}<div class="t13-escolhas{{#if pendentes}} pendente{{/if}}" data-max="{{max}}">{{#if fechado}}<details class="t13-regras" data-detalhe="{{chave}}" {{#if (lookup @root.ui.detalhes chave)}}open{{/if}}><summary><b>{{rotulo}} ({{feitas}} de {{max}})</b>{{#if resumo}}: {{resumo}}{{/if}}</summary><div class="t13-escolhas-lista">{{else}}<span class="t13-escolhas-rotulo">{{rotulo}} ({{feitas}} de {{max}}):</span>{{/if}}{{#each campos}}{{#if ../texto}}<input type="text" data-escolha-indice="{{indice}}" value="{{valor}}" list="t13-{{../chave}}" {{#unless @root.editavel}}disabled{{/unless}} />{{else}}<select data-escolha-indice="{{indice}}" {{#unless @root.editavel}}disabled{{/unless}}><option value="">— escolher —</option>{{#each opcoes}}<option value="{{nome}}" {{#if escolhida}}selected{{/if}}>{{nome}}</option>{{/each}}</select>{{/if}}{{/each}}{{#if sugestoes}}<datalist id="t13-{{chave}}">{{#each sugestoes}}<option value="{{this}}"></option>{{/each}}</datalist>{{/if}}{{#each opcoes}}<label title="{{texto}}{{#if falta}} | Falta: {{falta}}{{/if}}"{{#if travada}} class="t13-travada"{{/if}}><input type="checkbox" data-escolha="{{nome}}" {{#if travada}}disabled{{/if}} {{#if marcada}}checked{{/if}} {{#unless @root.editavel}}disabled{{/unless}} /> {{nome}}{{#if efeito}} <i>({{efeito}})</i>{{else if ../caixa}} <i>{{texto}}</i>{{/if}}</label>{{/each}}{{#if fechado}}</div>{{#if textos.length}}<ul>{{#each textos}}<li><b>{{nome}}:</b> {{texto}}</li>{{/each}}</ul>{{/if}}</details>{{/if}}{{#if regras.length}}<details class="t13-regras"><summary>Obrigações e restrições</summary><ul>{{#each regras}}<li>{{this}}</li>{{/each}}</ul></details>{{/if}}</div>{{/each}}
+			<div>
+				<div class="t13-detalhes">
+					<div class="sheet-table"><span class="sheet-table-nome">Descrição</span></div>
+					<textarea class="t13-descricao-talento" title="repetindo_talento_X_descricao" name="system.rep_talento.{{id}}.descricao">{{v.descricao}}</textarea>
 					<div>
 						<b>Mostrar Formula de Usos?</b>
 						<input type="checkbox" class="sheet-section-usos-show" title="repetindo_talento_X_descricao-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_talento.{{id}}.usos_formula_show" {{#if v.usos_formula_show}}checked{{/if}} /><span></span>
@@ -1377,13 +1532,12 @@
 				<span class="sheet-table-data-center" style="width:8%;"><input title="repetindo_talento_X_uso|max" type="number" disabled value="{{v.max_usos}}" /></span>
 			</div>
 
-			{{#if escolhas}}<div class="t13-escolhas" data-max="{{escolhas.max}}"><span class="t13-escolhas-rotulo">{{escolhas.rotulo}} ({{escolhas.feitas}} de {{escolhas.max}}):</span>{{#each escolhas.opcoes}}<label title="{{texto}}"><input type="checkbox" data-escolha="{{nome}}" {{#if marcada}}checked{{/if}} {{#unless @root.editavel}}disabled{{/unless}} /> {{nome}}{{#if efeito}} <i>({{efeito}})</i>{{/if}}</label>{{/each}}</div>{{/if}}
+			{{#with uso}}<div class="t13-escolhas t13-uso">{{#if postura}}<label><input type="checkbox" data-postura {{#if ativa}}checked{{/if}} {{#unless @root.editavel}}disabled{{/unless}} /> Em uso (uma postura por vez)</label>{{/if}}{{#if usavel}}<button type="button" data-action="usarOpcao" title="Desconta o custo e manda o texto ao chat">Usar</button><label>custo <input type="number" min="0" class="t13-custo" name="system.rep_talento.{{../id}}.xtal_custo" value="{{custoBase}}" /></label>{{#unless (eq custo custoBase)}}<i>agora custa {{custo}}</i>{{/unless}}{{#if reserva}}<span>{{reserva.nome}}: <b>{{reserva.atual}}</b></span>{{/if}}{{/if}}</div>{{/with}}{{#with reserva}}<div class="t13-escolhas t13-uso"><b>{{nome}}</b>{{#if recupera}}<button type="button" data-action="mexerReserva" data-acao="recuperar" title="Ação completa">Recuperar {{recupera}} (ação completa)</button>{{/if}}{{#if furia}}<button type="button" data-action="mexerReserva" data-acao="encher">Entrar em fúria</button><button type="button" data-action="mexerReserva" data-acao="rodada">Passou 1 rodada</button>{{/if}}</div>{{/with}}{{#with lamina}}<div class="t13-escolhas t13-uso"><label><input type="checkbox" data-postura {{#if ativa}}checked{{/if}} {{#unless @root.editavel}}disabled{{/unless}} /> Em uso (golpes custam menos)</label></div>{{/with}}
+			{{#each escolhas}}<div class="t13-escolhas{{#if pendentes}} pendente{{/if}}" data-max="{{max}}">{{#if fechado}}<details class="t13-regras" data-detalhe="{{chave}}" {{#if (lookup @root.ui.detalhes chave)}}open{{/if}}><summary><b>{{rotulo}} ({{feitas}} de {{max}})</b>{{#if resumo}}: {{resumo}}{{/if}}</summary><div class="t13-escolhas-lista">{{else}}<span class="t13-escolhas-rotulo">{{rotulo}} ({{feitas}} de {{max}}):</span>{{/if}}{{#each campos}}{{#if ../texto}}<input type="text" data-escolha-indice="{{indice}}" value="{{valor}}" list="t13-{{../chave}}" {{#unless @root.editavel}}disabled{{/unless}} />{{else}}<select data-escolha-indice="{{indice}}" {{#unless @root.editavel}}disabled{{/unless}}><option value="">— escolher —</option>{{#each opcoes}}<option value="{{nome}}" {{#if escolhida}}selected{{/if}}>{{nome}}</option>{{/each}}</select>{{/if}}{{/each}}{{#if sugestoes}}<datalist id="t13-{{chave}}">{{#each sugestoes}}<option value="{{this}}"></option>{{/each}}</datalist>{{/if}}{{#each opcoes}}<label title="{{texto}}{{#if falta}} | Falta: {{falta}}{{/if}}"{{#if travada}} class="t13-travada"{{/if}}><input type="checkbox" data-escolha="{{nome}}" {{#if travada}}disabled{{/if}} {{#if marcada}}checked{{/if}} {{#unless @root.editavel}}disabled{{/unless}} /> {{nome}}{{#if efeito}} <i>({{efeito}})</i>{{else if ../caixa}} <i>{{texto}}</i>{{/if}}</label>{{/each}}{{#if fechado}}</div>{{#if textos.length}}<ul>{{#each textos}}<li><b>{{nome}}:</b> {{texto}}</li>{{/each}}</ul>{{/if}}</details>{{/if}}{{#if regras.length}}<details class="t13-regras"><summary>Obrigações e restrições</summary><ul>{{#each regras}}<li>{{this}}</li>{{/each}}</ul></details>{{/if}}</div>{{/each}}
 			<div>
-				<b>Mostrar Detalhes?</b>
-				<input type="checkbox" class="sheet-section-show" title="repetindo_talento_X_descricao-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_talento.{{id}}.descricao_show" {{#if v.descricao_show}}checked{{/if}} /><span></span>
-				<div class="sheet-section">
+				<div class="t13-detalhes">
 					<div class="sheet-table"><span class="sheet-table-nome">Descrição</span></div>
-					<textarea style="height:50px;" title="repetindo_talento_X_descricao" name="system.rep_talento.{{id}}.descricao">{{v.descricao}}</textarea>
+					<textarea class="t13-descricao-talento" title="repetindo_talento_X_descricao" name="system.rep_talento.{{id}}.descricao">{{v.descricao}}</textarea>
 					<div>
 						<b>Mostrar Formula de Usos?</b>
 						<input type="checkbox" class="sheet-section-usos-show" title="repetindo_talento_X_descricao-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_talento.{{id}}.usos_formula_show" {{#if v.usos_formula_show}}checked{{/if}} /><span></span>
@@ -1456,13 +1610,12 @@
 				<span class="sheet-table-data-center" style="width:8%;"><input title="repetindo_talento_X_uso|max" type="number" disabled value="{{v.max_usos}}" /></span>
 			</div>
 
-			{{#if escolhas}}<div class="t13-escolhas" data-max="{{escolhas.max}}"><span class="t13-escolhas-rotulo">{{escolhas.rotulo}} ({{escolhas.feitas}} de {{escolhas.max}}):</span>{{#each escolhas.opcoes}}<label title="{{texto}}"><input type="checkbox" data-escolha="{{nome}}" {{#if marcada}}checked{{/if}} {{#unless @root.editavel}}disabled{{/unless}} /> {{nome}}{{#if efeito}} <i>({{efeito}})</i>{{/if}}</label>{{/each}}</div>{{/if}}
+			{{#with uso}}<div class="t13-escolhas t13-uso">{{#if postura}}<label><input type="checkbox" data-postura {{#if ativa}}checked{{/if}} {{#unless @root.editavel}}disabled{{/unless}} /> Em uso (uma postura por vez)</label>{{/if}}{{#if usavel}}<button type="button" data-action="usarOpcao" title="Desconta o custo e manda o texto ao chat">Usar</button><label>custo <input type="number" min="0" class="t13-custo" name="system.rep_talento.{{../id}}.xtal_custo" value="{{custoBase}}" /></label>{{#unless (eq custo custoBase)}}<i>agora custa {{custo}}</i>{{/unless}}{{#if reserva}}<span>{{reserva.nome}}: <b>{{reserva.atual}}</b></span>{{/if}}{{/if}}</div>{{/with}}{{#with reserva}}<div class="t13-escolhas t13-uso"><b>{{nome}}</b>{{#if recupera}}<button type="button" data-action="mexerReserva" data-acao="recuperar" title="Ação completa">Recuperar {{recupera}} (ação completa)</button>{{/if}}{{#if furia}}<button type="button" data-action="mexerReserva" data-acao="encher">Entrar em fúria</button><button type="button" data-action="mexerReserva" data-acao="rodada">Passou 1 rodada</button>{{/if}}</div>{{/with}}{{#with lamina}}<div class="t13-escolhas t13-uso"><label><input type="checkbox" data-postura {{#if ativa}}checked{{/if}} {{#unless @root.editavel}}disabled{{/unless}} /> Em uso (golpes custam menos)</label></div>{{/with}}
+			{{#each escolhas}}<div class="t13-escolhas{{#if pendentes}} pendente{{/if}}" data-max="{{max}}">{{#if fechado}}<details class="t13-regras" data-detalhe="{{chave}}" {{#if (lookup @root.ui.detalhes chave)}}open{{/if}}><summary><b>{{rotulo}} ({{feitas}} de {{max}})</b>{{#if resumo}}: {{resumo}}{{/if}}</summary><div class="t13-escolhas-lista">{{else}}<span class="t13-escolhas-rotulo">{{rotulo}} ({{feitas}} de {{max}}):</span>{{/if}}{{#each campos}}{{#if ../texto}}<input type="text" data-escolha-indice="{{indice}}" value="{{valor}}" list="t13-{{../chave}}" {{#unless @root.editavel}}disabled{{/unless}} />{{else}}<select data-escolha-indice="{{indice}}" {{#unless @root.editavel}}disabled{{/unless}}><option value="">— escolher —</option>{{#each opcoes}}<option value="{{nome}}" {{#if escolhida}}selected{{/if}}>{{nome}}</option>{{/each}}</select>{{/if}}{{/each}}{{#if sugestoes}}<datalist id="t13-{{chave}}">{{#each sugestoes}}<option value="{{this}}"></option>{{/each}}</datalist>{{/if}}{{#each opcoes}}<label title="{{texto}}{{#if falta}} | Falta: {{falta}}{{/if}}"{{#if travada}} class="t13-travada"{{/if}}><input type="checkbox" data-escolha="{{nome}}" {{#if travada}}disabled{{/if}} {{#if marcada}}checked{{/if}} {{#unless @root.editavel}}disabled{{/unless}} /> {{nome}}{{#if efeito}} <i>({{efeito}})</i>{{else if ../caixa}} <i>{{texto}}</i>{{/if}}</label>{{/each}}{{#if fechado}}</div>{{#if textos.length}}<ul>{{#each textos}}<li><b>{{nome}}:</b> {{texto}}</li>{{/each}}</ul>{{/if}}</details>{{/if}}{{#if regras.length}}<details class="t13-regras"><summary>Obrigações e restrições</summary><ul>{{#each regras}}<li>{{this}}</li>{{/each}}</ul></details>{{/if}}</div>{{/each}}
 			<div>
-				<b>Mostrar Detalhes?</b>
-				<input type="checkbox" class="sheet-section-show" title="repetindo_talento_X_descricao-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_talento.{{id}}.descricao_show" {{#if v.descricao_show}}checked{{/if}} /><span></span>
-				<div class="sheet-section">
+				<div class="t13-detalhes">
 					<div class="sheet-table"><span class="sheet-table-nome">Descrição</span></div>
-					<textarea style="height:50px;" title="repetindo_talento_X_descricao" name="system.rep_talento.{{id}}.descricao">{{v.descricao}}</textarea>
+					<textarea class="t13-descricao-talento" title="repetindo_talento_X_descricao" name="system.rep_talento.{{id}}.descricao">{{v.descricao}}</textarea>
 					<div>
 						<b>Mostrar Formula de Usos?</b>
 						<input type="checkbox" class="sheet-section-usos-show" title="repetindo_talento_X_descricao-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_talento.{{id}}.usos_formula_show" {{#if v.usos_formula_show}}checked{{/if}} /><span></span>

@@ -26,7 +26,7 @@ assert.deepEqual([...proficienciasDoTexto("Usar Armaduras Leves, Usar Armas Simp
 
 /* Um ranger élfico de 8º nível */
 const ranger = {
-  raca: "Elfos", tendencia: "CB", divindade: "Allihanna", tamanho: "0",
+  raca: "Elfos", tendencia: "CB", divindade: "Natureza", tamanho: "0",
   for_valor: 16, des_valor: 18, con_valor: 12, int_valor: 10, sab_valor: 14, car_valor: 14,
   percepcao_treinada: true, iniciativa_treinada: true, sobrevivencia_treinada: true,
   rep_class: { a: { ordem: 1, xclass_nome: "Ranger", xclasse_nivel: 8, xclasse_bba: "1", xclasse_pv: "5" } },
@@ -57,8 +57,11 @@ assert.equal(ok("Foco em Perícia (Percepção), Olho Marcial"), false);
 assert.equal(ok("Foco em Perícia (Percepção)"), true, "escolha entre parênteses");
 assert.equal(ok("Foco em Perícia (Atuação)"), false, "outra escolha");
 assert.equal(ok("Especialização em Arma (Qualquer arma corpo a corpo de perfuração)"), true, "\"qualquer\" aceita a que tem");
-assert.equal(ok("Devoto de Allihanna"), true);
-assert.equal(ok("Devoto de Keen"), false);
+assert.equal(ok("Devoto da Natureza"), true);
+assert.equal(ok("Devoto de Allihanna"), true, "nome antigo vale como o reino");
+assert.equal(ok("Devoto da Guerra"), false);
+assert.equal(ok("Bônus Base de Ataque: +8"), true, "BBA = nível de personagem");
+assert.equal(ok("Bônus Base de Ataque: +9"), false);
 assert.equal(ok("Tendência Caótica"), true);
 assert.equal(ok("Tendência não Leal"), true);
 assert.equal(ok("Tendência Leal"), false);
@@ -103,7 +106,8 @@ assert.ok(camuflagem.travado, "jogador não escolhe o bloqueado");
   assert.ok(c.bloqueado && !c.travado, "mestre escolhe o bloqueado (continua no grupo, com o que falta)");
 }
 assert.ok(vaga.grupos.filter((g) => !g.bloqueadas).flatMap((g) => g.opcoes).some((o) => o.nome === "Ágil"), "Ágil liberado (Des 18)");
-assert.ok(!vaga.grupos.flatMap((g) => g.opcoes).some((o) => o.nome === "Ataque Poderoso"), "o que já tem não aparece");
+assert.ok(!vaga.grupos.filter((g) => !g.grupo.startsWith("Já na ficha")).flatMap((g) => g.opcoes).some((o) => o.nome === "Ataque Poderoso"), "o que já tem não aparece de novo");
+assert.ok(vaga.grupos.find((g) => g.grupo.startsWith("Já na ficha")).opcoes.some((o) => o.nome === "Ataque Poderoso" && o.id.startsWith("linha:")), "o que está sem vaga pode ocupar esta");
 
 // Talento na ficha que deixou de cumprir o pré-requisito
 const fraco = structuredClone(ranger);
@@ -240,7 +244,7 @@ assert.equal(escolhasDaLinha(guerreiro9, "t").max, 3, "3 grupos no 9º");
 /* Multiclasse: um talento adicional da nova classe básica */
 assert.deepEqual(talentosAdicionaisDaClasse("Usar Armaduras (leves), Usar Armas (Simples), Resistência Aprimorada (Reflexos e Vontade, Ataque Desarmado Aprimorado."),
   ["Usar Armaduras Leves", "Usar Armas Simples", "Resistência Aprimorada (Reflexo)", "Resistência Aprimorada (Vontade)", "Ataque Desarmado Aprimorado"]);
-const multi = { rep_class: { a: { ordem: 1, xclass_nome: "Mago Generalista", xclasse_nivel: 3 }, b: { ordem: 2, xclass_nome: "Ladino", xclasse_nivel: 1 } },
+const multi = { rep_class: { a: { ordem: 1, xclass_nome: "Cronomante", xclasse_nivel: 3 }, b: { ordem: 2, xclass_nome: "Ladino", xclasse_nivel: 1 } },
   rep_talento: {} };
 let vagaMulti = montarProgressao(multi, catalogo).classes[1].vagas.find((v) => v.tipo === "adicional");
 const nomesMulti = vagaMulti.grupos.flatMap((g) => g.opcoes).map((o) => o.nome);

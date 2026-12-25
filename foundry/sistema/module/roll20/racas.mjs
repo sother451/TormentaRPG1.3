@@ -5,9 +5,12 @@
  *   (FichaRoll20.atributosDaProgressao), como o +1 dos níveis pares.
  * - Tamanho e deslocamento (terra, voo, natação, escalada) entram sozinhos ao escolher a raça; raças de dois
  *   tamanhos (Aggelus, Hengeyokai, Nimbus, Sulfure) têm o seletor de tamanho, que troca também o deslocamento.
- * Escolhas ficam em system.xprog_raca (JSON {raca, pacote: "4/2/-2", atributos: ["CON", ...], tamanho}).
+ * - Bônus, armas naturais, talentos e escolhas da raça (deformidade, arma de elfo...): tracos-raciais.mjs.
+ * Escolhas ficam em system.xprog_raca (JSON {raca, pacote: "4/2/-2", atributos: ["CON", ...], tamanho, tracos: {id: [nomes]}, feito}).
  * Puro (testável em Node).
  */
+import { escolhasDaRaca, mudarTraco } from "./tracos-raciais.mjs";
+
 const ATRIBUTOS = ["FOR", "DES", "CON", "INT", "SAB", "CAR"];
 
 const TAMANHOS = { "mínimo": "2", "minimo": "2", pequeno: "1", "médio": "0", medio: "0", grande: "-1", enorme: "-2" };
@@ -114,11 +117,13 @@ export function blocoDaRaca(system, indice) {
     return { indice: i, rotulo: sinal(v), escolhido, opcoes: ATRIBUTOS.map((a) => ({ id: a, bloqueado: usados.has(a) })) };
   });
   const tamanhoAtual = String(system.tamanho ?? "0");
+  const escolhas = escolhasDaRaca(system);
+  for (const x of escolhas) pendentes += x.faltam;
   return {
     nome: raca.nome, conhecida: true, nota: raca.nota,
     pacotes: raca.pacotes.length > 1 ? raca.pacotes.map((p) => ({ id: p, rotulo: rotuloDoPacote(p), escolhido: p === pacote })) : [],
     pacoteUnico: raca.pacotes.length === 1 ? rotuloDoPacote(raca.pacotes[0]) : "",
-    pacote, campos, pendentes,
+    pacote, campos, escolhas, pendentes,
     tamanhos: raca.tamanhos.length > 1 ? raca.tamanhos.map((t) => ({
       id: t.tamanho, rotulo: `${NOME_DO_TAMANHO[t.tamanho]} (${t.deslocamento}m)`, escolhido: t.tamanho === tamanhoAtual
     })) : [],
@@ -135,14 +140,15 @@ export function blocoDaRaca(system, indice) {
  * - raca: tamanho e deslocamentos da raça (o primeiro tamanho, se tiver dois) e escolha zerada;
  * - pacote: troca o pacote (zera os atributos);
  * - atributo: { indice, valor };
- * - tamanho: tamanho e o deslocamento desse tamanho.
+ * - tamanho: tamanho e o deslocamento desse tamanho;
+ * - traco: { id, nome, marcar } (caixa) ou { id, nome } (lista): escolha da raça (tracos-raciais.mjs).
  */
 export function atualizacaoDeRaca(system, indice, mudanca) {
   const nome = String(system.raca ?? "").trim();
   const raca = racaDoIndice(indice, nome);
   if (!raca) return {};
   const atual = lerEscolhaDaRaca(system);
-  const e = atual.raca === nome ? { ...atual, atributos: [...(atual.atributos ?? [])] } : { raca: nome, pacote: "", atributos: [] };
+  const e = atual.raca === nome ? { ...atual, atributos: [...(atual.atributos ?? [])] } : { raca: nome, pacote: "", atributos: [], ...(atual.feito ? { feito: atual.feito } : {}) };
   const update = {};
   const usarTamanho = (t) => {
     const def = raca.tamanhos.find((x) => x.tamanho === t) ?? raca.tamanhos[0];
@@ -158,6 +164,7 @@ export function atualizacaoDeRaca(system, indice, mudanca) {
   }
   if (mudanca.pacote !== undefined) { e.pacote = raca.pacotes.includes(mudanca.pacote) ? mudanca.pacote : ""; e.atributos = []; }
   if (mudanca.atributo) e.atributos[mudanca.atributo.indice] = ATRIBUTOS.includes(mudanca.atributo.valor) ? mudanca.atributo.valor : "";
+  if (mudanca.traco) mudarTraco(system, e, mudanca.traco);
   if (mudanca.tamanho !== undefined) usarTamanho(String(mudanca.tamanho));
   if (!e.pacote && raca.pacotes.length === 1) e.pacote = raca.pacotes[0];
   update["system.xprog_raca"] = JSON.stringify(e);

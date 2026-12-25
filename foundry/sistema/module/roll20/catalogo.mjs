@@ -13,8 +13,8 @@ export function carregarCatalogo() {
       if (!r.ok) throw new Error(`Não foi possível ler data/${arquivo}.json (${r.status})`);
       return r.json();
     };
-    const [talentos, classes] = await Promise.all([ler("talentos"), ler("classes-progressao")]);
-    return montarCatalogo(talentos, classes);
+    const [talentos, classes, reinos, opcoes] = await Promise.all([ler("talentos"), ler("classes-progressao"), ler("reinos"), ler("opcoes-de-classe")]);
+    return montarCatalogo(talentos, classes, reinos, opcoes);
   })().catch((erro) => {
     promessa = null;
     throw erro;

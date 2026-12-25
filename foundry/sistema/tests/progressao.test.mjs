@@ -55,7 +55,8 @@ assert.ok(!opcoes8.includes("Vanguarda"), "talento já escolhido some da lista")
 assert.ok(nivel(8).vagas[0].grupos.some((g) => g.grupo === "Talentos de Destino"));
 assert.equal(nivel(4).atributo.opcoes.find((o) => o.id === "FOR").bloqueado, true, "não repete o atributo do nível par anterior");
 // 1º: 2 talentos; 3,5,7: 1; 4: combate; 6: perícia; 8: classe; pares: atributo (2 já escolhido) => 9
-assert.equal(prog.pendentes, 2 + 3 + 1 + 1 + 1 + 3);
+// mais 4 golpes (1º e 5º) e 4 posturas (2º e 6º)
+assert.equal(prog.pendentes, 4 + 4 + 2 + 3 + 1 + 1 + 1 + 3);
 
 /* Vaga do 20º só com a classe no 20º */
 const prog20 = montarProgressao({ rep_class: { a: { xclass_nome: "Guerreiro", xclasse_nivel: 20 } } }, catalogo);

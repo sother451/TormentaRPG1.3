@@ -1404,6 +1404,17 @@ export const FICHA = {
      "tipo": "marcado",
      "inicial": false,
      "valorMarcado": "1"
+    },
+    "xarma_acuidade": {
+     "original": "(foundry)",
+     "tipo": "marcado",
+     "inicial": false,
+     "valorMarcado": "1"
+    },
+    "xarma_hab_ataque": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
     }
    },
    "calculados": {}
@@ -1419,6 +1430,12 @@ export const FICHA = {
      "original": "xatuacao_valor",
      "tipo": "texto",
      "inicial": ""
+    },
+    "xatuacao_treinada": {
+     "original": "(foundry)",
+     "tipo": "marcado",
+     "inicial": true,
+     "valorMarcado": "1"
     }
    },
    "calculados": {}
@@ -1475,6 +1492,12 @@ export const FICHA = {
      "original": "xconhecimento_valor",
      "tipo": "texto",
      "inicial": ""
+    },
+    "xconhecimento_treinada": {
+     "original": "(foundry)",
+     "tipo": "marcado",
+     "inicial": true,
+     "valorMarcado": "1"
     }
    },
    "calculados": {}
@@ -3354,6 +3377,12 @@ export const FICHA = {
      "original": "xoficio_valor",
      "tipo": "texto",
      "inicial": ""
+    },
+    "xoficio_treinada": {
+     "original": "(foundry)",
+     "tipo": "marcado",
+     "inicial": true,
+     "valorMarcado": "1"
     }
    },
    "calculados": {}
@@ -3463,7 +3492,7 @@ export const FICHA = {
     "usos_formula_show": {
      "original": "usos-formula-show",
      "tipo": "marcado",
-     "inicial": true,
+     "inicial": false,
      "valorMarcado": "1"
     },
     "usos_nivel": {
@@ -3525,11 +3554,37 @@ export const FICHA = {
      "original": "(foundry)",
      "tipo": "texto",
      "inicial": ""
+    },
+    "xtal_textos": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
+    },
+    "xtal_opcao": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
+    },
+    "xtal_custo": {
+     "original": "(foundry)",
+     "tipo": "numero",
+     "inicial": 0
+    },
+    "xtal_ativa": {
+     "original": "(foundry)",
+     "tipo": "marcado",
+     "inicial": false,
+     "valorMarcado": "1"
+    },
+    "xtal_reserva": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
     }
    },
    "calculados": {
     "max_usos": "@{usos_total}",
-    "usos_total": "@{usos_nivel}+@{usos_mod}+@{xusos_outros}+@{usos_temp}",
+    "usos_total": "@{usos_nivel}+@{usos_mod}+@{xusos_outros}+@{usos_temp}+@{xtal_reserva}",
     "usos_mod": "@{usos_habilidade}",
     "xusos_outros": "@{usos_diarios_outros}"
    }
@@ -3566,9 +3621,9 @@ export const FICHA = {
   ":teste_oficio": "/em testa oficio: [[1d20 + @{oficio}]]",
   ":teste_percepcao": "/em testa percepcao: [[1d20 + @{percepcao}]]",
   ":teste_sobrevivencia": "/em testa sobrevivencia: [[1d20 + @{sobrevivencia}]]",
-  "atuacao:xatuacao_teste": "/em testa Atuação: @{xatuacao_nome} [[1d20 + @{atuacao} + @{xatuacao_valor}]]",
-  "conhecimento:xconhecimento_teste": "/em testa Conhecimento: @{xconhecimento_nome} [[1d20 + @{conhecimento} + @{xconhecimento_valor}]]",
-  "oficio:xatuacao_teste": "/em testa Ofício: @{xoficio_nome} [[1d20 + @{oficio} + @{xoficio_valor}]]",
+  "atuacao:xatuacao_teste": "/em testa Atuação: @{xatuacao_nome} [[1d20 + @{atuacao} + @{xatuacao_valor} + (@{xatuacao_treinada} - 1) * @{atuacao_treinada} * @{pericia_treinada}]]",
+  "conhecimento:xconhecimento_teste": "/em testa Conhecimento: @{xconhecimento_nome} [[1d20 + @{conhecimento} + @{xconhecimento_valor} + (@{xconhecimento_treinada} - 1) * @{conhecimento_treinada} * @{pericia_treinada}]]",
+  "oficio:xatuacao_teste": "/em testa Ofício: @{xoficio_nome} [[1d20 + @{oficio} + @{xoficio_valor} + (@{xoficio_treinada} - 1) * @{oficio_treinada} * @{pericia_treinada}]]",
   ":melee_attack_roll": "/em investe um ataque corpo-a-corpo que resulta em: [[1d20 + @{ataque_cac}]]",
   ":ranged_attack_roll": "/em dispara um ataque a DISTANCIA que resulta em: [[1d20 + @{ataque_dis}]]",
   ":melee_attack_roll_2": "/em investe um toque corpo-a-corpo que resulta em: [[1d20 + @{toque_cac}]]",

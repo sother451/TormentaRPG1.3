@@ -480,6 +480,9 @@ CAMPOS_EXTRAS = {
         "xarma_mestre": {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"},
         "xarma_racial": {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"},
         "xarma_treinamento": {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"},
+        # Acuidade: a arma tem a propriedade; "" = ataca com a habilidade da tabela Ataques (Força), "@{des_mod}" = Destreza
+        "xarma_acuidade": {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"},
+        "xarma_hab_ataque": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
     },
     # Linha de Modificadores criada por um talento ("<linha do talento>#<n>")
     # e a fonte do bônus: da mesma fonte só vale o maior ("" = soma sempre)
@@ -493,6 +496,14 @@ CAMPOS_EXTRAS = {
         "xtal_semprereq": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
         # Escolhas feitas na linha (Aspecto da Corrupção, Heranças Moreau...), separadas por "|"
         "xtal_escolhas": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
+        # Escolhas em menus e campos livres, uma posição por escolha, separadas por "|"
+        "xtal_textos": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
+        # Golpe, postura, grito...: "<classe>:<lista>:<opção>", custo e "Em uso" (module/roll20/opcoes-de-classe.mjs)
+        "xtal_opcao": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
+        "xtal_custo": {"original": "(foundry)", "tipo": "numero", "inicial": 0},
+        "xtal_ativa": {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"},
+        # Energia, rodadas de fúria e usos por dia que a regra dá (fórmula): soma no máximo de usos
+        "xtal_reserva": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
     },
     # Progressão: atributo escolhido em cada nível par (JSON {"2": "FOR", ...})
     "": {
@@ -503,6 +514,9 @@ CAMPOS_EXTRAS = {
     # Reserva de PM: tradição que ela paga ("" = qualquer; magia de tradição sem reserva própria usa a marcada "Uso")
     "pms": {"xpm_tradicao": {"original": "(foundry)", "tipo": "texto", "inicial": ""}},
 }
+# Cada especialidade é uma perícia: caixa "treinada" por linha (as antigas, criadas com a perícia treinada, continuam treinadas)
+for _pericia in ESPECIALIZAVEIS:
+    CAMPOS_EXTRAS[_pericia] = {f"x{_pericia}_treinada": {"original": "(foundry)", "tipo": "marcado", "inicial": True, "valorMarcado": "1"}}
 # Magias: rolam como Cura; perguntar o Aprimorar ao lançar; alcance, alvo e duração por extenso
 for _ciclo in range(10):
     CAMPOS_EXTRAS[f"magias{_ciclo}"] = {
@@ -531,10 +545,53 @@ def fim_do_div(template, inicio):
 
 GRUPOS_DE_TALENTO = [
     # (lista no contexto, título, mostra "+ Adicionar")
+    ("raca", "Traços da Raça (entram sozinhos com a raça)", False),
     ("habilidades", "Habilidades de Classe (entram sozinhas conforme o nível da classe)", False),
+    ("opcoes", "Golpes, Gritos e Outras Escolhas da Classe (escolha na aba Progressão)", False),
     ("classe", "Talentos de Classe", False),
     ("gerais", "Talentos", True),
 ]
+
+
+def pericias_treinadas(macros, template):
+    """Perícias: quantas treinadas o personagem pode ter e quantas estão marcadas; caixa "treinada" em cada
+    especialidade (sem ela, a rolagem da especialidade perde o bônus de treino)."""
+    titulo = '<span class="sheet-table-nome">Perícias</span>'
+    assert template.count(titulo) == 1, "tabela de Perícias não encontrada"
+    conta = ('{{#with @root.pericias_conta as |pc|}}<div class="t13-pericias-conta{{#if pc.excedeu}} excedeu{{/if}}" title="{{pc.texto}}">'
+             'Treinadas: <b>{{pc.gasto}} de {{pc.total}}</b>{{#if pc.sobra}} — pode marcar mais {{pc.sobra}}{{/if}}'
+             '{{#if pc.excedeu}} — passou do limite{{/if}}'
+             '<br><span>Da classe: {{pc.fixa}}{{#if pc.aviso}}. {{pc.aviso}}{{/if}}</span></div>{{/with}}')
+    # Fica logo acima da tabela (dentro dela viraria uma célula)
+    i = template.rindex('<div class="sheet-table">', 0, template.index(titulo))
+    template = template[:i] + conta + template[i:]
+    for p in ESPECIALIZAVEIS:
+        chave = next(k for k in macros if k.startswith(f"{p}:"))
+        fim = f"@{{x{p}_valor}}]]"
+        assert macros[chave].count(fim) == 1, chave
+        macros[chave] = macros[chave].replace(fim, f"@{{x{p}_valor}} + (@{{x{p}_treinada}} - 1) * @{{{p}_treinada}} * @{{pericia_treinada}}]]")
+        padrao = re.compile(r'(<button type="button" data-action="rolar" data-macro="' + chave + r'">.*?</button>)', re.S)
+        caixa = (f'{{{{#if @root.v.{p}_treinada}}}}<input type="checkbox" title="Treinada nesta especialidade (conta como uma perícia)" '
+                 f'name="system.rep_{p}.{{{{id}}}}.x{p}_treinada" {{{{#if v.x{p}_treinada}}}}checked{{{{/if}}}} />{{{{/if}}}}')
+
+        def trocar(m):
+            botao = m.group(1)
+            if p in SO_TREINADAS:
+                botao = f"{{{{#if v.x{p}_treinada}}}}{botao}{{{{/if}}}}"
+            return f'<span class="t13-especialidade">{caixa}{botao}</span>'
+        template, n = padrao.subn(trocar, template)
+        assert n == 1, f"especialidade de {p}: {n}"
+    return template
+
+
+def reino_da_divindade(template):
+    """Divindade: a 1.3 usa só o reino; o campo sugere os 20 (o nome do deus vira o reino sozinho)."""
+    campo = '<input type="text" name="system.divindade"'
+    assert template.count(campo) == 1, "campo Divindade não encontrado"
+    template = template.replace(campo, '<input type="text" list="t13-reinos" placeholder="Reino" name="system.divindade"')
+    fim = 'title="{{v.divindade}}" />'
+    assert template.count(fim) == 1
+    return template.replace(fim, fim + '<datalist id="t13-reinos">{{#each @root.reinos}}<option value="{{this}}"></option>{{/each}}</datalist>')
 
 
 def talentos_nas_armas(template):
@@ -547,7 +604,16 @@ def talentos_nas_armas(template):
     assert trecho.count(rotulo) == 1, "linha da arma não encontrada"
     caixa = ('<label title="{rotulo}"><input type="checkbox" name="system.rep_arma.{{{{../id}}}}.{campo}" '
              '{{{{#if ../v.{campo}}}}}checked{{{{/if}}}} /> {rotulo}</label>')
-    bloco = ('{{#with (lookup @root.bonus_armas id) as |ba|}}{{#if ba.algum}}<div class="t13-arma-talentos">Talentos nesta arma: '
+    acuidade = ('{{#if ba.cac}}<div class="t13-arma-talentos t13-acuidade">'
+                '{{#unless ba.peloNome}}<label title="A arma tem a propriedade Acuidade"><input type="checkbox" name="system.rep_arma.{{../id}}.xarma_acuidade" '
+                '{{#if ../v.xarma_acuidade}}checked{{/if}} /> Acuidade</label>{{else}}<span title="Pela tabela de armas">Acuidade:</span>{{/unless}}'
+                '{{#if ba.acuidade}}<label>ataque com <select name="system.rep_arma.{{../id}}.xarma_hab_ataque">'
+                '<option value="">{{ba.padrao}}</option><option value="@{des_mod}" {{#if ba.comDestreza}}selected{{/if}}>DES</option></select></label>{{/if}}'
+                '{{#if ba.sagaz}}<label title="Ataque Sagaz: a habilidade escolhida entra no dano no lugar de Força">dano com (Ataque Sagaz) '
+                '<select data-campo="system.rep_arma.{{../id}}.xarma_habilidade">' + "".join(
+                    f'<option value="@{{{a.lower()}_mod}}" {{{{#if (eq ../v.xarma_habilidade "@{{{a.lower()}_mod}}")}}}}selected{{{{/if}}}}>{a}</option>'
+                    for a in ("FOR", "DES", "INT", "SAB", "CAR")) + '</select></label>{{/if}}</div>{{/if}}')
+    bloco = ('{{#with (lookup @root.bonus_armas id) as |ba|}}' + acuidade + '{{#if ba.algum}}<div class="t13-arma-talentos">Talentos nesta arma: '
              '{{#if ba.xarma_especializada}}' + caixa.format(campo="xarma_especializada", rotulo="Especialização em Arma") + '{{/if}}'
              '{{#if ba.xarma_mestre}}' + caixa.format(campo="xarma_mestre", rotulo="Mestre em Arma") + '{{/if}}'
              '{{#if ba.xarma_racial}}' + caixa.format(campo="xarma_racial", rotulo="Arma racial") + '{{/if}}'
@@ -562,7 +628,7 @@ def talentos_nas_armas(template):
         '<div class="repitem" data-linha="{{id}}">',
         '<div class="repitem{{#if v.xmod_origem}} t13-auto{{/if}}{{#if cond}} t13-cond{{/if}}" data-linha="{{id}}"'
         '{{#if cond}} title="Criada pela condição do token: sai quando a condição sai. Desmarque a caixa para não somar."'
-        '{{else if v.xmod_origem}} title="Criada pelo talento: o valor acompanha o nível. Desmarque a caixa para não somar."{{/if}}>'))
+        '{{else if v.xmod_origem}} title="Criada pelo talento ou pela raça: o valor acompanha o nível. Desmarque a caixa para não somar."{{/if}}>'))
 
 
 def meio_nivel_nas_rolagens(calculados, macros, template):
@@ -671,6 +737,10 @@ def condicoes_e_descanso(abas, template):
     faixa = ('{{#if @root.condicoes.length}}<div class="t13-condicoes">'
              '{{#each @root.condicoes}}<span class="t13-condicao{{#if substituida}} substituida{{/if}}">'
              '<b>{{nome}}</b>{{#if via}} <i>(por {{via}})</i>{{/if}}: {{texto}}</span>{{/each}}</div>{{/if}}\n')
+    # Talento ganho e ainda não escolhido: mesma faixa; o clique abre a aba Progressão.
+    faixa = ('{{#if @root.prog.avisosDoTopo.length}}<div class="t13-condicoes t13-ganhos">'
+             '{{#each @root.prog.avisosDoTopo}}<button type="button" class="t13-ganho" data-action="aba" data-aba="{{#if aba}}{{aba}}{{else}}progressao{{/if}}" '
+             'title="Abrir a aba {{#if aba}}Habilidades{{else}}Progressão{{/if}}"><b>{{onde}}</b>: {{texto}}</button>{{/each}}</div>{{/if}}\n') + faixa
     abas = abas.rstrip() + "\n" + faixa
     pv = ('<input type="number" title="PV-temp" min="0" name="system.pv_temp" value="{{v.pv_temp}}" /></span>'
           '\n\t\t\t\t\t\t</div>\n\t\t\t\t\t</div>')
@@ -684,7 +754,7 @@ def condicoes_e_descanso(abas, template):
 
 
 def grupos_de_talento(template):
-    """Aba Habilidades: a lista única do Roll20 vira três grupos, e cada linha pode ser recolhida
+    """Aba Habilidades: a lista única do Roll20 vira grupos, e cada linha pode ser recolhida
     (fica só a primeira linha: rolar, tipo, nome e usos)."""
     inicio = template.index('<div class="repcontainer" data-secao="talento">')
     fim = fim_do_div(template, inicio)
@@ -703,12 +773,41 @@ def grupos_de_talento(template):
                                  '{{#if aviso}} title="Sem o pré-requisito: {{aviso}}"{{/if}}>')
     detalhes = '\n\t\t\t<div>\n\t\t\t\t<b>Mostrar Detalhes?</b>'
     assert bloco.count(detalhes) == 1, "detalhes do talento não encontrados"
-    escolhas = ('\n\t\t\t{{#if escolhas}}<div class="t13-escolhas" data-max="{{escolhas.max}}">'
-                '<span class="t13-escolhas-rotulo">{{escolhas.rotulo}} ({{escolhas.feitas}} de {{escolhas.max}}):</span>'
-                '{{#each escolhas.opcoes}}<label title="{{texto}}"><input type="checkbox" data-escolha="{{nome}}" '
+    # Golpe, grito, técnica...: usar (desconta o custo) ou "Em uso"; reserva: recuperar energia, fúria
+    travado = '{{#unless @root.editavel}}disabled{{/unless}}'
+    uso = ('\n\t\t\t{{#with uso}}<div class="t13-escolhas t13-uso">'
+           '{{#if postura}}<label><input type="checkbox" data-postura {{#if ativa}}checked{{/if}} ' + travado + ' /> Em uso (uma postura por vez)</label>{{/if}}'
+           '{{#if usavel}}<button type="button" data-action="usarOpcao" title="Desconta o custo e manda o texto ao chat">Usar</button>'
+           '<label>custo <input type="number" min="0" class="t13-custo" name="system.rep_talento.{{../id}}.xtal_custo" value="{{custoBase}}" /></label>'
+           '{{#unless (eq custo custoBase)}}<i>agora custa {{custo}}</i>{{/unless}}'
+           '{{#if reserva}}<span>{{reserva.nome}}: <b>{{reserva.atual}}</b></span>{{/if}}{{/if}}</div>{{/with}}'
+           '{{#with reserva}}<div class="t13-escolhas t13-uso"><b>{{nome}}</b>'
+           '{{#if recupera}}<button type="button" data-action="mexerReserva" data-acao="recuperar" title="Ação completa">Recuperar {{recupera}} (ação completa)</button>{{/if}}'
+           '{{#if furia}}<button type="button" data-action="mexerReserva" data-acao="encher">Entrar em fúria</button>'
+           '<button type="button" data-action="mexerReserva" data-acao="rodada">Passou 1 rodada</button>{{/if}}</div>{{/with}}'
+           '{{#with lamina}}<div class="t13-escolhas t13-uso"><label><input type="checkbox" data-postura {{#if ativa}}checked{{/if}} ' + travado + ' /> Em uso (golpes custam menos)</label></div>{{/with}}')
+    menus = ('{{#each campos}}{{#if ../texto}}<input type="text" data-escolha-indice="{{indice}}" value="{{valor}}" list="t13-{{../chave}}" ' + travado + ' />'
+             '{{else}}<select data-escolha-indice="{{indice}}" ' + travado + '><option value="">— escolher —</option>'
+             '{{#each opcoes}}<option value="{{nome}}" {{#if escolhida}}selected{{/if}}>{{nome}}</option>{{/each}}</select>{{/if}}{{/each}}'
+             '{{#if sugestoes}}<datalist id="t13-{{chave}}">{{#each sugestoes}}<option value="{{this}}"></option>{{/each}}</datalist>{{/if}}')
+    escolhas = (uso + '\n\t\t\t{{#each escolhas}}<div class="t13-escolhas{{#if pendentes}} pendente{{/if}}" data-max="{{max}}">'
+                '{{#if fechado}}<details class="t13-regras" data-detalhe="{{chave}}" {{#if (lookup @root.ui.detalhes chave)}}open{{/if}}>'
+                '<summary><b>{{rotulo}} ({{feitas}} de {{max}})</b>{{#if resumo}}: {{resumo}}{{/if}}</summary><div class="t13-escolhas-lista">'
+                '{{else}}<span class="t13-escolhas-rotulo">{{rotulo}} ({{feitas}} de {{max}}):</span>{{/if}}' + menus +
+                '{{#each opcoes}}<label title="{{texto}}{{#if falta}} | Falta: {{falta}}{{/if}}"{{#if travada}} class="t13-travada"{{/if}}><input type="checkbox" data-escolha="{{nome}}" {{#if travada}}disabled{{/if}} '
                 '{{#if marcada}}checked{{/if}} {{#unless @root.editavel}}disabled{{/unless}} /> {{nome}}'
-                '{{#if efeito}} <i>({{efeito}})</i>{{/if}}</label>{{/each}}</div>{{/if}}')
+                '{{#if efeito}} <i>({{efeito}})</i>{{else if ../caixa}} <i>{{texto}}</i>{{/if}}</label>{{/each}}'
+                '{{#if fechado}}</div>{{#if textos.length}}<ul>{{#each textos}}<li><b>{{nome}}:</b> {{texto}}</li>{{/each}}</ul>{{/if}}</details>{{/if}}'
+                '{{#if regras.length}}<details class="t13-regras"><summary>Obrigações e restrições</summary><ul>'
+                '{{#each regras}}<li>{{this}}</li>{{/each}}</ul></details>{{/if}}</div>{{/each}}')
     bloco = bloco.replace(detalhes, escolhas + detalhes)
+    # Um controle só: o botão "Detalhes" já abre a descrição (sai a caixa "Mostrar Detalhes?" do Roll20).
+    bloco, n = re.subn(r'<b>Mostrar Detalhes\?</b>\s*<input type="checkbox" class="sheet-section-show"[^>]*?/><span></span>\s*<div class="sheet-section">',
+                       '<div class="t13-detalhes">', re.sub(r'\{\{#if v\.descricao_show\}\}checked\{\{/if\}\}', "", bloco))
+    assert n == 1, "caixa Mostrar Detalhes não encontrada"
+    altura = '<textarea style="height:50px;" title="repetindo_talento_X_descricao"'
+    assert bloco.count(altura) == 1, "descrição do talento não encontrada"
+    bloco = bloco.replace(altura, '<textarea class="t13-descricao-talento" title="repetindo_talento_X_descricao"')
     apagar = '<div class="itemcontrol">'
     bloco = bloco.replace(apagar, apagar + '<button type="button" class="t13-recolher" data-action="recolher" '
                                            'title="Mostrar/esconder detalhes"></button>', 1)
@@ -729,7 +828,7 @@ def abas_do_foundry(abas, template):
     for aba, rotulo, parcial in ABAS_FOUNDRY:
         fim = abas.rindex("</div>")
         abas = (abas[:fim] + f'    <button class="tab_button" type="button" data-action="aba" data-aba="{aba}" '
-                f'name="act_{aba}">{rotulo}</button>\n' + abas[fim:])
+                f'name="act_{aba}">{rotulo}{{{{#if @root.prog.pendentes}}}} ({{{{@root.prog.pendentes}}}}){{{{/if}}}}</button>\n' + abas[fim:])
         inicio = template.index('<div class="sheet-configuracao">')
         fim = fim_do_div(template, inicio)
         template = template[:fim] + f'\n<div class="sheet-{aba}">{{{{> "{parcial}"}}}}</div>\n' + template[fim:]
@@ -785,8 +884,14 @@ def main():
         salvos.setdefault(secao, {}).update(campos)
     # Tormenta 1.3: BBA = nível em todas as classes. A ficha do Roll20 começava a linha de classe com BBA 0.
     salvos["class"]["xclasse_bba"]["inicial"] = "1"
+    # Foundry: a fórmula de usos começa fechada (só o botão "Detalhes" abre a linha do talento)
+    salvos["talento"]["usos_formula_show"]["inicial"] = False
     # Foundry: parâmetro Deslocamento na tabela Modificadores (a opção entra no template em deslocamento())
     salvos["mods"]["xmod_tipo"]["opcoes"].append("Deslocamento")
+
+    # Foundry: energia, rodadas de fúria e usos por dia da regra somam no máximo de usos
+    usos = calculados["talento"]["usos_total"]
+    usos["padrao"] = usos["padrao"] + "+@{xtal_reserva}"
 
     conv = Conversor(salvos, calculados)
     conv.feed(corpo)
@@ -803,6 +908,8 @@ def main():
     template = tradicao_dos_pms(template)
     template = extras_das_magias(template)
     template = fonte_dos_modificadores(template)
+    template = pericias_treinadas(inv.macros, template)
+    template = reino_da_divindade(template)
     template = meio_nivel_nas_rolagens(calculados, inv.macros, template)
     aviso = "{{!-- Gerado por ferramentas/roll20/converter.py a partir da ficha do Roll20. Não edite à mão. --}}\n"
     (SISTEMA / "templates" / "actor" / "ficha-roll20.hbs").write_text(

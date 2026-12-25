@@ -1,0 +1,61 @@
+/**
+ * O que a ficha mostra além dos campos: aba Progressão, avisos do topo, grupos de Habilidades, caixas das armas e
+ * contagem de perícias. Usado pela ficha (module/sheets/ficha-roll20.mjs) e pela prévia (ferramentas/roll20/previa.mjs).
+ * Puro (testável em Node).
+ */
+import { acuidadeDaArma, blocosDeEscolha, bonusDeArma, resumoDeArma } from "./bonus-talentos.mjs";
+import { recuperacao, RESERVAS, usoDaOpcao } from "./opcoes-de-classe.mjs";
+import { contagemDePericias } from "./pericias.mjs";
+import { conferirPrerequisitos, contextoDaFicha } from "./prerequisitos.mjs";
+import { gruposDeTalentos, montarProgressao } from "./progressao.mjs";
+import { blocoDaRaca } from "./racas.mjs";
+import { REINOS } from "./reinos.mjs";
+
+const VAZIA = { nivel: 0, classes: [], niveis: [], pendentes: 0, avisos: [], racial: [], devoto: [], semVaga: [], ganhos: [] };
+const MAXIMO_NO_TOPO = 4;
+
+/** Linha de cada arma: quais caixas mostrar e o resumo do bônus. */
+export function bonusDasArmas(fonte) {
+  return Object.fromEntries(Object.entries(fonte.rep_arma ?? {}).map(([id, arma]) => {
+    const bonus = bonusDeArma(fonte, arma);
+    const resumo = resumoDeArma(bonus);
+    return [id, { ...bonus.disponiveis, ...acuidadeDaArma(fonte, arma), algum: Boolean(resumo) || Object.values(bonus.disponiveis).some(Boolean),
+      resumo, fontes: bonus.fontes.join(", ") }];
+  }));
+}
+
+/**
+ * @param {object} fonte   dados da ficha
+ * @param {import("./motor.mjs").FichaRoll20} ficha
+ * @param {object[]} linhasDeTalento  reps.talento de ficha.paraTemplate
+ * @param {{catalogo: object|null, racas: object, mestre: boolean}} opcoes
+ */
+export function contextoDaProgressao(fonte, ficha, linhasDeTalento, { catalogo = null, racas = {}, mestre = false } = {}) {
+  let prog = structuredClone(VAZIA);
+  let pericias = null;
+  if (catalogo) {
+    const ctx = contextoDaFicha(fonte, ficha, catalogo, racas, { mestre });
+    prog = montarProgressao(fonte, catalogo, { conferir: (texto) => conferirPrerequisitos(texto, ctx), mestre });
+    pericias = contagemDePericias(fonte, ficha, catalogo);
+  }
+  prog.raca = blocoDaRaca(fonte, racas);
+  prog.pendentes += prog.raca.pendentes;
+  const grupos = gruposDeTalentos(linhasDeTalento, { catalogo, avisos: prog.avisos });
+  for (const l of Object.values(grupos).flat()) {
+    l.escolhas = blocosDeEscolha(fonte, l.id, { classes: catalogo?.classes ?? [], reinos: catalogo?.reinos ?? [], opcoes: catalogo?.opcoes ?? {} });
+    // Caminhos, terrenos, condições...: escolha que falta na aba Habilidades
+    for (const e of catalogo ? l.escolhas : []) {
+      if (!e.pendentes) continue;
+      prog.pendentes += e.pendentes;
+      prog.ganhos.push({ onde: l.v.nome, texto: `${e.rotulo.replace(/\s*\(.*/, "").toLowerCase()} (${e.feitas} de ${e.max}), na aba Habilidades`, aba: "habilidade" });
+    }
+    l.uso = usoDaOpcao(fonte, l.id, catalogo);
+    const reserva = RESERVAS[l.v.xtal_concedido];
+    if (reserva && l.v.xtal_reserva) l.reserva = { nome: reserva.nome, furia: Boolean(reserva.furia), recupera: recuperacao(fonte, l.v.xtal_concedido) };
+    if (l.v.xtal_concedido === "guerreiro:morrer-pela-lamina") l.lamina = { ativa: Boolean(fonte.rep_talento[l.id].xtal_ativa) };
+  }
+  // Topo da ficha: os primeiros avisos por extenso, o resto contado
+  prog.avisosDoTopo = prog.ganhos.length > MAXIMO_NO_TOPO + 1
+    ? [...prog.ganhos.slice(0, MAXIMO_NO_TOPO), { onde: `Mais ${prog.ganhos.length - MAXIMO_NO_TOPO}`, texto: "veja na aba Progressão" }] : prog.ganhos;
+  return { prog, grupos_talento: grupos, bonus_armas: bonusDasArmas(fonte), pericias_conta: pericias, reinos: REINOS };
+}

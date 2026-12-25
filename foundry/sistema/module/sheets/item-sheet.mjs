@@ -6,7 +6,7 @@ const { ItemSheetV2 } = foundry.applications.sheets;
 export class TormentaItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   static DEFAULT_OPTIONS = {
     classes: ["tormenta13", "item-ficha"],
-    position: { width: 540, height: 620 },
+    position: { width: 640, height: 720 },
     window: { resizable: true },
     form: { submitOnChange: true }
   };

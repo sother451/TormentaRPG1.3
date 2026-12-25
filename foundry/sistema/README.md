@@ -1,9 +1,9 @@
-# Tormenta RPG 1.3 para Foundry VTT (v14) — versão 0.7.3
+# Tormenta RPG 1.3 para Foundry VTT (v14) — versão 0.8.0
 
 Sistema com **a ficha do Roll20 do grupo** (mesmo visual, mesmos campos, mesmas fórmulas e scripts),
 **compêndios prontos** (1.805 itens, com os textos do site do Tormenta 1.3) e **importação de personagens do Roll20**.
 
-> **Versão 0.7.3: para testes.** Passou nos testes automáticos, mas ainda não foi testada dentro do Foundry. Faça uma
+> **Versão 0.8.0: para testes.** Passou nos testes automáticos, mas ainda não foi testada dentro do Foundry. Faça uma
 > cópia do mundo antes de atualizar, abra o console (F12) e envie os erros que aparecerem.
 
 ## Como instalar
@@ -40,6 +40,13 @@ Novas versões aparecem na mesma tela com o botão **Update**.
 - **Progressão (aba nova):** vagas de talento por nível de personagem (talento nos níveis ímpares e um extra no 1º;
   combate/magia/Tormenta/poder no 4º e 12º; perícia no 6º e 14º; destino ou classe no 4º, 8º, 12º e 16º), o talento do
   20º da classe e o +1 de atributo nos níveis pares (soma em Outros do atributo). Cada vaga lista só os talentos que cabem nela. As habilidades da tabela da classe entram e saem sozinhas em Habilidades conforme o nível da classe.
+- **Golpes, posturas, escolas, gritos, técnicas, músicas e orgulhos:** vagas na aba Progressão, com aviso no topo e o texto de
+  todas as opções. Cada escolha vira uma linha em Habilidades; "Usar" desconta o custo (energia, rodadas de fúria, usos por dia) e
+  "Em uso" liga os bônus da postura (uma por vez). Guerreiro e Samurai ganham 3 de energia a cada vez que aprendem golpes ou técnicas,
+  em reservas separadas.
+- **Janela de escolha:** cada vaga abre uma janela com busca (nome ou texto), filtros por grupo e o texto completo; os itens sem o
+  pré-requisito ficam escondidos até marcar a caixa.
+- **Escolhas na linha:** caminhos, terrenos, formas, truques e talentos que pedem uma escolha têm caixas, menus ou campos na própria linha.
 - **Bônus de talentos:** talentos com bônus numérico simples (Vitalidade, Resistência Aprimorada, Foco em Perícia,
   Poder Mágico, Heranças Moreau, Carapaça…) criam sozinhos uma linha em Modificadores (borda azul), que acompanha o
   nível e some se o talento sair. Os situacionais (Torcida, Fúria Guerreira…) entram desmarcados. Talentos de escolha

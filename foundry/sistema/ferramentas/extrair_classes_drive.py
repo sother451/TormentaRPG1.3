@@ -20,7 +20,7 @@ import urllib.request
 PASTA_BASICAS = "1us6bTkPn5hLQOe9oVTKNQn6cktYn6aZ_"
 PASTA_PRESTIGIO = "1jUuCrEp_gyudSOaFqQkBMUc7B-Q_gBGf"
 SAIDA = pathlib.Path(__file__).resolve().parent.parent / "data" / "classes-progressao.json"
-IGNORAR = {"modelo", "companheiro-automato"}   # modelo vazio; o autômato é um companheiro, não uma classe
+IGNORAR = {"modelo", "companheiro-automato", "mago-generalista"}   # modelo vazio; o autômato é um companheiro; o Generalista saiu do 1.3 (não existe no site)
 SEPARADOR = "________________"
 
 

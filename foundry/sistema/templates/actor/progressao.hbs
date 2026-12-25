@@ -1,25 +1,16 @@
 {{!-- Aba Progressão (só do Foundry): vagas de talento por nível e habilidades de classe. Contexto: prog (module/roll20/progressao.mjs). --}}
 {{#*inline "vaga"}}
-<div class="t13-vaga {{#if escolhido}}feita{{else}}pendente{{/if}}" data-vaga="{{id}}">
+<div class="t13-vaga {{#if escolhido}}feita{{else if opcional}}feita{{else}}pendente{{/if}}" data-vaga="{{id}}">
   <span class="t13-vaga-rotulo">{{rotulo}}</span>
   {{#if escolhido}}
     <span class="t13-vaga-escolha">{{escolhido.nome}}</span>
     <button type="button" class="t13-vaga-liberar" data-action="liberarVaga" data-linha="{{escolhido.linha}}"
-      title="Liberar a vaga (apaga o talento da ficha)">✕</button>
+      title="Liberar a vaga (apaga a escolha da ficha)">✕</button>
   {{else}}
     {{#if semOpcoes}}
-      <span class="t13-dica">Nenhum talento disponível para esta vaga.</span>
+      <span class="t13-dica">Nenhuma opção disponível para esta vaga.</span>
     {{else}}
-      <select class="t13-vaga-select">
-        <option value="">— escolher talento —</option>
-        {{#each grupos}}
-        <optgroup label="{{grupo}}">
-          {{#each opcoes}}<option value="{{id}}" {{#if travado}}disabled{{/if}}
-            title="{{#if prerequisito}}Pré-requisito: {{prerequisito}}{{/if}}{{#if falta}} | Falta: {{falta}}{{/if}}{{#if confira}} | Confira: {{confira}}{{/if}}">{{nome}}{{#if bloqueado}} — falta: {{falta}}{{else}}{{#if confira}} (confira){{/if}}{{/if}}</option>{{/each}}
-        </optgroup>
-        {{/each}}
-      </select>
-      <button type="button" data-action="preencherVaga">Adicionar</button>
+      <button type="button" class="t13-vaga-abrir" data-action="preencherVaga"><i class="fa-solid fa-magnifying-glass"></i> {{#if disponiveis}}Escolher ({{disponiveis}} {{#if (eq disponiveis 1)}}opção{{else}}opções{{/if}}){{else}}Ver o que falta para escolher{{/if}}</button>
     {{/if}}
   {{/if}}
 </div>
@@ -35,12 +26,17 @@
   {{#if prog.pendentes}}
   <p class="t13-prog-pendentes">{{prog.pendentes}} escolha(s) pendente(s).</p>
   {{/if}}
-  <p class="t13-dica">Talentos sem o pré-requisito ficam bloqueados no fim de cada lista (com o que falta); o mestre pode escolhê-los mesmo assim. "(confira)": a ficha
-    não tem como saber parte do pré-requisito (autorização do mestre, arma escolhida...).</p>
+  <p class="t13-dica">Cada vaga abre uma janela com busca, filtros e o texto completo. Talentos sem o pré-requisito ficam escondidos até você pedir para mostrar; só o mestre
+    pode escolhê-los. "Confira com o mestre": a ficha não tem como saber parte do pré-requisito (autorização do mestre, arma escolhida...).</p>
   {{#if prog.avisos.length}}
   <div class="t13-prog-aviso"><b>Talentos na ficha sem o pré-requisito:</b>
     <ul>{{#each prog.avisos}}<li>{{nome}} — falta: {{falta}}</li>{{/each}}</ul>
   </div>
+  {{/if}}
+
+  {{#if prog.semVaga.length}}
+  <p class="t13-dica">Talentos na ficha sem vaga (dados pelo mestre, digitados ou de uma vaga que não existe mais): {{#each prog.semVaga}}{{#if @index}}, {{/if}}{{this}}{{/each}}.
+    Para usar um deles numa vaga, escolha em "Já na ficha, sem vaga".</p>
   {{/if}}
 
   {{#with prog.raca as |raca|}}
@@ -82,9 +78,44 @@
       </select>
     </div>
     {{/each}}
+    {{#each raca.escolhas}}
+    <div class="t13-vaga {{#if pendente}}pendente{{else}}feita{{/if}}">
+      <span class="t13-vaga-rotulo">{{rotulo}}{{#if varias}} ({{feitas}} de {{max}}){{/if}}</span>
+      {{#if livre}}
+      <input type="text" data-traco="{{id}}" value="{{valor}}" placeholder="Escreva aqui" style="width:200px">
+      {{else if varias}}
+      <span class="t13-tracos">{{#each opcoes}}<label title="{{texto}}"><input type="checkbox" data-traco="{{../id}}" data-nome="{{nome}}"
+        {{#if marcada}}checked{{/if}} {{#if travada}}disabled{{/if}}> {{nome}}</label>{{/each}}</span>
+      {{else}}
+      <select class="t13-atributo" data-traco="{{id}}">
+        <option value="">— escolher —</option>
+        {{#each opcoes}}<option value="{{nome}}" {{#if marcada}}selected{{/if}}>{{nome}}{{#if texto}} ({{texto}}){{/if}}</option>{{/each}}
+      </select>
+      {{/if}}
+    </div>
+    {{/each}}
+    {{#each @root.prog.racial}}{{> vaga}}{{/each}}
     {{#if raca.campos.length}}<p class="t13-dica">Os valores somam em Outros do atributo (aba Personagem); cada atributo só uma vez.</p>{{/if}}
     {{/unless}}
     {{/unless}}
+  </section>
+  {{/with}}
+
+  {{#if prog.devoto.length}}
+  <section>
+    <h3>Devoto</h3>
+    {{#each prog.devoto}}{{> vaga}}{{/each}}
+  </section>
+  {{/if}}
+
+  {{#with pericias_conta as |pc|}}
+  <section>
+    <h3>Perícias treinadas — {{pc.gasto}} de {{pc.total}}</h3>
+    <div class="t13-pericias-conta{{#if pc.excedeu}} excedeu{{/if}}">
+      {{#each pc.partes}}{{valor}} — {{rotulo}}<br>{{/each}}
+      {{#if pc.aviso}}<b>{{pc.aviso}}</b><br>{{/if}}
+      <span>Marque na aba Parametros. Perícia fora da lista da classe gasta duas escolhas; cada especialidade de Atuação, Conhecimento e Ofício conta como uma perícia.</span>
+    </div>
   </section>
   {{/with}}
 
@@ -95,6 +126,16 @@
     <p class="t13-prog-aviso">Classe não encontrada no compêndio: as habilidades dela não entram sozinhas na ficha.</p>
     {{/unless}}
     {{#each vagas}}{{> vaga}}{{/each}}
+    {{#each opcoes}}
+    <div class="t13-prog-opcoes">
+      <h4>{{titulo}}{{#if total}} — {{feitas}} de {{total}}{{/if}}</h4>
+      {{#each vagas}}{{> vaga}}{{/each}}
+      <details data-detalhe="{{chave}}" {{#if (lookup @root.ui.detalhes chave)}}open{{/if}}>
+        <summary>Ler todas as opções</summary>
+        <ul class="t13-opcoes-textos">{{#each textos}}<li><b>{{nome}}</b>{{#if custo}} <i>({{custo}})</i>{{/if}}{{#if prerequisito}} <i>Pré-requisito: {{prerequisito}}.</i>{{/if}} {{texto}}</li>{{/each}}</ul>
+      </details>
+    </div>
+    {{/each}}
     {{#if ganhos.length}}
     <details>
       <summary>Habilidades de classe até agora (entram sozinhas em Habilidades)</summary>

@@ -10,26 +10,16 @@ import { magiaAtual } from "../limpeza-magias.mjs";
 import { linhaDeInventario, TIPOS_DE_INVENTARIO } from "../roll20/inventario.mjs";
 import { importarDoRoll20 } from "../roll20/importar.mjs";
 import { apagar } from "../documents/actor.mjs";
-import { montarProgressao, gruposDeTalentos, podeAdicionarTalento } from "../roll20/progressao.mjs";
+import { podeAdicionarTalento } from "../roll20/progressao.mjs";
 import { contextoDaFicha, conferirPrerequisitos } from "../roll20/prerequisitos.mjs";
 import { carregarCatalogo, carregarIndiceDeRacas } from "../roll20/catalogo.mjs";
-import { blocoDaRaca } from "../roll20/racas.mjs";
-import { bonusDeArma, resumoDeArma, marcarModificadoresIguais, escolhasDaLinha } from "../roll20/bonus-talentos.mjs";
+import { contextoDaProgressao } from "../roll20/contexto.mjs";
+import { htmlDaEscolha, itensDaVaga, ligarEscolha, vagasDaProgressao } from "../roll20/janela-escolha.mjs";
+import { marcarModificadoresIguais } from "../roll20/bonus-talentos.mjs";
 import { faixaDeCondicoes } from "../roll20/condicoes.mjs";
 
 const { HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
-
-/** Linha de cada arma: quais caixas de talento mostrar e o resumo do bônus (para o template). */
-export function bonusDasArmas(fonte) {
-  const saida = {};
-  for (const [id, arma] of Object.entries(fonte.rep_arma ?? {})) {
-    const bonus = bonusDeArma(fonte, arma);
-    const { disponiveis } = bonus;
-    saida[id] = { ...disponiveis, algum: Object.values(disponiveis).some(Boolean), resumo: resumoDeArma(bonus), fontes: bonus.fontes.join(", ") };
-  }
-  return saida;
-}
 
 /** Linhas automáticas de Modificadores: marca as de condição (outra cor e outra dica no template). */
 export function marcarModificadores(reps) {
@@ -39,7 +29,7 @@ export function marcarModificadores(reps) {
 
 export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** Estado só da interface (no Roll20 eram atributos escondidos). */
-  ui = { aba: "personagem", tab_magias: 1, tab_filtro: 0, filtro_cor: 0, abertos: {} };
+  ui = { aba: "personagem", tab_magias: 1, tab_filtro: 0, filtro_cor: 0, abertos: {}, detalhes: {} };
 
   static DEFAULT_OPTIONS = {
     classes: ["tormenta13-r20"],
@@ -65,6 +55,8 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       equipar: FichaRoll20Sheet.#equipar,
       preencherVaga: FichaRoll20Sheet.#preencherVaga,
       liberarVaga: FichaRoll20Sheet.#liberarVaga,
+      usarOpcao: FichaRoll20Sheet.#repRolar,
+      mexerReserva: FichaRoll20Sheet.#mexerReserva,
       recolher: FichaRoll20Sheet.#recolher,
       recolherTodos: FichaRoll20Sheet.#recolherTodos,
       importarRoll20: FichaRoll20Sheet.#importarRoll20,
@@ -84,7 +76,6 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const fonte = this.actor.system.toObject(false);
     const ficha = new FichaRoll20(fonte, { nome: this.actor.name, filtrando: this.ui.filtro_cor === 1 });
     const { v, b, reps } = ficha.paraTemplate(fonte);
-    let prog = { nivel: 0, classes: [], niveis: [], pendentes: 0 };
     let racas = {};
     let catalogo = null;
     try {
@@ -94,20 +85,14 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }
     try {
       catalogo = await carregarCatalogo();
-      const ctx = contextoDaFicha(fonte, ficha, catalogo, racas, { mestre: game.user.isGM });
-      prog = montarProgressao(fonte, catalogo, { conferir: (texto) => conferirPrerequisitos(texto, ctx), mestre: game.user.isGM });
     } catch (erro) {
       console.error("tormenta13 | progressão", erro);
     }
-    prog.raca = blocoDaRaca(fonte, racas);
-    prog.pendentes += prog.raca.pendentes;
-    // Aba Habilidades: grupos por família e caixas de escolha na linha (Aspecto da Corrupção, Heranças Moreau...)
-    const grupos = gruposDeTalentos(reps.talento, { catalogo, avisos: prog.avisos ?? [] });
-    for (const lista of Object.values(grupos)) {
-      for (const l of lista) l.escolhas = escolhasDaLinha(fonte, l.id, { classes: catalogo?.classes ?? [] });
-    }
+    const progressao = contextoDaProgressao(fonte, ficha, reps.talento, { catalogo, racas, mestre: game.user.isGM });
+    this._prog = progressao.prog;
     return Object.assign(contexto, {
-      actor: this.actor, v, b, reps: marcarModificadores(reps), prog, condicoes: faixaDeCondicoes(this.actor.condicoesAtivas()), grupos_talento: grupos, bonus_armas: bonusDasArmas(fonte),
+      actor: this.actor, v, b, ...progressao,
+      reps: marcarModificadores(reps), condicoes: faixaDeCondicoes(this.actor.condicoesAtivas()),
       ui: this.ui, editavel: this.isEditable
     });
   }
@@ -116,6 +101,7 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   async _onFirstRender(context, options) {
     await super._onFirstRender(context, options);
     if (this.isEditable) {
+      this.actor.sincronizarHabilidadesDeClasse();
       this.actor.sincronizarBonusDeTalentos();
       this.actor.sincronizarMagias();
     }
@@ -155,6 +141,16 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         this.actor.escolherRaca(mudanca);
       });
     }
+    // Aba Progressão: escolhas da raça (deformidade, arma de elfo, descendência...)
+    for (const campo of this.element.querySelectorAll("[data-traco]")) {
+      campo.addEventListener("change", (event) => {
+        event.stopPropagation();
+        if (!this.isEditable) return;
+        const id = campo.dataset.traco;
+        const caixa = campo.type === "checkbox";
+        this.actor.escolherRaca({ traco: caixa ? { id, nome: campo.dataset.nome, marcar: campo.checked } : { id, nome: campo.value.trim() } });
+      });
+    }
     // Aba Habilidades: escolhas feitas na linha do talento
     for (const caixa of this.element.querySelectorAll(".t13-escolhas input[data-escolha]")) {
       caixa.addEventListener("change", async (event) => {
@@ -164,8 +160,19 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         if (id && !(await this.actor.escolherNaLinha(id, caixa.dataset.escolha, caixa.checked))) caixa.checked = !caixa.checked;
       });
     }
-    for (const campo of this.element.querySelectorAll(".t13-vaga-select")) {
-      campo.addEventListener("change", (event) => event.stopPropagation());
+    // Menus e campos de escolha da linha; caixa "Em uso" (posturas)
+    for (const campo of this.element.querySelectorAll("[data-escolha-indice], [data-postura]")) {
+      campo.addEventListener("change", (event) => {
+        event.stopPropagation();
+        const id = campo.closest(".repitem")?.dataset.linha;
+        if (!this.isEditable || !id) return;
+        if (campo.type === "checkbox") this.actor.usarPostura(id, campo.checked);
+        else this.actor.escolherTexto(id, Number(campo.dataset.escolhaIndice), campo.value);
+      });
+    }
+    // Listas abertas continuam abertas depois de redesenhar a ficha
+    for (const lista of this.element.querySelectorAll("details[data-detalhe]")) {
+      lista.addEventListener("toggle", () => { this.ui.detalhes[lista.dataset.detalhe] = lista.open; });
     }
     for (const campo of this.element.querySelectorAll("[data-campo]")) {
       campo.addEventListener("change", (event) => {
@@ -202,6 +209,11 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return this.actor.usarLinha(secao, id);
   }
 
+  static #mexerReserva(event, alvo) {
+    if (!this.isEditable) return;
+    return this.actor.mexerReserva(FichaRoll20Sheet.#linhaDe(alvo).id, alvo.dataset.acao);
+  }
+
   static #repAdicionar(event, alvo) {
     if (!this.isEditable) return;
     return this.actor.adicionarLinha(alvo.dataset.secao);
@@ -224,13 +236,32 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return this.actor.equiparItem(id, !equipado);
   }
 
-  /** Aba Progressão: adiciona o talento escolhido na vaga. */
-  static #preencherVaga(event, alvo) {
+  /** Aba Progressão: abre a janela de escolha da vaga (busca, filtros e texto). */
+  static async #preencherVaga(event, alvo) {
     if (!this.isEditable) return;
-    const vaga = alvo.closest(".t13-vaga");
-    const talento = vaga?.querySelector(".t13-vaga-select")?.value;
-    if (!talento) return ui.notifications.warn("Escolha um talento na lista.");
-    return this.actor.preencherVaga(vaga.dataset.vaga, talento);
+    const id = alvo.closest(".t13-vaga")?.dataset.vaga;
+    const vaga = vagasDaProgressao(this._prog ?? {}).find((v) => v.id === id);
+    if (!vaga || vaga.escolhido) return;
+    const itens = itensDaVaga(vaga, await carregarCatalogo(), this.actor.system._source.rep_talento);
+    await foundry.applications.instances.get(`t13-escolha-${this.actor.id}`)?.close();
+    const janela = new DialogV2({
+      id: `t13-escolha-${this.actor.id}`,
+      window: { title: `${this.actor.name}: ${vaga.rotulo}`, resizable: true },
+      position: { width: 820 },
+      content: '<div class="t13-escolha-alvo"></div>',
+      buttons: [{ action: "fechar", label: "Fechar" }]
+    });
+    await janela.render({ force: true });
+    const alvoDaLista = janela.element.querySelector(".t13-escolha-alvo");
+    alvoDaLista.innerHTML = htmlDaEscolha(itens);
+    let feito = false;
+    ligarEscolha(alvoDaLista.firstElementChild, itens, async (opcao) => {
+      if (feito) return;
+      feito = true;
+      await janela.close();
+      await this.actor.preencherVaga(id, opcao);
+    });
+    janela.setPosition({ height: "auto" });
   }
 
   /** Aba Progressão: libera a vaga (apaga o talento da ficha). */
@@ -301,6 +332,12 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       item = atual.item;
     }
     const r = linhaDeItem(item);
+    // Talento arrastado: ocupa a vaga aberta que combina com ele (aba Progressão).
+    let vaga = "";
+    if (r && item.type === "talento") {
+      vaga = await this.actor.vagaPara(item.name);
+      if (vaga) r.dados.xtal_vaga = vaga;
+    }
     if (!r) {
       ui.notifications.warn(`A ficha não tem onde colocar itens do tipo "${item.type}".`);
       return null;
@@ -312,7 +349,7 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       // Item copiado para o mundo numa versão antiga: completa pelo compêndio atual.
       if (r.secao.startsWith("magias")) await this.actor.sincronizarMagias();
     }
-    ui.notifications.info(`${item.name} adicionado à ficha.`);
+    ui.notifications.info(`${item.name} adicionado à ficha${vaga ? " e à vaga da aba Progressão" : ""}.`);
     return null;
   }
 

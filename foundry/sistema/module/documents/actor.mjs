@@ -2,13 +2,16 @@ import { FICHA } from "../roll20/campos.mjs";
 import { executarMacro, macroDeArma, macroDeItem } from "../roll20/macro.mjs";
 import { inteiro } from "../roll20/motor.mjs";
 import { atualizacaoDeEquipar } from "../roll20/inventario.mjs";
-import { linhaDeTalento, montarProgressao, sincronizacaoDeHabilidades, talentoDoCatalogo, talentoPorId } from "../roll20/progressao.mjs";
+import { atualizacaoDePostura, recuperacao, RESERVAS, usoDaOpcao } from "../roll20/opcoes-de-classe.mjs";
+import { linhaDeTalento, montarProgressao, regraDaLinha, sincronizacaoDeHabilidades, talentoPorId, vagaParaTalento } from "../roll20/progressao.mjs";
 import { contextoDaFicha, conferirPrerequisitos } from "../roll20/prerequisitos.mjs";
 import { carregarCatalogo, carregarIndiceDeMagias, carregarTextosDeMagias, carregarIndiceDeRacas } from "../roll20/catalogo.mjs";
 import { atualizacaoDeRaca } from "../roll20/racas.mjs";
+import { sincronizacaoDaRaca } from "../roll20/tracos-raciais.mjs";
+import { reinoDe } from "../roll20/reinos.mjs";
 import { atualizacaoDeMagias, conteudoDoLancamento, curaAcelerada, custoDoLancamento, macroDeMagia, magiaDoIndice, maiorNivelDeMagia, dadosDoNivelZero, reservaDaMagia, semDano, temTextoAntigo,
   versoesDaMagia } from "../roll20/magias.mjs";
-import { atualizacaoDeEscolha, bonusDeArma, sincronizacaoDeModificadores } from "../roll20/bonus-talentos.mjs";
+import { acuidadeDaArma, atualizacaoDeEscolha, atualizacaoDeTexto, bonusDeArma, sincronizacaoDeModificadores } from "../roll20/bonus-talentos.mjs";
 import { descansoLongo, descansoRapido } from "../roll20/descanso.mjs";
 
 /** Rola uma fórmula com os dados do Foundry (para o interpretador de macros). */
@@ -74,10 +77,25 @@ export class TormentaActor extends foundry.documents.Actor {
 
   /** Ocupa uma vaga de talento com um talento do catálogo (vira uma linha em Talentos & Habilidades). */
   async preencherVaga(vagaId, talentoId) {
+    // Talento que já está na ficha sem vaga: só passa a ocupar esta
+    if (talentoId.startsWith("linha:")) return this.update({ [`system.rep_talento.${talentoId.slice(6)}.xtal_vaga`]: vagaId });
     const catalogo = await carregarCatalogo();
     const talento = talentoPorId(catalogo, talentoId);
     if (!talento) return null;
     return this.adicionarLinha("talento", linhaDeTalento(talento, vagaId));
+  }
+
+  /** Vaga aberta da Progressão que combina com um talento arrastado ("" = nenhuma). */
+  async vagaPara(nome) {
+    try {
+      const fonte = this.system.toObject(false);
+      const catalogo = await carregarCatalogo();
+      const ctx = contextoDaFicha(fonte, this.system.ficha, catalogo, await carregarIndiceDeRacas(), { mestre: game.user.isGM });
+      return vagaParaTalento(montarProgressao(fonte, catalogo, { conferir: (t) => conferirPrerequisitos(t, ctx), mestre: game.user.isGM }), catalogo, nome);
+    } catch (erro) {
+      console.error("tormenta13 | vaga do talento", erro);
+      return "";
+    }
   }
 
   /** +1 em atributo escolhido num nível par (o motor soma em Outros: FichaRoll20.atributosDaProgressao). */
@@ -90,23 +108,33 @@ export class TormentaActor extends foundry.documents.Actor {
   }
 
   /**
-   * Bloco Raça da aba Progressão (module/roll20/racas.mjs): pacote, atributos e tamanho; com { raca: true },
-   * a raça mudou (tamanho e deslocamento da raça nova entram sozinhos).
+   * Bloco Raça da aba Progressão (module/roll20/racas.mjs): pacote, atributos, tamanho e escolhas dos traços; com
+   * { raca: true }, a raça mudou (tamanho e deslocamento da raça nova entram sozinhos). Bônus, armas naturais e
+   * texto dos traços vêm na sincronização.
    */
   async escolherRaca(mudanca) {
     try {
-      const update = atualizacaoDeRaca(this.system._source, await carregarIndiceDeRacas(), mudanca);
+      const indice = await carregarIndiceDeRacas();
+      const update = atualizacaoDeRaca(this.system._source, indice, mudanca);
       if (Object.keys(update).length) await this.update(update, { tormenta13Sincronizacao: true });
+      await this.sincronizarBonusDeTalentos();
+      if (mudanca.raca) await this.sincronizarHabilidadesDeClasse();
     } catch (erro) {
       console.error("tormenta13 | raça", erro);
     }
   }
 
-  /** Coloca/tira as habilidades de classe conforme o nível de cada classe. */
-  async sincronizarHabilidadesDeClasse() {
-    const catalogo = await carregarCatalogo();
-    const update = sincronizacaoDeHabilidades(this.system._source, catalogo, { novoId: () => foundry.utils.randomID(), apagar });
-    if (Object.keys(update).length) await this.update(update, { tormenta13Sincronizacao: true });
+  /** Coloca/tira as habilidades de classe conforme o nível de cada classe e a linha com os traços da raça (na mesma fila dos bônus). */
+  sincronizarHabilidadesDeClasse() {
+    this._tormenta13Fila = (this._tormenta13Fila ?? Promise.resolve()).then(async () => {
+      if (!this.isOwner) return;
+      const catalogo = await carregarCatalogo();
+      const racas = await carregarIndiceDeRacas().catch(() => null);
+      const update = sincronizacaoDeHabilidades(this.system._source, catalogo, { novoId: () => foundry.utils.randomID(), apagar },
+        { racas, mods: { con: this.system.ficha?.numero("con_mod") ?? 0, car: this.system.ficha?.numero("car_mod") ?? 0 } });
+      if (Object.keys(update).length) await this.update(update, { tormenta13Sincronizacao: true });
+    }).catch((erro) => console.error("tormenta13 | habilidades de classe", erro));
+    return this._tormenta13Fila;
   }
 
   /**
@@ -125,8 +153,12 @@ export class TormentaActor extends foundry.documents.Actor {
       // Talento sem o pré-requisito: marca a linha (xtal_semprereq) e os bônus dele ficam desligados.
       const fonte = foundry.utils.deepClone(this.system._source);
       const update = catalogo ? await this.#marcarPrerequisitos(fonte, catalogo) : {};
+      // A 1.3 usa só o reino: "Khalmyr" vira "Justiça"
+      const reino = reinoDe(fonte.divindade);
+      if (reino && reino !== fonte.divindade) update["system.divindade"] = reino;
+      Object.assign(update, sincronizacaoDaRaca(fonte, { novoId: () => foundry.utils.randomID(), apagar }));
       Object.assign(update, sincronizacaoDeModificadores(fonte, { novoId: () => foundry.utils.randomID(), apagar },
-        this.condicoesAtivas(), { classes: catalogo?.classes ?? [], talentos: catalogo?.talentos ?? [] }));
+        this.condicoesAtivas(), { classes: catalogo?.classes ?? [], talentos: catalogo?.talentos ?? [], opcoes: catalogo?.opcoes ?? {} }));
       if (Object.keys(update).length) await this.update(update, { tormenta13Sincronizacao: true });
     }).catch((erro) => console.error("tormenta13 | bônus de talentos", erro));
     return this._tormenta13Fila;
@@ -149,7 +181,7 @@ export class TormentaActor extends foundry.documents.Actor {
     const ctx = contextoDaFicha(fonte, ficha, catalogo, racas, { mestre: true });
     for (const [id, t] of Object.entries(fonte.rep_talento ?? {})) {
       if (t.xtal_concedido) continue;
-      const c = talentoDoCatalogo(catalogo, t.nome);
+      const c = regraDaLinha(catalogo, t);
       const r = c?.prerequisito ? conferirPrerequisitos(c.prerequisito, ctx) : null;
       const falta = r?.ok === false ? r.falta.join(", ") : "";
       if ((t.xtal_semprereq ?? "") !== falta) {
@@ -163,17 +195,77 @@ export class TormentaActor extends foundry.documents.Actor {
   /** Aba Habilidades: marca/desmarca uma escolha feita na linha do talento (Aspecto da Corrupção, Heranças...). */
   async escolherNaLinha(id, nome, marcar) {
     let classes = [];
+    let opcoes = {};
     try {
-      ({ classes } = await carregarCatalogo());
+      ({ classes, opcoes } = await carregarCatalogo());
     } catch (erro) {
       console.error("tormenta13 | catálogo", erro);
     }
-    const update = atualizacaoDeEscolha(this.system._source, id, nome, marcar, { classes });
+    const update = atualizacaoDeEscolha(this.system._source, id, nome, marcar, { classes, opcoes });
     if (!update) {
       ui.notifications.warn("Já tem todas as escolhas que o nível permite: desmarque uma antes.");
       return null;
     }
     return this.update(update);
+  }
+
+  /** Aba Habilidades: menu ou campo de escolha da linha (perícias da Maestria, arma, magia...). */
+  escolherTexto(id, indice, valor) {
+    return this.update(atualizacaoDeTexto(this.system._source, id, indice, valor));
+  }
+
+  /** Caixa "Em uso": postura (uma por vez) ou Morrer pela Lâmina. */
+  usarPostura(id, ativar) {
+    return this.update(this.system._source.rep_talento?.[id]?.xtal_opcao ? atualizacaoDePostura(this.system._source, id, ativar)
+      : { [`system.rep_talento.${id}.xtal_ativa`]: ativar });
+  }
+
+  /** Botões da reserva: recuperar energia (ação completa), entrar em fúria (enche) e passar uma rodada de fúria. */
+  mexerReserva(id, acao) {
+    const linha = this.system._source.rep_talento?.[id];
+    const maximo = this.system.ficha.numero("max_usos", this.linha("talento", id));
+    const atual = inteiro(linha.usos_atual);
+    const novo = acao === "encher" ? maximo : acao === "rodada" ? Math.max(0, atual - 1)
+      : Math.max(atual, Math.min(maximo, atual + recuperacao(this.system._source, linha.xtal_concedido)));
+    return novo === atual ? null : this.update({ [`system.rep_talento.${id}.usos_atual`]: novo });
+  }
+
+  /** Usa um golpe, grito, técnica, música ou orgulho: desconta o custo da reserva e manda o texto ao chat. */
+  async #usarOpcao(id, dados) {
+    const catalogo = await carregarCatalogo().catch(() => null);
+    const uso = usoDaOpcao(this.system._source, id, catalogo);
+    let custo = uso.custo;
+    if (uso.variavel) {
+      custo = await this.#perguntarCusto(dados.nome, uso);
+      if (custo === null) return null;
+    }
+    const partes = [`{{name=${dados.nome}}}`];
+    if (uso.reserva && custo > 0) {
+      if (uso.reserva.atual < custo) {
+        ui.notifications.warn(`${dados.nome} custa ${custo} e só há ${uso.reserva.atual} em ${uso.reserva.nome}.`);
+        return null;
+      }
+      const restante = uso.reserva.atual - custo;
+      await this.update({ [`system.rep_talento.${uso.reserva.id}.usos_atual`]: restante });
+      partes.push(`{{${uso.reserva.nome}=gastou ${custo}, ${restante === 1 ? "resta" : "restam"} ${restante}}}`);
+    }
+    return this.executarMacro(`&{template:default} ${partes.join(" ")} {{@{descricao}}}`, this.linha("talento", id));
+  }
+
+  /** Custo "no mínimo 3" (Tudo ou Nada): pergunta quanto gastar; null = cancelou. */
+  async #perguntarCusto(nome, uso) {
+    const { DialogV2 } = foundry.applications.api;
+    const maximo = Math.max(uso.custo, uso.reserva?.atual ?? uso.custo);
+    try {
+      return await DialogV2.prompt({
+        window: { title: nome },
+        content: `<label>${escapar(uso.nomeDaReserva)} a gastar (mínimo ${uso.custo}): <input type="number" name="custo" min="${uso.custo}" max="${maximo}" value="${uso.custo}" autofocus></label>`,
+        ok: { label: "Usar", callback: (_evento, botao) => Math.max(uso.custo, inteiro(botao.form.elements.custo.value)) },
+        rejectClose: true
+      });
+    } catch {
+      return null;
+    }
   }
 
   /** Janela de lançar: qual versão e quantas vezes Aprimorar; null = cancelou. */
@@ -258,18 +350,22 @@ export class TormentaActor extends foundry.documents.Actor {
   async _onUpdate(changed, options, userId) {
     await super._onUpdate(changed, options, userId);
     if (userId !== game.user.id || !changed.system) return;
+    const nivelAntes = this._tormenta13Nivel; // as sincronizações abaixo gravam de novo e trocam este valor
     const chaves = Object.keys(foundry.utils.flattenObject(changed.system));
     const mudouClasse = chaves.some((k) => k.startsWith("rep_class"));
     const mudouTalento = chaves.some((k) => k.startsWith("rep_talento"));
     if (chaves.includes("raca") && !options.tormenta13Sincronizacao) this.escolherRaca({ raca: true });
     // Atributos, perícias, raça, tendência... mudam pré-requisitos: confere de novo (só o que o jogador mudou).
-    const mudouPre = !options.tormenta13Sincronizacao && chaves.some((k) => /^(raca|tamanho|tendencia|divindade)$|_valor$|_temp$|_treinada$|^rep_(mods|pms|magias|oficio|conhecimento)|^xprog_/.test(k));
+    const mudouPre = !options.tormenta13Sincronizacao && chaves.some((k) => /^(raca|tamanho|tendencia|divindade)$|_valor$|_temp$|_treinada$|^rep_(mods|pms|magias|atuacao|oficio|conhecimento)|^xprog_/.test(k));
     if (mudouClasse || mudouTalento || mudouPre) this.sincronizarBonusDeTalentos();
-    if (!mudouClasse || options.tormenta13Sincronizacao) return;
+    if (options.tormenta13Sincronizacao) return;
+    // Talentos que mudam a energia, os usos ou as formas da classe (União do Corpo e Espada, Deus Grego...)
+    if (!mudouClasse && chaves.some((k) => /^rep_talento\..*(\.nome|\.-=.*|-=[^.]*)$/.test(k))) this.sincronizarHabilidadesDeClasse();
+    if (!mudouClasse) return;
     try {
       await this.sincronizarHabilidadesDeClasse();
       const nivel = this.system.ficha?.numero("nivel") ?? 0;
-      if (nivel > (options.tormenta13NivelAnterior ?? this._tormenta13Nivel ?? nivel)) {
+      if (nivel > (nivelAntes ?? nivel)) {
         const prog = montarProgressao(this.system._source, await carregarCatalogo());
         ui.notifications.info(`${this.name} chegou ao ${nivel}º nível: ${prog.pendentes} escolha(s) pendente(s) na aba Progressão.`);
       }
@@ -342,10 +438,18 @@ export class TormentaActor extends foundry.documents.Actor {
     if (secao === "arma") {
       const atual = inteiro(dados.xarma_municao);
       if (atual !== 0 && dados.xarma_tipo === "@{ataque_dis}") await this.update({ [`${caminho}.xarma_municao`]: String(atual - 1) });
-      const ajuste = { ...bonusDeArma(this.system._source, dados), critico: inteiro(dados.xarma_critico) || 20 };
+      const ajuste = { ...bonusDeArma(this.system._source, dados), comDestreza: acuidadeDaArma(this.system._source, dados).comDestreza, critico: inteiro(dados.xarma_critico) || 20 };
       return this.executarMacro(macroDeArma(dados.macro_texto ?? "", dados.xarma_tipo, ajuste), this.linha(secao, id));
     }
+    if (secao === "talento" && dados.xtal_opcao) return this.#usarOpcao(id, dados);
     if (secao === "talento") {
+      // Entrar em fúria: as rodadas da fúria voltam ao máximo (os gritos gastam delas)
+      if (dados.xtal_concedido === "barbaro:furia") {
+        const gritos = Object.entries(this.system._source.rep_talento).find(([, t]) => RESERVAS[t.xtal_concedido]?.furia)?.[0];
+        if (gritos) await this.mexerReserva(gritos, "encher");
+      }
+      // Energia e rodadas de fúria só são gastas ao usar um golpe, técnica ou grito
+      if (RESERVAS[dados.xtal_concedido] && dados.xtal_reserva) return this.executarMacro(dados.macro ?? "", this.linha(secao, id));
       const atual = inteiro(dados.usos_atual);
       if (atual !== 0) await this.update({ [`${caminho}.usos_atual`]: atual - 1 });
       return this.executarMacro(dados.macro ?? "", this.linha(secao, id));

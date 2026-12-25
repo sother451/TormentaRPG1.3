@@ -11,9 +11,10 @@ const indice = ler("racas-indice");
 assert.equal(Object.keys(indice).length, racas.length);
 for (const r of racas) {
   const regra = indice[r.name];
-  const { texto, ...semTexto } = regra;
+  const { texto, tracos, ...semTexto } = regra;
   assert.deepEqual(semTexto, regraDaRaca(r.system.descricao), `${r.name}: índice desatualizado (node ferramentas/enriquecer-racas.mjs)`);
   assert.ok(texto && !texto.includes("<"), `${r.name}: texto sem HTML`);
+  assert.ok(tracos.length && tracos.every((t) => t && !t.includes("<")), `${r.name}: traços`);
   assert.ok(regra.pacotes.length, `${r.name}: pacote de atributos`);
   assert.ok(regra.tamanhos.every((t) => t.deslocamento > 0), `${r.name}: deslocamento`);
 }
@@ -46,6 +47,9 @@ aplicar(sys, atualizacaoDeRaca(sys, indice, { raca: true }));
 assert.deepEqual([sys.tamanho, sys.deslocamento_valor, sys.deslocamento_voo], ["0", 9, 15]);
 assert.deepEqual(atualizacaoDeRaca(sys, indice, { raca: true }), {}, "a mesma raça não refaz");
 
+// Pteros tem uma escolha própria (com ou sem parceiro): conta como pendente até escolher
+assert.equal(blocoDaRaca(sys, indice).pendentes, 2, "pacote e Ligação Natural");
+aplicar(sys, atualizacaoDeRaca(sys, indice, { traco: { id: "parceiro", nome: "Tem parceiro(a)" } }));
 let bloco = blocoDaRaca(sys, indice);
 assert.equal(bloco.pendentes, 1, "falta o pacote");
 assert.deepEqual(bloco.pacotes.map((p) => p.rotulo), ["+4 / +2 / -2", "+2 / +2"]);

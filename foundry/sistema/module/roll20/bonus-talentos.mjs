@@ -13,12 +13,18 @@
  * - Bônus de uma arma só (Especialização em Arma, Mestre em Arma, Acerto Crítico Aprimorado, Arma Racial)
  *   ficam em caixas na linha da arma e entram na rolagem dela (bonusDeArma).
  *
+ * - Raça (tracos-raciais.mjs) e a perda de Carisma dos talentos da Tormenta também viram linhas de Modificadores.
+ *
  * Os talentos são reconhecidos pelo nome da linha em Talentos & Habilidades (sem o que estiver entre
  * parênteses), então valem também os digitados à mão ou importados do Roll20.
  * Puro (testável em Node).
  */
 import { slug } from "./progressao.mjs";
 import { modificadoresDasCondicoes } from "./condicoes.mjs";
+import { armasDaRaca, bonusDosTracos, semPenalidadeDeCarisma } from "./tracos-raciais.mjs";
+import { BONUS_DE_OPCOES } from "./opcoes-de-classe.mjs";
+import { ESCOLHAS_DE_CLASSE, ESCOLHAS_DE_TALENTO } from "./escolhas.mjs";
+import { SIGO_AS_OBRIGACOES, devotoDeClasse, reinoDe } from "./reinos.mjs";
 
 const inteiro = (v) => {
   const n = parseInt(v, 10);
@@ -144,6 +150,7 @@ const passosDeslocamento = (c) => 3 * marcos(c.nivelClasse, [2, 8, 14, 20]);
  */
 export const BONUS_DE_HABILIDADES = {
   "barbaro:instinto-selvagem": ["Iniciativa", "Reflexo", "Vontade"].map((a) => b(a, (c) => marcos(c.nivelClasse, [3, 9, 15]))),
+  "metamorfo:forma-bestial": [b("CON", (c) => 2 * marcos(c.nivelClasse, [8, 16]))],
   "barbaro:furia": [sit("FOR", 4, "em fúria"), sit("CON", 4, "em fúria"), sit("CA", -2, "em fúria")],
   "ninja:passo-ninja": [b("Acrobacia", passos), b("Furtividade", passos), b("Deslocamento", passosDeslocamento)],
   "monge:andar-na-nuven": [b("Atletismo", passos), b("Acrobacia", passos), b("Deslocamento", passosDeslocamento)],
@@ -252,47 +259,104 @@ function escolhasDoTexto(descricao) {
   };
 }
 
-/** Definição das escolhas de uma linha de talento (ou null). */
-function definicaoDeEscolhas(linha) {
+/** Blocos de escolha de uma linha de talento ([] = nenhum). */
+function definicoesDeEscolhas(linha, system = null, reinos = []) {
   const concedido = String(linha.xtal_concedido ?? "");
-  if (concedido) return ESCOLHAS_NA_LINHA[concedido] ?? null;
+  if (concedido) return [ESCOLHAS_NA_LINHA[concedido], ...(ESCOLHAS_DE_CLASSE[concedido] ?? [])].filter(Boolean);
+  if (linha.xtal_opcao) return [];
+  const { chave, escolhas } = identificarTalento(linha.nome);
+  return [caixaDoTalento(linha, system, reinos), ...(escolhas.length ? [] : ESCOLHAS_DE_TALENTO[chave] ?? [])].filter(Boolean);
+}
+
+function caixaDoTalento(linha, system, reinos) {
+  // Talento Devoto de quem não tem Devoto pela classe: seguir as obrigações do reino dá um talento a mais
+  // (a vaga aparece na aba Progressão).
+  if (system && identificarTalento(linha.nome).chave === "devoto" && !devotoDeClasse(system)) {
+    const reino = reinoDe(system.divindade);
+    const regras = reinos.find((r) => r.nome === reino)?.regras ?? [];
+    return { rotulo: reino ? `Reino: ${reino}` : "Escolha o reino em Divindade (aba Personagem)", caixa: true, regras, quantas: () => 1,
+      opcoes: [{ nome: SIGO_AS_OBRIGACOES, texto: "Dá mais um talento, de magia ou poder concedido (aba Progressão)" }] };
+  }
   return escolhasDoTexto(linha.descricao);
 }
 
 const escolhasFeitas = (linha) => String(linha.xtal_escolhas ?? "").split("|").map((x) => x.trim()).filter(Boolean);
+const textosFeitos = (linha) => String(linha.xtal_textos ?? "").split("|").map((x) => x.trim());
+/** Escolhas da linha em slug: as do nome (entre parênteses), as caixas e os menus ou campos. */
+export const escolhasDaLinhaEmSlug = (linha) => [...identificarTalento(linha.nome).escolhas, ...escolhasFeitas(linha).map(slug), ...textosFeitos(linha).filter(Boolean).map(slug)];
+const lista = (def, ctx) => (typeof def.opcoes === "function" ? def.opcoes(ctx) : def.opcoes ?? []);
 const sinal = (n) => (n >= 0 ? `+${n}` : String(n));
 
 /**
- * Caixas de escolha de uma linha de talento (aba Habilidades).
- * @returns {{rotulo, max, feitas, opcoes: {nome, texto, marcada, efeito}[]}|null}
+ * Escolhas de uma linha de talento (aba Habilidades), em blocos.
+ * @returns {{chave, rotulo, modo, max, feitas, pendentes, opcoes: {nome, texto, marcada, travada, efeito}[], campos: {indice, valor, opcoes}[]}[]}
  */
-export function escolhasDaLinha(system, id, { classes = [] } = {}) {
+export function blocosDeEscolha(system, id, { classes = [], reinos = [], opcoes = {} } = {}) {
   const linha = system.rep_talento?.[id];
-  if (!linha) return null;
-  const def = definicaoDeEscolhas(linha);
-  if (!def) return null;
-  const ctx = contextoDaLinha(system, linha, classes);
-  const max = def.quantas(ctx);
-  if (max <= 0) return null;
-  const feitas = escolhasFeitas(linha);
-  return {
-    rotulo: def.rotulo, max, feitas: feitas.length,
-    opcoes: def.opcoes.map((o) => ({
-      nome: o.nome, texto: o.texto ?? o.nome, marcada: feitas.includes(o.nome),
-      efeito: (o.efeitos ?? []).map((e) => `${e.alvo} ${sinal(typeof e.valor === "function" ? e.valor(ctx) : e.valor)}`).join(", ")
-    }))
-  };
+  if (!linha) return [];
+  const ctx = contextoDaLinha(system, linha, classes, opcoes);
+  // Escolha antiga, feita no parâmetro da linha de Modificadores
+  const pelosMods = () => Object.values(system.rep_mods ?? {}).filter((m) => String(m.xmod_origem ?? "").startsWith(`${id}#`)
+    && !["", "Nenhum", "PM"].includes(String(m.xmod_tipo ?? ""))).length;
+  return definicoesDeEscolhas(linha, system, reinos).map((def, i) => {
+    const max = def.quantas(ctx);
+    if (max <= 0) return null;
+    const modo = def.modo ?? "caixas";
+    const todas = lista(def, ctx);
+    const base = { chave: `${id}:${i}`, rotulo: def.rotulo, modo, max, caixa: Boolean(def.caixa), regras: def.regras ?? [], fechado: Boolean(def.fechado) };
+    let feitas = 0;
+    if (modo === "caixas") {
+      const marcadas = ctx.feitas.filter((x) => todas.some((o) => o.nome === x));
+      feitas = marcadas.length;
+      base.opcoes = todas.map((o) => {
+        const falta = o.nivel && ctx.nivelClasse < o.nivel ? `${o.nivel}º nível na classe` : o.exige && !ctx.feitas.some((x) => slug(x) === slug(o.exige)) ? o.exige : "";
+        const marcada = marcadas.includes(o.nome);
+        return { nome: o.nome, texto: o.texto ?? o.nome, marcada, falta, travada: Boolean(falta) && !marcada,
+          efeito: (o.efeitos ?? []).map((e) => [e, typeof e.valor === "function" ? e.valor(ctx) : e.valor]).filter(([, v]) => v)
+            .map(([e, v]) => `${e.alvo} ${sinal(v)}`).join(", ") };
+      });
+      base.resumo = marcadas.join(", ");
+      base.textos = def.textos ? base.opcoes.filter((o) => o.marcada) : [];
+    } else {
+      const valores = textosFeitos(linha);
+      base.campos = Array.from({ length: max }, (_, indice) => {
+        const valor = valores[indice] ?? "";
+        if (valor) feitas++;
+        const opcoesDoCampo = todas.map((o) => ({ nome: o.nome, escolhida: o.nome === valor }));
+        if (valor && modo === "lista" && !opcoesDoCampo.some((o) => o.escolhida)) opcoesDoCampo.push({ nome: valor, escolhida: true });
+        return { indice, valor, opcoes: opcoesDoCampo };
+      });
+      base.texto = modo === "texto";
+      base.sugestoes = def.sugestoes ? def.sugestoes(ctx) : [];
+      base.resumo = valores.filter(Boolean).join(", ");
+    }
+    base.feitas = feitas;
+    base.pendentes = def.livre || def.caixa || (def.peloModificador && !feitas && pelosMods()) ? 0 : Math.max(0, Math.min(max, todas.length || max) - feitas);
+    return base;
+  }).filter(Boolean);
+}
+
+/** Primeiro bloco de escolhas da linha (ou null). */
+export const escolhasDaLinha = (system, id, opcoes = {}) => blocosDeEscolha(system, id, opcoes)[0] ?? null;
+
+/** Update ao mudar um menu ou campo de escolha da linha (posição `indice`). */
+export function atualizacaoDeTexto(system, id, indice, valor) {
+  const textos = textosFeitos(system.rep_talento?.[id] ?? {});
+  while (textos.length <= indice) textos.push("");
+  textos[indice] = String(valor ?? "").replace(/\|/g, "/").trim();
+  return { [`system.rep_talento.${id}.xtal_textos`]: textos.join("|").replace(/\|+$/, "") };
 }
 
 /**
  * Update ao marcar/desmarcar uma escolha na linha; null se passaria do máximo.
  */
-export function atualizacaoDeEscolha(system, id, nome, marcar, { classes = [] } = {}) {
-  const info = escolhasDaLinha(system, id, { classes });
+export function atualizacaoDeEscolha(system, id, nome, marcar, { classes = [], opcoes = {} } = {}) {
+  const blocos = blocosDeEscolha(system, id, { classes, opcoes }).filter((x) => x.modo === "caixas");
+  const info = blocos.find((x) => x.opcoes.some((o) => o.nome === nome));
   if (!info) return null;
-  let feitas = escolhasFeitas(system.rep_talento[id]).filter((x) => info.opcoes.some((o) => o.nome === x));
+  let feitas = escolhasFeitas(system.rep_talento[id]).filter((x) => blocos.some((bl) => bl.opcoes.some((o) => o.nome === x)));
   if (marcar && !feitas.includes(nome)) {
-    if (feitas.length >= info.max) return null;
+    if (info.feitas >= info.max || info.opcoes.some((o) => o.nome === nome && o.travada)) return null;
     feitas.push(nome);
   }
   if (!marcar) feitas = feitas.filter((x) => x !== nome);
@@ -300,9 +364,13 @@ export function atualizacaoDeEscolha(system, id, nome, marcar, { classes = [] } 
 }
 
 /** ctx (nivel, tormenta, nivelClasse) de uma linha de talento. */
-function contextoDaLinha(system, linha, classes) {
-  const nomes = Object.values(system.rep_talento ?? {}).map((t) => identificarTalento(t.nome).chave);
-  const ctx = { nivel: nivelDoPersonagem(system), tormenta: nomes.filter((n) => TORMENTA.has(n)).length };
+function contextoDaLinha(system, linha, classes, opcoes = {}) {
+  const linhas = Object.values(system.rep_talento ?? {}).filter((t) => !t.xtal_opcao);
+  const nomes = linhas.map((t) => identificarTalento(t.nome).chave);
+  const validos = new Set(linhas.filter((t) => !String(t.xtal_semprereq ?? "").trim()).map((t) => identificarTalento(t.nome).chave));
+  const ctx = { nivel: nivelDoPersonagem(system), tormenta: nomes.filter((n) => TORMENTA.has(n)).length, feitas: escolhasFeitas(linha),
+    nome: String(linha.nome ?? ""), descricao: String(linha.descricao ?? ""), system, opcoes, tem: (chave) => validos.has(chave) };
+  if (linha.xtal_opcao) return { ...ctx, nivelClasse: nivelNaClasse(system, String(linha.xtal_opcao).split(":")[0]) };
   const concedido = String(linha.xtal_concedido ?? "");
   if (concedido) return { ...ctx, nivelClasse: nivelNaClasse(system, concedido.split(":")[0]) };
   const chave = identificarTalento(linha.nome).chave;
@@ -340,15 +408,15 @@ function escolhaPorTexto(lista, texto) {
  * Linhas de Modificadores que os talentos da ficha pedem.
  * @returns {Map<string, {origem, nome, tipo, hab, extra, situacional, escolha}>} chave = xmod_origem
  */
-export function modificadoresDosTalentos(system, { classes = [], talentos: gerais = [] } = {}) {
+export function modificadoresDosTalentos(system, { classes = [], talentos: gerais = [], opcoes = {} } = {}) {
   const grupoDe = new Map(gerais.filter((t) => t.categoria !== "classe").map((t) => [slug(t.nome), FONTE_DO_GRUPO[t.grupo] ?? ""]));
   const fonteDe = (t) => {
-    if (t.concedido) return "Classe";
+    if (t.concedido || t.opcao) return "Classe";
     if (ACUMULAM.has(t.chave)) return "";
     if (BONUS_DE_TALENTOS_DE_CLASSE[t.chave]) return "Talento de Classe";
     return grupoDe.get(t.chave) ?? "";
   };
-  const talentos = ordenadas(system.rep_talento).map(([id, t]) => ({ id, ...identificarTalento(t.nome), nome: String(t.nome ?? "").trim(),
+  const talentos = ordenadas(system.rep_talento).map(([id, t]) => ({ id, chave: t.xtal_opcao ? "" : identificarTalento(t.nome).chave, escolhas: escolhasDaLinhaEmSlug(t), opcao: String(t.xtal_opcao ?? ""), nome: String(t.nome ?? "").trim(),
     concedido: String(t.xtal_concedido ?? ""), semPre: String(t.xtal_semprereq ?? "").trim(), linha: t }));
   const ctx = { nivel: nivelDoPersonagem(system), tormenta: talentos.filter((t) => TORMENTA.has(t.chave)).length };
   const desejadas = new Map();
@@ -356,7 +424,10 @@ export function modificadoresDosTalentos(system, { classes = [], talentos: gerai
     // Habilidade de classe (pelo id da habilidade), talento de classe ou talento geral
     let efeitos = null;
     let ctxT = ctx;
-    if (t.concedido && BONUS_DE_HABILIDADES[t.concedido]) {
+    if (t.opcao) {
+      efeitos = (BONUS_DE_OPCOES[t.opcao] ?? []).map((e) => (e.postura ? { ...e, situacional: !t.linha.xtal_ativa, nota: "marque Em uso na postura" } : e));
+      ctxT = contextoDaLinha(system, t.linha, classes);
+    } else if (t.concedido && BONUS_DE_HABILIDADES[t.concedido]) {
       efeitos = BONUS_DE_HABILIDADES[t.concedido];
       ctxT = { ...ctx, nivelClasse: nivelNaClasse(system, t.concedido.split(":")[0]) };
     } else if (!t.concedido && BONUS_DE_TALENTOS_DE_CLASSE[t.chave]) {
@@ -367,13 +438,14 @@ export function modificadoresDosTalentos(system, { classes = [], talentos: gerai
       efeitos = BONUS_DE_TALENTOS[t.chave];
     }
     // Escolhas feitas na linha (só as que valem no nível atual)
-    const def = definicaoDeEscolhas(t.linha);
     const extras = [];
-    if (def) {
-      const ctxE = contextoDaLinha(system, t.linha, classes);
-      const validas = escolhasFeitas(t.linha).filter((x) => def.opcoes.some((o) => o.nome === x)).slice(0, def.quantas(ctxE));
+    for (const def of definicoesDeEscolhas(t.linha, system)) {
+      if (def.modo) continue;
+      const ctxE = contextoDaLinha(system, t.linha, classes, opcoes);
+      const possiveis = lista(def, ctxE);
+      const validas = escolhasFeitas(t.linha).filter((x) => possiveis.some((o) => o.nome === x)).slice(0, def.quantas(ctxE));
       for (const nome of validas) {
-        (def.opcoes.find((o) => o.nome === nome).efeitos ?? []).forEach((e, k) => extras.push({ e, k, nome, ctxE }));
+        (possiveis.find((o) => o.nome === nome).efeitos ?? []).forEach((e, k) => extras.push({ e, k, nome, ctxE }));
       }
     }
     // Sem o pré-requisito: as linhas continuam (com as escolhas do jogador), mas desligadas.
@@ -402,7 +474,7 @@ export function modificadoresDosTalentos(system, { classes = [], talentos: gerai
         usadas[escolha] = (usadas[escolha] ?? -1) + 1;
         tipo = validas[usadas[escolha]] ?? null;
       }
-      const sufixo = (e.situacional ? ` (situacional: ${e.nota})` : (escolha && !tipo ? " (escolha o parâmetro)" : "")) + sufixoPre;
+      const sufixo = (e.postura ? " (postura)" : e.situacional ? ` (situacional: ${e.nota})` : (escolha && !tipo ? " (escolha o parâmetro)" : "")) + sufixoPre;
       desejadas.set(`${t.id}#${n}`, {
         origem: `${t.id}#${n}`, nome: `${t.nome}${sufixo}`, tipo, hab: e.hab ?? "0", extra: valor,
         situacional: Boolean(e.situacional), escolha, desligado, fonte: fonteDe(t)
@@ -410,6 +482,15 @@ export function modificadoresDosTalentos(system, { classes = [], talentos: gerai
     });
   }
   for (const [k, d] of resistenciasDaClasse(system, classes, talentos)) desejadas.set(k, d);
+  for (const e of bonusDosTracos(system)) {
+    desejadas.set(e.origem, { origem: e.origem, nome: e.nome, tipo: e.tipo, hab: "0", extra: e.valor, situacional: e.situacional, escolha: null, fonte: "Raça" });
+  }
+  // Cada talento da Tormenta tira 2 de Carisma e a perda acumula: uma linha só, sem fonte (soma sempre).
+  const perdem = talentos.filter((t) => !t.concedido && TORMENTA.has(t.chave) && !semPenalidadeDeCarisma(system, t.linha.xtal_vaga)).length;
+  if (perdem) {
+    desejadas.set("tormenta:carisma", { origem: "tormenta:carisma", nome: `Talentos da Tormenta (${perdem}): −2 de Carisma cada`, tipo: "CAR", hab: "0",
+      extra: -2 * perdem, situacional: false, escolha: null, fonte: "" });
+  }
   return desejadas;
 }
 
@@ -464,8 +545,8 @@ const TORMENTA = new Set(["anatomia-insana", "anular-individuo", "armamento-da-t
  * @param {Iterable<string>|null} condicoes  efeitos de status do ator (condicoes.mjs); null = não mexe nas
  *   linhas de condição
  */
-export function sincronizacaoDeModificadores(system, { novoId, apagar }, condicoes = null, { classes = [], talentos = [] } = {}) {
-  const desejadas = modificadoresDosTalentos(system, { classes, talentos });
+export function sincronizacaoDeModificadores(system, { novoId, apagar }, condicoes = null, { classes = [], talentos = [], opcoes = {} } = {}) {
+  const desejadas = modificadoresDosTalentos(system, { classes, talentos, opcoes });
   if (condicoes) for (const [k, d] of modificadoresDasCondicoes(condicoes)) desejadas.set(k, d);
   const update = {};
   const existentes = new Set();
@@ -499,6 +580,26 @@ export function sincronizacaoDeModificadores(system, { novoId, apagar }, condico
     };
   }
   return update;
+}
+
+/** Armas com a propriedade Acuidade (data/armas.json): reconhecidas pelo nome nas linhas sem a marca do compêndio. */
+export const ARMAS_DE_ACUIDADE = ["Adaga", "Ataque Desarmado", "Espada Curta", "Cimitarra", "Florete", "Garra Feroz", "Túnica Calamarina", "Wakizashi",
+  "Adaga com mola", "Agulha de Ahlen", "Chicote", "Katana", "Kusari-gama", "Corrente com cravos", "Espada de duas lâminas"];
+const contem = (nome, parte) => new RegExp(`(^|-)${slug(parte)}(-|$)`).test(slug(nome));
+const NOME_DO_MOD = { "@{for_mod}": "FOR", "@{des_mod}": "DES", "@{con_mod}": "CON", "@{int_mod}": "INT", "@{sab_mod}": "SAB", "@{car_mod}": "CAR" };
+
+/**
+ * Acuidade: a arma ataca com Força; com a propriedade, o jogador pode trocar por Destreza (só o ataque). Com Ataque
+ * Sagaz, o dano dela pode usar outra habilidade.
+ */
+export function acuidadeDaArma(system, arma = {}) {
+  const cac = (arma.xarma_tipo ?? "@{ataque_cac}") === "@{ataque_cac}";
+  const peloNome = cac && ARMAS_DE_ACUIDADE.some((n) => contem(arma.xarma_nome, n));
+  const acuidade = cac && (peloNome || arma.xarma_acuidade === true);
+  const sagaz = acuidade && Object.values(system.rep_talento ?? {})
+    .some((t) => identificarTalento(t.nome).chave === "ataque-sagaz" && !String(t.xtal_semprereq ?? "").trim());
+  return { cac, peloNome, acuidade, sagaz, padrao: NOME_DO_MOD[system.ataque_cac_mod ?? "@{for_mod}"] ?? "—",
+    comDestreza: acuidade && arma.xarma_hab_ataque === "@{des_mod}" };
 }
 
 /** Maior bônus ligado de uma fonte em Modificadores, nos parâmetros dados (as linhas de um talento contam juntas). */
@@ -556,6 +657,8 @@ export function bonusDeArma(system, arma = {}) {
   if (nomes.length) somar("Talento de Combate", espAtaque, espDano, nomes.join(", "));
   if (especializada && tem.has("acerto-critico-aprimorado")) { margem += 2; fontes.push("Acerto Crítico Aprimorado"); }
   if (arma.xarma_racial && tem.has("especializacao-em-arma-racial")) somar("Talento Racial", 1, 2, "Especialização em Arma Racial");
+  const daRaca = armasDaRaca(system).find((n) => contem(arma.xarma_nome, n === "Arco Composto" ? "composto" : n));
+  if (daRaca) somar("Raça", 1, 0, `Arma da raça (${daRaca})`);
   if (arma.xarma_treinamento && treino) somar("Classe", treino, treino, `Treinamento de Armas +${treino}`);
   if (temEspecializacao && tem.has("arma-de-valkaria")) {
     const com = ativo("Poder Concedido");

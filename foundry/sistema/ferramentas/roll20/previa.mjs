@@ -8,13 +8,16 @@ import fs from "node:fs";
 import path from "node:path";
 import Handlebars from "handlebars";
 import { FichaRoll20 } from "../../module/roll20/motor.mjs";
+import { htmlDaEscolha, htmlDoTexto, itensDaVaga, ligarEscolha, normalizar, vagasDaProgressao } from "../../module/roll20/janela-escolha.mjs";
 import { linhaDeInventario } from "../../module/roll20/inventario.mjs";
 import { linhaDeItem } from "../../module/roll20/do-item.mjs";
-import { atualizacaoDeRaca, blocoDaRaca } from "../../module/roll20/racas.mjs";
+import { atualizacaoDeRaca } from "../../module/roll20/racas.mjs";
+import { sincronizacaoDaRaca } from "../../module/roll20/tracos-raciais.mjs";
+import { contextoDaProgressao } from "../../module/roll20/contexto.mjs";
 import { contextoDaFicha, conferirPrerequisitos } from "../../module/roll20/prerequisitos.mjs";
-import { sincronizacaoDeModificadores, bonusDeArma, resumoDeArma, escolhasDaLinha } from "../../module/roll20/bonus-talentos.mjs";
+import { sincronizacaoDeModificadores } from "../../module/roll20/bonus-talentos.mjs";
 import { faixaDeCondicoes } from "../../module/roll20/condicoes.mjs";
-import { montarCatalogo, montarProgressao, sincronizacaoDeHabilidades, gruposDeTalentos, talentoDoCatalogo, linhaDeTalento }
+import { montarCatalogo, sincronizacaoDeHabilidades, regraDaLinha, talentoPorId, linhaDeTalento }
   from "../../module/roll20/progressao.mjs";
 
 const RAIZ = path.resolve(import.meta.dirname, "..", "..");
@@ -45,7 +48,7 @@ const doCompendio = (arquivo, nome) => {
 };
 
 const fonte = {
-  raca: "Humano", idade: 27, divindade: "Khalmyr", tamanho: "0",
+  raca: process.env.RACA ?? "Humano", idade: 27, divindade: "Justiça", tamanho: "0",
   for_valor: 16, des_valor: 14, con_valor: 13, int_valor: 10, sab_valor: 12, car_valor: 8,
   pv: 30, ca_base: "floor(@{nivel}/2)", pv_formula_hab: "@{con_mod}", ataque_cac_mod: "@{for_mod}", ataque_dis_mod: "@{des_mod}",
   armadura_equipado: true, armadura: "Cota de Malha", armadura_ca: 4, armadura_max_des: 2, armadura_penalidade: -2,
@@ -55,6 +58,7 @@ const fonte = {
     l: { ordem: 2, xclass_nome: "Ladino", xclasse_nivel: 1, xclasse_bba: "1", xclasse_pv: "3" } },
   rep_arma: {
     e: { ordem: 1, xarma_nome: "Espada Longa", xarma_tipo: "@{ataque_cac}", xarma_dano: "1d8", xarma_habilidade: "@{for_mod}", xarma_critico: 19, xarma_multiplicador: 2, xarma_especializada: true, xarma_treinamento: true },
+    f: { ordem: 3, xarma_nome: "Florete", xarma_tipo: "@{ataque_cac}", xarma_dano: "1d6", xarma_habilidade: "@{for_mod}", xarma_critico: 18, xarma_multiplicador: 2, xarma_hab_ataque: "@{des_mod}" },
     b: { ordem: 2, xarma_nome: "Arco Curto", xarma_tipo: "@{ataque_dis}", xarma_dano: "1d6", xarma_habilidade: "0", xarma_critico: 20, xarma_multiplicador: 3, xarma_municao: "20" }
   },
   // Vagas já preenchidas na aba Progressão (1º nível e o de classe do 4º)
@@ -70,8 +74,12 @@ const fonte = {
     // Deslocamento +3m; Herança do Coelho (escolhas na linha) num Humano: sem o pré-requisito, desligada
     r: { ordem: 8, nome: "Corrida", tipo: "Talento", descricao: "", xtal_vaga: "n9-geral" },
     // Sem o pré-requisito (Sab 14): borda vermelha, aviso na Progressão, linha de Modificadores desligada
-    q: { ordem: 10, nome: "Visão Ampla", tipo: "Talento", descricao: "" }
+    q: { ordem: 10, nome: "Visão Ampla", tipo: "Talento", descricao: "" },
+    // Devoto (Destino) seguindo as obrigações do reino: abre uma vaga de magia ou poder concedido
+    d: { ordem: 11, nome: "Devoto", tipo: "Talento", descricao: "", xtal_escolhas: "Sigo as obrigações do reino" },
+    s: { ordem: 12, nome: "Ataque Sagaz", tipo: "Talento", descricao: "" }
   },
+  rep_conhecimento: { c1: { ordem: 1, xconhecimento_nome: "Estratégia" }, c2: { ordem: 2, xconhecimento_nome: "Nobreza", xconhecimento_treinada: false } },
   xprog_atributos: JSON.stringify({ 2: "FOR", 4: "CON" }),
   rep_mods: { m: { ordem: 1, xmod_equip: true, xmod_nome: "Anel de Proteção", xmod_tipo: "CA", xmod_fonte: "Item", xmod_habilidade: "0", xmod_extra: 1 },
     // Da mesma fonte só vale o maior: o Anel não conta
@@ -102,15 +110,33 @@ for (const [n, nome] of ["Raio de Frio", "Mísseis Mágicos", "Curar Ferimentos 
   (fonte[`rep_${secao}`] ??= {})[`s${n}`] = { ordem: n + 1, ...dados };
 }
 
+// CLASSE="barbaro:9": troca as classes do exemplo; OPCOES="opcao:guerreiro:golpes-marciais:aparar@op-guerreiro-golpes-1-1;..."
+if (process.env.CLASSE) {
+  const [classe, nivel] = process.env.CLASSE.split(":");
+  const dados = lerDados("classes-progressao").find((c) => c.id === classe);
+  fonte.rep_class = { a: { ordem: 1, xclass_nome: dados.nome, xclasse_nivel: Number(nivel), xclasse_bba: "1", xclasse_pv: "5" } };
+}
 // Habilidades de classe concedidas pelo nível (o que a ficha faz sozinha ao mudar o nível da classe)
-const catalogo = montarCatalogo(lerDados("talentos"), lerDados("classes-progressao"));
+const catalogo = montarCatalogo(lerDados("talentos"), lerDados("classes-progressao"), lerDados("reinos"), lerDados("opcoes-de-classe"));
+const racas = lerDados("racas-indice");
 let contadorIds = 0;
 aplicar(fonte, sincronizacaoDeHabilidades(fonte, catalogo, {
   novoId: () => `h${++contadorIds}`, apagar: (caminho, chave) => ({ [`${caminho}.-=${chave}`]: null })
-}));
+}, { racas }));
+for (const [n, x] of (process.env.OPCOES ?? "").split(";").filter(Boolean).entries()) {
+  const [id, vaga] = x.split("@");
+  fonte.rep_talento[`o${n}`] = { ordem: 100 + n, ...linhaDeTalento(talentoPorId(catalogo, id), vaga) };
+}
+// ATIVA="o3": postura em uso
+if (process.env.ATIVA) fonte.rep_talento[process.env.ATIVA].xtal_ativa = true;
 // Raça antes (o deslocamento base vem dela)
-const racas = lerDados("racas-indice");
 aplicar(fonte, atualizacaoDeRaca(fonte, racas, { raca: true }));
+// TRACOS="id=nome;id=nome": escolhas da raça
+for (const t of (process.env.TRACOS ?? "").split(";").filter(Boolean)) {
+  const [id, nome] = t.split("=");
+  aplicar(fonte, atualizacaoDeRaca(fonte, racas, { traco: { id, nome, marcar: true } }));
+}
+aplicar(fonte, sincronizacaoDaRaca(fonte, { novoId: () => `n${++contadorIds}`, apagar: (caminho, chave) => ({ [`${caminho}.-=${chave}`]: null }) }));
 // Escolhas da linha: Treinamento de Armas (dois grupos no 8º)
 const treino = Object.entries(fonte.rep_talento).find(([, t]) => t.xtal_concedido === "guerreiro:treinamento-arma")?.[0];
 if (treino) fonte.rep_talento[treino].xtal_escolhas = "Espadas de uma mão|Arcos";
@@ -119,7 +145,7 @@ if (treino) fonte.rep_talento[treino].xtal_escolhas = "Espadas de uma mão|Arcos
   const ctx = contextoDaFicha(fonte, new FichaRoll20(structuredClone(fonte)), catalogo, racas, { mestre: true });
   for (const t of Object.values(fonte.rep_talento)) {
     if (t.xtal_concedido) continue;
-    const c = talentoDoCatalogo(catalogo, t.nome);
+    const c = regraDaLinha(catalogo, t);
     const r = c?.prerequisito ? conferirPrerequisitos(c.prerequisito, ctx) : null;
     t.xtal_semprereq = r?.ok === false ? r.falta.join(", ") : "";
   }
@@ -128,31 +154,20 @@ if (treino) fonte.rep_talento[treino].xtal_escolhas = "Espadas de uma mão|Arcos
 const condicoes = ["abalado", "cego"];
 aplicar(fonte, sincronizacaoDeModificadores(fonte, {
   novoId: () => `b${++contadorIds}`, apagar: (caminho, chave) => ({ [`${caminho}.-=${chave}`]: null })
-}, condicoes, { classes: catalogo.classes, talentos: catalogo.talentos }));
+}, condicoes, { classes: catalogo.classes, talentos: catalogo.talentos, opcoes: catalogo.opcoes }));
 // Raça: Humano com +4 FOR, +2 CON, −2 CAR (bloco Raça da aba Progressão)
 aplicar(fonte, atualizacaoDeRaca(fonte, racas, { pacote: "4/2/-2" }));
 for (const [i, a] of ["FOR", "CON", "CAR"].entries()) aplicar(fonte, atualizacaoDeRaca(fonte, racas, { atributo: { indice: i, valor: a } }));
-const ctxPre = contextoDaFicha(fonte, new FichaRoll20(structuredClone(fonte)), catalogo, racas);
-const prog = montarProgressao(fonte, catalogo, { conferir: (t) => conferirPrerequisitos(t, ctxPre), mestre: process.env.MESTRE === "1" });
-prog.raca = blocoDaRaca(fonte, racas);
-prog.pendentes += prog.raca.pendentes;
-// Igual a bonusDasArmas (module/sheets/ficha-roll20.mjs, que depende do Foundry)
-const bonus_armas = Object.fromEntries(Object.entries(fonte.rep_arma).map(([id, arma]) => {
-  const bonus = bonusDeArma(fonte, arma);
-  return [id, { ...bonus.disponiveis, algum: Object.values(bonus.disponiveis).some(Boolean), resumo: resumoDeArma(bonus), fontes: bonus.fontes.join(", ") }];
-}));
-
 const ficha = new FichaRoll20(fonte, { nome: "Valen" });
 const { v, b, reps } = ficha.paraTemplate(fonte);
 for (const linha of reps.mods ?? []) linha.cond = String(linha.v?.xmod_origem ?? "").startsWith("cond:");
 const compilar = (arquivo) => Handlebars.compile(fs.readFileSync(path.join(RAIZ, "templates/actor", arquivo), "utf8"));
-// Na prévia, a primeira habilidade de classe aparece aberta (as outras recolhidas, como no padrão)
-const grupos = gruposDeTalentos(reps.talento, { catalogo, avisos: prog.avisos });
-for (const lista of Object.values(grupos)) for (const l of lista) l.escolhas = escolhasDaLinha(fonte, l.id, { classes: catalogo.classes });
-const abertos = { [grupos.habilidades[0]?.id]: true };
-const contexto = { actor: { name: "Valen" }, v, b, reps, prog, grupos_talento: grupos, bonus_armas,
+// O mesmo contexto da ficha (module/roll20/contexto.mjs); na prévia, uma habilidade de classe aparece aberta
+const extra = contextoDaProgressao(fonte, ficha, reps.talento, { catalogo, racas, mestre: process.env.MESTRE === "1" });
+const abertos = { [extra.grupos_talento.habilidades[0]?.id]: true, [extra.grupos_talento.raca[0]?.id]: true, ...Object.fromEntries((process.env.ABERTOS ?? "").split(",").filter(Boolean).map((x) => [x, true])) };
+const contexto = { actor: { name: "Valen" }, v, b, reps, ...extra,
   condicoes: faixaDeCondicoes(condicoes), editavel: true,
-  ui: { aba, tab_magias: 1, tab_filtro: 0, filtro_cor: 0, abertos } };
+  ui: { aba, tab_magias: 1, tab_filtro: 0, filtro_cor: 0, abertos, detalhes: Object.fromEntries((process.env.DETALHES ?? "").split(",").filter(Boolean).map((x) => [x, true])) } };
 const abas = compilar("ficha-roll20-abas.hbs")(contexto);
 const corpo = compilar("ficha-roll20.hbs")(contexto);
 const css = fs.readFileSync(path.join(RAIZ, "styles/ficha-roll20.css"), "utf8");
@@ -192,10 +207,25 @@ const script = `document.addEventListener("click", (e) => {
   document.querySelectorAll(".sheet-tabstoggle").forEach((i) => i.setAttribute("value", b.dataset.aba));
 });`;
 
+// Janela de escolha das vagas: o mesmo HTML e os mesmos cliques do Foundry (escolher só mostra o que seria adicionado)
+const janelas = Object.fromEntries(vagasDaProgressao(extra.prog).filter((x) => !x.escolhido).map((x) => {
+  const itens = itensDaVaga(x, catalogo, fonte.rep_talento);
+  return [x.id, { titulo: x.rotulo, itens, html: htmlDaEscolha(itens) }];
+}));
+const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const scriptJanela = `const escapar = ${escapar}; const normalizar = ${normalizar}; const JANELAS = ${JSON.stringify(janelas).replace(/</g, "\\u003c")};
+const htmlDoTexto = ${htmlDoTexto};
+${ligarEscolha}
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-action=preencherVaga]"); if (!b) return;
+  const vaga = b.closest(".t13-vaga"), j = JANELAS[vaga.dataset.vaga]; const d = document.createElement("dialog"); d.className = "t13-previa-janela";
+  d.innerHTML = "<header>" + escapar(j.titulo) + "<button type=button>✕</button></header>" + j.html; document.body.append(d); d.showModal(); d.querySelector("header button").onclick = () => d.remove();
+  ligarEscolha(d.querySelector(".t13-escolha"), j.itens, (id) => { d.remove(); b.outerHTML = "<span class=t13-vaga-escolha>" + escapar(j.itens.find((i) => i.id === id).nome) + "</span>"; vaga.classList.replace("pendente", "feita"); }); });`;
+
 fs.writeFileSync(saida, `<!doctype html><meta charset="utf-8"><title>Prévia da ficha</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <style>${temaFoundry}</style><style>${caixasFoundry}</style><style>${css}</style>
 <form class="application sheet tormenta13-r20 theme-dark"><header class="window-header">Valen (prévia, sem Foundry)</header>
 <section class="window-content"><div data-application-part="abas">${abas}</div><div data-application-part="ficha">${corpo}</div></section></form>
-<script>${script}</script>`);
+<style>.t13-previa-janela { width: 820px; max-width: 96vw; padding: 0 10px 10px; background: #0b0a13; border: 1px solid #555; border-radius: 6px; } .t13-previa-janela header { display: flex; justify-content: space-between; color: #eee; padding: 8px 0; font: 14px Signika, Arial, sans-serif; }</style>
+<script>${script}</script><script>${scriptJanela}</script>`);
 console.log(`prévia gravada em ${saida}`);

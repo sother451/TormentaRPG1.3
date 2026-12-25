@@ -81,7 +81,19 @@
 .tormenta13 .t13-campos label.marcar { flex-direction: row; align-items: center; gap: 6px; grid-column: 1 / -1; color: inherit; }
 .tormenta13 .t13-campos .dica { grid-column: 1 / -1; margin: 2px 0; color: var(--t13-mudo); }
 .tormenta13 .t13-campos .par { display: flex; align-items: center; gap: 4px; }
-.tormenta13 .t13-descricao { padding: 0 14px 14px; }
+.tormenta13 .t13-campos label { min-width: 0; }
+.tormenta13 .t13-campos .par input { flex: 1; min-width: 0; }
+/* Descrição: ocupa todo o espaço que sobra e cresce com a janela */
+.tormenta13.item-ficha .window-content { display: flex; flex-direction: column; overflow-y: auto; }
+.tormenta13.item-ficha .window-content > * { flex: 1 0 auto; min-height: 100%; }
+.tormenta13 .t13-item > .t13-item-topo, .tormenta13 .t13-item > .t13-campos { flex: 0 0 auto; }
+.tormenta13 .t13-descricao { flex: 1 1 280px; min-height: 280px; display: flex; flex-direction: column; padding: 0 14px 14px; }
+.tormenta13 .t13-descricao .form-group { flex: 1; display: flex; flex-direction: column; align-items: stretch; gap: 4px; min-height: 0; margin: 0; }
+.tormenta13 .t13-descricao .form-group > label { flex: 0 0 auto; line-height: 1.4; }
+.tormenta13 .t13-descricao .form-group > .form-fields { flex: 1; display: flex; align-items: stretch; min-height: 0; width: 100%; }
+.tormenta13 .t13-descricao prose-mirror { flex: 1; width: 100%; height: auto; min-height: 240px; max-height: none; }
+.tormenta13 .t13-descricao prose-mirror.inactive { overflow-y: visible; }
+.tormenta13 .t13-descricao prose-mirror .editor-content { max-height: none; font-size: 14px; line-height: 1.45; }
 
 @media (max-width: 720px) {
   .tormenta13 .t13-habilidades, .tormenta13 .t13-numeros { grid-template-columns: repeat(3, 1fr); }

@@ -117,7 +117,9 @@ export async function executarMacro(texto, ficha, linha, rolar) {
 export function macroDeArma(macro, tipo, ajuste = null) {
   const outros = tipo === "@{ataque_dis}" ? "@{dano_dis_outros}" : tipo === "@{ataque_cac}" ? "@{dano_cac_outros}" : "@{danos_outros}";
   let texto = macro.replace("@{xarma_dano}", `@{xarma_dano}+${outros}${ajuste?.dano ? `+${ajuste.dano}` : ""}`);
-  if (ajuste?.ataque) texto = texto.replaceAll("@{xarma_ataque}", `(@{xarma_ataque}+${ajuste.ataque})`);
+  // Acuidade: esta arma ataca com Destreza no lugar da habilidade da tabela Ataques.
+  const destreza = ajuste?.comDestreza ? "+@{des_mod}-(@{ataque_cac_mod})" : "";
+  if (ajuste?.ataque || destreza) texto = texto.replaceAll("@{xarma_ataque}", `(@{xarma_ataque}+${ajuste.ataque || 0}${destreza})`);
   if (ajuste?.margem) texto = texto.replaceAll("@{xarma_critico}", String(Math.max(2, ajuste.critico - ajuste.margem)));
   return texto;
 }

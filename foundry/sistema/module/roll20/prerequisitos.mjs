@@ -9,8 +9,9 @@
  *   fica liberado, com o aviso "confira".
  * O talento está liberado se nenhuma condição deu false.
  *
- * O que é conferido: nível de personagem e de classe, atributos (total), BBA, perícias treinadas, talentos e
- * habilidades de classe da ficha (com a escolha entre parênteses), raça, tamanho, tendência, divindade (Devoto de X),
+ * O que é conferido: nível de personagem e de classe, atributos (total), BBA (na 1.3, é o nível de personagem),
+ * perícias treinadas, talentos e habilidades de classe da ficha (com a escolha entre parênteses), raça, tamanho,
+ * tendência, reino da divindade (Devoto da Justiça),
  * proficiências (Usar Armas/Armaduras/Escudos: talentos adicionais das classes ou linhas de talento), conjuração
  * (reservas de PM e magias da ficha), contagem de talentos da Tormenta e metamágicos.
  *
@@ -18,8 +19,10 @@
  * extração (ex.: Mestre em Arma "…; 10º Nível, Pisotear"). Só o trecho antes do ";" vale; o resto vira "confira".
  * Puro (testável em Node).
  */
-import { identificarTalento } from "./bonus-talentos.mjs";
+import { escolhasDaLinhaEmSlug, identificarTalento } from "./bonus-talentos.mjs";
+import { especialidadesTreinadas } from "./pericias.mjs";
 import { chaveDaRaca } from "./racas.mjs";
+import { devotosComObrigacoes, reinoDe } from "./reinos.mjs";
 
 const sem = (t) => String(t ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const slug = (t) => sem(t).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
@@ -61,7 +64,7 @@ export function proficienciasDoTexto(texto) {
  * @param {boolean} [opcoes.mestre]  quem confere é o mestre ("Autorização do Narrador" fica liberada)
  */
 export function contextoDaFicha(system, ficha, catalogo, racas = {}, { mestre = false } = {}) {
-  const talentos = ordenadas(system.rep_talento).map(([, t]) => ({ ...identificarTalento(t.nome), nome: String(t.nome ?? ""),
+  const talentos = ordenadas(system.rep_talento).filter(([, t]) => !t.xtal_opcao).map(([, t]) => ({ ...identificarTalento(t.nome), escolhas: escolhasDaLinhaEmSlug(t), nome: String(t.nome ?? ""),
     concedido: String(t.xtal_concedido ?? "") }));
   const classes = ordenadas(system.rep_class).map(([, l]) => {
     const s = slug(l.xclass_nome);
@@ -80,11 +83,9 @@ export function contextoDaFicha(system, ficha, catalogo, racas = {}, { mestre = 
   const pms = Object.values(system.rep_pms ?? {});
   return {
     nivel: ficha.numero("nivel"),
-    bba: ficha.numero("bba"),
     atributos: Object.fromEntries(Object.values(ATRIBUTOS).map((a) => [a, ficha.numero(a)])),
     treinadas: new Set(PERICIAS.filter((p) => marcado(system[`${p.replace(/-/g, "_")}_treinada`]))),
-    oficios: Object.values(system.rep_oficio ?? {}).map((o) => slug(o.xoficio_nome)),
-    conhecimentos: Object.values(system.rep_conhecimento ?? {}).map((o) => slug(o.xconhecimento_nome)),
+    especialidades: Object.fromEntries(["atuacao", "conhecimento", "oficio"].map((p) => [p, especialidadesTreinadas(system, p).map(slug).filter(Boolean)])),
     talentos,
     classes,
     proficiencias,
@@ -100,7 +101,11 @@ export function contextoDaFicha(system, ficha, catalogo, racas = {}, { mestre = 
     racas: new Set(Object.keys(racas).map(chaveDaRaca)),
     tamanho: Number(system.tamanho) || 0,
     tendencia: String(system.tendencia ?? "N"),
-    divindade: slug(system.divindade),
+    reino: slug(reinoDe(system.divindade) || system.divindade),
+    // Golpes, posturas, gritos... (opcoes-de-classe.mjs): os da ficha e todos os que existem
+    opcoes: new Set(Object.values(system.rep_talento ?? {}).filter((t) => t.xtal_opcao).map((t) => slug(t.nome))),
+    opcoesCatalogo: new Set(Object.values(catalogo.opcoes ?? {}).flatMap((listas) => Object.values(listas).flat()).map((o) => slug(o.nome))),
+    segueObrigacoes: devotosComObrigacoes(system).length > 0,
     conjurador: {
       algum: pms.length > 0 || magias.length > 0,
       arcana: pms.some((p) => p.xpm_tradicao === "Arcana") || magias.some((m) => m.procedencia === "Arcana"),
@@ -123,7 +128,8 @@ function temTalento(ctx, texto) {
   const pedidas = escolhas.filter((e) => !/^qualquer|^arma-escolhida|^a-escolhida/.test(e));
   if (!pedidas.length) return true;
   // Escolha pedida ("Foco em Perícia (Percepção)"): alguma linha com a mesma escolha.
-  if (linhas.some((l) => pedidas.every((p) => l.escolhas.some((e) => raiz(e).startsWith(raiz(p)) || raiz(p).startsWith(raiz(e)))))) return true;
+  const escolhidas = linhas.flatMap((l) => l.escolhas); // o mesmo talento adquirido mais de uma vez soma as escolhas
+  if (pedidas.every((p) => escolhidas.some((e) => raiz(e).startsWith(raiz(p)) || raiz(p).startsWith(raiz(e))))) return true;
   return linhas.some((l) => !l.escolhas.length) ? null : false;
 }
 
@@ -133,7 +139,7 @@ function pericia(ctx, nome) {
   if (!PERICIAS.includes(p)) return null;
   if (!ctx.treinadas.has(p)) return false;
   const sub = slug((/\(([^)]*)\)/.exec(nome) ?? [])[1] ?? "");
-  if (sub && p === "oficio" && ctx.oficios.length) return ctx.oficios.some((o) => o.includes(sub)) ? true : null;
+  if (sub && ctx.especialidades[p]?.length) return ctx.especialidades[p].some((o) => o.includes(sub) || sub.includes(o)) ? true : null;
   return true;
 }
 
@@ -154,6 +160,9 @@ function condicao(ctx, original) {
   if (!t || t === "nenhum" || t === "nenhuma") return null;
   if (/\(opcional\)/.test(t)) return null;
 
+  // Escolas de Combate: "Golpe Degolar", "Postura Passo do Touro", "Ataque em Arco"
+  const opcao = [t, t.replace(/^(golpe|postura)\s+/, "")].map(slug).find((x) => ctx.opcoesCatalogo?.has(x));
+  if (opcao && (/^(golpe|postura)\s/.test(t) || !ctx.catalogo.has(solta(opcao)))) return r(ctx.opcoes.has(opcao));
   // Nível de personagem / de classe
   let m = /^(\d+)\s*[ºo°]?\s*nivel(?: de personagem)?$/.exec(t);
   if (m) return r(ctx.nivel >= Number(m[1]));
@@ -164,7 +173,7 @@ function condicao(ctx, original) {
   }
   // BBA
   m = /^(?:bba|bonus base de ataque)\s*:?\s*\+?(\d+)$/.exec(t);
-  if (m) return r(ctx.bba >= Number(m[1]));
+  if (m) return r(ctx.nivel >= Number(m[1]));
   // Atributos: "Destreza 14", "Inteligência ou Sabedoria 16", "Carisma 7 ou menos"
   m = /^((?:forca|destreza|constituicao|inteligencia|sabedoria|carisma)(?:\s+ou\s+(?:forca|destreza|constituicao|inteligencia|sabedoria|carisma))*)\s+(\d+)(\s+ou menos)?$/.exec(t);
   if (m) {
@@ -178,9 +187,9 @@ function condicao(ctx, original) {
     if (/\bou\b/i.test(resto)) return r(ou(resto.split(/\s+ou\s+/i).map((p) => pericia(ctx, p))));
     return r(todos(resto.split(/\s*,\s*|\s+e\s+/i).map((p) => pericia(ctx, p))));
   }
-  // Divindade
-  m = /^devoto de (.+)$/.exec(t);
-  if (m) return r(Boolean(ctx.divindade) && (ctx.divindade.includes(slug(m[1])) || slug(m[1]).includes(ctx.divindade)));
+  // Reino da divindade: "Devoto da Justiça"
+  m = /^devoto d(?:e|a|o|as|os) (.+)$/.exec(t);
+  if (m) return r(Boolean(ctx.reino) && ctx.reino === slug(reinoDe(m[1]) || m[1]));
   // Tendência
   m = /^tendencia (nao )?(leal|caotica|bondosa|boa|maligna|maldosa|ma|neutra)$/.exec(t);
   if (m) {
@@ -229,7 +238,7 @@ function condicao(ctx, original) {
   if (/^treinado na pericia escolhida$/.test(t)) return r(ctx.treinadas.size ? null : false, "confira");
   // Autorização do Narrador: só o mestre adiciona (para o mestre, fica "confira")
   if (/autorizacao do (narrador|mestre)/.test(t)) return ctx.mestre ? r(null, "com o mestre") : r(false, "só o mestre adiciona");
-  if (/cumpridor|obrigacoes/.test(t)) return r(null, "com o mestre");
+  if (/cumpridor|obrigacoes/.test(t)) return ctx.segueObrigacoes ? r(true) : r(null, "com o mestre");
   // Raça (uma ou várias: "Gnoll, Lefou, Orc ou Trog")
   const opcoesRaca = texto.split(/\s+ou\s+/i).map((x) => ehRaca(ctx, x));
   if (opcoesRaca.length && opcoesRaca.every(Boolean)) return r(opcoesRaca.some((x) => x === ctx.raca || ctx.raca.startsWith(`${x}-`) && x.split("-").length > 1));

@@ -111,6 +111,7 @@ export function linhaDeItem(item) {
         dados: {
           xarma_nome: item.name, xarma_tipo: distancia ? "@{ataque_dis}" : "@{ataque_cac}",
           xarma_dano: s.dano || "0", xarma_habilidade: escolher("arma", "xarma_habilidade", hab, "0"),
+          xarma_acuidade: /acuidade/i.test(s.propriedades ?? ""),
           xarma_critico: margem, xarma_multiplicador: multiplicador,
           xarma_municao: s.municao === null || s.municao === undefined ? "0" : String(s.municao)
         }

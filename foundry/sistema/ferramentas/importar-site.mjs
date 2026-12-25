@@ -63,6 +63,7 @@ const { spellViews, spellClasses } = await doSite("magias-view");
 const { talents } = await doSite("talentos");
 const { races } = await doSite("racas");
 const { conditions } = await doSite("condicoes");
+const { devoteeRealms } = await doSite("devoto-reinos");
 const { classDetails } = await doSite("class-details/index");
 const { weapons, technologicalWeapons, ammunition } = await doSite("equipamentos/armas");
 const { armors, specialMaterials } = await doSite("equipamentos/armaduras");
@@ -365,6 +366,8 @@ function corrigirLinhas(texto, trechos) {
 for (const c of progressao) {
   const site = classDetails.find((x) => x.slug === (ID_NO_SITE[c.id] ?? c.id));
   if (!site) continue;
+  c.periciasTreinadas = site.basics.trainedSkills || c.periciasTreinadas;
+  c.periciasDeClasse = site.basics.classSkills || c.periciasDeClasse;
   c.talentosAdicionais = site.basics.bonusTalents || c.talentosAdicionais;
   // O título que se repete (a habilidade e a lista dela): vale o primeiro com texto.
   const secoes = new Map(site.sections.filter((s) => s.paragraphs.length).reverse().map((s) => [slug(s.title), s]));
@@ -383,6 +386,12 @@ for (const c of progressao) {
       }
       anterior = linha;
     }
+    // Mesma frase com a lista entre parênteses trocada no site (deuses por reinos): sai a versão antiga
+    const semLista = (l) => slug(l.replace(/\([^)]*\)/g, "").replace(/entre (aquelas|os reinos) dispon[íi]ve(is|l)/i, "entre"));
+    const doSite = new Set(trechos);
+    const linhasAgora = texto.split("\n");
+    texto = linhasAgora.filter((l, i) => doSite.has(l.replace(/^\*\s*/, "").trim()) || !/entre aquelas dispon/i.test(l)
+      || !linhasAgora.some((x, j) => j !== i && semLista(x) === semLista(l))).join("\n");
     if (texto !== antes) { alvo.descricao = texto; corrigidos++; }
   };
   for (const h of c.habilidades) if (secoes.has(slug(h.nome))) trocar(h, secoes.get(slug(h.nome)).paragraphs);
@@ -394,6 +403,23 @@ for (const c of progressao) {
   }
 }
 gravar("classes-progressao", progressao);
+
+// Listas de opções das classes (golpes, posturas, gritos, músicas...): seções de nível 1 com itens de nível 4
+const idNoFoundry = Object.fromEntries(Object.entries(ID_NO_SITE).map(([foundry, site]) => [site, foundry]));
+const opcoesDeClasse = {};
+for (const c of classDetails) {
+  let lista = null;
+  for (const s of c.sections) {
+    if (s.level === 1) { lista = slug(s.title); continue; }
+    if (s.level !== 4 || !lista) continue;
+    const linhas = s.paragraphs.flatMap((p) => p.split("\n")).map((p) => manter(p).trim()).filter(Boolean);
+    const tirar = (re) => { const i = linhas.findIndex((l) => re.test(l)); return i < 0 ? "" : linhas.splice(i, 1)[0].replace(re, "").replace(/\.$/, "").trim(); };
+    const custo = tirar(/^Custo:\s*/i);
+    ((opcoesDeClasse[idNoFoundry[c.slug] ?? c.slug] ??= {})[lista] ??= []).push({ nome: s.title.replace(/:\s*$/, "").trim(), custo: Number(/\d+/.exec(custo)?.[0]) || 0,
+      variavel: /m[íi]nimo/i.test(custo), prerequisito: tirar(/^(Pr[ée]-?requisitos?|Requisitos?):\s*/i), texto: linhas.join("\n") });
+  }
+}
+gravar("opcoes-de-classe", opcoesDeClasse);
 
 /* -------------------------------------------------------------------------------------------- */
 /*  Raças e condições                                                                             */
@@ -410,6 +436,8 @@ salvar("racas", races.map((r) => {
     pasta: "", flags: flagsDe(id)
   };
 }));
+// Obrigações do talento Devoto por reino (caixa na linha do talento)
+gravar("reinos", devoteeRealms.map(({ name, rules }) => ({ nome: name, regras: rules })));
 gravar("condicoes", conditions.map(({ id, name, description }) => ({ id, name, description })));
 
 /* -------------------------------------------------------------------------------------------- */
