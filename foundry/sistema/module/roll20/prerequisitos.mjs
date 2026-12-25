@@ -84,6 +84,9 @@ export function contextoDaFicha(system, ficha, catalogo, racas = {}, { mestre = 
   return {
     nivel: ficha.numero("nivel"),
     atributos: Object.fromEntries(Object.values(ATRIBUTOS).map((a) => [a, ficha.numero(a)])),
+    // Atributo nulo: não compra mais talento que peça esse atributo, mas não perde os que já tem (naFicha) e
+    // ainda compra os da Tormenta com Carisma nulo (daTormenta: Identidade Fraca faz parte da progressão do Algoz e da Bruxa)
+    nulos: new Set(Object.keys(ficha.nulos ?? {})),
     treinadas: new Set(PERICIAS.filter((p) => marcado(system[`${p.replace(/-/g, "_")}_treinada`]))),
     especialidades: Object.fromEntries(["atuacao", "conhecimento", "oficio"].map((p) => [p, especialidadesTreinadas(system, p).map(slug).filter(Boolean)])),
     talentos,
@@ -177,7 +180,9 @@ function condicao(ctx, original) {
   // Atributos: "Destreza 14", "Inteligência ou Sabedoria 16", "Carisma 7 ou menos"
   m = /^((?:forca|destreza|constituicao|inteligencia|sabedoria|carisma)(?:\s+ou\s+(?:forca|destreza|constituicao|inteligencia|sabedoria|carisma))*)\s+(\d+)(\s+ou menos)?$/.exec(t);
   if (m) {
-    const valores = m[1].split(/\s+ou\s+/).map((a) => ctx.atributos[ATRIBUTOS[a]]);
+    const pedidos = m[1].split(/\s+ou\s+/).map((a) => ATRIBUTOS[a]);
+    if (pedidos.some((a) => ctx.nulos?.has(a) && (ctx.naFicha || (ctx.daTormenta && a === "car")))) return r(true);
+    const valores = pedidos.filter((a) => !ctx.nulos?.has(a)).map((a) => ctx.atributos[a]);
     return r(m[3] ? valores.some((v) => v <= Number(m[2])) : valores.some((v) => v >= Number(m[2])));
   }
   // Perícias treinadas: "Treinado em Cura e Iniciativa", "Treinado em Ofício ou Sobrevivência"
@@ -296,7 +301,8 @@ function separar(ctx, trecho) {
  * Confere o texto de pré-requisito.
  * @returns {{ok: boolean|null, itens: {texto, ok, nota?}[], falta: string[], confira: string[]}}
  */
-export function conferirPrerequisitos(texto, ctx) {
+export function conferirPrerequisitos(texto, contexto, { naFicha = false, daTormenta = false } = {}) {
+  const ctx = { ...contexto, naFicha, daTormenta };
   const [principal, ...extra] = String(texto ?? "").split(";");
   const itens = separar(ctx, principal).map((p) => condicao(ctx, p)).filter(Boolean);
   for (const e of extra) if (e.trim()) itens.push({ texto: e.trim().replace(/\.+$/, ""), ok: null, nota: "confira" });

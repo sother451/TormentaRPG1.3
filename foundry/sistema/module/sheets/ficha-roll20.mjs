@@ -17,6 +17,7 @@ import { contextoDaProgressao } from "../roll20/contexto.mjs";
 import { htmlDaEscolha, itensDaVaga, ligarEscolha, vagasDaProgressao } from "../roll20/janela-escolha.mjs";
 import { marcarModificadoresIguais } from "../roll20/bonus-talentos.mjs";
 import { faixaDeCondicoes } from "../roll20/condicoes.mjs";
+import { aplicarTema, mudarTema, temaEscuro } from "../tema.mjs";
 
 const { HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -37,6 +38,7 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     window: {
       resizable: true,
       controls: [
+        { action: "trocarTema", icon: "fa-solid fa-circle-half-stroke", label: "Tema claro/escuro" },
         { action: "descansoRapido", icon: "fa-solid fa-mug-hot", label: "Descanso rápido (1 hora)", ownership: "OWNER" },
         { action: "descansoLongo", icon: "fa-solid fa-bed", label: "Descanso longo (8 horas)", ownership: "OWNER" },
         { action: "importarRoll20", icon: "fa-solid fa-file-import", label: "Importar do Roll20", ownership: "OWNER" }
@@ -60,6 +62,7 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       recolher: FichaRoll20Sheet.#recolher,
       recolherTodos: FichaRoll20Sheet.#recolherTodos,
       importarRoll20: FichaRoll20Sheet.#importarRoll20,
+      trocarTema: FichaRoll20Sheet.#trocarTema,
       descansoRapido: FichaRoll20Sheet.#descansoRapido,
       descansoLongo: FichaRoll20Sheet.#descansoLongo
     }
@@ -92,7 +95,7 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     this._prog = progressao.prog;
     return Object.assign(contexto, {
       actor: this.actor, v, b, ...progressao,
-      reps: marcarModificadores(reps), condicoes: faixaDeCondicoes(this.actor.condicoesAtivas()),
+      reps: marcarModificadores(reps), condicoes: [...progressao.faixa_atributos, ...faixaDeCondicoes(this.actor.condicoesAtivas())],
       ui: this.ui, editavel: this.isEditable
     });
   }
@@ -114,6 +117,15 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    */
   _onRender(context, options) {
     super._onRender(context, options);
+    // Tema claro/escuro (de cada jogador; não é um campo do personagem)
+    aplicarTema(this.element);
+    for (const campo of this.element.querySelectorAll("select[data-tema]")) {
+      campo.disabled = false; // também para quem só pode ver a ficha
+      campo.addEventListener("change", (event) => {
+        event.stopPropagation();
+        mudarTema(campo.value === "escuro");
+      });
+    }
     // Aba Progressão: +1 em atributo por nível par
     for (const campo of this.element.querySelectorAll("select[data-atributo-nivel]")) {
       campo.addEventListener("change", (event) => {
@@ -247,6 +259,7 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const janela = new DialogV2({
       id: `t13-escolha-${this.actor.id}`,
       window: { title: `${this.actor.name}: ${vaga.rotulo}`, resizable: true },
+      classes: ["t13-janela-escolha", ...(temaEscuro() ? ["t13-escuro"] : [])],
       position: { width: 820 },
       content: '<div class="t13-escolha-alvo"></div>',
       buttons: [{ action: "fechar", label: "Fechar" }]
@@ -359,11 +372,15 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       const fonte = this.actor.system.toObject(false);
       const catalogo = await carregarCatalogo();
       const ctx = contextoDaFicha(fonte, this.actor.system.ficha, catalogo, await carregarIndiceDeRacas(), { mestre: game.user.isGM });
-      return podeAdicionarTalento(fonte, catalogo, nome, (texto) => conferirPrerequisitos(texto, ctx));
+      return podeAdicionarTalento(fonte, catalogo, nome, (texto, opcoes) => conferirPrerequisitos(texto, ctx, opcoes));
     } catch (erro) {
       console.error("tormenta13 | pré-requisitos", erro);
       return { ok: true, motivo: "", confira: [] };
     }
+  }
+
+  static #trocarTema() {
+    return mudarTema(!temaEscuro());
   }
 
   static #descansoRapido() {

@@ -4,8 +4,9 @@
  * Puro (testável em Node).
  */
 import { acuidadeDaArma, blocosDeEscolha, bonusDeArma, resumoDeArma } from "./bonus-talentos.mjs";
+import { faixaDeAtributos } from "./atributos-nulos.mjs";
 import { recuperacao, RESERVAS, usoDaOpcao } from "./opcoes-de-classe.mjs";
-import { contagemDePericias } from "./pericias.mjs";
+import { contagemDePericias, NOMES as NOMES_DAS_PERICIAS } from "./pericias.mjs";
 import { conferirPrerequisitos, contextoDaFicha } from "./prerequisitos.mjs";
 import { gruposDeTalentos, montarProgressao } from "./progressao.mjs";
 import { blocoDaRaca } from "./racas.mjs";
@@ -35,7 +36,7 @@ export function contextoDaProgressao(fonte, ficha, linhasDeTalento, { catalogo =
   let pericias = null;
   if (catalogo) {
     const ctx = contextoDaFicha(fonte, ficha, catalogo, racas, { mestre });
-    prog = montarProgressao(fonte, catalogo, { conferir: (texto) => conferirPrerequisitos(texto, ctx), mestre });
+    prog = montarProgressao(fonte, catalogo, { conferir: (texto, opcoes) => conferirPrerequisitos(texto, ctx, opcoes), mestre });
     pericias = contagemDePericias(fonte, ficha, catalogo);
   }
   prog.raca = blocoDaRaca(fonte, racas);
@@ -57,5 +58,9 @@ export function contextoDaProgressao(fonte, ficha, linhasDeTalento, { catalogo =
   // Topo da ficha: os primeiros avisos por extenso, o resto contado
   prog.avisosDoTopo = prog.ganhos.length > MAXIMO_NO_TOPO + 1
     ? [...prog.ganhos.slice(0, MAXIMO_NO_TOPO), { onde: `Mais ${prog.ganhos.length - MAXIMO_NO_TOPO}`, texto: "veja na aba Progressão" }] : prog.ganhos;
-  return { prog, grupos_talento: grupos, bonus_armas: bonusDasArmas(fonte), pericias_conta: pericias, reinos: REINOS };
+  const nulos = Object.fromEntries(Object.entries(ficha.nulos ?? {}).map(([a, n]) => [a, { ...n,
+    dica: n.automatico ? `Nulo por ${n.via}: conta como 10 (modificador +0)` : "Nulo: conta como 10 (modificador +0)" }]));
+  const falham = ficha.periciasQueFalham?.() ?? [];
+  return { nulos, pericias_falham: falham.map((p) => NOMES_DAS_PERICIAS[p.replace(/_/g, "-")] ?? p).join(", "), faixa_atributos: faixaDeAtributos(fonte, ficha),
+    prog, grupos_talento: grupos, bonus_armas: bonusDasArmas(fonte), pericias_conta: pericias, reinos: REINOS };
 }

@@ -9,6 +9,7 @@ import { TormentaItemSheet } from "./sheets/item-sheet.mjs";
 import { importarDoRoll20 } from "./roll20/importar.mjs";
 import { limparMagiasAntigas } from "./limpeza-magias.mjs";
 import { filtroDeMagias } from "./filtro-magias.mjs";
+import { registrarTema } from "./tema.mjs";
 
 /** Ícones do Foundry usados nas condições (as demais ficam com o ícone padrão). */
 const ICONES_CONDICAO = {
@@ -23,6 +24,7 @@ const ICONES_CONDICAO = {
 Hooks.once("init", () => {
   console.log(`${SYSTEM_ID} | Iniciando o sistema Tormenta RPG 1.3`);
   CONFIG.TORMENTA13 = config;
+  registrarTema();
 
   CONFIG.Actor.documentClass = TormentaActor;
   CONFIG.Item.documentClass = TormentaItem;

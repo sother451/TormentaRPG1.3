@@ -89,54 +89,61 @@
 							<span class="sheet-table-header">Mod</span>
 							<span class="sheet-table-header">Outros</span>
 							<span class="sheet-table-header">Temp</span>
+							<span class="sheet-table-header" title="Atributo nulo por raça, classe ou efeito benéfico: conta como 10 (modificador +0)">Nulo</span>
 						</div>
 						<div class="sheet-table-row">
 							<span class="sheet-table-row-nome"><button style="font-size:100%;" type="button" data-action="rolar" data-macro=":forcheck">FOR</button></span>
-							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" type="text" readonly value="{{v.for}}" title="{{v.for}}" /></span>
+							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" type="text" readonly value="{{v.for}}" title="{{#if nulos.for}}{{nulos.for.dica}}{{else}}{{v.for}}{{/if}}" /></span>
 							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" title="for_valor" type="number" min="0" name="system.for_valor" value="{{v.for_valor}}" /></span>
 							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" type="text" readonly value="{{v.for_mod}}" title="{{v.for_mod}}" /></span>
 							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" type="text" readonly value="{{v.for_outros}}" title="{{v.for_outros}}" /></span>
 							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" title="for_temp" type="number" name="system.for_temp" value="{{v.for_temp}}" /></span>
+							<span class="sheet-table-data-center-habilidade t13-nulo">{{#if nulos.for.automatico}}<input type="checkbox" checked disabled title="{{nulos.for.dica}}" />{{else}}<input type="checkbox" name="system.for_nulo" title="Atributo nulo por raça, classe ou efeito benéfico: conta como 10 (modificador +0)" {{#if v.for_nulo}}checked{{/if}} />{{/if}}</span>
 						</div>
 						<div class="sheet-table-row">
 							<span class="sheet-table-row-nome"><button style="font-size:100%;" type="button" data-action="rolar" data-macro=":des_check">DES</button></span>
-							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" type="text" readonly value="{{v.des}}" title="{{v.des}}" /></span>
+							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" type="text" readonly value="{{v.des}}" title="{{#if nulos.des}}{{nulos.des.dica}}{{else}}{{v.des}}{{/if}}" /></span>
 							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" title="DES-valor" type="number" min="0" name="system.des_valor" value="{{v.des_valor}}" /></span>
 							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" type="text" readonly value="{{v.des_mod}}" title="{{v.des_mod}}" /></span>
 							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" type="text" readonly value="{{v.des_outros}}" title="{{v.des_outros}}" /></span>
 							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" title="DES-temp" type="number" name="system.des_temp" value="{{v.des_temp}}" /></span>
+							<span class="sheet-table-data-center-habilidade t13-nulo">{{#if nulos.des.automatico}}<input type="checkbox" checked disabled title="{{nulos.des.dica}}" />{{else}}<input type="checkbox" name="system.des_nulo" title="Atributo nulo por raça, classe ou efeito benéfico: conta como 10 (modificador +0)" {{#if v.des_nulo}}checked{{/if}} />{{/if}}</span>
 						</div>
 						<div class="sheet-table-row">
 							<span class="sheet-table-row-nome"><button style="font-size:100%;" type="button" data-action="rolar" data-macro=":concheck">CON</button></span>
-							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" type="text" readonly value="{{v.con}}" title="{{v.con}}" /></span>
+							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" type="text" readonly value="{{v.con}}" title="{{#if nulos.con}}{{nulos.con.dica}}{{else}}{{v.con}}{{/if}}" /></span>
 							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" title="con_valor" type="number" min="0" name="system.con_valor" value="{{v.con_valor}}" /></span>
 							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" type="text" readonly value="{{v.con_mod}}" title="{{v.con_mod}}" /></span>
 							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" type="text" readonly value="{{v.con_outros}}" title="{{v.con_outros}}" /></span>
 							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" title="con_temp" type="number" name="system.con_temp" value="{{v.con_temp}}" /></span>
+							<span class="sheet-table-data-center-habilidade t13-nulo">{{#if nulos.con.automatico}}<input type="checkbox" checked disabled title="{{nulos.con.dica}}" />{{else}}<input type="checkbox" name="system.con_nulo" title="Atributo nulo por raça, classe ou efeito benéfico: conta como 10 (modificador +0)" {{#if v.con_nulo}}checked{{/if}} />{{/if}}</span>
 						</div>
 						<div class="sheet-table-row">
 							<span class="sheet-table-row-nome"><button style="font-size:100%;" type="button" data-action="rolar" data-macro=":intcheck">INT</button></span>
-							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" type="text" readonly value="{{v.int}}" title="{{v.int}}" /></span>
+							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" type="text" readonly value="{{v.int}}" title="{{#if nulos.int}}{{nulos.int.dica}}{{else}}{{v.int}}{{/if}}" /></span>
 							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" title="int_valor" type="number" min="0" name="system.int_valor" value="{{v.int_valor}}" /></span>
 							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" type="text" readonly value="{{v.int_mod}}" title="{{v.int_mod}}" /></span>
 							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" type="text" readonly value="{{v.int_outros}}" title="{{v.int_outros}}" /></span>
 							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" title="int_temp" type="number" name="system.int_temp" value="{{v.int_temp}}" /></span>
+							<span class="sheet-table-data-center-habilidade t13-nulo">{{#if nulos.int.automatico}}<input type="checkbox" checked disabled title="{{nulos.int.dica}}" />{{else}}<input type="checkbox" name="system.int_nulo" title="Atributo nulo por raça, classe ou efeito benéfico: conta como 10 (modificador +0)" {{#if v.int_nulo}}checked{{/if}} />{{/if}}</span>
 						</div>
 						<div class="sheet-table-row">
 							<span class="sheet-table-row-nome"><button style="font-size:100%;" type="button" data-action="rolar" data-macro=":sabcheck">SAB</button></span>
-							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" type="text" readonly value="{{v.sab}}" title="{{v.sab}}" /></span>
+							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" type="text" readonly value="{{v.sab}}" title="{{#if nulos.sab}}{{nulos.sab.dica}}{{else}}{{v.sab}}{{/if}}" /></span>
 							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" title="sab_valor" type="number" min="0" name="system.sab_valor" value="{{v.sab_valor}}" /></span>
 							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" type="text" readonly value="{{v.sab_mod}}" title="{{v.sab_mod}}" /></span>
 							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" type="text" readonly value="{{v.sab_outros}}" title="{{v.sab_outros}}" /></span>
 							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" title="sab_temp" type="number" name="system.sab_temp" value="{{v.sab_temp}}" /></span>
+							<span class="sheet-table-data-center-habilidade t13-nulo">{{#if nulos.sab.automatico}}<input type="checkbox" checked disabled title="{{nulos.sab.dica}}" />{{else}}<input type="checkbox" name="system.sab_nulo" title="Atributo nulo por raça, classe ou efeito benéfico: conta como 10 (modificador +0)" {{#if v.sab_nulo}}checked{{/if}} />{{/if}}</span>
 						</div>
 						<div class="sheet-table-row">
 							<span class="sheet-table-row-nome"><button style="font-size:100%;" type="button" data-action="rolar" data-macro=":carcheck">CAR</button></span>
-							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" type="text" readonly value="{{v.car}}" title="{{v.car}}" /></span>
+							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" type="text" readonly value="{{v.car}}" title="{{#if nulos.car}}{{nulos.car.dica}}{{else}}{{v.car}}{{/if}}" /></span>
 							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" title="car_valor" type="number" min="0" name="system.car_valor" value="{{v.car_valor}}" /></span>
 							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" type="text" readonly value="{{v.car_mod}}" title="{{v.car_mod}}" /></span>
 							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" type="text" readonly value="{{v.car_outros}}" title="{{v.car_outros}}" /></span>
 							<span class="sheet-table-data-center-habilidade"><input class="input-habilidade" title="car_temp" type="number" name="system.car_temp" value="{{v.car_temp}}" /></span>
+							<span class="sheet-table-data-center-habilidade t13-nulo">{{#if nulos.car.automatico}}<input type="checkbox" checked disabled title="{{nulos.car.dica}}" />{{else}}<input type="checkbox" name="system.car_nulo" title="Atributo nulo por raça, classe ou efeito benéfico: conta como 10 (modificador +0)" {{#if v.car_nulo}}checked{{/if}} />{{/if}}</span>
 						</div>
 					</div>
 					<div class="sheet-table">
@@ -556,7 +563,7 @@
 					&nbsp;
 				</div>
 				<div class="sheet-table-data-center" style="vertical-align:top; width:50%">
-					{{#with @root.pericias_conta as |pc|}}<div class="t13-pericias-conta{{#if pc.excedeu}} excedeu{{/if}}" title="{{pc.texto}}">Treinadas: <b>{{pc.gasto}} de {{pc.total}}</b>{{#if pc.sobra}} — pode marcar mais {{pc.sobra}}{{/if}}{{#if pc.excedeu}} — passou do limite{{/if}}<br><span>Da classe: {{pc.fixa}}{{#if pc.aviso}}. {{pc.aviso}}{{/if}}</span></div>{{/with}}<div class="sheet-table">
+					{{#with @root.pericias_conta as |pc|}}<div class="t13-pericias-conta{{#if pc.excedeu}} excedeu{{/if}}" title="{{pc.texto}}">Treinadas: <b>{{pc.gasto}} de {{pc.total}}</b>{{#if pc.sobra}} — pode marcar mais {{pc.sobra}}{{/if}}{{#if pc.excedeu}} — passou do limite{{/if}}<br><span>Da classe: {{pc.fixa}}{{#if pc.aviso}}. {{pc.aviso}}{{/if}}</span></div>{{/with}}{{#if @root.pericias_falham}}<div class="t13-pericias-conta excedeu"><b>Anticarisma:</b> falham sozinhas {{@root.pericias_falham}}. Intimidação usa os modificadores de Força e Constituição (somados em Outros).</div>{{/if}}<div class="sheet-table">
 						<input type="hidden" value="{{b.pericia_treinada}}" />
 						<span class="sheet-table-nome">Perícias</span>
 						<div class="sheet-table-row">
@@ -3563,6 +3570,7 @@
 </div>
 	
 <div class="sheet-configuracao">
+<p class="t13-tema"><label>Tema da ficha: <select data-tema><option value="escuro">Escuro</option><option value="claro">Claro (Roll20)</option></select></label> <span class="t13-dica">Só muda para você e vale para todas as fichas.</span></p>
 
 <input type="checkbox" name="system.backgroundcolour" {{#if v.backgroundcolour}}checked{{/if}} />Tema cinza    
 

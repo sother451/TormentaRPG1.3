@@ -517,6 +517,9 @@ CAMPOS_EXTRAS = {
 # Cada especialidade é uma perícia: caixa "treinada" por linha (as antigas, criadas com a perícia treinada, continuam treinadas)
 for _pericia in ESPECIALIZAVEIS:
     CAMPOS_EXTRAS[_pericia] = {f"x{_pericia}_treinada": {"original": "(foundry)", "tipo": "marcado", "inicial": True, "valorMarcado": "1"}}
+# Atributo nulo por raça, classe ou efeito benéfico (module/roll20/atributos-nulos.mjs)
+for _a in ("for", "des", "con", "int", "sab", "car"):
+    CAMPOS_EXTRAS[""][f"{_a}_nulo"] = {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"}
 # Magias: rolam como Cura; perguntar o Aprimorar ao lançar; alcance, alvo e duração por extenso
 for _ciclo in range(10):
     CAMPOS_EXTRAS[f"magias{_ciclo}"] = {
@@ -561,7 +564,9 @@ def pericias_treinadas(macros, template):
     conta = ('{{#with @root.pericias_conta as |pc|}}<div class="t13-pericias-conta{{#if pc.excedeu}} excedeu{{/if}}" title="{{pc.texto}}">'
              'Treinadas: <b>{{pc.gasto}} de {{pc.total}}</b>{{#if pc.sobra}} — pode marcar mais {{pc.sobra}}{{/if}}'
              '{{#if pc.excedeu}} — passou do limite{{/if}}'
-             '<br><span>Da classe: {{pc.fixa}}{{#if pc.aviso}}. {{pc.aviso}}{{/if}}</span></div>{{/with}}')
+             '<br><span>Da classe: {{pc.fixa}}{{#if pc.aviso}}. {{pc.aviso}}{{/if}}</span></div>{{/with}}'
+             '{{#if @root.pericias_falham}}<div class="t13-pericias-conta excedeu"><b>Anticarisma:</b> falham sozinhas {{@root.pericias_falham}}. '
+             'Intimidação usa os modificadores de Força e Constituição (somados em Outros).</div>{{/if}}')
     # Fica logo acima da tabela (dentro dela viraria uma célula)
     i = template.rindex('<div class="sheet-table">', 0, template.index(titulo))
     template = template[:i] + conta + template[i:]
@@ -712,6 +717,15 @@ def extras_das_magias(template):
     return template
 
 
+def tema_da_ficha(template):
+    """Configurações: tema claro ou escuro (preferência do jogador, module/tema.mjs; sem name, não é salvo no personagem)."""
+    antes = '<div class="sheet-configuracao">'
+    assert template.count(antes) == 1
+    return template.replace(antes, antes + '\n<p class="t13-tema"><label>Tema da ficha: <select data-tema>'
+        '<option value="escuro">Escuro</option><option value="claro">Claro (Roll20)</option></select></label> '
+        '<span class="t13-dica">Só muda para você e vale para todas as fichas.</span></p>')
+
+
 def deslocamento(template):
     """Modificadores: parâmetro "Deslocamento"; Outras Estatísticas: linha com o deslocamento somado."""
     opcao = '<option {{#if (eq v.xmod_tipo "CA")}}selected{{/if}}>CA</option>'
@@ -735,7 +749,7 @@ def deslocamento(template):
 def condicoes_e_descanso(abas, template):
     """Faixa das condições ativas (fixa, abaixo das abas) e botões de descanso abaixo do quadro de PV."""
     faixa = ('{{#if @root.condicoes.length}}<div class="t13-condicoes">'
-             '{{#each @root.condicoes}}<span class="t13-condicao{{#if substituida}} substituida{{/if}}">'
+             '{{#each @root.condicoes}}<span class="t13-condicao{{#if substituida}} substituida{{/if}}{{#if neutra}} neutra{{/if}}">'
              '<b>{{nome}}</b>{{#if via}} <i>(por {{via}})</i>{{/if}}: {{texto}}</span>{{/each}}</div>{{/if}}\n')
     # Talento ganho e ainda não escolhido: mesma faixa; o clique abre a aba Progressão.
     faixa = ('{{#if @root.prog.avisosDoTopo.length}}<div class="t13-condicoes t13-ganhos">'
@@ -751,6 +765,23 @@ def condicoes_e_descanso(abas, template):
               '<button type="button" data-action="descansoLongo" title="Recupera todos os PV e PM, os usos diários e 1 ponto '
               'de dano de habilidade"><i class="fa-solid fa-bed"></i> Descanso longo</button></div>{{/if}}')
     return abas, template.replace(pv, pv + botoes)
+
+
+def atributos_nulos(template):
+    """Habilidades: coluna "Nulo" (raça, classe ou efeito benéfico); a que vem da classe fica marcada e travada."""
+    cabeca = '<span class="sheet-table-header">Outros</span>\n\t\t\t\t\t\t\t<span class="sheet-table-header">Temp</span>'
+    i = template.index(cabeca, template.index('<span class="sheet-table-nome">Habilidades</span>')) + len(cabeca)
+    template = template[:i] + '\n\t\t\t\t\t\t\t<span class="sheet-table-header" title="Atributo nulo por raça, classe ou efeito benéfico: conta como 10 (modificador +0)">Nulo</span>' + template[i:]
+    for a in ("for", "des", "con", "int", "sab", "car"):
+        temp = f'name="system.{a}_temp" value="{{{{v.{a}_temp}}}}" /></span>'
+        assert template.count(temp) == 1, a
+        template = template.replace(temp, temp + f'\n\t\t\t\t\t\t\t<span class="sheet-table-data-center-habilidade t13-nulo">{{{{#if nulos.{a}.automatico}}}}'
+            f'<input type="checkbox" checked disabled title="{{{{nulos.{a}.dica}}}}" />{{{{else}}}}<input type="checkbox" name="system.{a}_nulo" '
+            f'title="Atributo nulo por raça, classe ou efeito benéfico: conta como 10 (modificador +0)" {{{{#if v.{a}_nulo}}}}checked{{{{/if}}}} />{{{{/if}}}}</span>')
+        total = f'value="{{{{v.{a}}}}}" title="{{{{v.{a}}}}}" /></span>'
+        assert template.count(total) == 1, a
+        template = template.replace(total, f'value="{{{{v.{a}}}}}" title="{{{{#if nulos.{a}}}}}{{{{nulos.{a}.dica}}}}{{{{else}}}}{{{{v.{a}}}}}{{{{/if}}}}" /></span>')
+    return template
 
 
 def grupos_de_talento(template):
@@ -905,6 +936,8 @@ def main():
     template = talentos_nas_armas(template)
     abas, template = condicoes_e_descanso(abas, template)
     template = deslocamento(template)
+    template = tema_da_ficha(template)
+    template = atributos_nulos(template)
     template = tradicao_dos_pms(template)
     template = extras_das_magias(template)
     template = fonte_dos_modificadores(template)
@@ -919,7 +952,8 @@ def main():
 
     css = (CABECALHO_CSS + (AQUI / "estilo-base.css").read_text(encoding="utf-8") + "\n"
            + escopar_css((ORIGINAL / "fichaTormenta.css").read_text(encoding="utf-8")) + "\n\n"
-           + (AQUI / "estilo-ajustes.css").read_text(encoding="utf-8"))
+           + (AQUI / "estilo-ajustes.css").read_text(encoding="utf-8")
+           + (AQUI / "estilo-escuro.css").read_text(encoding="utf-8"))
     (SISTEMA / "styles" / "ficha-roll20.css").write_text(css, encoding="utf-8")
 
     macros = inv.macros

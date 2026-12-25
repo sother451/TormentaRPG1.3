@@ -108,7 +108,7 @@ const linha = Object.values(comTexto.rep_talento)[0];
 assert.ok(linha.nome === "Traços de Elfos" && linha.tipo === "Racial" && /Visão na Penumbra/.test(linha.descricao));
 assert.deepEqual(sincronizacaoDeHabilidades(comTexto, catalogo, op), {}, "sem o índice das raças, a linha fica");
 
-/* ---------- Tormenta: −2 de Carisma por talento ---------- */
+/* ---------- Tormenta: −2 de Carisma por talento (Lefou: −1) ---------- */
 const tor = Object.assign(base(), { raca: "Humanos" });
 tor.rep_talento = { a: { nome: "Carapaça" }, b: { nome: "Sangue Ácido" }, c: { nome: "Vitalidade" } };
 sincronizar(tor);
@@ -118,7 +118,14 @@ assert.equal(num(tor, "car"), 8);
 delete tor.rep_talento.a; sincronizar(tor);
 assert.equal(num(tor, "car"), 10);
 const lef = comRaca("Lefou", { rep_talento: { a: { nome: "Carapaça", xtal_vaga: "raca-lefou-1" }, b: { nome: "Sangue Ácido", xtal_vaga: "n1-geral" } } });
-assert.equal(num(lef, "car"), 8, "o talento da raça do Lefou não conta");
+assert.equal(num(lef, "car"), 9, "o talento da raça do Lefou não conta; cada outro tira 1");
+lef.rep_talento.c = { nome: "Visco Rubro", xtal_vaga: "n3-geral" }; sincronizar(lef);
+assert.equal(num(lef, "car"), 8, "dois além do da raça: −2");
+const linhaCar = () => mods(lef).find((m) => m.xmod_origem === "tormenta:carisma");
+assert.equal(linhaCar().xmod_nome, "Talentos da Tormenta (2): −1 de Carisma cada");
+lef.raca = "Humanos"; sincronizar(lef);
+assert.equal(linhaCar().xmod_nome, "Talentos da Tormenta (3): −2 de Carisma cada", "ao trocar de raça, a linha acompanha");
+assert.equal(linhaCar().xmod_extra, -6);
 // Todo talento do grupo da Tormenta conta
 for (const t of ler("talentos").filter((x) => x.system.grupo === "Talentos da Tormenta")) {
   const s = sincronizar(Object.assign(base(), { rep_talento: { a: { nome: t.name } } }));

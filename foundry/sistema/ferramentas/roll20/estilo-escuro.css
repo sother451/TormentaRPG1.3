@@ -1,0 +1,106 @@
+
+/* ------------------------------------------------------------------------------------------------
+   Tema escuro (opcional, por jogador): classe t13-escuro na janela da ficha e na janela de escolha.
+   ------------------------------------------------------------------------------------------------ */
+.t13-escuro {
+  --t13-fundo: #1d1e23;
+  --t13-campo: #2b2d35;
+  --t13-calculado: #232429;
+  --t13-titulo: #3b3e49;
+  --t13-botao: #363943;
+  --t13-borda: #555967;
+  --t13-texto: #e8e5df;
+  --t13-suave: #aeb0b8;
+  --t13-ativo: #a6bcf9;
+  --t13-verde: #8fd694;
+  --t13-vermelho: #ff9c92;
+  --t13-ambar: #f0c765;
+}
+.tormenta13-r20.t13-escuro .charsheet,
+.tormenta13-r20.t13-escuro .charsheet :is(input, select, textarea, button) { color-scheme: dark; }
+.tormenta13-r20.t13-escuro .charsheet { color: var(--t13-texto); }
+.tormenta13-r20.t13-escuro .charsheet input.colorselector ~ div.sheet_completa { background-color: var(--t13-fundo) !important; }
+.tormenta13-r20.t13-escuro .charsheet hr { border-color: var(--t13-borda); }
+
+/* Títulos das tabelas */
+.tormenta13-r20.t13-escuro .charsheet :is(.sheet-table-nome, .sheet-table-row-nome, .opt-group, .t13-prog h4) { background: var(--t13-titulo); color: #fff; }
+.tormenta13-r20.t13-escuro .charsheet .t13-subtitulo { background: #2d3039 !important; }
+.tormenta13-r20.t13-escuro .charsheet .t13-prog h3 { border-bottom-color: var(--t13-borda); }
+
+.tormenta13-r20.t13-escuro .charsheet [style*="background:black"] { background: var(--t13-titulo) !important; }
+
+/* Campos */
+.tormenta13-r20.t13-escuro .charsheet :is(input[type="text"], input[type="number"], select, textarea) {
+  background: var(--t13-campo); color: var(--t13-texto); border-color: var(--t13-borda);
+}
+.tormenta13-r20.t13-escuro .charsheet :is(input[readonly], input[disabled], select[disabled]) {
+  background: var(--t13-calculado); color: #d2cfc8; -webkit-text-fill-color: #d2cfc8; border-color: #41444f;
+}
+.tormenta13-r20.t13-escuro .charsheet input::placeholder { color: #9799a3; -webkit-text-fill-color: #9799a3; }
+.tormenta13-r20.t13-escuro .charsheet input[type="checkbox"],
+.tormenta13-r20.t13-escuro .charsheet input[type="checkbox"]:not([style*="opacity"]) { accent-color: #8aa6f5; }
+
+/* Botões e abas */
+.tormenta13-r20.t13-escuro .charsheet :where(button) { background: var(--t13-botao); color: var(--t13-texto); border-color: var(--t13-borda); }
+.tormenta13-r20.t13-escuro .charsheet :where(button):hover { background: #474c5c; }
+.tormenta13-r20.t13-escuro .charsheet :is(.tab_button, .tab_magias, .tab_filtro, .button_filtrar) { background: var(--t13-botao); color: var(--t13-texto); }
+.tormenta13-r20.t13-escuro .charsheet :is(.t13-vaga-abrir, .itemcontrol .t13-recolher, .t13-escolhas button) { background: var(--t13-botao); color: var(--t13-texto); border-color: #6b7080; }
+.tormenta13-r20.t13-escuro .charsheet :is(.t13-vaga-abrir, .itemcontrol .t13-recolher, .t13-escolhas button):hover { background: #474c5c; }
+.tormenta13-r20.t13-escuro .charsheet :is(.repcontrol_del, .t13-vaga-liberar) { background: transparent; color: var(--t13-vermelho); }
+.tormenta13-r20.t13-escuro .charsheet button.xmagia_preparada { background: transparent; }
+.tormenta13-r20.t13-escuro .charsheet .xmagia_check:checked ~ button.xmagia_preparada { color: var(--t13-ativo); }
+
+/* Aba ou filtro ativo: fundo claro, letra escura */
+.tormenta13-r20.t13-escuro .charsheet .tab_magiastoggle[value="1"] ~button.tab_magias,
+.tormenta13-r20.t13-escuro .charsheet .tab_filtrotoggle[value="1"] ~button.tab_filtro,
+.tormenta13-r20.t13-escuro .charsheet .filtro_cor[value="1"] ~button.button_filtrar,
+.tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="personagem"] ~ button.tab_button[name="act_personagem"],
+.tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="parametro"] ~ button.tab_button[name="act_parametro"],
+.tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="ataque"] ~ button.tab_button[name="act_ataque"],
+.tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="habilidade"] ~ button.tab_button[name="act_habilidade"],
+.tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="magia"] ~ button.tab_button[name="act_magia"],
+.tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="inventario"] ~ button.tab_button[name="act_inventario"],
+.tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="nota"] ~ button.tab_button[name="act_nota"],
+.tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="configuracao"] ~button.tab_button[name="act_configuracao"],
+.tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="progressao"] ~ button.tab_button[name="act_progressao"] { color: #14161c; }
+.tormenta13-r20.t13-escuro .charsheet button:not(.tab_button, .repcontrol_del, .t13-vaga-liberar, .xmagia_preparada, .t13-ganho) { border: 1px solid #6b7080; border-radius: 4px; }
+
+/* Textos de apoio */
+.tormenta13-r20.t13-escuro .charsheet :is(.t13-dica, .t13-vazio, .t13-familia-titulo, .t13-pericias-conta span, .t13-desloc-total .t13-dica, .t13-escolhas label.t13-travada) { color: var(--t13-suave); }
+.tormenta13-r20.t13-escuro .charsheet .t13-familia-titulo { border-bottom-color: var(--t13-borda); }
+.tormenta13-r20.t13-escuro .charsheet :is(.t13-arma-bonus, .t13-escolhas label i, .t13-desloc-total input) { color: var(--t13-verde); -webkit-text-fill-color: currentColor; }
+.tormenta13-r20.t13-escuro .charsheet .t13-prog-pendentes { color: var(--t13-ambar); }
+.tormenta13-r20.t13-escuro .charsheet .t13-prog-tabela :is(th, td) { border-color: #41444f; }
+
+/* Avisos e linhas coloridas */
+.tormenta13-r20.t13-escuro .charsheet :is(.t13-vaga.pendente, .t13-escolhas.pendente) { background: #3a311b; }
+.tormenta13-r20.t13-escuro .charsheet :is(.t13-prog-aviso, .t13-pericias-conta.excedeu, .repitem.t13-sem-prereq) { background: #40262a; }
+.tormenta13-r20.t13-escuro .charsheet .t13-pericias-conta { background: #22332a; }
+.tormenta13-r20.t13-escuro .charsheet .t13-pericias-conta.excedeu { background: #40262a; border-left-color: #e5695f; }
+.tormenta13-r20.t13-escuro .charsheet .repitem.t13-sem-prereq { border-left-color: #e5695f; }
+.tormenta13-r20.t13-escuro .charsheet .repitem.t13-auto { background: #252d42; border-left-color: #7d9bf0; }
+.tormenta13-r20.t13-escuro .charsheet .repitem.t13-auto:has(input[type="checkbox"]:not(:checked)) { background: #26272d; border-left-color: #6b7080; }
+.tormenta13-r20.t13-escuro .charsheet .repitem.t13-auto.t13-cond { background: #44291f; border-left-color: #f0764a; }
+.tormenta13-r20.t13-escuro .t13-condicao { background: #44291f; border-color: #f0764a; color: #ffd3c4; }
+.tormenta13-r20.t13-escuro .t13-condicao.neutra { background: #283050; border-color: #7d8fe0; color: #d5dcff; }
+.tormenta13-r20.t13-escuro .t13-condicoes .t13-ganho { background: #3a311b; border-color: #c99a2e; color: #ffe3a3; }
+.tormenta13-r20.t13-escuro .t13-condicoes .t13-ganho:hover { background: #4d4122; }
+
+/* Janela de escolha */
+.t13-escuro .t13-escolha, .t13-escuro .t13-escolha input { color-scheme: dark; }
+.t13-escuro .t13-escolha { background: var(--t13-fundo); color: var(--t13-texto); }
+.t13-escuro .t13-escolha input.t13-escolha-busca { background: var(--t13-campo); color: var(--t13-texto); border-color: var(--t13-borda); }
+.t13-escuro .t13-escolha-topo label { color: var(--t13-texto); }
+.t13-escuro .t13-escolha .t13-escolha-filtros button { background: var(--t13-botao); color: var(--t13-texto); border-color: var(--t13-borda); }
+.t13-escuro .t13-escolha .t13-escolha-filtros button.ativo { background: var(--t13-ativo); color: #111; border-color: var(--t13-ativo); }
+.t13-escuro :is(.t13-escolha-lista, .t13-escolha-texto) { border-color: var(--t13-borda); }
+.t13-escuro .t13-escolha .t13-escolha-grupo h4 { background: var(--t13-titulo); }
+.t13-escuro .t13-escolha .t13-escolha-item { background: var(--t13-fundo); color: var(--t13-texto); border-bottom-color: #363943; }
+.t13-escuro .t13-escolha .t13-escolha-item:hover { background: #2b2f3d; }
+.t13-escuro .t13-escolha .t13-escolha-item.ativo { background: #303a59; box-shadow: inset 4px 0 0 var(--t13-ativo); }
+.t13-escuro .t13-escolha .t13-escolha-item.bloqueado b { color: var(--t13-suave); }
+.t13-escuro .t13-escolha :is(.t13-escolha-item span, .t13-escolha-texto .grupo, .t13-escolha-vazio) { color: var(--t13-suave); }
+.t13-escuro .t13-escolha :is(.t13-escolha-item .falta, .t13-escolha-texto .falta) { color: var(--t13-vermelho); }
+.t13-escuro .t13-escolha .t13-escolha-texto h3 { color: #fff; }
+.t13-escuro .t13-escolha .t13-escolha-texto .confira { color: var(--t13-ambar); }
+.t13-escuro .t13-escolha .t13-escolha-ok:disabled { background: #33353d; border-color: var(--t13-borda); color: var(--t13-suave); }

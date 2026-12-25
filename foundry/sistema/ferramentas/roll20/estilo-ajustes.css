@@ -133,6 +133,8 @@
 /* Condições ativas (faixa abaixo das abas) e linhas de condição em Modificadores */
 .tormenta13-r20 .t13-condicoes { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 6px 6px; font-size: 12px; }
 .tormenta13-r20 .t13-condicao { background: #fbe9e7; border: 1px solid #d84315; border-radius: 4px; padding: 1px 6px; color: #4e1a0d; }
+.tormenta13-r20 .t13-condicao.neutra { background: #e8eaf6; border-color: #5c6bc0; color: #1a237e; }
+.tormenta13-r20 .charsheet .t13-nulo { width: 30px; }
 .tormenta13-r20 .t13-condicao.substituida { opacity: 0.55; text-decoration: line-through; }
 /* Bônus que não conta: outro da mesma fonte é maior */
 .tormenta13-r20 .charsheet .repitem.t13-coberto { opacity: 0.55; }
@@ -234,6 +236,8 @@
 .tormenta13-r20 .charsheet .t13-prog-opcoes { margin: 6px 0; }
 .tormenta13-r20 .charsheet .t13-opcoes-textos { list-style: disc; margin: 4px 0 4px 18px; padding: 0; font-size: 12px; }
 .tormenta13-r20 .charsheet .t13-opcoes-textos li { margin-bottom: 4px; white-space: pre-line; }
+.tormenta13-r20 .charsheet .t13-tema { margin: 4px 0 8px; }
+.tormenta13-r20 .charsheet .t13-tema select { width: auto; }
 /* Deslocamento somado com os Modificadores */
 .tormenta13-r20 .charsheet .t13-desloc-total input { font-weight: bold; color: #1b5e20; }
 .tormenta13-r20 .charsheet .t13-desloc-total .t13-dica { font-size: 11px; color: #555; }

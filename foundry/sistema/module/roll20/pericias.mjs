@@ -14,7 +14,7 @@ import { PERICIAS, periciasDaRaca } from "./tracos-raciais.mjs";
 const ALIAS = { cura: "curar", "obter-informacoes": "obter-informacao" };
 /** "Obter Informações" → "obter-informacao" (o nome do campo da ficha, com hífen). */
 export const chaveDaPericia = (nome) => { const s = slug(nome); return ALIAS[s] ?? s; };
-const NOMES = Object.fromEntries(Object.values(PERICIAS).map(([nome]) => [chaveDaPericia(nome), nome]));
+export const NOMES = Object.fromEntries(Object.values(PERICIAS).map(([nome]) => [chaveDaPericia(nome), nome]));
 export const ESPECIALIZAVEIS = ["atuacao", "conhecimento", "oficio"];
 const NUMEROS = { um: 1, uma: 1, dois: 2, duas: 2, tres: 3 };
 const marcado = (v) => v === true || v === "1" || v === 1 || v === "on";
@@ -51,7 +51,7 @@ export function contagemDePericias(system, ficha, catalogo) {
   const primeira = classes[0]?.dados;
   const regra = periciasTreinadas(primeira);
   if (!regra) return null;
-  const mod = Math.floor((ficha.numero("int") - (Number(system.int_temp) || 0)) / 2) - 5;
+  const mod = Math.floor((ficha.numero("int") - (ficha.nulos?.int ? 0 : Number(system.int_temp) || 0)) / 2) - 5;
   const raca = periciasDaRaca(system);
   const sinal = (n) => (n >= 0 ? `+${n}` : String(n));
   const partes = [];

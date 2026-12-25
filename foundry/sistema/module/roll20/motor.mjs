@@ -11,6 +11,7 @@
  */
 import { FICHA } from "./campos.mjs";
 import { bonusDaRaca } from "./racas.mjs";
+import { atributosNulos, temAnticarisma } from "./atributos-nulos.mjs";
 
 export const norm = (nome) => String(nome).toLowerCase().replace(/-/g, "_").replace(/\$/g, "s");
 const ATRIBUTOS = ["for", "des", "con", "int", "sab", "car"];
@@ -110,6 +111,9 @@ export class FichaRoll20 {
       }
       this.reps[secao] = linhas;
     }
+    // Foundry: atributos nulos (contam como 10) e Anticarisma
+    this.nulos = atributosNulos(fonte);
+    this.anticarisma = temAnticarisma(fonte);
     this._cache = new Map();
     this.rodarScripts();
   }
@@ -223,8 +227,8 @@ export class FichaRoll20 {
   scriptAtributos() {
     for (const a of ATRIBUTOS) {
       const total = inteiro(this.salvos[`${a}_valor`]) + inteiro(this.script[`${a}_outros`]) + inteiro(this.salvos[`${a}_temp`]);
-      this.script[a] = total;
-      this.script[`${a}_mod`] = Math.floor(total / 2) - 5;
+      this.script[a] = this.nulos[a] ? 10 : total;
+      this.script[`${a}_mod`] = this.nulos[a] ? 0 : Math.floor(total / 2) - 5;
     }
     this._cache.clear();
   }
@@ -275,10 +279,21 @@ export class FichaRoll20 {
       lista[`${p}_outros`] += pericias + testes;
     }
     maioresPorFonte(comFonte, lista);
+    // Anticarisma: Intimidação usa For e Con no lugar do Carisma (a que já estiver escolhida na perícia não conta de novo)
+    if (this.anticarisma) {
+      const escolhida = String(this.salvos.intimidacao_hab ?? "");
+      const usa = escolhida === "@{car_mod}" ? ["for", "con"] : escolhida === "@{for_mod}" ? ["con"] : escolhida === "@{con_mod}" ? ["for"] : [];
+      for (const a of usa) lista.intimidacao_outros += inteiro(this.script[`${a}_mod`]);
+    }
     Object.assign(this.script, lista);
     // Foundry: deslocamento base + Modificadores (aparece em "Com bônus", Outras Estatísticas)
     this.script.deslocamento_total = decimal(this.salvos.deslocamento_valor) + lista.deslocamento_outros;
     this._cache.clear();
+  }
+
+  /** Anticarisma: perícias que falham sozinhas (usam Carisma, menos Intimidação). */
+  periciasQueFalham() {
+    return this.anticarisma ? PERICIAS.filter((p) => p !== "intimidacao" && this.salvos[`${p}_hab`] === "@{car_mod}") : [];
   }
 
   /**

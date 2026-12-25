@@ -1157,6 +1157,42 @@ export const FICHA = {
    "original": "(foundry)",
    "tipo": "texto",
    "inicial": ""
+  },
+  "for_nulo": {
+   "original": "(foundry)",
+   "tipo": "marcado",
+   "inicial": false,
+   "valorMarcado": "1"
+  },
+  "des_nulo": {
+   "original": "(foundry)",
+   "tipo": "marcado",
+   "inicial": false,
+   "valorMarcado": "1"
+  },
+  "con_nulo": {
+   "original": "(foundry)",
+   "tipo": "marcado",
+   "inicial": false,
+   "valorMarcado": "1"
+  },
+  "int_nulo": {
+   "original": "(foundry)",
+   "tipo": "marcado",
+   "inicial": false,
+   "valorMarcado": "1"
+  },
+  "sab_nulo": {
+   "original": "(foundry)",
+   "tipo": "marcado",
+   "inicial": false,
+   "valorMarcado": "1"
+  },
+  "car_nulo": {
+   "original": "(foundry)",
+   "tipo": "marcado",
+   "inicial": false,
+   "valorMarcado": "1"
   }
  },
  "calculados": {

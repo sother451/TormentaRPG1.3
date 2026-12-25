@@ -12,6 +12,7 @@ import { reinoDe } from "../roll20/reinos.mjs";
 import { atualizacaoDeMagias, conteudoDoLancamento, curaAcelerada, custoDoLancamento, macroDeMagia, magiaDoIndice, maiorNivelDeMagia, dadosDoNivelZero, reservaDaMagia, semDano, temTextoAntigo,
   versoesDaMagia } from "../roll20/magias.mjs";
 import { acuidadeDaArma, atualizacaoDeEscolha, atualizacaoDeTexto, bonusDeArma, sincronizacaoDeModificadores } from "../roll20/bonus-talentos.mjs";
+import { NOMES as NOMES_DAS_PERICIAS } from "../roll20/pericias.mjs";
 import { descansoLongo, descansoRapido } from "../roll20/descanso.mjs";
 
 /** Rola uma fórmula com os dados do Foundry (para o interpretador de macros). */
@@ -91,7 +92,7 @@ export class TormentaActor extends foundry.documents.Actor {
       const fonte = this.system.toObject(false);
       const catalogo = await carregarCatalogo();
       const ctx = contextoDaFicha(fonte, this.system.ficha, catalogo, await carregarIndiceDeRacas(), { mestre: game.user.isGM });
-      return vagaParaTalento(montarProgressao(fonte, catalogo, { conferir: (t) => conferirPrerequisitos(t, ctx), mestre: game.user.isGM }), catalogo, nome);
+      return vagaParaTalento(montarProgressao(fonte, catalogo, { conferir: (t, opcoes) => conferirPrerequisitos(t, ctx, opcoes), mestre: game.user.isGM }), catalogo, nome);
     } catch (erro) {
       console.error("tormenta13 | vaga do talento", erro);
       return "";
@@ -182,7 +183,7 @@ export class TormentaActor extends foundry.documents.Actor {
     for (const [id, t] of Object.entries(fonte.rep_talento ?? {})) {
       if (t.xtal_concedido) continue;
       const c = regraDaLinha(catalogo, t);
-      const r = c?.prerequisito ? conferirPrerequisitos(c.prerequisito, ctx) : null;
+      const r = c?.prerequisito ? conferirPrerequisitos(c.prerequisito, ctx, { naFicha: true }) : null;
       const falta = r?.ok === false ? r.falta.join(", ") : "";
       if ((t.xtal_semprereq ?? "") !== falta) {
         update[`system.rep_talento.${id}.xtal_semprereq`] = falta;
@@ -356,7 +357,7 @@ export class TormentaActor extends foundry.documents.Actor {
     const mudouTalento = chaves.some((k) => k.startsWith("rep_talento"));
     if (chaves.includes("raca") && !options.tormenta13Sincronizacao) this.escolherRaca({ raca: true });
     // Atributos, perícias, raça, tendência... mudam pré-requisitos: confere de novo (só o que o jogador mudou).
-    const mudouPre = !options.tormenta13Sincronizacao && chaves.some((k) => /^(raca|tamanho|tendencia|divindade)$|_valor$|_temp$|_treinada$|^rep_(mods|pms|magias|atuacao|oficio|conhecimento)|^xprog_/.test(k));
+    const mudouPre = !options.tormenta13Sincronizacao && chaves.some((k) => /^(raca|tamanho|tendencia|divindade)$|_valor$|_temp$|_nulo$|_treinada$|^rep_(mods|pms|magias|atuacao|oficio|conhecimento)|^xprog_/.test(k));
     if (mudouClasse || mudouTalento || mudouPre) this.sincronizarBonusDeTalentos();
     if (options.tormenta13Sincronizacao) return;
     // Talentos que mudam a energia, os usos ou as formas da classe (União do Corpo e Espada, Deus Grego...)
@@ -423,6 +424,13 @@ export class TormentaActor extends foundry.documents.Actor {
     const texto = FICHA.macros[chave];
     if (!texto) return ui.notifications.warn(`Macro "${chave}" não encontrada.`);
     const secao = chave.split(":")[0];
+    // Anticarisma: perícia de Carisma falha sem rolar
+    const pericia = /^:teste_(\w+)$/.exec(chave)?.[1] ?? secao;
+    if (this.system.ficha.periciasQueFalham().includes(pericia)) {
+      const especialidade = secao ? this.system[`rep_${secao}`]?.[idLinha]?.[`x${secao}_nome`] : "";
+      return this.#mensagem(`${this.name}: ${NOMES_DAS_PERICIAS[pericia.replace(/_/g, "-")] ?? pericia}${especialidade ? ` (${especialidade})` : ""}`,
+        ["<strong>Falha automática</strong>: Carisma nulo (Anticarisma)."]);
+    }
     return this.executarMacro(texto, secao ? this.linha(secao, idLinha) : null);
   }
 

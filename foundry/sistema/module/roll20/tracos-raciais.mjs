@@ -231,6 +231,9 @@ export function vagasDaRaca(system) {
     ...opcoesMarcadas(system).filter((o) => o.vaga).map((o) => ({ ...o.vaga, id: `raca-${chave}-${o.escolha}` }))];
 }
 
+/** Carisma perdido por talento da Tormenta: 2, ou 1 para o Lefou. */
+export const carismaPorTalentoDaTormenta = (system) => (tracosDaRaca(system)?.nome === "Lefou" ? 1 : 2);
+
 /** Talento que o Lefou ganha pela raça: não tira Carisma. */
 export const semPenalidadeDeCarisma = (system, vaga) =>
   tracosDaRaca(system)?.nome === "Lefou" && String(vaga ?? "").startsWith(`raca-${chaveDaRaca("Lefou")}-`);

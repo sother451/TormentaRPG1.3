@@ -21,7 +21,7 @@
  */
 import { slug } from "./progressao.mjs";
 import { modificadoresDasCondicoes } from "./condicoes.mjs";
-import { armasDaRaca, bonusDosTracos, semPenalidadeDeCarisma } from "./tracos-raciais.mjs";
+import { armasDaRaca, bonusDosTracos, carismaPorTalentoDaTormenta, semPenalidadeDeCarisma } from "./tracos-raciais.mjs";
 import { BONUS_DE_OPCOES } from "./opcoes-de-classe.mjs";
 import { ESCOLHAS_DE_CLASSE, ESCOLHAS_DE_TALENTO } from "./escolhas.mjs";
 import { SIGO_AS_OBRIGACOES, devotoDeClasse, reinoDe } from "./reinos.mjs";
@@ -485,11 +485,12 @@ export function modificadoresDosTalentos(system, { classes = [], talentos: gerai
   for (const e of bonusDosTracos(system)) {
     desejadas.set(e.origem, { origem: e.origem, nome: e.nome, tipo: e.tipo, hab: "0", extra: e.valor, situacional: e.situacional, escolha: null, fonte: "Raça" });
   }
-  // Cada talento da Tormenta tira 2 de Carisma e a perda acumula: uma linha só, sem fonte (soma sempre).
+  // Cada talento da Tormenta tira 2 de Carisma (Lefou: 1) e a perda acumula: uma linha só, sem fonte (soma sempre).
   const perdem = talentos.filter((t) => !t.concedido && TORMENTA.has(t.chave) && !semPenalidadeDeCarisma(system, t.linha.xtal_vaga)).length;
   if (perdem) {
-    desejadas.set("tormenta:carisma", { origem: "tormenta:carisma", nome: `Talentos da Tormenta (${perdem}): −2 de Carisma cada`, tipo: "CAR", hab: "0",
-      extra: -2 * perdem, situacional: false, escolha: null, fonte: "" });
+    const cada = carismaPorTalentoDaTormenta(system);
+    desejadas.set("tormenta:carisma", { origem: "tormenta:carisma", nome: `Talentos da Tormenta (${perdem}): −${cada} de Carisma cada`, tipo: "CAR", hab: "0",
+      extra: -cada * perdem, situacional: false, escolha: null, fonte: "" });
   }
   return desejadas;
 }

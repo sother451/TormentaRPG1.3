@@ -13,5 +13,5 @@
     <button class="tab_button" type="button" data-action="aba" data-aba="progressao" name="act_progressao">Progressão{{#if @root.prog.pendentes}} ({{@root.prog.pendentes}}){{/if}}</button>
 </div>
 {{#if @root.prog.avisosDoTopo.length}}<div class="t13-condicoes t13-ganhos">{{#each @root.prog.avisosDoTopo}}<button type="button" class="t13-ganho" data-action="aba" data-aba="{{#if aba}}{{aba}}{{else}}progressao{{/if}}" title="Abrir a aba {{#if aba}}Habilidades{{else}}Progressão{{/if}}"><b>{{onde}}</b>: {{texto}}</button>{{/each}}</div>{{/if}}
-{{#if @root.condicoes.length}}<div class="t13-condicoes">{{#each @root.condicoes}}<span class="t13-condicao{{#if substituida}} substituida{{/if}}"><b>{{nome}}</b>{{#if via}} <i>(por {{via}})</i>{{/if}}: {{texto}}</span>{{/each}}</div>{{/if}}
+{{#if @root.condicoes.length}}<div class="t13-condicoes">{{#each @root.condicoes}}<span class="t13-condicao{{#if substituida}} substituida{{/if}}{{#if neutra}} neutra{{/if}}"><b>{{nome}}</b>{{#if via}} <i>(por {{via}})</i>{{/if}}: {{texto}}</span>{{/each}}</div>{{/if}}
 </div>

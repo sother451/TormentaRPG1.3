@@ -118,8 +118,13 @@ if (process.env.CLASSE) {
 }
 // Habilidades de classe concedidas pelo nível (o que a ficha faz sozinha ao mudar o nível da classe)
 const catalogo = montarCatalogo(lerDados("talentos"), lerDados("classes-progressao"), lerDados("reinos"), lerDados("opcoes-de-classe"));
+Object.assign(fonte, JSON.parse(process.env.CAMPOS ?? "{}")); // CAMPOS='{"for_temp":-20}'
 const racas = lerDados("racas-indice");
 let contadorIds = 0;
+// TALENTOS="Atraente,Comandar": talentos a mais na ficha
+for (const [n, nome] of (process.env.TALENTOS ?? "").split(",").filter(Boolean).entries()) {
+  fonte.rep_talento[`e${n}`] = { ordem: 200 + n, ...linhaDeTalento(catalogo.talentos.find((t) => t.nome === nome), "") };
+}
 aplicar(fonte, sincronizacaoDeHabilidades(fonte, catalogo, {
   novoId: () => `h${++contadorIds}`, apagar: (caminho, chave) => ({ [`${caminho}.-=${chave}`]: null })
 }, { racas }));
@@ -146,12 +151,12 @@ if (treino) fonte.rep_talento[treino].xtal_escolhas = "Espadas de uma mão|Arcos
   for (const t of Object.values(fonte.rep_talento)) {
     if (t.xtal_concedido) continue;
     const c = regraDaLinha(catalogo, t);
-    const r = c?.prerequisito ? conferirPrerequisitos(c.prerequisito, ctx) : null;
+    const r = c?.prerequisito ? conferirPrerequisitos(c.prerequisito, ctx, { naFicha: true }) : null;
     t.xtal_semprereq = r?.ok === false ? r.falta.join(", ") : "";
   }
 }
 // Condições no token da prévia: Abalado e Cego (que traz Desprevenido)
-const condicoes = ["abalado", "cego"];
+const condicoes = (process.env.CONDICOES ?? "abalado,cego").split(",").filter(Boolean);
 aplicar(fonte, sincronizacaoDeModificadores(fonte, {
   novoId: () => `b${++contadorIds}`, apagar: (caminho, chave) => ({ [`${caminho}.-=${chave}`]: null })
 }, condicoes, { classes: catalogo.classes, talentos: catalogo.talentos, opcoes: catalogo.opcoes }));
@@ -166,7 +171,7 @@ const compilar = (arquivo) => Handlebars.compile(fs.readFileSync(path.join(RAIZ,
 const extra = contextoDaProgressao(fonte, ficha, reps.talento, { catalogo, racas, mestre: process.env.MESTRE === "1" });
 const abertos = { [extra.grupos_talento.habilidades[0]?.id]: true, [extra.grupos_talento.raca[0]?.id]: true, ...Object.fromEntries((process.env.ABERTOS ?? "").split(",").filter(Boolean).map((x) => [x, true])) };
 const contexto = { actor: { name: "Valen" }, v, b, reps, ...extra,
-  condicoes: faixaDeCondicoes(condicoes), editavel: true,
+  condicoes: [...extra.faixa_atributos, ...faixaDeCondicoes(condicoes)], editavel: true,
   ui: { aba, tab_magias: 1, tab_filtro: 0, filtro_cor: 0, abertos, detalhes: Object.fromEntries((process.env.DETALHES ?? "").split(",").filter(Boolean).map((x) => [x, true])) } };
 const abas = compilar("ficha-roll20-abas.hbs")(contexto);
 const corpo = compilar("ficha-roll20.hbs")(contexto);
@@ -198,7 +203,9 @@ const caixasFoundry = `.application.theme-dark input[type="checkbox"] { appearan
   .application.theme-dark input[type="checkbox"]:checked::after { opacity: 1; }`;
 
 // Na prévia, as abas trocam por JavaScript (no Foundry quem faz isso é a ficha).
-const script = `document.addEventListener("click", (e) => {
+const script = `const tema = document.querySelector("[data-tema]"); tema.value = document.querySelector("form.t13-escuro") ? "escuro" : "claro";
+tema.addEventListener("change", () => document.querySelector("form").classList.toggle("t13-escuro", tema.value === "escuro"));
+document.addEventListener("click", (e) => {
   const r = e.target.closest("[data-action=recolher]");
   if (r) { const l = r.closest(".repitem"); l.dataset.recolhido = l.dataset.recolhido === "sim" ? "nao" : "sim"; return; }
   const t = e.target.closest("[data-action=recolherTodos]");
@@ -217,14 +224,14 @@ const scriptJanela = `const escapar = ${escapar}; const normalizar = ${normaliza
 const htmlDoTexto = ${htmlDoTexto};
 ${ligarEscolha}
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-action=preencherVaga]"); if (!b) return;
-  const vaga = b.closest(".t13-vaga"), j = JANELAS[vaga.dataset.vaga]; const d = document.createElement("dialog"); d.className = "t13-previa-janela";
+  const vaga = b.closest(".t13-vaga"), j = JANELAS[vaga.dataset.vaga]; const d = document.createElement("dialog"); d.className = "t13-previa-janela" + (document.querySelector("form.t13-escuro") ? " t13-escuro" : "");
   d.innerHTML = "<header>" + escapar(j.titulo) + "<button type=button>✕</button></header>" + j.html; document.body.append(d); d.showModal(); d.querySelector("header button").onclick = () => d.remove();
   ligarEscolha(d.querySelector(".t13-escolha"), j.itens, (id) => { d.remove(); b.outerHTML = "<span class=t13-vaga-escolha>" + escapar(j.itens.find((i) => i.id === id).nome) + "</span>"; vaga.classList.replace("pendente", "feita"); }); });`;
 
 fs.writeFileSync(saida, `<!doctype html><meta charset="utf-8"><title>Prévia da ficha</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <style>${temaFoundry}</style><style>${caixasFoundry}</style><style>${css}</style>
-<form class="application sheet tormenta13-r20 theme-dark"><header class="window-header">Valen (prévia, sem Foundry)</header>
+<form class="application sheet tormenta13-r20 theme-dark${process.env.TEMA === "escuro" ? " t13-escuro" : ""}"><header class="window-header">Valen (prévia, sem Foundry)</header>
 <section class="window-content"><div data-application-part="abas">${abas}</div><div data-application-part="ficha">${corpo}</div></section></form>
 <style>.t13-previa-janela { width: 820px; max-width: 96vw; padding: 0 10px 10px; background: #0b0a13; border: 1px solid #555; border-radius: 6px; } .t13-previa-janela header { display: flex; justify-content: space-between; color: #eee; padding: 8px 0; font: 14px Signika, Arial, sans-serif; }</style>
 <script>${script}</script><script>${scriptJanela}</script>`);

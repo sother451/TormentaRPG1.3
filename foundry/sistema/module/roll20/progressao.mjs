@@ -130,7 +130,7 @@ export function podeAdicionarTalento(system, catalogo, nome, conferir = null) {
     if (outro) return { ok: false, motivo: `só um talento do 20º nível por classe (já tem ${outro.nome})`, confira: [] };
   }
   if (!conferir || !talento.prerequisito) return { ok: true, motivo: "", confira: [] };
-  const r = conferir(talento.prerequisito);
+  const r = conferir(talento.prerequisito, { daTormenta: talento.categoria === "tormenta" });
   return { ok: r.ok !== false, motivo: r.falta.length ? `falta: ${r.falta.join(", ")}` : "", confira: r.confira };
 }
 
@@ -266,8 +266,10 @@ export function montarProgressao(system, catalogo, { conferir = null, mestre = f
   const soltosTidos = new Set(soTalentos.map(([, t]) => solta(t.nome)));
   // Pré-requisito de cada talento, conferido uma vez
   const cache = new Map();
-  const conferido = (t) => {
+  const conferido = (t, naFicha = false) => {
     if (!conferir || !t.prerequisito) return { ok: true, falta: [], confira: [] };
+    if (naFicha) return conferir(t.prerequisito, { naFicha });
+    if (t.categoria === "tormenta") return conferir(t.prerequisito, { daTormenta: true });
     if (!cache.has(t.prerequisito)) cache.set(t.prerequisito, conferir(t.prerequisito));
     return cache.get(t.prerequisito);
   };
@@ -389,7 +391,7 @@ export function montarProgressao(system, catalogo, { conferir = null, mestre = f
       }
       const c = regraDaLinha(catalogo, t);
       if (!c?.prerequisito) continue;
-      const r = conferido(c);
+      const r = conferido(c, true);
       if (r.ok === false) avisos.push({ nome: t.nome, falta: r.falta.join(", ") });
     }
   }
