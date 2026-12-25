@@ -126,7 +126,7 @@ export const classDetail = {
       "title": "Mate do Estudioso",
       "level": 3,
       "paragraphs": [
-        "Suas bonecas passam a somar seu Mod.Int as Jogadas de Ataque e Dano delas e são automaticamente afetadas pelo seu talento “Comandar”. Mesmo que não possam ouvi-lo ou não estejam ativas."
+        "Suas bonecas passam a somar seu Mod. Int as Jogadas de Ataque e Dano delas e são automaticamente afetadas pelo seu talento “Comandar”. Mesmo que não possam ouvi-lo ou não estejam ativas."
       ],
       "tables": []
     },
@@ -150,7 +150,7 @@ export const classDetail = {
       "title": "Veni Vidi Vici",
       "level": 3,
       "paragraphs": [
-        "Quando os PVs de uma das suas bonecas chega a 0 ,você pode escolher ativar uma explosão a partir dela, causando 6d6 + MdN + Mod.Int pontos de dano a criaturas a até 3 metros da mesma. Criaturas que estejam se beneficiando do seu talento “Comandar” não são afetadas pela explosão."
+        "Quando os PVs de uma das suas bonecas chega a 0 ,você pode escolher ativar uma explosão a partir dela, causando 6d6 + MdN + Mod. Int pontos de dano a criaturas a até 3 metros da mesma. Criaturas que estejam se beneficiando do seu talento “Comandar” não são afetadas pela explosão."
       ],
       "tables": []
     },
@@ -160,7 +160,7 @@ export const classDetail = {
       "paragraphs": [
         "Você aprende a extrair o máximo de suas bonecas, especialmente de como comandá-las. Quando você usa o talento “Comandar” pode escolher um dos benefícios abaixo para garantir a suas bonecas além dos efeitos comuns do talento e suas habilidades:",
         "Torre, As bonecas recebem um ataque adicional por rodada, o alcance de seus ataques passa a ser 36 metros caso utilizem de armas corpo-a-corpo ou recebem 36 metros de alcance adicionais se forem longa distância. Enquanto este efeito perdurar suas bonecas podem usar qualquer arma, armadura e escudo como se possuíssem todos os requisitos para fazê-lo.",
-        "Bispo, As bonecas recebem cura acelerada, RD e RE igual ao seu Mod.Int, voce pode ativar “Gambito da Rainha” uma segunda vez este dia se já tiver utilizado da habilidade.",
+        "Bispo, As bonecas recebem cura acelerada, RD e RE igual ao seu Mod. Int, você pode ativar “Gambito da Rainha” uma segunda vez este dia se já tiver utilizado da habilidade.",
         "Cavalo, o deslocamento de suas bonecas se torna 36 metros vôo, elas não geram mais ataques de oportunidade por se moverem e se tornam capazes de te carregar (Seu deslocamento se torna igual ao das bonecas contanto que uma delas ainda esteja ativa)",
         "Rainha, Suas bonecas recebem todos os bônus garantidos pela Torre, Bispo e Cavalo porém morrem em 3 rodadas a partir da ativação da habilidade.",
         "Materiais para Bonecas!",

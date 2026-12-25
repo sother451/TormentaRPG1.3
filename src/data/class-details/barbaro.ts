@@ -436,7 +436,7 @@ export const classDetail = {
       "prerequisite": "8º Nível de Bárbaro",
       "prerequisiteLevel": 8,
       "paragraphs": [
-        "Quando voce estiver Combatendo com Duas Armas seu deslocamento aumenta em +6m e o dano de suas armas secundárias aumentam em uma categoria de tamanho."
+        "Quando você estiver Combatendo com Duas Armas seu deslocamento aumenta em +6m e o dano de suas armas secundárias aumentam em uma categoria de tamanho."
       ]
     },
     {

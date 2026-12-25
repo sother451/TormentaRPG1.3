@@ -527,7 +527,7 @@ export const skills: SkillEntry[] = [
       {
         "title": "Cuidados prolongados (CD 15)",
         "paragraphs": [
-          "você pode tratar uma pessoa ferida para que ela se recupere mais rapidamente. Se você for bem-sucedido no teste, ela recupera o dobro dos pontos de vida no próximo descanso rápido, este benefício é perdido no próximo descanso longo. Este uso leva uma hora e pode ser utilizado durante um descanso rápido(obtendo os resultados imediatamente), o número máximo de pessoas que você pode tratar ao mesmo tempo é igual ao seu Mod Sab."
+          "você pode tratar uma pessoa ferida para que ela se recupere mais rapidamente. Se você for bem-sucedido no teste, ela recupera o dobro dos pontos de vida no próximo descanso rápido, este benefício é perdido no próximo descanso longo. Este uso leva uma hora e pode ser utilizado durante um descanso rápido (obtendo os resultados imediatamente), o número máximo de pessoas que você pode tratar ao mesmo tempo é igual ao seu Mod Sab."
         ]
       },
       {
@@ -596,7 +596,7 @@ export const skills: SkillEntry[] = [
           "você pode levar outras pessoas a tirar conclusões erradas sobre algo ou alguém.",
           "Um teste de Enganação é oposto ao teste de Intuição da vítima. Circunstâncias positivas e negativas pesam muito no resultado de um blefe (veja o abaixo). Um teste bem-sucedido de Enganação indica que o alvo reage como o personagem deseja, pelo menos por um breve período de tempo (1 rodada), ou acredita em algo que o personagem quer. Blefar gasta uma ação padrão.",
           "Exemplos de circunstâncias de Enganação e o modificador:",
-          "* O alvo deseja acreditar no personagem (CD -5). “Mas tenho certeza de que você deixou cair esta peça de ouro. Não é mesmo sua?”\n* O blefe é verossímil e não afetará muito o alvo (CD +0). “Um ladrão goblin, você disse? Não, não vi ninguém assim passar por aqui.”\n* O blefe é um pouco difícil de acreditar ou colocará a vítima em perigo (CD +5). “Rápido, preciso da sua espada! Vem vindo um orc nesta direção!”\n* O blefe é difícil de acreditar ou colocará a vítima em grande perigo (CD +10). “Sim, entendo que seu mestre deixou você protegendo o laboratório, mas ele acaba de me pedir para apanhar sua bola de cristal ai dentro. Não vamos querer problemas com o mestre, certo?”\n* O blefe é muito fantástico, é quase impossível de acreditar nele (CD +20). “Sim, foi o que eu disse! O imperador dos minotauros foi substituído por um seguidor do Deus da Traição e ninguém percebeu! Temos que fazer alguma coisa!”"
+          "* O alvo deseja acreditar no personagem (CD -5). “Mas tenho certeza de que você deixou cair esta peça de ouro. Não é mesmo sua?”\n* O blefe é verossímil e não afetará muito o alvo (CD +0). “Um ladrão goblin, você disse? Não, não vi ninguém assim passar por aqui.”\n* O blefe é um pouco difícil de acreditar ou colocará a vítima em perigo (CD +5). “Rápido, preciso da sua espada! Vem vindo um orc nesta direção!”\n* O blefe é difícil de acreditar ou colocará a vítima em grande perigo (CD +10). “Sim, entendo que seu mestre deixou você protegendo o laboratório, mas ele acaba de me pedir para apanhar sua bola de cristal aí dentro. Não vamos querer problemas com o mestre, certo?”\n* O blefe é muito fantástico, é quase impossível de acreditar nele (CD +20). “Sim, foi o que eu disse! O imperador dos minotauros foi substituído por um seguidor do Deus da Traição e ninguém percebeu! Temos que fazer alguma coisa!”"
         ]
       },
       {
@@ -604,7 +604,7 @@ export const skills: SkillEntry[] = [
         "paragraphs": [
           "com um pouco de maquiagem e alguns truques, você consegue mudar sua aparência ou a de outra pessoa.",
           "Faça um teste de Enganação contra um teste de Percepção de quem prestar atenção em você. Em caso de sucesso, a pessoa acredita em seu disfarce. Disfarces complexos impõem penalidades: -2 para sexo oposto, -5 para uma raça diferente, e -2 para idades muito diferentes. Estas penalidades são cumulativas.",
-          "Como é mais difícil fingir ser alguém conhecido, aqueles que conhecem essa pessoa recebem bônus em seus testes de Percepção: +2 se apenas conhece de vista, +5 para amigos, +10 para intimo. Um disfarce exige pelo menos dez minutos e um kit de disfarces. Sem o kit, você sofre uma penalidade de -5 nos testes de Enganação para fazer um disfarce."
+          "Como é mais difícil fingir ser alguém conhecido, aqueles que conhecem essa pessoa recebem bônus em seus testes de Percepção: +2 se apenas conhece de vista, +5 para amigos, +10 para íntimo. Um disfarce exige pelo menos dez minutos e um kit de disfarces. Sem o kit, você sofre uma penalidade de -5 nos testes de Enganação para fazer um disfarce."
         ]
       },
       {
@@ -939,7 +939,7 @@ export const skills: SkillEntry[] = [
         "title": "Avaliação",
         "paragraphs": [
           "um teste pode estimar o valor de um item ligado a seu Ofício – desde algo que você consiga fabricar até um instrumento ou ferramenta que esteja habituado a usar –, conseguindo diferenciar uma peça de qualidade de uma inferior.  Avaliar itens comuns ou conhecidos tem CD 10. Uma falha significa que você estimou entre 50% e 150% (2d6 +3 vezes 10%) do valor verdadeiro.  Avaliar um item raro ou exótico tem CD 20, e neste caso falhar indica que você não sabe o valor do item.",
-          "Um teste de Ofício também pode substituir um teste de Percepção para perceber uma falsificação (veja Enganação. Nesse caso, você recebe +2 em seu teste de Ofício."
+          "Um teste de Ofício também pode substituir um teste de Percepção para perceber uma falsificação (veja Enganação). Nesse caso, você recebe +2 em seu teste de Ofício."
         ]
       },
       {
@@ -964,7 +964,7 @@ export const skills: SkillEntry[] = [
       {
         "title": "Código (Profissões)",
         "paragraphs": [
-          "Usando jargões de sua profissão, personagens podem se comunicar verbalmente na frente de outras pessoas, e não serão entendidos. Em combate, podem discutir planos complexos, formular estratégias e definir táticas, sem que o inimigo compreenda. Cada código é único (assim, dois grupos diferentes terão cada um o seu código particular). Mensagens também podem ser escritas neste código. Um código pode ser desvendado com um teste de conhecimento(qualquer), Obter informações ou por magias como compreender idiomas. A CD é igual ao maior teste de ofício do grupo que utiliza o código a ser desvendado."
+          "Usando jargões de sua profissão, personagens podem se comunicar verbalmente na frente de outras pessoas, e não serão entendidos. Em combate, podem discutir planos complexos, formular estratégias e definir táticas, sem que o inimigo compreenda. Cada código é único (assim, dois grupos diferentes terão cada um o seu código particular). Mensagens também podem ser escritas neste código. Um código pode ser desvendado com um teste de conhecimento (qualquer), Obter informações ou por magias como compreender idiomas. A CD é igual ao maior teste de ofício do grupo que utiliza o código a ser desvendado."
         ]
       },
       {
@@ -1003,7 +1003,7 @@ export const skills: SkillEntry[] = [
         "title": "Procurar",
         "paragraphs": [
           "examinando atentamente uma coisa ou local, você pode perceber detalhes úteis ou encontrar algo que estava procurando. Você precisa estar a pelo menos 3m do item a ser examinado. Examinar uma área de 1,5m de lado gasta uma ação completa.",
-          "Procurar um item específico dentro de um baú cheio de objetos: CD 10. Encontrar uma porta secreta: CD 20. Perceber uma porta secreta muito bem escondida: CD 30. Encontrar armadilhas (apenas personagens com a habilidade de classe encontrar armadilhas): CD 20 ou maior. Para armadilhas mágicas, CD 25 + nível da magia usada. Um teste de Percepção pode revelar rastros, mas não permite identificar esses rastros, segui-los ou dizer de que direção vieram (ou para onde vão). Para isso, utilize a perícia Sobrevivencia."
+          "Procurar um item específico dentro de um baú cheio de objetos: CD 10. Encontrar uma porta secreta: CD 20. Perceber uma porta secreta muito bem escondida: CD 30. Encontrar armadilhas (apenas personagens com a habilidade de classe encontrar armadilhas): CD 20 ou maior. Para armadilhas mágicas, CD 25 + nível da magia usada. Um teste de Percepção pode revelar rastros, mas não permite identificar esses rastros, segui-los ou dizer de que direção vieram (ou para onde vão). Para isso, utilize a perícia Sobrevivência."
         ]
       }
     ],

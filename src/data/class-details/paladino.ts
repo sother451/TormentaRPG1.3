@@ -205,7 +205,7 @@ export const classDetail = {
         "A Montaria Sagrada age no turno do Paladino, compartilhando de sua rolagem de iniciativa, porém possui Ações próprias.",
         "Pv: uma Montaria Sagrada começa com 20 (+ mod. Constituição) Pontos de Vida e ganha 4 PV (+ mod. Constituição) por nível seguinte.",
         "Deslocamento: 18 Metros.",
-        "Perícias: A Montaria Sagrada possui 2 + Mod. Int pericias treinadas, mas não pode escolher perícias baseadas em inteligência ou Carisma.",
+        "Perícias: A Montaria Sagrada possui 2 + Mod. Int perícias treinadas, mas não pode escolher perícias baseadas em inteligência ou Carisma.",
         "Habilidades: For 18, Des 16, Con 16, Int 3, Sab 10, Car 3.",
         "Arma Natural: A montaria sagrada possui dois ataques com arma natural que causa dano de forma equivalente a uma Adaga própria para o seu tamanho (1d4 para criaturas Médias).",
         "Tamanho: Uma Montaria Sagrada tem o mesmo tamanho que o Paladino teria originalmente (Médio para uma Criatura Média).",
@@ -219,7 +219,7 @@ export const classDetail = {
       "paragraphs": [
         "Escolha uma das condições a seguir: Abalado, Apavorado, Atordoado, Cego, Doente(Divindade Bondosa) / Ofuscado(Divindade Maligna), Envenenado(Divindade Bondosa) / Enredado(Divindade Maligna), Exausto, Fatigado ou Surdo. Quando você usa:",
         "Curar Pelas Mãos: Além de curar PV, também remove essa condição da criatura curada (um alvo apavorado fica abalado; um alvo exausto fica fatigado).",
-        "Ferir Pelas Mãos: além de infligir dano, também inflige essa condição na criatura se ela falhar em um teste de Fortitude (CD 10 + metade do Nível + Mod. Carisma). (um alvo só fica: Apavorado se já estiver Abalado; Exausto se já estiver Fatigado ). Dura 1d3+1 rodadas.",
+        "Ferir Pelas Mãos: além de infligir dano, também inflige essa condição na criatura se ela falhar em um teste de Fortitude (CD 10 + metade do Nível + Mod. Carisma). (um alvo só fica: Apavorado se já estiver Abalado; Exausto se já estiver Fatigado). Dura 1d3+1 rodadas.",
         "No 9º nível, e a cada três níveis seguintes, você pode escolher outra condição. Mas você cura/inflige apenas uma condição por cada uso de Impor de Mãos."
       ],
       "tables": []
@@ -371,7 +371,7 @@ export const classDetail = {
       "prerequisite": "20º Nível de Paladino",
       "prerequisiteLevel": 20,
       "paragraphs": [
-        "Quando você utiliza suas habilidades “Golpe Divino”, “Encontrar o Inimigo”, “impor de Mãos”, “Presença dos Deuses”, “Armamentos da Fé” ou “Imposição Celestial” você ignora a tendência de sua Divindade, podendo utilizar a habilidade do Caminho Bondoso ou Maligno na ativação das mesmas. Por exemplo ao utilizar “Impor de Mãos” poderia na ativação da habilidade escolher entre Curar ou Inlingir com seu toque."
+        "Quando você utiliza suas habilidades “Golpe Divino”, “Encontrar o Inimigo”, “impor de Mãos”, “Presença dos Deuses”, “Armamentos da Fé” ou “Imposição Celestial” você ignora a tendência de sua Divindade, podendo utilizar a habilidade do Caminho Bondoso ou Maligno na ativação das mesmas. Por exemplo ao utilizar “Impor de Mãos” poderia na ativação da habilidade escolher entre Curar ou Infligir com seu toque."
       ]
     }
   ]

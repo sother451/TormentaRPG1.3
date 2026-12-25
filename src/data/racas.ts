@@ -271,12 +271,12 @@ export const races: RaceEntry[] = [
     "movement": "Deslocamento 6m.",
     "vision": null,
     "traits": [
-      "Tamanho Pequeno. Halfings recebem classe de armadura +1, +1 em jogadas de ataque e +4 em testes de Furtividade e precisam usar armas menores.",
+      "Tamanho Pequeno. Halflings recebem classe de armadura +1, +1 em jogadas de ataque e +4 em testes de Furtividade e precisam usar armas menores.",
       "Deslocamento 6m.",
       "+2 em todos os testes de resistência, por sua sorte incrível.",
       "+1 em jogadas de ataque com armas de arremesso e fundas. O arremesso de pedras é um esporte popular da raça.",
       "Para halflings a perícia de atletismo é baseada em Destreza e não em Força.",
-      "+4 em testes de enganação. Ninguém desconfia de haflings."
+      "+4 em testes de enganação. Ninguém desconfia de halflings."
     ]
   },
   {
@@ -291,7 +291,7 @@ export const races: RaceEntry[] = [
       "Hengeyokais de tamanho Médio têm deslocamento 9m; hengeyokais de tamanho Pequeno têm deslocamento 6m.",
       "Espírito. Um hengeyokai não é considerado humanoide, sendo imune a efeitos que afetam apenas estas criaturas, mas são afetados normalmente por magias e efeitos que afetam espíritos. Eles não podem ser devolvidos à vida com magias como reviver os mortos ou ressurreição. Fora de seu mundo de origem, eles podem ser afetados por magias como banimento e outras que enviam espíritos de volta ao seu próprio Plano.",
       "Visão no Escuro. Hengeyokais enxergam no escuro a até 18m, mas apenas em preto e branco. Hengeyokais ignoram camuflagem (incluindo camuflagem total) por escuridão.",
-      "Forma-base. Um hengeyokai deve escolher um animal para sua forma-base. A aparência da forma-base é a do animal escolhido com características fantásticas, exóticas ou assustadoras, mas sempre chamativas. Ele pode assumir sua forma-base com uma ação padrão. Se estiver em sua forma-base, possui todas as suas estatísticas normais, mais uma habilidade da forma selvagem do druida, esta forma selvagem é considerada como uma habilidade de classe para propósitos de acúmulos. Forma híbrida. A aparência padrão do hengeyokai é a de um humanoide com traços animais de sua forma-base. Ele pode assumir sua forma híbrida com uma ação padrão. Essa é sua forma natural para magias como desmetamorfosear ou visão da verdade .",
+      "Forma-base. Um hengeyokai deve escolher um animal para sua forma-base. A aparência da forma-base é a do animal escolhido com características fantásticas, exóticas ou assustadoras, mas sempre chamativas. Ele pode assumir sua forma-base com uma ação padrão. Se estiver em sua forma-base, possui todas as suas estatísticas normais, mais uma habilidade da forma selvagem do druida, esta forma selvagem é considerada como uma habilidade de classe para propósitos de acúmulos. Forma híbrida. A aparência padrão do hengeyokai é a de um humanoide com traços animais de sua forma-base. Ele pode assumir sua forma híbrida com uma ação padrão. Essa é sua forma natural para magias como desmetamorfosear ou visão da verdade.",
       "O hengeyokai pode lançar a magia alterar-se sem gastar PM. Porém, a duração da magia muda para concentração.",
       "Um hengeyokai pode alterar sua forma-base, mas isso exige eventos traumáticos ou de grande peso. Em termos de regras, o mestre pode aceitar a mudança em um momento apropriado, ao custo de 1.000 TO por nível do personagem. A critério do mestre, esse custo pode ser cancelado se o jogador aceitar uma nova tendência aleatória (duas rolagens de 1d6: 1–2 Bondoso ou Leal, 3–4 Neutro, 5–6 Maligno ou Caótico)."
     ]
@@ -552,7 +552,7 @@ export const races: RaceEntry[] = [
       "Tamanho Médio ou Pequeno. Nimbus nascidos em famílias humanas, élficas ou de outras raças de tamanho Médio também têm esse tamanho, sem receber bônus ou redutores especiais. Nimbus nascidos em famílias halflings, goblins e outras raças de tamanho Pequeno conservam esse mesmo tamanho, recebendo os mesmos bônus e redutores (+1 na classe de armadura, +1 nas jogadas de ataque, +4 em testes de Furtividade, precisam usar armas menores).",
       "Nimbus de tamanho Médio têm deslocamento 9m; nimbus de tamanho Pequeno têm deslocamento 6m.",
       "Visão no Escuro. Nimbus enxergam no escuro a até 18m, mas apenas em preto e branco. Nimbus ignoram camuflagem (incluindo camuflagem total) por escuridão.",
-      "Característica Bizarra. Nimbus possuem alguns traços físicos imprevisíveis. Essas características podem ajudá-los em certas situações. Você pode selecionar duas perícias cuja habilidade- chave seja sua habilidade rolada aleatoriamente, e receber um bônus de +4 em seus testes. Essas perícias são consideradas de classe para o nimbus. As características normalmente têm relação direta com as perícias que favorecem.",
+      "Característica Bizarra. Nimbus possuem alguns traços físicos imprevisíveis. Essas características podem ajudá-los em certas situações. Você pode selecionar duas perícias cuja habilidade-chave seja sua habilidade rolada aleatoriamente, e receber um bônus de +4 em seus testes. Essas perícias são consideradas de classe para o nimbus. As características normalmente têm relação direta com as perícias que favorecem.",
       "Perturbação Mental. Todo nimbus deve possuir pelo menos uma perturbação mental, que é um elemento importante de sua personalidade (verificar em Insanidade). Isso os torna imunes a adquirir pontos de insanidade, a dano de Sabedoria e a efeitos de confusão. Por suas perturbações, os nimbus têm dificuldade em obter a confiança dos outros, sofrendo penalidade de –2 em testes de Diplomacia.",
       "Resistência à energia 10. Nimbus são resistentes a um tipo particular de energia, escolhido aleatoriamente. O jogador deve rolar 1d6 para descobrir sua resistência à energia (1 - ácido, 2 - eletricidade, 3 - fogo, 4 - frio, 5 - sônico, 6 - essência).",
       "Sorte e azar. Uma vez por dia, um nimbus pode lançar sorte súbita ou azar atípico (CD 12 + mod. Carisma)."

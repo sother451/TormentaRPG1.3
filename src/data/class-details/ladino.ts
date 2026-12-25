@@ -320,7 +320,7 @@ export const classDetail = {
       "prerequisite": "12º Nível de Ladino",
       "prerequisiteLevel": 12,
       "paragraphs": [
-        "Quando você Tem sucesso em uma manobra de finta, suas armas tem tem Margem de Ameaça e Multiplicador aumentada em +1 contra aquela criatura até o fim da próxima rodada."
+        "Quando você Tem sucesso em uma manobra de finta, suas armas têm Margem de Ameaça e Multiplicador aumentada em +1 contra aquela criatura até o fim da próxima rodada."
       ]
     },
     {

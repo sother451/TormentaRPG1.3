@@ -367,11 +367,11 @@ export const classDetail = {
     },
     {
       "id": "talento-regra-de-tres",
-      "name": "Regra de Tres",
+      "name": "Regra de Três",
       "prerequisite": "8º Nível de Cronomante",
       "prerequisiteLevel": 8,
       "paragraphs": [
-        "A terceira magia que você conjura toda rodada custa 3 PMs a menos. (Minimo 1)"
+        "A terceira magia que você conjura toda rodada custa 3 PMs a menos. (Mínimo 1)"
       ]
     },
     {

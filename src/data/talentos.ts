@@ -604,7 +604,7 @@ export const talents: TalentEntry[] = [
     "blocks": [
       {
         "kind": "paragraph",
-        "text": "Você recebe +2 nas jogadas de ataque e dano contra criaturas Grandes ou maiores.Adicionalmente, para cada categoria de tamanho acima da sua, a partir do Grande, o bônus aumenta em +2, por exemplo, você sendo um personagem de tamanho médio receberia: +2 contra criaturas grandes, +4 contra enormes, +6 contra descomunais e +8 contra colossais. Além disso, seus inimigos não recebem bônus por tamanho em testes de manobra (como agarrar, derrubar ou empurrar)."
+        "text": "Você recebe +2 nas jogadas de ataque e dano contra criaturas Grandes ou maiores. Adicionalmente, para cada categoria de tamanho acima da sua, a partir do Grande, o bônus aumenta em +2, por exemplo, você sendo um personagem de tamanho médio receberia: +2 contra criaturas grandes, +4 contra enormes, +6 contra descomunais e +8 contra colossais. Além disso, seus inimigos não recebem bônus por tamanho em testes de manobra (como agarrar, derrubar ou empurrar)."
       }
     ]
   },
@@ -663,7 +663,7 @@ export const talents: TalentEntry[] = [
     "blocks": [
       {
         "kind": "paragraph",
-        "text": "Faça uma finta em combate. Se for bem-sucedido, até o início do seu próximo turno seu oponente além de desprevinido tem sua CA reduzida em 4, este talento funciona apenas uma vez contra cada inimigo e inimigos que têm sucesso neste teste ficam imunes ao efeito pelas próximas 24 horas."
+        "text": "Faça uma finta em combate. Se for bem-sucedido, até o início do seu próximo turno seu oponente além de desprevenido tem sua CA reduzida em 4, este talento funciona apenas uma vez contra cada inimigo e inimigos que têm sucesso neste teste ficam imunes ao efeito pelas próximas 24 horas."
       }
     ]
   },
@@ -714,7 +714,7 @@ export const talents: TalentEntry[] = [
     "blocks": [
       {
         "kind": "paragraph",
-        "text": "Você adiciona seu modificador de Destreza, Sabedoria, Carisma ou Inteligência em Dano de todas as bombas alquímicas que fabricar ao invés de força, além disso suas armas alquimicas que causam dano aumentam em uma categoria de tamanho."
+        "text": "Você adiciona seu modificador de Destreza, Sabedoria, Carisma ou Inteligência em Dano de todas as bombas alquímicas que fabricar ao invés de força, além disso suas armas alquímicas que causam dano aumentam em uma categoria de tamanho."
       }
     ]
   },
@@ -1615,7 +1615,7 @@ export const talents: TalentEntry[] = [
     "blocks": [
       {
         "kind": "paragraph",
-        "text": "Quando estiver nas ruas de uma cidade que conheça , você recebe um bônus de +4 em teste de Furtividade, em testes de Enganação para criar distração uma distração para se esconder e em testes de Atletismo para perseguições."
+        "text": "Quando estiver nas ruas de uma cidade que conheça, você recebe um bônus de +4 em teste de Furtividade, em testes de Enganação para criar distração uma distração para se esconder e em testes de Atletismo para perseguições."
       }
     ]
   },
@@ -1946,7 +1946,7 @@ export const talents: TalentEntry[] = [
     "blocks": [
       {
         "kind": "paragraph",
-        "text": "Você pode criar pergaminhos, Varinhas ou Poções. O pré-requisito para criar um pergaminho, varinha ou poção é conhecer a magia que ele irá conter. O preço de um pergaminho é igual ao nível mínimo que um conjurador precisa ter para lançar a magia contida nele x 10 TO, para uma Varinha x 100 TO e para uma uma poção x 20 TO. Se a magia tiver um componente material ou um custo em ouro, você deve pagar esses custos para criar o item. Quando criar um pergaminho, você pode adicionar o efeito de um talento metamágico que conheça a magia contida nele. Os talentos metamágicos que podem ser adicionados desta forma são Aumentar Magia, Estender Magia e Potencializar Magia. Varinhas e Poções podem conter magias de até 5º nível que tenham uma ou mais criaturas como alvo. A CD para criar qualquer item através deste talento é 10 + 2 * O Ciclo da Magia contida no consumível e requer um teste de Alquimia."
+        "text": "Você pode criar pergaminhos, Varinhas ou Poções. O pré-requisito para criar um pergaminho, varinha ou poção é conhecer a magia que ele irá conter. O preço de um pergaminho é igual ao nível mínimo que um conjurador precisa ter para lançar a magia contida nele x 10 TO, para uma Varinha x 100 TO e para uma poção x 20 TO. Se a magia tiver um componente material ou um custo em ouro, você deve pagar esses custos para criar o item. Quando criar um pergaminho, você pode adicionar o efeito de um talento metamágico que conheça a magia contida nele. Os talentos metamágicos que podem ser adicionados desta forma são Aumentar Magia, Estender Magia e Potencializar Magia. Varinhas e Poções podem conter magias de até 5º nível que tenham uma ou mais criaturas como alvo. A CD para criar qualquer item através deste talento é 10 + 2 * O Ciclo da Magia contida no consumível e requer um teste de Alquimia."
       }
     ]
   },
@@ -2466,7 +2466,7 @@ export const talents: TalentEntry[] = [
       },
       {
         "kind": "paragraph",
-        "text": "Sonico: A magia deixa o alvo surdo por uma rodada."
+        "text": "Sônico: A magia deixa o alvo surdo por uma rodada."
       },
       {
         "kind": "paragraph",
@@ -3042,7 +3042,7 @@ export const talents: TalentEntry[] = [
     "blocks": [
       {
         "kind": "paragraph",
-        "text": "Você pode lançar magias que dependam de plantas em qualquer lugar sem realizar testes, a vegetação brota e desaparece ao final do efeito. (Exemplo: Constrição, Pele de Árvore). Quando conjura essas magias reduz seu custo e um de seus metamágicos aplicados a magia em 1 (Minimo 1)."
+        "text": "Você pode lançar magias que dependam de plantas em qualquer lugar sem realizar testes, a vegetação brota e desaparece ao final do efeito. (Exemplo: Constrição, Pele de Árvore). Quando conjura essas magias reduz seu custo e um de seus metamágicos aplicados a magia em 1 (Mínimo 1)."
       }
     ]
   },
@@ -3348,7 +3348,7 @@ export const talents: TalentEntry[] = [
     "blocks": [
       {
         "kind": "paragraph",
-        "text": "Você pode, uma vez por dia, como ação de movimento, criar uma arma de combate corpo-corpo ou de arremesso à sua escolha. A arma é comum (não mágica), mas de qualidade obra-prima. A arma dura uma hora, e então se desfaz, além de só funcionar em suas mãos.  Você pode utilizar 2 PMs ao ativar este talento, se o fizer cria uma arma mágica com bônus de +1. Para cada 2 PMs além do primeiro o bônus da arma aumenta em +1, o bónus máximo que a arma pode possuir desta forma é igual a metade do seu nível de personagem limitando se a um bônus de +5."
+        "text": "Você pode, uma vez por dia, como ação de movimento, criar uma arma de combate corpo-corpo ou de arremesso à sua escolha. A arma é comum (não mágica), mas de qualidade obra-prima. A arma dura uma hora, e então se desfaz, além de só funcionar em suas mãos.  Você pode utilizar 2 PMs ao ativar este talento, se o fizer cria uma arma mágica com bônus de +1. Para cada 2 PMs além do primeiro o bônus da arma aumenta em +1, o bônus máximo que a arma pode possuir desta forma é igual a metade do seu nível de personagem limitando-se a um bônus de +5."
       }
     ]
   },
@@ -3433,7 +3433,7 @@ export const talents: TalentEntry[] = [
     "blocks": [
       {
         "kind": "paragraph",
-        "text": "Você recebe +1 nas jogadas de ataque e dano contra criaturas Malignas. No 5º, 10º, 15º e 20º nível, o bônus aumenta em +1 para um total de +5 no 20º nível.."
+        "text": "Você recebe +1 nas jogadas de ataque e dano contra criaturas Malignas. No 5º, 10º, 15º e 20º nível, o bônus aumenta em +1 para um total de +5 no 20º nível."
       }
     ]
   },
@@ -3630,7 +3630,7 @@ export const talents: TalentEntry[] = [
     "blocks": [
       {
         "kind": "paragraph",
-        "text": "Com uma ação padrão, você pode conjurar um número de kobolds igual ao seu nível multiplicado por seu bônus de Carisma. Então, um Devoto de 5º nível com Carisma 18 (+4) conjura 20 kobolds. Os kobolds surgem em qualquer ponto a até 9m, à sua escolha (de arbustos, buracos no chão, atrás dos móveis) e permanecem até serem destruídos ou dispensados pelo conjurador, quando então desaparecem sem deixar vestígios. Eles são leais a você, falam seu idioma e seguem suas ordens, incluindo lutar até a morte. Você pode usar este talento um número de vezes por dia igual a seu modificador de Carisma (mas não pode conjurar novos kobolds até que todos os antigos tenham sumido."
+        "text": "Com uma ação padrão, você pode conjurar um número de kobolds igual ao seu nível multiplicado por seu bônus de Carisma. Então, um Devoto de 5º nível com Carisma 18 (+4) conjura 20 kobolds. Os kobolds surgem em qualquer ponto a até 9m, à sua escolha (de arbustos, buracos no chão, atrás dos móveis) e permanecem até serem destruídos ou dispensados pelo conjurador, quando então desaparecem sem deixar vestígios. Eles são leais a você, falam seu idioma e seguem suas ordens, incluindo lutar até a morte. Você pode usar este talento um número de vezes por dia igual a seu modificador de Carisma (mas não pode conjurar novos kobolds até que todos os antigos tenham sumido)."
       }
     ]
   },
@@ -4021,7 +4021,7 @@ export const talents: TalentEntry[] = [
     "blocks": [
       {
         "kind": "paragraph",
-        "text": "Três vezes por dia, como uma ação livre, você recebe +4 em Força, Destreza,Constituição, Inteligência, Sabedoria ou Carisma (escolhido aleatoriamente). Este efeito dura 1 minuto mas não pode ser ativado uma segunda vez enquanto o efeito original durar. No 10º Nível o bônus fornecido aumenta para +8 e no 20º Nível aumenta para +12."
+        "text": "Três vezes por dia, como uma ação livre, você recebe +4 em Força, Destreza, Constituição, Inteligência, Sabedoria ou Carisma (escolhido aleatoriamente). Este efeito dura 1 minuto mas não pode ser ativado uma segunda vez enquanto o efeito original durar. No 10º Nível o bônus fornecido aumenta para +8 e no 20º Nível aumenta para +12."
       }
     ]
   },
@@ -4377,7 +4377,7 @@ export const talents: TalentEntry[] = [
     "blocks": [
       {
         "kind": "paragraph",
-        "text": "Uma vez por dia, como uma ação livre, você pode entrar em fúria. Você recebe +2 nas jogadas de ataque e dano corpo-acorpo, mas sofre -2 na classe de armadura. A fúria dura um número de rodadas igual a 5 + seu modificador de Força. No 8º e 16º nível o bônus em Ataque e Dano aumentam em +1 e a penalidade na classe de armadura aumenta em + 1."
+        "text": "Uma vez por dia, como uma ação livre, você pode entrar em fúria. Você recebe +2 nas jogadas de ataque e dano corpo-a-corpo, mas sofre -2 na classe de armadura. A fúria dura um número de rodadas igual a 5 + seu modificador de Força. No 8º e 16º nível o bônus em Ataque e Dano aumentam em +1 e a penalidade na classe de armadura aumenta em + 1."
       }
     ]
   },
@@ -4394,7 +4394,7 @@ export const talents: TalentEntry[] = [
     "blocks": [
       {
         "kind": "paragraph",
-        "text": "Você pode transformar seu sangue em ferro. Com um ação livre você recebe Força +4 e redução de dano 10/adamante. Além disso, seus ataques desarmados causam dano letal equivalente a uma clava para seu tamanho. Você pode usar este talento uma vez por dia, e seu efeito dura 1 rodada por nível de personagem."
+        "text": "Você pode transformar seu sangue em ferro. Com uma ação livre você recebe Força +4 e redução de dano 10/adamante. Além disso, seus ataques desarmados causam dano letal equivalente a uma clava para seu tamanho. Você pode usar este talento uma vez por dia, e seu efeito dura 1 rodada por nível de personagem."
       }
     ]
   },
@@ -4917,7 +4917,7 @@ export const talents: TalentEntry[] = [
     "blocks": [
       {
         "kind": "paragraph",
-        "text": "Você lança um efeito idêntico à magia passeio etéreo uma vez por dia para cada tres talentos da Tormenta que possui."
+        "text": "Você lança um efeito idêntico à magia passeio etéreo uma vez por dia para cada três talentos da Tormenta que possui."
       }
     ]
   },
@@ -5032,7 +5032,7 @@ export const talents: TalentEntry[] = [
     "blocks": [
       {
         "kind": "paragraph",
-        "text": "Escolha entre Ácido, Fogo, Eletricidade ou Sonico, Você tem RE contra o elemento escolhido igual ao número de talentos da Tormenta que possui. Você pode escolher este talento múltiplas vezes mas pode escolher um elemento somente uma vez."
+        "text": "Escolha entre Ácido, Fogo, Eletricidade ou Sônico, Você tem RE contra o elemento escolhido igual ao número de talentos da Tormenta que possui. Você pode escolher este talento múltiplas vezes mas pode escolher um elemento somente uma vez."
       }
     ]
   },
@@ -5307,7 +5307,7 @@ export const talents: TalentEntry[] = [
     "blocks": [
       {
         "kind": "paragraph",
-        "text": "Escolha alguém como seu amo, que pode ser um personagem jogador ou um PdM. Quando você lança uma magia a pedido de seu amo pela habilidade racial Desejos, essa magia recebe o benefício de um talento metamágico que você possua, sem custo extra em PM. Porem sempre que outra criatura que não seu amo lhe faz um Desejo a habilidade  Desejos não funciona."
+        "text": "Escolha alguém como seu amo, que pode ser um personagem jogador ou um PdM. Quando você lança uma magia a pedido de seu amo pela habilidade racial Desejos, essa magia recebe o benefício de um talento metamágico que você possua, sem custo extra em PM. Porém sempre que outra criatura que não seu amo lhe faz um Desejo a habilidade  Desejos não funciona."
       }
     ]
   },

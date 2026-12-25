@@ -9,7 +9,7 @@ export interface WeaponEntry {
   type: string;
 }
 export const weaponIntro = [
-  "TODA ARMA REQUER O USO DE NO MINIMO UMA MÃO PARA ATACAR. ESTE FATO PODE SER SOBESCRITO POR OUTRAS PROPRIEDADES QUE A ARMA POSSA OU NÃO TER",
+  "TODA ARMA REQUER O USO DE NO MÍNIMO UMA MÃO PARA ATACAR. ESTE FATO PODE SER SOBESCRITO POR OUTRAS PROPRIEDADES QUE A ARMA POSSA OU NÃO TER",
   "Um personagem atacando com uma arma que ele não saiba usar sofre -4 na jogada de ataque."
 ];
 export const weaponTypes = [
@@ -37,15 +37,15 @@ export const weaponProperties = [
   },
   {
     "name": "Acuidade",
-    "text": "Esta arma permite que o usuario utilize o modificador ou de Força ou de Destreza nas jogadas de ataque com a mesma."
+    "text": "Esta arma permite que o usuário utilize o modificador ou de Força ou de Destreza nas jogadas de ataque com a mesma."
   },
   {
     "name": "Alcance",
-    "text": "Esta arma possui um um alcance maximo no qual ela pode atingir alvos com ataques a distancia. Não é possível atacar alvos além do alcance da arma."
+    "text": "Esta arma possui um alcance máximo no qual ela pode atingir alvos com ataques à distância. Não é possível atacar alvos além do alcance da arma."
   },
   {
     "name": "Arremesso",
-    "text": "Esta arma pode ser utilizada para realizar ataques de arremesso com um alcance informado entre parenteses na propridade. Ataques de arremesso com esta arma utilizam o mesmo modificador usado em um ataque corpo a corpo com a mesma."
+    "text": "Esta arma pode ser utilizada para realizar ataques de arremesso com um alcance informado entre parênteses na propriedade. Ataques de arremesso com esta arma utilizam o mesmo modificador usado em um ataque corpo a corpo com a mesma."
   },
   {
     "name": "Camuflável",
@@ -57,15 +57,15 @@ export const weaponProperties = [
   },
   {
     "name": "Dupla",
-    "text": "Empunhar esta arma com as duas mãos é o mesmo que usar uma arma em cada mão, onde uma das armas possui a propriedade Leve, cada lado causando um dado de dano diferente descritos entre parenteses."
+    "text": "Empunhar esta arma com as duas mãos é o mesmo que usar uma arma em cada mão, onde uma das armas possui a propriedade Leve, cada lado causando um dado de dano diferente descritos entre parênteses."
   },
   {
     "name": "Especial",
-    "text": "Esta arma possui uma propriedade especial que estará descrita na propria arma."
+    "text": "Esta arma possui uma propriedade especial que estará descrita na própria arma."
   },
   {
     "name": "Haste",
-    "text": "Esta arma possui uma area de ameaça de 3m"
+    "text": "Esta arma possui uma área de ameaça de 3m"
   },
   {
     "name": "Leve",
@@ -73,19 +73,19 @@ export const weaponProperties = [
   },
   {
     "name": "Munição",
-    "text": "Esta arma requesita, obrigatoriamente, das devidas munições( informadas entre parenteses na propridade) para realizar ataques a distancia. Você pode também realizar ataques corpo-a-corpo com estas munições, porem são considerados ataques corpo-a-corpo com armas improvisadas. Para mais informações sobre usar munições como arma, cheque a tabela de Munições tabela de Munições"
+    "text": "Esta arma requesita, obrigatoriamente, das devidas munições (informadas entre parênteses na propriedade) para realizar ataques à distância. Você pode também realizar ataques corpo-a-corpo com estas munições, porém são considerados ataques corpo-a-corpo com armas improvisadas. Para mais informações sobre usar munições como arma, cheque a tabela de Munições."
   },
   {
     "name": "Recarga",
-    "text": "Esta arma possui um tempo necessario para conseguir colocar uma nova munição para ser disparada. Cada arma com esta propriedade terá a ação necessária para realizar a recarga dentro do parenteses na lateral da propriedade. Recarregar a arma requesita de uma mão livre."
+    "text": "Esta arma possui um tempo necessário para conseguir colocar uma nova munição para ser disparada. Cada arma com esta propriedade terá a ação necessária para realizar a recarga dentro do parênteses na lateral da propriedade. Recarregar a arma requesita de uma mão livre."
   },
   {
     "name": "Técnica",
-    "text": "Esta arma concede um bonus de +4 na manobra indicada entre parenteses nas armas que possuem esta propriedade."
+    "text": "Esta arma concede um bônus de +4 na manobra indicada entre parênteses nas armas que possuem esta propriedade."
   },
   {
     "name": "Versátil",
-    "text": "Esta arma é desenhada para ser usada com uma ou duas mãos. Caso seja utilizada com duas mãos, utiliza o dado indicado dentro dos parenteses junto da propriedade"
+    "text": "Esta arma é desenhada para ser usada com uma ou duas mãos. Caso seja utilizada com duas mãos, utiliza o dado indicado dentro dos parênteses junto da propriedade"
   }
 ];
 export const weaponSizeRules = [
@@ -190,7 +190,7 @@ export const weapons: WeaponEntry[] = [
     "price": "---",
     "damage": "1",
     "critical": "x2",
-    "properties": "Leve, Acuidade, Agil",
+    "properties": "Leve, Acuidade, Ágil",
     "weight": "---",
     "type": "Esmagamento"
   },
@@ -830,7 +830,7 @@ export const weapons: WeaponEntry[] = [
     "price": "1 TO",
     "damage": "1d4",
     "critical": "x2",
-    "properties": "Arremesso (6m), Agil, Camuflavel, Leve",
+    "properties": "Arremesso (6m), Ágil, Camuflável, Leve",
     "weight": "250g",
     "type": "Perfuração"
   },
@@ -846,7 +846,7 @@ export const weapons: WeaponEntry[] = [
   },
   {
     "name": "Bolsa de Cola",
-    "category": "Armas Alquimicas",
+    "category": "Armas Alquímicas",
     "price": "50 TO",
     "damage": "-",
     "critical": "-",
@@ -855,8 +855,8 @@ export const weapons: WeaponEntry[] = [
     "type": "-"
   },
   {
-    "name": "Agua Benta",
-    "category": "Armas Alquimicas",
+    "name": "Água Benta",
+    "category": "Armas Alquímicas",
     "price": "25 TO",
     "damage": "2d6",
     "critical": "-",
@@ -866,7 +866,7 @@ export const weapons: WeaponEntry[] = [
   },
   {
     "name": "Água Benta Concentrada",
-    "category": "Armas Alquimicas",
+    "category": "Armas Alquímicas",
     "price": "150 TO",
     "damage": "4d6",
     "critical": "-",
@@ -876,7 +876,7 @@ export const weapons: WeaponEntry[] = [
   },
   {
     "name": "Bomba Fétida",
-    "category": "Armas Alquimicas",
+    "category": "Armas Alquímicas",
     "price": "20 TO",
     "damage": "-",
     "critical": "-",
@@ -886,7 +886,7 @@ export const weapons: WeaponEntry[] = [
   },
   {
     "name": "Bomba de Fumaça",
-    "category": "Armas Alquimicas",
+    "category": "Armas Alquímicas",
     "price": "20 TO",
     "damage": "-",
     "critical": "-",
@@ -896,7 +896,7 @@ export const weapons: WeaponEntry[] = [
   },
   {
     "name": "Pó Cegante de Vandaime",
-    "category": "Armas Alquimicas",
+    "category": "Armas Alquímicas",
     "price": "20 TO",
     "damage": "-",
     "critical": "-",
@@ -906,7 +906,7 @@ export const weapons: WeaponEntry[] = [
   },
   {
     "name": "Ácido",
-    "category": "Armas Alquimicas",
+    "category": "Armas Alquímicas",
     "price": "10 TO",
     "damage": "2d4",
     "critical": "-",
@@ -916,7 +916,7 @@ export const weapons: WeaponEntry[] = [
   },
   {
     "name": "Ácido Concentrado",
-    "category": "Armas Alquimicas",
+    "category": "Armas Alquímicas",
     "price": "30 TO",
     "damage": "4d4",
     "critical": "-",
@@ -925,8 +925,8 @@ export const weapons: WeaponEntry[] = [
     "type": "Ácido"
   },
   {
-    "name": "Óleo Inflamavel",
-    "category": "Armas Alquimicas",
+    "name": "Óleo Inflamável",
+    "category": "Armas Alquímicas",
     "price": "30 TO",
     "damage": "-",
     "critical": "-",
@@ -936,7 +936,7 @@ export const weapons: WeaponEntry[] = [
   },
   {
     "name": "Fogo alquímico",
-    "category": "Armas Alquimicas",
+    "category": "Armas Alquímicas",
     "price": "10 TO",
     "damage": "1d6",
     "critical": "-",
@@ -946,7 +946,7 @@ export const weapons: WeaponEntry[] = [
   },
   {
     "name": "Fogo Fumegante",
-    "category": "Armas Alquimicas",
+    "category": "Armas Alquímicas",
     "price": "50 TO",
     "damage": "4d6",
     "critical": "-",
@@ -956,7 +956,7 @@ export const weapons: WeaponEntry[] = [
   },
   {
     "name": "Extrato de gelo eterno",
-    "category": "Armas Alquimicas",
+    "category": "Armas Alquímicas",
     "price": "30 TO",
     "damage": "2d8",
     "critical": "-",
@@ -966,7 +966,7 @@ export const weapons: WeaponEntry[] = [
   },
   {
     "name": "Estalinho Gury",
-    "category": "Armas Alquimicas",
+    "category": "Armas Alquímicas",
     "price": "20 TO",
     "damage": "-",
     "critical": "-",
@@ -976,7 +976,7 @@ export const weapons: WeaponEntry[] = [
   },
   {
     "name": "Pó de Azgher",
-    "category": "Armas Alquimicas",
+    "category": "Armas Alquímicas",
     "price": "50 TO",
     "damage": "-",
     "critical": "-",
@@ -1259,5 +1259,5 @@ export const technologicalWeapons = [
     "type": "Perfuração"
   }
 ];
-export const specificWeaponRule = "Itens Alquimicos e Armas de Cerco não são considerados como Armas para talentos, não podendo ser escolhidos para talentos ou Habilidades de Classe";
+export const specificWeaponRule = "Itens Alquímicos e Armas de Cerco não são considerados como Armas para talentos, não podendo ser escolhidos para talentos ou Habilidades de Classe";
 export const technologicalWarning = "ESTAS ARMAS NÃO FORAM E NÃO SERÃO BALANCEADAS, USE AS A SUA CONTA E RISCO COM AUTORIZAÇÃO DE SEU NARRADOR";

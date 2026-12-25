@@ -408,7 +408,7 @@ export const classDetail = {
       "prerequisiteLevel": 12,
       "paragraphs": [
         "A habilidade “Multiplicar Metamagia” sofre as seguintes mudanças:",
-        "Ao conjurar uma magia, você pode pagar +1 PM para alterar o alcance ou área da magia para o quadruplo de seu original. Este efeito não se acumula com os talentos metamágicos “Aumentar Magia” ou “Ampliar Magia”."
+        "Ao conjurar uma magia, você pode pagar +1 PM para alterar o alcance ou área da magia para o quádruplo de seu original. Este efeito não se acumula com os talentos metamágicos “Aumentar Magia” ou “Ampliar Magia”."
       ]
     },
     {

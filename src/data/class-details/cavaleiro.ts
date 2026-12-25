@@ -160,11 +160,11 @@ export const classDetail = {
       "title": "Montaria Real",
       "level": 3,
       "paragraphs": [
-        "No 5º nível, seus contatos e recursos lhe garantem um animal de confiança.Você recebe uma Montaria que cresce com você. Sempre que você subir de nível a montaria também recebe um nível, recebendo BBA 1/Nível e 4 PV,  além dos demais benefícios por passagem de nível exceto Talentos. Caso sua Montaria venha a morrer você pode conseguir uma nova com um dia de trabalho (8 Horas). No 10º nível, os PVs da sua montaria aumentam em um valor igual a metade dos PVs máximos do Cavaleiro. No 15º nível, caso sua montaria morra, seus contatos e recursos rapidamente lhe arrumam uma nova montaria sem custos dentro de 1 hora, contanto que você tenha acesso a civilização.",
+        "No 5º nível, seus contatos e recursos lhe garantem um animal de confiança. Você recebe uma Montaria que cresce com você. Sempre que você subir de nível a montaria também recebe um nível, recebendo BBA 1/Nível e 4 PV,  além dos demais benefícios por passagem de nível exceto Talentos. Caso sua Montaria venha a morrer você pode conseguir uma nova com um dia de trabalho (8 Horas). No 10º nível, os PVs da sua montaria aumentam em um valor igual a metade dos PVs máximos do Cavaleiro. No 15º nível, caso sua montaria morra, seus contatos e recursos rapidamente lhe arrumam uma nova montaria sem custos dentro de 1 hora, contanto que você tenha acesso a civilização.",
         "A Montaria age no turno do Cavaleiro, compartilhando de sua rolagem de iniciativa, porém possui Ações próprias.",
         "Pv: uma Montaria começa com 20 (+ mod. Constituição) Pontos de Vida e ganha 4 PV (+ mod. Constituição) por nível seguinte.",
         "Deslocamento: 18 Metros.",
-        "Perícias: A Montaria possui 2 + Mod. Int pericias treinadas, mas não pode escolher perícias baseadas em inteligência ou Carisma.",
+        "Perícias: A Montaria possui 2 + Mod. Int perícias treinadas, mas não pode escolher perícias baseadas em inteligência ou Carisma.",
         "Habilidades: For 18, Des 16, Con 16, Int 3, Sab 10, Car 3.",
         "Arma Natural: A montaria possui dois ataques com arma natural que causa dano de forma equivalente a uma Adaga própria para o seu tamanho (1d4 para criaturas Médias).",
         "Outras habilidades: A montaria possui couro, escamas ou carapaças que fornecem CA +2."
@@ -445,7 +445,7 @@ export const classDetail = {
     },
     {
       "id": "talento-formacao-inquebravel",
-      "name": "Formação Inquebravel",
+      "name": "Formação Inquebrável",
       "prerequisite": "20º Nível de Cavaleiro",
       "prerequisiteLevel": 20,
       "paragraphs": [

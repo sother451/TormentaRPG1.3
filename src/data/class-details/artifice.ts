@@ -149,7 +149,7 @@ export const classDetail = {
       "title": "Chave Sônica",
       "level": 3,
       "paragraphs": [
-        "Todo artífice tem uma ferramenta mágica pessoal multiuso de funcionamento complicado, impossível de entender, excerto para ele próprio. Este item substitui kits de ferramentas para teste de perícias. Além disso, com a chave em mãos, você recebe +2 em todos os testes de Ofício e de Ladinagem para abrir fechaduras, operar mecanismos e usar instrumentos mágicos, e pode fazer todos estes testes sem treinamento. O bônus da chave muda para +4 no 5º nível e aumenta em +2 a cada cinco níveis seguintes. Se a chave sônica for perdida ou destruída, você pode criar outra como se fosse criar um kit de artesão obra-prima."
+        "Todo artífice tem uma ferramenta mágica pessoal multiuso de funcionamento complicado, impossível de entender, exceto para ele próprio. Este item substitui kits de ferramentas para teste de perícias. Além disso, com a chave em mãos, você recebe +2 em todos os testes de Ofício e de Ladinagem para abrir fechaduras, operar mecanismos e usar instrumentos mágicos, e pode fazer todos estes testes sem treinamento. O bônus da chave muda para +4 no 5º nível e aumenta em +2 a cada cinco níveis seguintes. Se a chave sônica for perdida ou destruída, você pode criar outra como se fosse criar um kit de artesão obra-prima."
       ],
       "tables": []
     },
@@ -189,9 +189,9 @@ export const classDetail = {
       "title": "Companheiro Autômato",
       "level": 3,
       "paragraphs": [
-        "No 3° nível você adquire um companheiro autônomo pequeno ou médio que pode ser bípede ou quadrúpede, de 3° nível, sem custo. Por sua dedicação constante à manutenção de seu companheiro, sempre que você avança nesta classe, o autômato também ganha um nível automaticamente. Você ainda precisa pagar por qualquer melhoria que deseje instalar em seu autómato, seguindo as regras normais. A partir do 13º Nível, o Artífice pode aplicar qualquer Modificação Passiva ou Ativa ao seu Companheiro Autômato pela metade do custo.",
+        "No 3° nível você adquire um companheiro autônomo pequeno ou médio que pode ser bípede ou quadrúpede, de 3° nível, sem custo. Por sua dedicação constante à manutenção de seu companheiro, sempre que você avança nesta classe, o autômato também ganha um nível automaticamente. Você ainda precisa pagar por qualquer melhoria que deseje instalar em seu autômato, seguindo as regras normais. A partir do 13º Nível, o Artífice pode aplicar qualquer Modificação Passiva ou Ativa ao seu Companheiro Autômato pela metade do custo.",
         "Você pode escolher o corpo e as armas naturais de seu autômato como alvo para sua habilidade de infundir magias, assim como pode equipar Itens Mágicos em seu companheiro respeitando o limite comum para estes itens, assim como o Artífice que o Criou o Companheiro Autômato recebe os benefícios da habilidade \"Árvore de Natal” como se fosse um Artífice do nível de seu criador.",
-        "Caso o autómato seja destruído, você fica atordoado por 1d4 rodadas. Você pode construir um substituto idêntico, sem custos, após um dia de trabalho por nível do autômato. Caso escolha construir um autômato diferente, deve arcar com os custos normalmente.",
+        "Caso o autômato seja destruído, você fica atordoado por 1d4 rodadas. Você pode construir um substituto idêntico, sem custos, após um dia de trabalho por nível do autômato. Caso escolha construir um autômato diferente, deve arcar com os custos normalmente.",
         "O Companheiro Autômato age no turno do Artífice, compartilhando de sua rolagem de iniciativa, porém possui Ações próprias."
       ],
       "tables": []
@@ -277,7 +277,7 @@ export const classDetail = {
       "title": "Núcleo",
       "level": 3,
       "paragraphs": [
-        "Este é o motor central do autômato, que o alimenta com energia mágica. O núcleo contém uma ou mais gemas contendo a essência de um elemental vivo. Um autómato recebe BBA 1/Nível e 6 PV por nível, porém não recebe talentos. Quando um autômato chega a zero PV, seu núcleo é destruído e precisa ser substituído."
+        "Este é o motor central do autômato, que o alimenta com energia mágica. O núcleo contém uma ou mais gemas contendo a essência de um elemental vivo. Um autômato recebe BBA 1/Nível e 6 PV por nível, porém não recebe talentos. Quando um autômato chega a zero PV, seu núcleo é destruído e precisa ser substituído."
       ],
       "tables": []
     },
@@ -294,7 +294,7 @@ export const classDetail = {
         "Inteligência, Sabedoria, Carisma: autômatos recém-criados têm Int 3, Sab 10, Car 3.",
         "Arma Natural: Um autômato tem dois ataques de pancada, e pode utilizar ambos na mesma rodada.",
         "Armadura Natural: um autômato tem CA+2. Algumas modificações aumentam esse valor de armadura.",
-        "Outras habilidades: um autômato é imune a atordoamento, dano de habilidade, dano não letal, doença, encantamento, enjoo, fadiga, paralisia, necromancia, sono e veneno. Não precisa respirar, se alimentar e dormir. Não recupera pontos de vida com descanso ou curas mágicas, mas pode ser consertado. Consertar um autómato requer um teste de Conhecimento (engenharia) com CD igual a 15 + nível do autômato, e uma hora de trabalho para cada 5 PV restaurados."
+        "Outras habilidades: um autômato é imune a atordoamento, dano de habilidade, dano não letal, doença, encantamento, enjoo, fadiga, paralisia, necromancia, sono e veneno. Não precisa respirar, se alimentar e dormir. Não recupera pontos de vida com descanso ou curas mágicas, mas pode ser consertado. Consertar um autômato requer um teste de Conhecimento (engenharia) com CD igual a 15 + nível do autômato, e uma hora de trabalho para cada 5 PV restaurados."
       ],
       "tables": [
         {
@@ -351,7 +351,7 @@ export const classDetail = {
         },
         {
           "headers": [
-            "Chassi Quádrupede",
+            "Chassi Quadrúpede",
             "",
             "",
             "",

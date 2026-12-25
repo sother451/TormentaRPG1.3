@@ -144,7 +144,7 @@ export const classDetail = {
       "title": "Treinamento de Armaduras",
       "level": 3,
       "paragraphs": [
-        "A partir do 3º nível e a cada 4 níveis, o guerreiro aumenta o bônus de CA de qualquer armadura que utilizar em 1 e reduz a penalidade de armadura em -1(mínimo 0) e aumenta o bônus de destreza máximo em +1 de qualquer armadura que esteja utilizando."
+        "A partir do 3º nível e a cada 4 níveis, o guerreiro aumenta o bônus de CA de qualquer armadura que utilizar em 1 e reduz a penalidade de armadura em -1 (mínimo 0) e aumenta o bônus de destreza máximo em +1 de qualquer armadura que esteja utilizando."
       ],
       "tables": []
     },
@@ -152,7 +152,7 @@ export const classDetail = {
       "title": "Treinamento de Armas",
       "level": 3,
       "paragraphs": [
-        "A partir do 5º nível, o guerreiro pode escolher dois grupos de armas da lista abaixo, ao fazer isso, ele recebe um bônus de +1 em jogadas de ataque e dano com aquele grupo. A cada 4 níveis o guerreiro pode escolher um novo grupo, e aumenta o bônus de todos os grupos em +1. Os grupos são:\nMachados, Armas de haste, Espadas de uma mão, Espadas de duas mãos, Maças, Duplas(armas versáteis), Bestas e Arcos."
+        "A partir do 5º nível, o guerreiro pode escolher dois grupos de armas da lista abaixo, ao fazer isso, ele recebe um bônus de +1 em jogadas de ataque e dano com aquele grupo. A cada 4 níveis o guerreiro pode escolher um novo grupo, e aumenta o bônus de todos os grupos em +1. Os grupos são:\nMachados, Armas de haste, Espadas de uma mão, Espadas de duas mãos, Maças, Duplas (armas versáteis), Bestas e Arcos."
       ],
       "tables": []
     },
@@ -160,7 +160,7 @@ export const classDetail = {
       "title": "Morrer pela Lâmina",
       "level": 3,
       "paragraphs": [
-        "A partir do 8º nível, Por um minuto você reduz o custo de Energia de todos os seus golpes em 1 (Mínimo de 1), ativar esta habilidade é uma ação livre e pode ser feito uma vez por dia. A partir do 16º nível você reduz novamente o custo em 1 (Para um total de -2, Minimo 1)."
+        "A partir do 8º nível, Por um minuto você reduz o custo de Energia de todos os seus golpes em 1 (Mínimo de 1), ativar esta habilidade é uma ação livre e pode ser feito uma vez por dia. A partir do 16º nível você reduz novamente o custo em 1 (Para um total de -2, Mínimo 1)."
       ],
       "tables": []
     },
@@ -406,7 +406,7 @@ export const classDetail = {
       "level": 4,
       "paragraphs": [
         "Custo: 1 de Energia",
-        "Até o fim da sua próxima rodada, se voce realizar uma investida causa 2d6 de dano adicional com seu golpe e não gera ataques de oportunidade por se mover."
+        "Até o fim da sua próxima rodada, se você realizar uma investida causa 2d6 de dano adicional com seu golpe e não gera ataques de oportunidade por se mover."
       ],
       "tables": []
     },
@@ -571,7 +571,7 @@ export const classDetail = {
       "level": 4,
       "paragraphs": [
         "Pré-Requisitos: Mobilidade Perfeita, Torcida, Golpe Ferir a Perna, Golpe Ferir o Braço, Postura Corrida Do Avestruz",
-        "Enquanto estiver na postura Corrida Selvagem , a primeira vez em cada rodada que você atacar um oponente após se locomover, pode fazer um teste oposto de acrobacia como ação livre, caso bem sucedido, o oponente sofre uma penalidade de -3m de deslocamento e -1 de Reflexos até o final do combate. A penalidade aplicada aos testes de reflexo é cumulativa, mas pode ser removida com uma ação padrão.",
+        "Enquanto estiver na postura Corrida Selvagem, a primeira vez em cada rodada que você atacar um oponente após se locomover, pode fazer um teste oposto de acrobacia como ação livre, caso bem sucedido, o oponente sofre uma penalidade de -3m de deslocamento e -1 de Reflexos até o final do combate. A penalidade aplicada aos testes de reflexo é cumulativa, mas pode ser removida com uma ação padrão.",
         "Além disso, os golpes Ferir a perna e ferir o braço podem utilizar destreza no lugar de força para cálculos de CD."
       ],
       "tables": []
@@ -622,7 +622,7 @@ export const classDetail = {
       "prerequisiteLevel": 8,
       "paragraphs": [
         "Os talentos Especialização em Arma e Especialização em Arma Aprimorada passam a se aplicar a uma categoria de armas. Os grupos são:",
-        "Machados, Armas de haste, Espadas de uma mão, Espadas de duas mãos, Maças, Duplas(armas versáteis), Bestas e Arcos."
+        "Machados, Armas de haste, Espadas de uma mão, Espadas de duas mãos, Maças, Duplas (armas versáteis), Bestas e Arcos."
       ]
     },
     {
@@ -640,7 +640,7 @@ export const classDetail = {
       "prerequisite": "12º Nível de Guerreiro",
       "prerequisiteLevel": 12,
       "paragraphs": [
-        "Enquanto você estiver com metade dos seus pontos de vida máximas ou menos, você recebe +3 em Jogadas de Ataque e dano"
+        "Enquanto você estiver com metade dos seus pontos de vida máximos ou menos, você recebe +3 em Jogadas de Ataque e dano"
       ]
     },
     {
@@ -713,7 +713,7 @@ export const classDetail = {
       "prerequisite": "20º Nível de Guerreiro",
       "prerequisiteLevel": 20,
       "paragraphs": [
-        "Ao realizar um ataque e então trocar trocar de arma no meio do combate (largar uma arma e puxar uma arma de um grupo diferente), você recebe um bônus de +2 em todas as jogadas de ataque e dano com a nova arma. Se realizar um ataque e trocar de arma mais uma vez, recebe um bônus de +4 nas jogadas de ataque e dano com esta terceira arma. Trocando de novo, recebe um bônus de +6 nas jogadas de ataque e dano com a quarta arma, e assim por diante. Se em algum momento você repetir um grupo de Arma perde todos os benefícios do talento e deve começar os bônus novamente de +0."
+        "Ao realizar um ataque e então trocar de arma no meio do combate (largar uma arma e puxar uma arma de um grupo diferente), você recebe um bônus de +2 em todas as jogadas de ataque e dano com a nova arma. Se realizar um ataque e trocar de arma mais uma vez, recebe um bônus de +4 nas jogadas de ataque e dano com esta terceira arma. Trocando de novo, recebe um bônus de +6 nas jogadas de ataque e dano com a quarta arma, e assim por diante. Se em algum momento você repetir um grupo de Arma perde todos os benefícios do talento e deve começar os bônus novamente de +0."
       ]
     }
   ]

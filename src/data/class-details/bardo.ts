@@ -288,7 +288,7 @@ export const classDetail = {
       "tables": []
     },
     {
-      "title": "Inspiração do Coração Dragônico (Estilo Metal):",
+      "title": "Inspiração do Coração Dracônico (Estilo Metal):",
       "level": 4,
       "paragraphs": [
         "Com uma Ação de Movimento você encanta um aliado com o elemento dos dragões, escolha entre Fogo, Ácido, Frio e Eletricidade, ataques daquele aliado causam 1d6 de dano adicional do tipo escolhido. No 8º e 16º Nível este valor aumenta em 1d6."

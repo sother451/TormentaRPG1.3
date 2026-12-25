@@ -12,7 +12,7 @@ export const classDetail = {
     "hitPoints": "um Ninja começa com 12 pontos de vida (+ Mod. de Con) e ganha 3 PV (+mod. Con) por nível seguinte.",
     "trainedSkills": "Conhecimento(Estratégia) e outras 4 + mod. Inteligência.",
     "classSkills": "Acrobacia (Des), Atletismo (For), Atuação (Car), Cavalgar (Des), Cura (Sab), Enganação (Car), Furtividade (Des), Ladinagem (Des), Obter Informação (Car), Iniciativa (Des), Intuição (Sab), Meditação (Sab), Percepção (Sab), Sobrevivência (Sab).",
-    "bonusTalents": "Usar Armaduras (leves), Usar Armas (Simples), Resistência Aprimorada (Reflexos e Vontade, Ataque Desarmado Aprimorado."
+    "bonusTalents": "Usar Armaduras (leves), Usar Armas (Simples), Resistência Aprimorada (Reflexos e Vontade), Ataque Desarmado Aprimorado."
   },
   "progression": {
     "headers": [
@@ -167,7 +167,7 @@ export const classDetail = {
       "title": "Passo Ninja",
       "level": 3,
       "paragraphs": [
-        "Ninjas movimentam-se com rapidez, silêncio e graça, como sombras. No 2º nível, seu deslocamento aumenta em +3m e você recebe um bônus de +4 em testes de Acrobacia e Furtividade. No 8º nível, você se torna ainda mais rápido: seu deslocamento aumenta em +6m (total) e seus bônus em Acrobacia e Furtividade aumenta para +8. Além disso, a partir do 8º nível, você pode se levantar com uma ação livre, em vez de uma ação de movimento. No 14° nível, seu deslocamento aumenta em +9m (total) de deslocamento e seus bônus em Acrobacia e Furtividade aumentam para +12. Por fim, no 20º nível, seu deslocamento aumenta em +12m (total) de deslocamento e seus bônus em em Acrobacia e Furtividade aumentam para +16."
+        "Ninjas movimentam-se com rapidez, silêncio e graça, como sombras. No 2º nível, seu deslocamento aumenta em +3m e você recebe um bônus de +4 em testes de Acrobacia e Furtividade. No 8º nível, você se torna ainda mais rápido: seu deslocamento aumenta em +6m (total) e seus bônus em Acrobacia e Furtividade aumenta para +8. Além disso, a partir do 8º nível, você pode se levantar com uma ação livre, em vez de uma ação de movimento. No 14° nível, seu deslocamento aumenta em +9m (total) de deslocamento e seus bônus em Acrobacia e Furtividade aumentam para +12. Por fim, no 20º nível, seu deslocamento aumenta em +12m (total) de deslocamento e seus bônus em Acrobacia e Furtividade aumentam para +16."
       ],
       "tables": []
     },
@@ -307,7 +307,7 @@ export const classDetail = {
       "level": 4,
       "paragraphs": [
         "Pré-requisito: 8º Nível de Ninja",
-        "Você pode fazer uma cópia perfeita de um livro, pergaminho, tabuleta ou outro tipo de documento escrito. A única diferença desta cópia para o original é a inclusão de uma mensagem no meio do texto. Esta é uma maneira segura de se comunicar com alguém, sem risco de ser detectado por meios mundanos ou mágicos, a não ser que um espião leia todo o documento para notar a mensagem fora de lugar. Também é eficiente como meio de ameaçar alguém você pode fazer um teste de Intimidação sem estar presente e com bônus de +5 através deste truque. Diferente de todos os outros, este truque requer um dia para ser utilizado. Este tempo representa o tempo necessário para obter a mensagem e criar uma cópia da mesma.Invisibilidade Ninja"
+        "Você pode fazer uma cópia perfeita de um livro, pergaminho, tabuleta ou outro tipo de documento escrito. A única diferença desta cópia para o original é a inclusão de uma mensagem no meio do texto. Esta é uma maneira segura de se comunicar com alguém, sem risco de ser detectado por meios mundanos ou mágicos, a não ser que um espião leia todo o documento para notar a mensagem fora de lugar. Também é eficiente como meio de ameaçar alguém você pode fazer um teste de Intimidação sem estar presente e com bônus de +5 através deste truque. Diferente de todos os outros, este truque requer um dia para ser utilizado. Este tempo representa o tempo necessário para obter a mensagem e criar uma cópia da mesma."
       ],
       "tables": []
     },
@@ -388,7 +388,7 @@ export const classDetail = {
       "level": 4,
       "paragraphs": [
         "Pré-requisito: 16º Nível de Ninja",
-        "Você pode criar qualquer condição climática: chuva, neve, ventos, névoas... em uma área a céu aberto com 60m de raio . Este truque afeta uma área de 60m de raio e dura um minuto. Você recebe camuflagem (20% de chance de erro e pode usar Furtividade mesmo sendo observado) enquanto estiver dentro da área."
+        "Você pode criar qualquer condição climática: chuva, neve, ventos, névoas... em uma área a céu aberto com 60m de raio. Este truque afeta uma área de 60m de raio e dura um minuto. Você recebe camuflagem (20% de chance de erro e pode usar Furtividade mesmo sendo observado) enquanto estiver dentro da área."
       ],
       "tables": []
     }
@@ -409,7 +409,7 @@ export const classDetail = {
       "prerequisite": "4º Nível de Ninja",
       "prerequisiteLevel": 4,
       "paragraphs": [
-        "Uma vez por dia você pode gastar sua reação e um uso de “Truque Ninja” para se livrar de um dos seguintes efeitos que o estejam afetando Abalado, Apavorado, Cego, Confuso, Enredado, Fascinado, Ofuscado, Pasmo ou Surdo. No 12º Nível ele pode escolher dois efeitos e no 20º se liberta de todos os efeitos da lista que o estiverem afetando. Você pode pode ativar esta habilidade mesmo que suas condições não permitam."
+        "Uma vez por dia você pode gastar sua reação e um uso de “Truque Ninja” para se livrar de um dos seguintes efeitos que o estejam afetando Abalado, Apavorado, Cego, Confuso, Enredado, Fascinado, Ofuscado, Pasmo ou Surdo. No 12º Nível ele pode escolher dois efeitos e no 20º se liberta de todos os efeitos da lista que o estiverem afetando. Você pode ativar esta habilidade mesmo que suas condições não permitam."
       ]
     },
     {

@@ -111,7 +111,7 @@ export const classDetail = {
         "A Montaria Profana age no turno do Cavaleiro da Morte, compartilhando de sua rolagem de iniciativa, porém possui Ações próprias.",
         "Pv: uma Montaria Profana começa com 20 (+ mod. Constituição) Pontos de Vida e ganha 5 PV (+ mod. Constituição) por nível seguinte.",
         "Deslocamento: 18 Metros.",
-        "Perícias: A Montaria Profana possui 2 + Mod. Int pericias treinadas, mas não pode escolher perícias baseadas em inteligência ou Carisma.",
+        "Perícias: A Montaria Profana possui 2 + Mod. Int perícias treinadas, mas não pode escolher perícias baseadas em inteligência ou Carisma.",
         "Habilidades: For 18, Des 16, Con 16, Int 3, Sab 10, Car 3.",
         "Arma Natural: A montaria Profana possui dois ataques com arma natural que causa dano de forma equivalente a uma Adaga própria para o seu tamanho (1d4 para criaturas Médias).",
         "Tamanho: Uma Montaria Profana tem o mesmo tamanho que o Cavaleiro da Morte teria originalmente (Médio para uma Criatura Média).",
@@ -213,10 +213,10 @@ export const classDetail = {
       "tables": []
     },
     {
-      "title": "Maquina Assassina",
+      "title": "Máquina Assassina",
       "level": 3,
       "paragraphs": [
-        "Suas armas corpo-a-corpo têm suas margens de ameaça e multiplicador aumentadas em +1."
+        "Suas armas corpo-a-corpo têm suas margens de ameaça e multiplicador aumentados em +1."
       ],
       "tables": []
     },

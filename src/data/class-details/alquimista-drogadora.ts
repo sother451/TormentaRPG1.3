@@ -84,7 +84,7 @@ export const classDetail = {
       "level": 3,
       "paragraphs": [
         "O talento “Criar Consumíveis” sofre as seguintes mudanças:",
-        "Você pode criar pergaminhos, Varinhas ou Poções. O pré-requisito para criar um pergaminho, varinha ou poção é possuir o nível necessário nesta classe. No 1º nível desta classe você pode criar itens de até segundo ciclo, no 5º nível desta classe pode criar itens de até quarto, e por fim, no 10º nível desta classe pode criar itens de até sexto ciclo. Uma Alquimista não precisa conhecer as magia para produzir itens desta maneira.",
+        "Você pode criar pergaminhos, Varinhas ou Poções. O pré-requisito para criar um pergaminho, varinha ou poção é possuir o nível necessário nesta classe. No 1º nível desta classe você pode criar itens de até segundo ciclo, no 5º nível desta classe pode criar itens de até quarto, e por fim, no 10º nível desta classe pode criar itens de até sexto ciclo. Uma Alquimista não precisa conhecer as magias para produzir itens desta maneira.",
         "Além disso, quando criar um Pergaminho ou uma Poção, adicione seu Mod. Sab ou Metade de seu nível nesta classe (o que for menor) a quantidade de recursos criados pelo talento."
       ],
       "tables": []

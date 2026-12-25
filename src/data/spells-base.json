@@ -1019,7 +1019,7 @@
       "fields": {
         "Tempo de Execução": "10 minutos",
         "Alcance": "9 metros",
-        "Efeito": "1 espirito de até 6 nível",
+        "Efeito": "1 espírito de até 6º nível",
         "Duração": "Instantânea",
         "Teste de Resistência": "Nenhum"
       },
@@ -1195,7 +1195,7 @@
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "9 metros",
         "Área": "1 quadrado de 9 metros de lado",
-        "Duração": "Instâtanea",
+        "Duração": "Instantânea",
         "Teste de Resistência": "Nenhum"
       },
       "description": "Toda a terra ou pedra natural na área amolece. Terra molhada se torna lama, terra seca se torna pó, e pedra se torna argila.\nPedras mágicas ou trabalhadas (como construções) não são afetadas.\nUma criatura na lama deve fazer um teste de Reflexos para não ficar presa por uma rodada. Uma criatura no pó tem seu deslocamento reduzido à metade. A argila não afeta o movimento, mas pode ser cortada ou escavada. Por exemplo, um grupo de aventureiros preso em uma caverna pode usar esta magia para amolecer uma parede e escapar por ela.",
@@ -1616,7 +1616,7 @@
         "Alcance": "9 metros",
         "Área": "1 cubo de 90 metros de lado",
         "Duração": "1 hora",
-        "Teste de Resistência": "Nenhum ou Vontade anula ( veja texto)"
+        "Teste de Resistência": "Nenhum ou Vontade anula (veja texto)"
       },
       "description": "Você cria uma ilusão para esconder o que está acontecendo, tanto de observação direta quanto magias de adivinhação.\nQuando lança a magia, você escolhe o que vai aparecer na área; qualquer outra coisa será escondida pela magia. Por exemplo, você pode conjurar a magia sobre um castelo vazio para fazê-lo parecer cheio de soldados, ou sobre uma estrada para ocultar um exército marchando sobre ela.\nNormalmente, criaturas não têm direito a um teste de Vontade contra esta magia. O teste é permitido apenas se a criatura presenciar algo ilógico — como um exército marchando por uma estrada e subitamente desaparecendo.",
       "source": "Manual Básico.162",
@@ -1714,7 +1714,7 @@
       "fields": {
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "30 metros",
-        "Alvo": "Até 8 objetos Pequenos, 4 objetos Medios, 2 objetos Grandes, 1 objeto Enorme",
+        "Alvo": "Até 8 objetos Pequenos, 4 objetos Médios, 2 objetos Grandes, 1 objeto Enorme",
         "Duração": "1 minuto",
         "Teste de Resistência": "Nenhum"
       },
@@ -1903,7 +1903,7 @@
         "Duração": "3 rodadas",
         "Teste de Resistência": "Varia (veja abaixo)"
       },
-      "description": "Você invoca uma criatura bestial, insana e sanguinária — um reflexo de seu deus. Durante três rodadas, você pode comandá-la. Ela tem tamanho Descomunal, alcance de 6m e pode fazer uma ação por rodada entre as seguintes.\n\n_Bote_:a besta pula até 60m em direção aos céus e agarra uma criatura voadora de tamanho Enorme ou menor. No meio da queda, mantém a criatura agarrada, enquanto morde e arranha. A criatura sofre 20d6 de dano de esmagamento (pela queda) mais 20d6 de dano de corte (pelas mordidas e arranhões) e termina a rodada caída no chão. Se a criatura voadora tinha um cavaleiro, este também cai, mas só sofre o dano de queda.\n\n_Dilacerar_:a besta corre uma distância de até 60m cortando e perfurando tudo em seu caminho. Todas as criaturas e objetos na área sofrem 200 pontos de dano. Os alvos atingidos podem fazer um teste de Reflexos para reduzir o dano à metade.\n\n_Esmagar_:a besta pula até 30m sobre uma criatura Enorme ou menor para esmagá-la com seu peso. A criatura deve fazer um teste de Reflexos. Se for bem-sucedida, sofre 100 pontos de dano de esmagamento. Se falhar, morre.\n\n_Mastigar e engolir_:a besta corre até 30m na direção de um alvo Grande ou menor. Faça um teste de agarrar com bônus de +60 (oposto ao alvo). Se o alvo for agarrado, sofre 100 pontos de dano de esmagamento e é engolido — fica preso (imobilizado) dentro da besta e sofre 100 pontos de dano de ácido por rodada seguinte. A cada rodada, o alvo tem direito a um teste de agarrar oposto para se libertar. Se o alvo não vencer nenhum teste antes do final da magia, é transportado para o Reino de Megalokk quando a magia termina.",
+      "description": "Você invoca uma criatura bestial, insana e sanguinária — um reflexo de seu deus. Durante três rodadas, você pode comandá-la. Ela tem tamanho Descomunal, alcance de 6m e pode fazer uma ação por rodada entre as seguintes.\n\nBote: a besta pula até 60m em direção aos céus e agarra uma criatura voadora de tamanho Enorme ou menor. No meio da queda, mantém a criatura agarrada, enquanto morde e arranha. A criatura sofre 20d6 de dano de esmagamento (pela queda) mais 20d6 de dano de corte (pelas mordidas e arranhões) e termina a rodada caída no chão. Se a criatura voadora tinha um cavaleiro, este também cai, mas só sofre o dano de queda.\n\nDilacerar: a besta corre uma distância de até 60m cortando e perfurando tudo em seu caminho. Todas as criaturas e objetos na área sofrem 200 pontos de dano. Os alvos atingidos podem fazer um teste de Reflexos para reduzir o dano à metade.\n\nEsmagar: a besta pula até 30m sobre uma criatura Enorme ou menor para esmagá-la com seu peso. A criatura deve fazer um teste de Reflexos. Se for bem-sucedida, sofre 100 pontos de dano de esmagamento. Se falhar, morre.\n\nMastigar e engolir: a besta corre até 30m na direção de um alvo Grande ou menor. Faça um teste de agarrar com bônus de +60 (oposto ao alvo). Se o alvo for agarrado, sofre 100 pontos de dano de esmagamento e é engolido — fica preso (imobilizado) dentro da besta e sofre 100 pontos de dano de ácido por rodada seguinte. A cada rodada, o alvo tem direito a um teste de agarrar oposto para se libertar. Se o alvo não vencer nenhum teste antes do final da magia, é transportado para o Reino de Megalokk quando a magia termina.",
       "source": "Manual do Devoto. 93",
       "subtitle": "Caos/Mal de Nível 9",
       "levels": [
@@ -2732,7 +2732,7 @@
         "Duração": "Permanente até ser descarregada",
         "Teste de Resistência": "Nenhum ou Reflexos reduz à metade"
       },
-      "description": "Esta magia protege qualquer objeto que possa ser aberto (porta, baú, gaveta,livro...). Quem abre o item é atingido por uma explosão que causa 4d6 pontos de dano em uma área com 3m de raio, sem direito à teste de resistência. O objeto protegido não é afetado pela explosão. Outras criaturas na área também podem ser atingidas, mas têm direito a um teste de Reflexos para reduzir o dano à metade.\nVocê, assim como qualquer outra pessoa a quem você vincule a magia (geralmente envolvendo uma palavra secreta), pode abrir o objeto normalmente.\nUm personagem com a habilidade de encontrar armadilhas pode encontrar a armadilha de fogo com um teste de Percepção, e desarmá-la com um teste de Ladinagem (ambos CD 27).\nArrombar anula armadilha de fogo.",
+      "description": "Esta magia protege qualquer objeto que possa ser aberto (porta, baú, gaveta, livro...). Quem abre o item é atingido por uma explosão que causa 4d6 pontos de dano em uma área com 3m de raio, sem direito à teste de resistência. O objeto protegido não é afetado pela explosão. Outras criaturas na área também podem ser atingidas, mas têm direito a um teste de Reflexos para reduzir o dano à metade.\nVocê, assim como qualquer outra pessoa a quem você vincule a magia (geralmente envolvendo uma palavra secreta), pode abrir o objeto normalmente.\nUm personagem com a habilidade de encontrar armadilhas pode encontrar a armadilha de fogo com um teste de Percepção, e desarmá-la com um teste de Ladinagem (ambos CD 27).\nArrombar anula armadilha de fogo.",
       "source": "Manual Básico.164",
       "subtitle": "Arcana 4 de Nível / Divina de Nível 2",
       "levels": [
@@ -3215,7 +3215,7 @@
         "Duração": "1 minuto",
         "Teste de Resistência": "Nenhum"
       },
-      "description": "Fornece aos alvos um bônus de +4 de Inteligencia, afeta até cinco criaturas.",
+      "description": "Fornece aos alvos um bônus de +4 de Inteligência, afeta até cinco criaturas.",
       "source": "Manual Básico.165",
       "subtitle": "Transmutação de Nível 6",
       "levels": [
@@ -4368,9 +4368,9 @@
         "Alcance": "30 metros",
         "Área": "Um cajado ou peça similar de madeira",
         "Duração": "1 minuto",
-        "Teste de Resistência": "Nenhum"
+        "Teste de Resistência": "Nenhum ou Fortitude anula (veja o texto)"
       },
-      "description": "ou fortitude anula (veja o texto).\n\nUma das magias favoritas do deus maligno Sszzaas, cajado em cobra transforma um cajado, clava, vara, galho de árvore ou outro objeto alongado de madeira em uma cobra venenosa, sob controle do conjurador.\nSe o conjurador tenta transformar um cajado empunhado por alguém, esse personagem tem direito a um teste de Fortitude para impedir o efeito.\n\nCobra Venenosa: animal 2, N; tamanho Pequeno, desl. 6m, escalada 6m, natação 6m;\nPV 8; CA 17 (+1 nível, +1 tamanho, +3 Des, +2 natural); corpo-a-corpo: mordida +5 (1 mais veneno); hab. faro, veneno;\nFort +3, Ref +6, Von +1;\nFor 6, Des 17, Con 11, Int 1, Sab 12, Car 2.\nPerícias e Talentos:\nFurtividade +12, Iniciativa +4, Percepção +2; Acuidade com Arma. Veneno: inoculação através da mordida;\n1d12 de dano; Fort CD 15.",
+      "description": "Uma das magias favoritas do deus maligno Sszzaas, cajado em cobra transforma um cajado, clava, vara, galho de árvore ou outro objeto alongado de madeira em uma cobra venenosa, sob controle do conjurador.\nSe o conjurador tenta transformar um cajado empunhado por alguém, esse personagem tem direito a um teste de Fortitude para impedir o efeito.\n\nCobra Venenosa: animal 2, N; tamanho Pequeno, desl. 6m, escalada 6m, natação 6m;\nPV 8; CA 17 (+1 nível, +1 tamanho, +3 Des, +2 natural); corpo-a-corpo: mordida +5 (1 mais veneno); hab. faro, veneno;\nFort +3, Ref +6, Von +1;\nFor 6, Des 17, Con 11, Int 1, Sab 12, Car 2.\nPerícias e Talentos:\nFurtividade +12, Iniciativa +4, Percepção +2; Acuidade com Arma. Veneno: inoculação através da mordida;\n1d12 de dano; Fort CD 15.",
       "source": "Manual Básico.167",
       "subtitle": "Transmutação de Nível 3",
       "levels": [
@@ -5020,7 +5020,7 @@
         "Duração": "1 minuto",
         "Teste de Resistência": "Nenhum"
       },
-      "description": "Esta magia invoca 1d4+1 caveiras fantasmagóricas que flutuam a 1,5m do solo. Você escolhe a posição de cada caveira ao lançar a magia (dentro do alcance). Quando a magia é lançada e no início de cada turno seu, cada caveira causa 2 ponto de dano (sônico e necromancia) em qualquer criatura a até 3m dela. Você recupera uma quantidade de PV igual ao dano causado por todas as caveiras. As caveiras causam dano em mortos-vivos e construtos (pelo componente sônico), mas você não recupera PV destas fontes. Cada caveira tem CA 15, 5 PV e RD 10.\nEsta magia só pode ser aprendida e lançada por devotos de Hyninn, Ragnar, Sszzaas e Tenebra.",
+      "description": "Esta magia invoca 1d4+1 caveiras fantasmagóricas que flutuam a 1,5m do solo. Você escolhe a posição de cada caveira ao lançar a magia (dentro do alcance). Quando a magia é lançada e no início de cada turno seu, cada caveira causa 2 pontos de dano (sônico e necromancia) em qualquer criatura a até 3m dela. Você recupera uma quantidade de PV igual ao dano causado por todas as caveiras. As caveiras causam dano em mortos-vivos e construtos (pelo componente sônico), mas você não recupera PV destas fontes. Cada caveira tem CA 15, 5 PV e RD 10.\nEsta magia só pode ser aprendida e lançada por devotos de Hyninn, Ragnar, Sszzaas e Tenebra.",
       "source": "Manual do Devoto. 84",
       "subtitle": "Necromancia/Sônico de Nível 4",
       "levels": [
@@ -5059,7 +5059,7 @@
         "Duração": "1 minuto",
         "Teste de Resistência": "Nenhum"
       },
-      "description": "Esta magia invoca 1d4+1 caveiras fantasmagóricas que flutuam a 1,5m do solo. Você escolhe a posição de cada caveira ao lançar a magia (dentro do alcance). Quando a magia é lançada e no início de cada turno seu, cada caveira causa 3 ponto de dano (sônico e necromancia) em qualquer criatura a até 3m dela. Você recupera uma quantidade de PV igual ao dano causado por todas as caveiras. As caveiras causam dano em mortos-vivos e construtos (pelo componente sônico), mas você não recupera PV destas fontes. Cada caveira tem CA 18, 10 PV e RD 10.\nEsta magia só pode ser aprendida e lançada por devotos de Hyninn, Ragnar, Sszzaas e Tenebra.",
+      "description": "Esta magia invoca 1d4+1 caveiras fantasmagóricas que flutuam a 1,5m do solo. Você escolhe a posição de cada caveira ao lançar a magia (dentro do alcance). Quando a magia é lançada e no início de cada turno seu, cada caveira causa 3 pontos de dano (sônico e necromancia) em qualquer criatura a até 3m dela. Você recupera uma quantidade de PV igual ao dano causado por todas as caveiras. As caveiras causam dano em mortos-vivos e construtos (pelo componente sônico), mas você não recupera PV destas fontes. Cada caveira tem CA 18, 10 PV e RD 10.\nEsta magia só pode ser aprendida e lançada por devotos de Hyninn, Ragnar, Sszzaas e Tenebra.",
       "source": "Manual do Devoto. 84",
       "subtitle": "Necromancia/Sônico de Nível 6",
       "levels": [
@@ -6401,7 +6401,7 @@
         "Duração": "Instantânea",
         "Teste de Resistência": "Nenhum"
       },
-      "description": "Esta magia repara pequenas falhas em um objeto mundano. Pode colar um frasco de cerâmica quebrado, unir elos de uma corrente ou costurar uma roupa rasgada, entre outros pequenos reparos. Consertar não afeta itens mágicos..",
+      "description": "Esta magia repara pequenas falhas em um objeto mundano. Pode colar um frasco de cerâmica quebrado, unir elos de uma corrente ou costurar uma roupa rasgada, entre outros pequenos reparos. Consertar não afeta itens mágicos.",
       "source": "Manual Básico.171",
       "subtitle": "Transmutação de Nível 0",
       "levels": [
@@ -6502,7 +6502,7 @@
       "fields": {
         "Tempo de Execução": "1 minuto",
         "Alcance": "Pessoal",
-        "Alvo": "Seu mestre ou mento",
+        "Alvo": "Seu mestre ou mentor",
         "Duração": "Decidida pelo mestre ou mentor",
         "Teste de Resistência": "Nenhum"
       },
@@ -6571,7 +6571,7 @@
         "Duração": "1 dia ou até ser descarregada",
         "Teste de Resistência": "Nenhum"
       },
-      "description": "Você lança uma magia sobre si mesmo — mas, em vez de funcionar no mesmo instante, a magia fica dormente até ser ativada por uma uma condição determinada por você. A magia dormente deve ser lançada imediatamente após contingência, deve ser uma magia que possa afetá-lo (pele rochosa, proteção a energia, teletransporte...) e deve ser no máximo de 5º nível.\nAs condições para ativar a magia devem ser claras, mas podem ser genéricas.\nPor exemplo, contingência pode manter proteção a energia para ser ativada quando você sofrer dano de energia, ou teletransporte para ser ativado quando você for agarrado por uma criatura.\nA magia dormente funciona imediatamente após a condição ser cumprida, sem que você precise gastar uma ação.\nApenas uma contingência pode ser mantida ao mesmo tempo. Se você lançar outra contingência, a anterior será anulada.",
+      "description": "Você lança uma magia sobre si mesmo — mas, em vez de funcionar no mesmo instante, a magia fica dormente até ser ativada por uma condição determinada por você. A magia dormente deve ser lançada imediatamente após contingência, deve ser uma magia que possa afetá-lo (pele rochosa, proteção a energia, teletransporte...) e deve ser no máximo de 5º nível.\nAs condições para ativar a magia devem ser claras, mas podem ser genéricas.\nPor exemplo, contingência pode manter proteção a energia para ser ativada quando você sofrer dano de energia, ou teletransporte para ser ativado quando você for agarrado por uma criatura.\nA magia dormente funciona imediatamente após a condição ser cumprida, sem que você precise gastar uma ação.\nApenas uma contingência pode ser mantida ao mesmo tempo. Se você lançar outra contingência, a anterior será anulada.",
       "source": "Manual Básico.172",
       "subtitle": "Essência de Nível 6",
       "levels": [
@@ -7344,7 +7344,7 @@
         "Teste de Resistência": "Nenhum",
         "Componente Material": "Ervas raras no valor de 200 TO"
       },
-      "description": "Você invoca um fera com aparência de dragão, feita de matéria vegetal retorcida. Em geral, a fera não dura o bastante para formar uma ecologia — ela é criada como um instrumento temporário para realizar uma tarefa, e então descartada. A fera é totalmente obediente a você, sendo capaz de lutar até a destruição sob seu comando. Você só pode ter uma fera sob seu comando por vez.\n\nFera Vegetal: construto 10, Neutro; ND 7; tamanho\nEnorme, desl. 12m, voo 24m; PV 90; CA 24 (+5 nível,\n–2 tamanho, +2 Des, +9 natural); corpo-a-corpo: mordida\n+14 (2d6+14); hab. sopro, visão no escuro, vulnerabilidade a fogo; Fort +5, Ref +7, Von +5; For 29, Des 14, Con —, Int —, Sab 11, Car 1.\nPerícias & Talentos: Iniciativa +7, Percepção +5.\nSopro: como uma ação padrão, a fera vegetal pode cuspir um cone de fogo com alcance de 9m. Criaturas na área sofrem 8d6+5 pontos de dano (Reflexos CD 15 reduz à metade). Depois de usada, esta habilidade estará disponível novamente em 1d4 rodadas.\nTesouro: nenhum.",
+      "description": "Você invoca uma fera com aparência de dragão, feita de matéria vegetal retorcida. Em geral, a fera não dura o bastante para formar uma ecologia — ela é criada como um instrumento temporário para realizar uma tarefa, e então descartada. A fera é totalmente obediente a você, sendo capaz de lutar até a destruição sob seu comando. Você só pode ter uma fera sob seu comando por vez.\n\nFera Vegetal: construto 10, Neutro; ND 7; tamanho Enorme, desl. 12m, voo 24m; PV 90; CA 24 (+5 nível, –2 tamanho, +2 Des, +9 natural); corpo-a-corpo: mordida +14 (2d6+14); hab. sopro, visão no escuro, vulnerabilidade a fogo; Fort +5, Ref +7, Von +5; For 29, Des 14, Con —, Int —, Sab 11, Car 1.\nPerícias & Talentos: Iniciativa +7, Percepção +5.\nSopro: como uma ação padrão, a fera vegetal pode cuspir um cone de fogo com alcance de 9m. Criaturas na área sofrem 8d6+5 pontos de dano (Reflexos CD 15 reduz à metade). Depois de usada, esta habilidade estará disponível novamente em 1d4 rodadas.\nTesouro: nenhum.",
       "source": "Manual das Raças.89",
       "subtitle": "Terra de Nível 6",
       "levels": [
@@ -8860,7 +8860,7 @@
         "Duração": "Concentração, até 1 minuto",
         "Teste de Resistência": "Nenhum"
       },
-      "description": "Você se torna invisível (como invi sibi li dade aprimorada). Ao mesmo tempo, uma cópia ilusória de você (como imagem maior) surge no ponto em que você está.\nA duplicata tem o mesmo deslocamento, fala e gesticula como se fosse real — mas não pode atacar, nem lançar magias.",
+      "description": "Você se torna invisível (como invisibilidade aprimorada). Ao mesmo tempo, uma cópia ilusória de você (como imagem maior) surge no ponto em que você está.\nA duplicata tem o mesmo deslocamento, fala e gesticula como se fosse real — mas não pode atacar, nem lançar magias.",
       "source": "Manual Básico.176",
       "subtitle": "Ilusão de Nível 6",
       "levels": [
@@ -9335,7 +9335,7 @@
         "Duração": "Concentração",
         "Teste de Resistência": "Nenhum"
       },
-      "description": "Você percebe se uma criatura ou objeto é venenoso ou está envenenado. Você pode fazer um teste de Ofício (alquimia,CD 20) para determinar o tipo de veneno.",
+      "description": "Você percebe se uma criatura ou objeto é venenoso ou está envenenado. Você pode fazer um teste de Ofício (alquimia, CD 20) para determinar o tipo de veneno.",
       "source": "Manual Básico.211",
       "subtitle": "Adivinhação de Nível 0",
       "levels": [
@@ -9504,7 +9504,7 @@
         "Duração": "Instantânea",
         "Teste de Resistência": "Nenhum"
       },
-      "description": "Esta é uma das mais poderosas magias de adivinhação, e permite que você descubra a localização de uma criatura ou objeto. Esta magia supera os meios normais de proteção contra adivinhação;\nApenas limpar a mente,ou a intervenção direta de um deus maior, podem impedir que você descubra onde o alvo está.\nPara encontrar uma criatura, você precisa conhecê-la pessoalmente ou ter consigo um objeto pessoal dela; para encontrar um objeto, você precisa tê-lo tocado ao menos uma vez.",
+      "description": "Esta é uma das mais poderosas magias de adivinhação, e permite que você descubra a localização de uma criatura ou objeto. Esta magia supera os meios normais de proteção contra adivinhação;\nApenas limpar a mente, ou a intervenção direta de um deus maior, podem impedir que você descubra onde o alvo está.\nPara encontrar uma criatura, você precisa conhecê-la pessoalmente ou ter consigo um objeto pessoal dela; para encontrar um objeto, você precisa tê-lo tocado ao menos uma vez.",
       "source": "Manual Básico.178",
       "subtitle": "Adivinhação de Nível 7",
       "levels": [
@@ -12239,7 +12239,7 @@
         "Alvo": "1 critura em repouso ou você; Duração: Permanente",
         "Teste de Resistência": "Vontade anula"
       },
-      "description": "Esta magia desacelera o metabolismo do alvo, chegando muito perto de “desativar” seu corpo. A criatura entra em um estado de torpor, no qual irá dormir para sempre, sem envelhecer ou curar-se de ferimentos. Ela pode ser acordada apenas pelas magias remover encantamento,desejo ou desejo restrito. O conjurador também pode definir uma condição especial para que a criatura desperte do seu sono eterno. Por exemplo, quando o último dragão de Arton morrer, ou ao receber um beijo de um príncipe.",
+      "description": "Esta magia desacelera o metabolismo do alvo, chegando muito perto de “desativar” seu corpo. A criatura entra em um estado de torpor, no qual irá dormir para sempre, sem envelhecer ou curar-se de ferimentos. Ela pode ser acordada apenas pelas magias remover encantamento, desejo ou desejo restrito. O conjurador também pode definir uma condição especial para que a criatura desperte do seu sono eterno. Por exemplo, quando o último dragão de Arton morrer, ou ao receber um beijo de um príncipe.",
       "source": "Manual do Arcano. 76",
       "subtitle": "Tempo de Nível 7",
       "levels": [
@@ -12619,7 +12619,7 @@
         "Duração": "Instantânea",
         "Teste de Resistência": "Vontade anula (veja texto)"
       },
-      "description": "Explosão sonora emite uma tremenda cacofonia. Todas as criaturas na área sofrem 1d8 pontos de dano e devem fazer um teste de Fortitude. Se falhar, a vítima fica fica atordoada por uma rodada. Criaturas surdas também sofrem dano, mas são imunes ao efeito de atordoamento.",
+      "description": "Explosão sonora emite uma tremenda cacofonia. Todas as criaturas na área sofrem 1d8 pontos de dano e devem fazer um teste de Fortitude. Se falhar, a vítima fica atordoada por uma rodada. Criaturas surdas também sofrem dano, mas são imunes ao efeito de atordoamento.",
       "source": "Manual Básico.183",
       "subtitle": "Sônica de Nível 2",
       "levels": [
@@ -14554,7 +14554,7 @@
         "Duração": "1 minuto",
         "Teste de Resistência": "Vontade anula"
       },
-      "description": "osta magia paralisa um animal, deixando-o imobilizado e indefeso. Ele continua consciente e respirando normalmente, mas não pode falar ou executar qualquer ação física. Porém, ainda pode executar ações puramente mentais.\nA cada rodada, a vítima pode gastar uma ação completa para fazer um novo teste de Vontade para tentar se libertar.",
+      "description": "Esta magia paralisa um animal, deixando-o imobilizado e indefeso. Ele continua consciente e respirando normalmente, mas não pode falar ou executar qualquer ação física. Porém, ainda pode executar ações puramente mentais.\nA cada rodada, a vítima pode gastar uma ação completa para fazer um novo teste de Vontade para tentar se libertar.",
       "source": "Manual Básico.186",
       "subtitle": "Encantamento de Nível 2",
       "levels": [
@@ -15227,7 +15227,7 @@
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "Pessoal",
         "Alvo": "Você",
-        "Duração": "Instantanêa",
+        "Duração": "Instantânea",
         "Teste de Resistência": "Nenhum"
       },
       "description": "Você consegue sentir a direção norte, o que fornece +4 em testes de Sobrevivência para não se perder.",
@@ -15577,7 +15577,7 @@
         "Teste de Resistência": "Nenhum",
         "Custo de XP": "100"
       },
-      "description": "Esta magia invoca uma criatura que surge em um ponto qualquer dentro de 9m, à sua escolha. A criatura acompanha o conjurador por 1 dia — ou, se entrar em combate, por 1 minuto, quando então desaparece.\nNo começo de seu próximo turno, a criatura avança e ataca seus inimigos, a menos que receba ordens para fazer outra coisa. Contudo, esta não é uma criatura comum — é um aspecto divino, uma espécie de avatar limitado da sua divindade padroeira. Ao contrário de outras criaturas invocadas, o aspecto não é obrigado a obedecer as ordens do conjurador, tendo vontade própria e muitas vezes agindo de formas que só ele mesmo entende.\nO aspecto invocado depende do deus a quem o conjurador serve. Conjuradores que não sejam devotos de nenhum deus maior não podem lançar esta magia.\nTodos os aspectos invocados por esta magia compartilham as mesmas características básicas (veja a ficha abaixo). Entretanto, cada aspecto tem a aparência de acordo com o deus, e cada um tem uma habilidade especial.\nAlguns aspectos divinos estão descritos a seguir. Os demais (assim como as outras facetas de aspectos de cada deus) ficam a cargo do mestre. Para mais informações sobre aspectos divinos, consulte o Capítulo 5.\n\nAspecto Divino: espírito 7, tamanho varia (veja a caixa na página a seguir), tendência igual à do deus; desl.\n9m; PV 70; CA 20; corpo-a-corpo: pancada +12 (1d8+7) ou 2 pancadas +10 (1d8+7); hab. redução de dano 10, resistência a energia, visão no escuro, mais habilidades especiais conforme o deus (veja a caixa na página a seguir);\nFort +9, Ref +7, Von +9; For 18, Des\n15, Con 18, Int 12, Sab 15, Car 18.\nPerícias & Talentos: Conhecimento\n(religião) +11, Iniciativa +12, Percepção\n+12, mais duas perícias à escolha do mestre; Armadura Natural Aprimorada, Ataques Múltiplos, Foco em Arma (pancada), Vitalidade, Vontade de Ferro.",
+      "description": "Esta magia invoca uma criatura que surge em um ponto qualquer dentro de 9m, à sua escolha. A criatura acompanha o conjurador por 1 dia — ou, se entrar em combate, por 1 minuto, quando então desaparece.\nNo começo de seu próximo turno, a criatura avança e ataca seus inimigos, a menos que receba ordens para fazer outra coisa. Contudo, esta não é uma criatura comum — é um aspecto divino, uma espécie de avatar limitado da sua divindade padroeira. Ao contrário de outras criaturas invocadas, o aspecto não é obrigado a obedecer as ordens do conjurador, tendo vontade própria e muitas vezes agindo de formas que só ele mesmo entende.\nO aspecto invocado depende do deus a quem o conjurador serve. Conjuradores que não sejam devotos de nenhum deus maior não podem lançar esta magia.\nTodos os aspectos invocados por esta magia compartilham as mesmas características básicas (veja a ficha abaixo). Entretanto, cada aspecto tem a aparência de acordo com o deus, e cada um tem uma habilidade especial.\nAlguns aspectos divinos estão descritos a seguir. Os demais (assim como as outras facetas de aspectos de cada deus) ficam a cargo do mestre. Para mais informações sobre aspectos divinos, consulte o Capítulo 5.\n\nAspecto Divino: espírito 7, tamanho varia (veja a caixa na página a seguir), tendência igual à do deus; desl. 9m; PV 70; CA 20; corpo-a-corpo: pancada +12 (1d8+7) ou 2 pancadas +10 (1d8+7); hab. redução de dano 10, resistência a energia, visão no escuro, mais habilidades especiais conforme o deus (veja a caixa na página a seguir);\nFort +9, Ref +7, Von +9; For 18, Des 15, Con 18, Int 12, Sab 15, Car 18.\nPerícias & Talentos: Conhecimento (religião) +11, Iniciativa +12, Percepção +12, mais duas perícias à escolha do mestre; Armadura Natural Aprimorada, Ataques Múltiplos, Foco em Arma (pancada), Vitalidade, Vontade de Ferro.",
       "source": "Manual do Devoto. 86",
       "subtitle": "Invocação de Nível 5",
       "levels": [
@@ -15648,7 +15648,7 @@
         "Duração": "1 minuto",
         "Teste de Resistência": "Nenhum"
       },
-      "description": "Esta magia cria um enxame de insetos e outras criaturas nojentas, que rasteja na direção de um alvo escolhido.\nNo início de cada turno, o enxame causa 1d6 pontos de dano à vitima. Você pode gastar uma ação de movimento para mudar o alvo do enxame, mas o novo alvo deve estar a até 9m. O enxame não pode ser destruído, mas pode ser dissipado.",
+      "description": "Esta magia cria um enxame de insetos e outras criaturas nojentas, que rasteja na direção de um alvo escolhido.\nNo início de cada turno, o enxame causa 1d6 pontos de dano à vítima. Você pode gastar uma ação de movimento para mudar o alvo do enxame, mas o novo alvo deve estar a até 9m. O enxame não pode ser destruído, mas pode ser dissipado.",
       "source": "Manual Básico.188",
       "subtitle": "Invocação de Nível 2",
       "levels": [
@@ -16868,7 +16868,7 @@
       "fields": {
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "180 metros",
-        "Área": "Circulo centrado em você com 180 metros de raio",
+        "Área": "Círculo centrado em você com 180 metros de raio",
         "Duração": "1 minuto",
         "Teste de Resistência": "Nenhum"
       },
@@ -16945,7 +16945,7 @@
         "Duração": "Instantânea",
         "Teste de Resistência": "Fortitude anula"
       },
-      "description": "Você cria uma lufada de vento, que derruba e empurra 1d4 x 1,5m qualquer criatura Média ou menor na área. A lufada de vento também faz qualquer coisa que um vento forte e súbito faria, como levantar pó, dispersar vapores, apagar chamas, espalhar papéis..",
+      "description": "Você cria uma lufada de vento, que derruba e empurra 1d4 x 1,5m qualquer criatura Média ou menor na área. A lufada de vento também faz qualquer coisa que um vento forte e súbito faria, como levantar pó, dispersar vapores, apagar chamas, espalhar papéis.",
       "source": "Manual Básico.191",
       "subtitle": "Ar de Nível 2",
       "levels": [
@@ -17823,7 +17823,7 @@
         "Duração": "1 minuto",
         "Teste de Resistência": "Nenhum"
       },
-      "description": "Mapear é uma adivinhação expressa, que serve para localizar o conjurador em seu ambiente atual. Uma fagulha percorre o pergaminho afetado, queimando-o enquanto esboça um mapa da região onde o arcano está. Se o arcano conhece o lugar, o mapa será completo. Caso contrário, apresentará apenas um esboço geral, além de um ponto de referência (para possibilitar localização) e um lugar de interesse, ambos definidos pelo mestre. A região representada no mapa tem tamanho máximo de um quadrado de 10km de lado.\nCaso o arcano esteja em uma construção\n(masmorra, castelo...), o mapa mostrará o andar no qual ele se encontra.",
+      "description": "Mapear é uma adivinhação expressa, que serve para localizar o conjurador em seu ambiente atual. Uma fagulha percorre o pergaminho afetado, queimando-o enquanto esboça um mapa da região onde o arcano está. Se o arcano conhece o lugar, o mapa será completo. Caso contrário, apresentará apenas um esboço geral, além de um ponto de referência (para possibilitar localização) e um lugar de interesse, ambos definidos pelo mestre. A região representada no mapa tem tamanho máximo de um quadrado de 10km de lado.\nCaso o arcano esteja em uma construção (masmorra, castelo...), o mapa mostrará o andar no qual ele se encontra.",
       "source": "Manual do Arcano. 80",
       "subtitle": "Adivinhação de Nível 2",
       "levels": [
@@ -18492,7 +18492,7 @@
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "90 metros",
         "Área": "Explosão com 12 metros de raio",
-        "Duração": "Instatânea",
+        "Duração": "Instantânea",
         "Teste de Resistência": "Nenhum ou Vontade anula (veja texto)"
       },
       "description": "Todos os objetos de metal na área se transformam em madeira.\nObjetos mundanos são afetados automaticamente; itens mágicos têm direito a um teste de Vontade para anular o efeito.\nArmas transformadas em madeira impõem penalidade de –2 em jogadas de ataque e dano.\nArmaduras têm seu bônus na CA reduzido em 2. Além disso, armas quebram com um resultado 1 natural na jogada de ataque, e armaduras têm CA reduzida em 1 cada vez que são atingidas por um ataque com resultado 20 natural.",
@@ -18597,7 +18597,7 @@
         "Duração": "Permanente",
         "Teste de Resistência": "Fortitude anula, Vontade parcial (veja texto)"
       },
-      "description": "Como metamorfose, mas você transforma o alvo em um animal Pequeno ou maior com no máximo 1 nível (como um rato, um morcego ou — o mais popular — um sapo).\nSe falhar no teste de Fortitude, o alvo deve fazer também um teste de Vontade.\nSe falhar nesse segundo teste, todas as suas estatísticas (incluindo habilidades mentais e memórias) também são transformadas; a vitima se torna um exemplar comum da espécie escolhida pelo conjurador (pelo menos até a magia ser dissipada).",
+      "description": "Como metamorfose, mas você transforma o alvo em um animal Pequeno ou maior com no máximo 1 nível (como um rato, um morcego ou — o mais popular — um sapo).\nSe falhar no teste de Fortitude, o alvo deve fazer também um teste de Vontade.\nSe falhar nesse segundo teste, todas as suas estatísticas (incluindo habilidades mentais e memórias) também são transformadas; a vítima se torna um exemplar comum da espécie escolhida pelo conjurador (pelo menos até a magia ser dissipada).",
       "source": "Manual Básico.194",
       "subtitle": "Transmutação de Nível 5",
       "levels": [
@@ -18628,7 +18628,7 @@
         "Duração": "Veja Texto",
         "Teste de Resistência": "Nenhum"
       },
-      "description": "Como metamorfose, mas você transforma o alvo em uma criatura ou objeto. A duração depende de quão diferente é a nova forma:\n\nMesmo reino (animal, vegetal, mineral): duração +5.\nMesma classe (mamífero, fungo, metal...): duração +2.\nMesmo tamanho: duração +2.\nRelacionado (galho/árvore, lobo/pele de lobo...): duração +2.\nMenos inteligente: duração +2.\n\nSome todos os fatores e compare o total com a tabela a seguir:\n\nDuração 0 (por exemplo, pedra em humano): 10 minutos.\nDuração 2 (boneco em humano): 1 hora.\nDuração 4 (humano em boneco): 10 horas\nDuração 5 (lagarto em urso): 1 dia.\nDuração 6 (ovelha em casado de lã): 1 semana.\nDuração 7 (lagarto em wyvern): 1 mês.\nDuração 9 ou mais (wyvern em lagarto): permanente.\n\nDiferente de metamorfose, o alvo adquire os valores de habilidades mentais (Inteligência, Sabedoria e Carisma) da nova forma. Você não pode afetar itens mágicos, nem transformar itens mundanos em mágicos. Esta magia também não pode criar material valioso, como prata, ouro, platina, seda, pedras preciosas...\nEsta magia pode duplicar os efeitos de metamorfose, carne em pedra, pedra em carne, lama em pedra, pedra em lama e água em pó.",
+      "description": "Como metamorfose, mas você transforma o alvo em uma criatura ou objeto. A duração depende de quão diferente é a nova forma:\n\nMesmo reino (animal, vegetal, mineral): duração +5.\nMesma classe (mamífero, fungo, metal...): duração +2.\nMesmo tamanho: duração +2.\nRelacionado (galho/árvore, lobo/pele de lobo...): duração +2.\nMenos inteligente: duração +2.\n\nSome todos os fatores e compare o total com a tabela a seguir:\n\nDuração 0 (por exemplo, pedra em humano): 10 minutos.\nDuração 2 (boneco em humano): 1 hora.\nDuração 4 (humano em boneco): 10 horas\nDuração 5 (lagarto em urso): 1 dia.\nDuração 6 (ovelha em casaco de lã): 1 semana.\nDuração 7 (lagarto em wyvern): 1 mês.\nDuração 9 ou mais (wyvern em lagarto): permanente.\n\nDiferente de metamorfose, o alvo adquire os valores de habilidades mentais (Inteligência, Sabedoria e Carisma) da nova forma. Você não pode afetar itens mágicos, nem transformar itens mundanos em mágicos. Esta magia também não pode criar material valioso, como prata, ouro, platina, seda, pedras preciosas...\nEsta magia pode duplicar os efeitos de metamorfose, carne em pedra, pedra em carne, lama em pedra, pedra em lama e água em pó.",
       "source": "Manual Básico.194",
       "subtitle": "Transmutação de Nível 8",
       "levels": [
@@ -19004,7 +19004,7 @@
       "fields": {
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "Toque",
-        "Alvo": "1 pedao de pedra Grande ou menor",
+        "Alvo": "1 pedaço de pedra Grande ou menor",
         "Duração": "Instantânea",
         "Teste de Resistência": "Nenhum"
       },
@@ -19541,7 +19541,7 @@
         "Duração": "Instantânea",
         "Teste de Resistência": "Veja texto"
       },
-      "description": "Você cria uma muralha de pedra unida às superfícies de pedra próximas. A magia serve apenas para fechar passagens e aberturas — não pode criar muralhas que não se conectem a superfícies de pedra.\nA muralha de pedra tem uma área máxima de 10 quadrados de 1,5m. Assim, você pode construir uma parede com 15m de largura e 1,5m de altura; 7,5m de largura e 3m de altura; ou qualquer outra combinação.\nA muralha tem 5cm de espessura, e cada quadrado de 1,5m tem 30 PV e RD 8. Você pode reduzir a área da muralha de pedra pela metade (5 quadrados de 1,5m) para dobrar sua espessura (para 10cm), o que aumenta os PV de cada quadrado para 60.\nVocê pode moldar a muralha de pedra como quiser, criando criar pontes e escadas — mas sempre unindo pelo menos duas superfícies de pedra. Também é possível usar esta magia para prender uma criatura; nesse caso, ela tem direito a um teste de Reflexos para escapar antes da muralha se formar completamente.",
+      "description": "Você cria uma muralha de pedra unida às superfícies de pedra próximas. A magia serve apenas para fechar passagens e aberturas — não pode criar muralhas que não se conectem a superfícies de pedra.\nA muralha de pedra tem uma área máxima de 10 quadrados de 1,5m. Assim, você pode construir uma parede com 15m de largura e 1,5m de altura; 7,5m de largura e 3m de altura; ou qualquer outra combinação.\nA muralha tem 5cm de espessura, e cada quadrado de 1,5m tem 30 PV e RD 8. Você pode reduzir a área da muralha de pedra pela metade (5 quadrados de 1,5m) para dobrar sua espessura (para 10cm), o que aumenta os PV de cada quadrado para 60.\nVocê pode moldar a muralha de pedra como quiser, criando pontes e escadas — mas sempre unindo pelo menos duas superfícies de pedra. Também é possível usar esta magia para prender uma criatura; nesse caso, ela tem direito a um teste de Reflexos para escapar antes da muralha se formar completamente.",
       "source": "Manual Básico.196",
       "subtitle": "Terra de Nível 5",
       "levels": [
@@ -19894,7 +19894,7 @@
         "Duração": "10 minutos",
         "Teste de Resistência": "Fortitude parcial"
       },
-      "description": "Uma névoa de vapores verde-amarelados e tóxicos eleva-se a partir de um ponto à sua escolha.\nEla obscurece todo tipo de visão — proporcionando camuflagem a até 1,5m, e camuflagem total a partir de 3m.\nOs vapores matam instantaneamente qualquer criatura de até 3º nível.\nOutras criaturas deve fazer um teste de Fortitude por rodada: criaturas entre 4º e 6º nível morrem em caso de falha, ou sofrem 2d6 pontos de dano se bem-sucedidas; criaturas acima de 6º nível apenas sofrem 2d6 pontos de dano em caso de falha.\nPrender a respiração não reduz os efeitos da névoa mortal (no entanto, a névoa não afeta seres que não respiram).\nA partir de seu ponto de origem, a névoa avança 3m por rodada, perto do chão. Como os vapores da nuvem são mais pesados que o ar, eles afundarão em buracos, fendas ou depressões do terreno.\nA névoa não pode penetrar em líquidos, nem ser lançada sob a água.\nVento forte dispersa a névoa em 4 rodadas, e um vendaval a dispersa em 1 rodada.",
+      "description": "Uma névoa de vapores verde-amarelados e tóxicos eleva-se a partir de um ponto à sua escolha.\nEla obscurece todo tipo de visão — proporcionando camuflagem a até 1,5m, e camuflagem total a partir de 3m.\nOs vapores matam instantaneamente qualquer criatura de até 3º nível.\nOutras criaturas devem fazer um teste de Fortitude por rodada: criaturas entre 4º e 6º nível morrem em caso de falha, ou sofrem 2d6 pontos de dano se bem-sucedidas; criaturas acima de 6º nível apenas sofrem 2d6 pontos de dano em caso de falha.\nPrender a respiração não reduz os efeitos da névoa mortal (no entanto, a névoa não afeta seres que não respiram).\nA partir de seu ponto de origem, a névoa avança 3m por rodada, perto do chão. Como os vapores da nuvem são mais pesados que o ar, eles afundarão em buracos, fendas ou depressões do terreno.\nA névoa não pode penetrar em líquidos, nem ser lançada sob a água.\nVento forte dispersa a névoa em 4 rodadas, e um vendaval a dispersa em 1 rodada.",
       "source": "Manual Básico.197",
       "subtitle": "Ar de Nível 5",
       "levels": [
@@ -20036,7 +20036,7 @@
         "Duração": "Instantânea",
         "Teste de Resistência": "Fortitude parcial"
       },
-      "description": "Você canaliza poder divino na forma de uma nuvem escura de gases frios e venenosos. A nuvem profana causa 8d6 pontos de dano em criaturas Bondosas e as deixa enjoadas (só podem realizar uma ação padrão ou de movimento por rodada) por 1d4 rodadas. Um teste de For ti tude bem-sucedido reduz o dano à metade e evita o enjoo.\nCriaturas Neutras sofrem metade do dano (ou um quarto, se bem-sucedidas no teste de Fortitude) e não sofrem o enjoo.",
+      "description": "Você canaliza poder divino na forma de uma nuvem escura de gases frios e venenosos. A nuvem profana causa 8d6 pontos de dano em criaturas Bondosas e as deixa enjoadas (só podem realizar uma ação padrão ou de movimento por rodada) por 1d4 rodadas. Um teste de Fortitude bem-sucedido reduz o dano à metade e evita o enjoo.\nCriaturas Neutras sofrem metade do dano (ou um quarto, se bem-sucedidas no teste de Fortitude) e não sofrem o enjoo.",
       "source": "Manual Básico.198",
       "subtitle": "Mal de Nível 4",
       "levels": [
@@ -20247,7 +20247,7 @@
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "18 metros",
         "Área": "Explosão em Cone",
-        "Duração": "Instatânea",
+        "Duração": "Instantânea",
         "Teste de Resistência": "Nenhum"
       },
       "description": "Todas as criaturas vivas na área ficam exaustas. A magia não afeta criaturas que já estão exaustas.",
@@ -20347,7 +20347,7 @@
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/ordem",
       "fields": {
         "Tempo de Execução": "10 minutos",
-        "Alcance": "Mesmo plano de existencia",
+        "Alcance": "Mesmo plano de existência",
         "Efeito": "1 criatura",
         "Duração": "1 rodada (veja texto)",
         "Teste de Resistência": "Vontade parcial"
@@ -20488,10 +20488,10 @@
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "30 metros",
         "Área": "Emanação com 3 metros de raio",
-        "Duração": "Concentraçaõ +1 minuto",
+        "Duração": "Concentração +1 minuto",
         "Teste de Resistência": "Vontade anula"
       },
-      "description": "Como padrão hipnótico, mas afeta até 4d8 níveis. Além disso, a cada rodada você pode gastar uma ação de movimento para deslocar a área da magia 9m em qualquer direção.\nAs criaturas fascinadas seguem o padrão prismático. Caso sejam levadas para um lugar perigoso (como a beira de um penhasco, um rio caudaloso, um incêndio..), têm direito a um segundo teste de resistência.",
+      "description": "Como padrão hipnótico, mas afeta até 4d8 níveis. Além disso, a cada rodada você pode gastar uma ação de movimento para deslocar a área da magia 9m em qualquer direção.\nAs criaturas fascinadas seguem o padrão prismático. Caso sejam levadas para um lugar perigoso (como a beira de um penhasco, um rio caudaloso, um incêndio...), têm direito a um segundo teste de resistência.",
       "source": "Manual Básico.199",
       "subtitle": "Ilusão de Nível 4",
       "levels": [
@@ -22692,7 +22692,7 @@
         "Duração": "1 semana (D)",
         "Teste de Resistência": "Veja texto"
       },
-      "description": "Esta magia protege uma estrutura com os seguintes efeitos.\n\n_Névoa_:preenche todos os corredores, obscurecendo toda a visão — criaturas a até 1,5m têm camuflagem, e criaturas a partir de 3m têm camuflagem total.\n\n_Tranca arcana_:todas as portas ficam trancadas, como a magia de mesmo nome.\n\n_Portas escondidas_:até 10 portas são cobertas por uma imagem silenciosa, ficando idênticas a paredes comuns.\n\n_Teias_:teias preenchem todas as escadarias de cima a baixo, como a magia de mesmo nome. Se as teias forem destruídas, surgem novamente em 10 minutos.\n\n_Confusão_:sempre que houver uma escolha de direção, como um corredor em “T”, um efeito de confusão é ativado, gerando 50% de chance de seguir pelo caminho oposto ao escolhido.\n\nA construção protegida irradia uma aura de abjuração. Dissipar magia pode dissipar um efeito, mas não a magia inteira. Disjunção dissipa todos os efeitos de proteger fortalezas.",
+      "description": "Esta magia protege uma estrutura com os seguintes efeitos.\n\nNévoa: preenche todos os corredores, obscurecendo toda a visão — criaturas a até 1,5m têm camuflagem, e criaturas a partir de 3m têm camuflagem total.\n\nTranca arcana: todas as portas ficam trancadas, como a magia de mesmo nome.\n\nPortas escondidas: até 10 portas são cobertas por uma imagem silenciosa, ficando idênticas a paredes comuns.\n\nTeias: teias preenchem todas as escadarias de cima a baixo, como a magia de mesmo nome. Se as teias forem destruídas, surgem novamente em 10 minutos.\n\nConfusão: sempre que houver uma escolha de direção, como um corredor em “T”, um efeito de confusão é ativado, gerando 50% de chance de seguir pelo caminho oposto ao escolhido.\n\nA construção protegida irradia uma aura de abjuração. Dissipar magia pode dissipar um efeito, mas não a magia inteira. Disjunção dissipa todos os efeitos de proteger fortalezas.",
       "source": "Manual Básico.205",
       "subtitle": "Abjuração de Nível 6",
       "levels": [
@@ -23170,7 +23170,7 @@
         "Duração": "Instantânea",
         "Teste de Resistência": "Reflexos"
       },
-      "description": "Você dispara um raio de frio. Faça um ataque de toque à distância. Se acertar, o alvo sofre 1d3 pontos de dano, e penalidade de\n–1 nas jogadas de ataque na rodada seguinte.",
+      "description": "Você dispara um raio de frio. Faça um ataque de toque à distância. Se acertar, o alvo sofre 1d3 pontos de dano, e penalidade de –1 nas jogadas de ataque na rodada seguinte.",
       "source": "Manual Básico.206",
       "subtitle": "Frio de Nível 0",
       "levels": [
@@ -23434,7 +23434,7 @@
         "Duração": "Instantânea",
         "Teste de Resistência": "Veja Texto"
       },
-      "description": "Você dispara sete raios da sua mão, cada um com uma cor e poder diferente. Todas as criaturas na área de nível 8º ou menor ficam cegas por 2d4 rodadas. Além disso, cada criatura na área é atingida por um ou mais raios, de acordo com a tabela a seguir.\nRole uma vez na tabela para cada criatura.\n* 1: Vermelho. 20 pontos de dano de fogo (Reflexos reduz à metade).\n* 2: Laranja. 40 pontos de dano de ácido (Reflexos reduz à metade) 3) Amarelo. 80 pontos de dano de eletricidade (Reflexos reduz à metade).\n* 4: Verde. Veneno causa morte (Fortitude reduz a 1d6 pontos de dano temporário de Constituição).\n* 5: Azul. Petrificação (como a magia carne para pedra, Fortitude anula).\n* 6: Anil. Insanidade (como a magia de mesmo nome, Vontade anula).\n* 7: Violeta. Envia para outro plano\n(Vontade anula).\n* 8: Atingido por dois raios. Role mais duas vezes, ignorando resultados “8”",
+      "description": "Você dispara sete raios da sua mão, cada um com uma cor e poder diferente. Todas as criaturas na área de nível 8º ou menor ficam cegas por 2d4 rodadas. Além disso, cada criatura na área é atingida por um ou mais raios, de acordo com a tabela a seguir.\nRole uma vez na tabela para cada criatura.\n* 1: Vermelho. 20 pontos de dano de fogo (Reflexos reduz à metade).\n* 2: Laranja. 40 pontos de dano de ácido (Reflexos reduz à metade).\n* 3: Amarelo. 80 pontos de dano de eletricidade (Reflexos reduz à metade).\n* 4: Verde. Veneno causa morte (Fortitude reduz a 1d6 pontos de dano temporário de Constituição).\n* 5: Azul. Petrificação (como a magia carne para pedra, Fortitude anula).\n* 6: Anil. Insanidade (como a magia de mesmo nome, Vontade anula).\n* 7: Violeta. Envia para outro plano (Vontade anula).\n* 8: Atingido por dois raios. Role mais duas vezes, ignorando resultados “8”",
       "source": "Manual Básico.206",
       "subtitle": "Luz de Nível 7",
       "levels": [
@@ -23468,7 +23468,7 @@
         "Duração": "1 dia ou até você retornar ao seu corpo",
         "Teste de Resistência": "Vontade anula"
       },
-      "description": "Você transfere sua própria alma para um cristal ou gema (o recipiente arcano) a até 30m, deixando seu corpo sem vida (frio e sem sinais vitais). A partir dali, você pode mudar sua alma para outro corpo, transferindo a alma original desse corpo para o recipiente. Você pode retornar sua alma ao recipiente, para possuir outro corpo. A magia termina quando você retorna sua alma a seu corpo original, esvaziando o recipiente.\nEnquanto sua alma estiver no recipiente, você sente qualquer criatura viva a até 30m. Possuir o corpo de uma dessas criaturas é uma ação completa. A criatura tem direito a um teste de Vontade; se bem-sucedida, não é possuída e fica imune por um dia. Se a criatura falhar você possui seu corpo; a alma dela fica presa no recipiente, onde ela não pode fazer nada.\nVocê conserva seus valores de habilidades mentais, nível, bônus base de ataque, perícias e quaisquer habilidades mentais (como a capacidade de lançar magias). Você usa os valores de habilidades físicos e pontos de vida do corpo que está possuindo.\nVocê pode gastar uma ação padrão para retornar sua alma ao recipiente, desde que ele esteja no alcance. Isso devolve a alma aprisionada a seu corpo de direito.\n\nSe sua alma estiver no recipiente você pode gastar uma ação padrão para retorná-la a seu corpo original, desde que seu corpo original esteja no alcance. Isto termina a magia.Se o corpo possuído for morto, sua alma volta para o recipiente, se ele estiver ao alcance. Caso contrário, você morre.\n\nEm ambos os casos, a alma original do corpo morre.\nSe a magia termina, sua alma volta para o recipiente e dele para seu corpo original (o mesmo acontece com a alma do corpo que você estava possuindo), desde que tanto seu corpo atual quanto seu corpo original estejam ao alcance do recipiente. Caso contrário, você e a criatura possuída morrem.",
+      "description": "Você transfere sua própria alma para um cristal ou gema (o recipiente arcano) a até 30m, deixando seu corpo sem vida (frio e sem sinais vitais). A partir dali, você pode mudar sua alma para outro corpo, transferindo a alma original desse corpo para o recipiente. Você pode retornar sua alma ao recipiente, para possuir outro corpo. A magia termina quando você retorna sua alma a seu corpo original, esvaziando o recipiente.\nEnquanto sua alma estiver no recipiente, você sente qualquer criatura viva a até 30m. Possuir o corpo de uma dessas criaturas é uma ação completa. A criatura tem direito a um teste de Vontade; se bem-sucedida, não é possuída e fica imune por um dia. Se a criatura falhar você possui seu corpo; a alma dela fica presa no recipiente, onde ela não pode fazer nada.\nVocê conserva seus valores de habilidades mentais, nível, bônus base de ataque, perícias e quaisquer habilidades mentais (como a capacidade de lançar magias). Você usa os valores de habilidades físicos e pontos de vida do corpo que está possuindo.\nVocê pode gastar uma ação padrão para retornar sua alma ao recipiente, desde que ele esteja no alcance. Isso devolve a alma aprisionada a seu corpo de direito.\n\nSe sua alma estiver no recipiente você pode gastar uma ação padrão para retorná-la a seu corpo original, desde que seu corpo original esteja no alcance. Isto termina a magia. Se o corpo possuído for morto, sua alma volta para o recipiente, se ele estiver ao alcance. Caso contrário, você morre.\n\nEm ambos os casos, a alma original do corpo morre.\nSe a magia termina, sua alma volta para o recipiente e dele para seu corpo original (o mesmo acontece com a alma do corpo que você estava possuindo), desde que tanto seu corpo atual quanto seu corpo original estejam ao alcance do recipiente. Caso contrário, você e a criatura possuída morrem.",
       "source": "Manual Básico.206",
       "subtitle": "Necromancia de Nível 5",
       "levels": [
@@ -24408,7 +24408,7 @@
         "Área": "Emanação em Linha",
         "Duração": "1 minuto"
       },
-      "description": "Você emana uma linha de energia que move todos os objetos de metal ou pedra até o limite do alcance.\nObjetos fixos e com mais de 1m de diâmetro não são afetados.\nObjetos fixos, mas com menos de 1m, se quebram — e suas partes são empurradas pela energia.\nObjetos livres são apenas empurrados.Itens como arcos, clavas, lanças, cabos de armas como machados, flechas e escudos leves são empurrados, mesmo se forem itens mágicos. Uma criatura pode largar uma arma como uma ação livre, ou um escudo como uma ação de movimento, para evitar ser empurrada também.\nDepois que você lança a magia, a área de efeito é fixa. Você pode se movimentar e lançar outras magias sem afetá-la\n\nUma criatura usando uma armadura de metal é empurrada para trás, até o limite do alcance da magia.",
+      "description": "Você emana uma linha de energia que move todos os objetos de metal ou pedra até o limite do alcance.\nObjetos fixos e com mais de 1m de diâmetro não são afetados.\nObjetos fixos, mas com menos de 1m, se quebram — e suas partes são empurradas pela energia.\nObjetos livres são apenas empurrados. Itens como arcos, clavas, lanças, cabos de armas como machados, flechas e escudos leves são empurrados, mesmo se forem itens mágicos. Uma criatura pode largar uma arma como uma ação livre, ou um escudo como uma ação de movimento, para evitar ser empurrada também.\nDepois que você lança a magia, a área de efeito é fixa. Você pode se movimentar e lançar outras magias sem afetá-la\n\nUma criatura usando uma armadura de metal é empurrada para trás, até o limite do alcance da magia.",
       "source": "Manual Básico.208",
       "subtitle": "Abjuração de Nível 8",
       "levels": [
@@ -25047,7 +25047,7 @@
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "30 metros",
         "Efeito": "Meteoro que ocupa uma área com 3 metros de lado",
-        "Duração": "Istantânea",
+        "Duração": "Instantânea",
         "Teste de Resistência": "Reflexos parcial"
       },
       "description": "Esta temível mágica faz com que um meteoro caia dos céus. Criaturas na área sofrem 10d6 pontos de dano de esmagamento e ficam presas sob a rocha.\nA única ação que uma criatura presa pode fazer é tentar erguer a rocha (veja abaixo). Uma criatura bem-sucedida no teste de Reflexos sofre metade do dano e não fica presa.\nErguer a rocha exige uma ação completa e um teste de Força (CD 25). Várias criaturas podem se unir para levantar a rocha, usando a regra de prestar ajuda.",
@@ -25851,7 +25851,7 @@
         "Duração": "1 dia ou até ser descarregado, então 10 minutos",
         "Teste de Resistência": "Nenhum"
       },
-      "description": "Você corrompe sementes comuns com a energia da Tormenta, transformando-as em pequenos receptáculos de poder lefeu. Este processo leva um minuto. Depois que estiver completo, qualquer magia ou habilidade que permita detectar corrupção pela Tormenta apontará as sementes como lefeu. As sementes duram um dia; depois desse tempo, se desfazem em pequenas poças gordurosas e repugnantes de matéria vermelha.\nAs sementes podem ser “plantadas” em qualquer tipo de solo, e permanecem dormentes até que sejam ativadas. O conjurador pode definir um gatilho específico para ativá-las (por exemplo, “assim que um dragão verde pisar neste solo”) ou ativá-las com um comando vocal (uma ação padrão). Assim que forem ativadas, as sementes brotam, expelindo grandes tentáculo ou gavinhas de matéria vermelha que atingem uma área quadrada com 18m de lado.\nNo início de seus turnos, cada inimigo na área deve fazer um teste de agarrar contra os tentáculos, que possuem bônus +25. Se o inimigo falhar, é agarrado. Além das penalidades normais — não pode se mover, fica desprevenido e sofre –2 nas jogadas de ataque — um alvo agarrado por um tentáculo sofre 1 nível negativo por rodada.Os tentáculos são imunes a qualquer forma de dano e permanecem ativos por 10 minutos. Uma vítima que consiga se afastar da área não será mais atacada pelos tentáculos.",
+      "description": "Você corrompe sementes comuns com a energia da Tormenta, transformando-as em pequenos receptáculos de poder lefeu. Este processo leva um minuto. Depois que estiver completo, qualquer magia ou habilidade que permita detectar corrupção pela Tormenta apontará as sementes como lefeu. As sementes duram um dia; depois desse tempo, se desfazem em pequenas poças gordurosas e repugnantes de matéria vermelha.\nAs sementes podem ser “plantadas” em qualquer tipo de solo, e permanecem dormentes até que sejam ativadas. O conjurador pode definir um gatilho específico para ativá-las (por exemplo, “assim que um dragão verde pisar neste solo”) ou ativá-las com um comando vocal (uma ação padrão). Assim que forem ativadas, as sementes brotam, expelindo grandes tentáculo ou gavinhas de matéria vermelha que atingem uma área quadrada com 18m de lado.\nNo início de seus turnos, cada inimigo na área deve fazer um teste de agarrar contra os tentáculos, que possuem bônus +25. Se o inimigo falhar, é agarrado. Além das penalidades normais — não pode se mover, fica desprevenido e sofre –2 nas jogadas de ataque — um alvo agarrado por um tentáculo sofre 1 nível negativo por rodada. Os tentáculos são imunes a qualquer forma de dano e permanecem ativos por 10 minutos. Uma vítima que consiga se afastar da área não será mais atacada pelos tentáculos.",
       "source": "Guia da Trilogia. 163",
       "subtitle": "Transmutação de Nível 8",
       "levels": [
@@ -25953,7 +25953,7 @@
         "Duração": "Instantânea",
         "Teste de Resistência": "Nenhum"
       },
-      "description": "Você ergue diversos mortos do chão. Os mortos agem em conjunto, formando uma unidade, e podem segui-lo ou proteger um local específico, à sua escolha. Eles duram até serem destruídos, e você só pode ter uma unidade de mortos sob seu comando por vez. Esta magia só pode ser aprendida e lançada por devotos de Tenebra.\n\nUnidade de Zumbis:morto-vivo\n6, Grande, Neutro; desl. 6m; PV 70;\nCA 11; corpo-a-corpo: pancada +12\n(1d6+2, mais 1d6+2 para cada 3 pontos pelos quais o resultado da jogada de ataque superou a CA da vítima); hab. imunidades de unidade, redução de dano 5/corte, visão no escuro, vulnerabilidades de unidade; Fort +1, Ref +0, Von +3; For 12, Des 8, Con –, Int –, Sab 10, Car 1.\n\nImunidades de unidade: uma unidade é imune a efeitos que afetam apenas uma criatura e não causam dano. Por exemplo, enfeitiçar pessoa (afeta apenas uma criatura e não causa dano) não tem efeito sobre uma unidade. Já doença plena (afeta apenas uma criatura, mas causa dano) e sono (não causa dano, mas afeta uma área) afetam a unidade normalmente.\n\nVulnerabilidades de unidade:uma unidade sofre 50% a mais de dano por efeitos de área. Um personagem com o talento Trespassar que acerte uma unidade tem direito a fazer um ataque adicional (ou dois, com Trespassar Aprimorado). Um personagem com Ataque Giratório pode usá-lo para fazer um ataque que causa dano dobrado.\nPara as regras completas de unidades, consulte o suplemento Guerras Táuricas.",
+      "description": "Você ergue diversos mortos do chão. Os mortos agem em conjunto, formando uma unidade, e podem segui-lo ou proteger um local específico, à sua escolha. Eles duram até serem destruídos, e você só pode ter uma unidade de mortos sob seu comando por vez. Esta magia só pode ser aprendida e lançada por devotos de Tenebra.\n\nUnidade de Zumbis: morto-vivo 6, Grande, Neutro; desl. 6m; PV 70; CA 11; corpo-a-corpo: pancada +12 (1d6+2, mais 1d6+2 para cada 3 pontos pelos quais o resultado da jogada de ataque superou a CA da vítima); hab. imunidades de unidade, redução de dano 5/corte, visão no escuro, vulnerabilidades de unidade; Fort +1, Ref +0, Von +3; For 12, Des 8, Con –, Int –, Sab 10, Car 1.\n\nImunidades de unidade: uma unidade é imune a efeitos que afetam apenas uma criatura e não causam dano. Por exemplo, enfeitiçar pessoa (afeta apenas uma criatura e não causa dano) não tem efeito sobre uma unidade. Já doença plena (afeta apenas uma criatura, mas causa dano) e sono (não causa dano, mas afeta uma área) afetam a unidade normalmente.\n\nVulnerabilidades de unidade: uma unidade sofre 50% a mais de dano por efeitos de área. Um personagem com o talento Trespassar que acerte uma unidade tem direito a fazer um ataque adicional (ou dois, com Trespassar Aprimorado). Um personagem com Ataque Giratório pode usá-lo para fazer um ataque que causa dano dobrado.\nPara as regras completas de unidades, consulte o suplemento Guerras Táuricas.",
       "source": "Manual do Devoto. 90",
       "subtitle": "Necromancia de Nível 5",
       "levels": [
@@ -27439,7 +27439,7 @@
         "Duração": "1 rodada",
         "Teste de Resistência": "Veja Texto"
       },
-      "description": "Esta magia cria um tremor de terra que rasga o solo. O terremoto dura uma rodada, durante a qual criaturas sobre o solo não podem se mover, atacar ou lançar magias.\nO efeito exato depende do terreno\n\nCaverna ou subterrâneo: a magia derruba o teto, causando 8d6 pontos de dano de esmagamento e prendendo todas as criaturas na área. Um teste de Reflexos reduz o dano à metade e evita ficar preso.\n\nConstrução: todas as estruturas na área sofrem 100 pontos de dano, o suficiente para derrubar qualquer construção de madeira ou alvenaria simples, mas não alvenaria reforçada. Criaturas em uma construção que desmorone sofrem o mesmo efeito de criaturas em uma caverna (veja acima).\n\nEspaço aberto: fendas se abrem no chão; cada criatura tem 25% de chance de cair em uma delas. A vítima tem direito a um teste de Reflexos (CD 20) para se agarrar na borda e escapar. No final da rodada as fendas se fecham, matando todos que estejam dentro delas.\n\nPenhascos: o penhasco racha, criando um desmoronamento que percorre uma distância horizontal igual à distância vertical da queda. Por exemplo, um penhasco com 30m de altura desmorona em uma área de 30m de comprimento além da base. Qualquer criatura no caminho sofre 8d6 pontos de dano de esmagamento e fica presa. Um teste de Reflexos reduz o dano à metade e evita ficar presa.\n\nRio, lago ou pântano: fissuras se abrem sob a água, drenando-a e formando um lamaçal. Criaturas na área precisam fazer um teste de Reflexos (CD 15) para não afundarem na lama e ficarem presas. No final da rodada as fissuras se fecham, possivelmente afogando as criaturas que ficaram presas.\n\nEscapar exige uma ação completa e um teste de Atletismo (CD 20).\nCriaturas presas (efeito possível de\n“caverna”, “construção” e “penhasco”) sofrem 1d6 pontos de dano por minuto até serem libertadas, o que exige uma ação completa e um teste de Força (CD 25).",
+      "description": "Esta magia cria um tremor de terra que rasga o solo. O terremoto dura uma rodada, durante a qual criaturas sobre o solo não podem se mover, atacar ou lançar magias.\nO efeito exato depende do terreno\n\nCaverna ou subterrâneo: a magia derruba o teto, causando 8d6 pontos de dano de esmagamento e prendendo todas as criaturas na área. Um teste de Reflexos reduz o dano à metade e evita ficar preso.\n\nConstrução: todas as estruturas na área sofrem 100 pontos de dano, o suficiente para derrubar qualquer construção de madeira ou alvenaria simples, mas não alvenaria reforçada. Criaturas em uma construção que desmorone sofrem o mesmo efeito de criaturas em uma caverna (veja acima).\n\nEspaço aberto: fendas se abrem no chão; cada criatura tem 25% de chance de cair em uma delas. A vítima tem direito a um teste de Reflexos (CD 20) para se agarrar na borda e escapar. No final da rodada as fendas se fecham, matando todos que estejam dentro delas.\n\nPenhascos: o penhasco racha, criando um desmoronamento que percorre uma distância horizontal igual à distância vertical da queda. Por exemplo, um penhasco com 30m de altura desmorona em uma área de 30m de comprimento além da base. Qualquer criatura no caminho sofre 8d6 pontos de dano de esmagamento e fica presa. Um teste de Reflexos reduz o dano à metade e evita ficar presa.\n\nRio, lago ou pântano: fissuras se abrem sob a água, drenando-a e formando um lamaçal. Criaturas na área precisam fazer um teste de Reflexos (CD 15) para não afundarem na lama e ficarem presas. No final da rodada as fissuras se fecham, possivelmente afogando as criaturas que ficaram presas.\n\nEscapar exige uma ação completa e um teste de Atletismo (CD 20).\nCriaturas presas (efeito possível de “caverna”, “construção” e “penhasco”) sofrem 1d6 pontos de dano por minuto até serem libertadas, o que exige uma ação completa e um teste de Força (CD 25).",
       "source": "Manual Básico.215",
       "subtitle": "Terra de Nível 8",
       "levels": [
@@ -27814,7 +27814,7 @@
         "Duração": "1 minuto",
         "Teste de Resistência": "Vontade anula"
       },
-      "description": "Esta magia isola a mente do alvo de seu corpo, fazendo com que ele perca seus cinco sentidos. O alvo torna-se cego, surdo, sem paladar e olfato e anestesiado (sem tato). O alvo não fica mudo, mas tem muita dificuldade de articular palavras sem audição e tato: há apenas 25% de chance de que qualquer frase seja inteligível. No início de cada rodada, o alvo tem 50% de largar qualquer objeto que esteja segurando. Também tem 50% de chance de errar qualquer ataque, fica desprevenido e sofre uma penalidade de\n–4 na CA (para um total de –8). Move-se com metade do seu deslocamento (em uma direção aleatória), sofre uma penalidade de –8 em testes de perícias baseadas em Força ou Destreza e falha automaticamente em testes de Percepção. Além disso, precisa fazer um teste de Vontade para lançar qualquer magia (CD 10 + nível da magia). Uma magia lançada sem componente verbal, com o talento Magia Camuflada (+2 PM), não sofre essa limitação.",
+      "description": "Esta magia isola a mente do alvo de seu corpo, fazendo com que ele perca seus cinco sentidos. O alvo torna-se cego, surdo, sem paladar e olfato e anestesiado (sem tato). O alvo não fica mudo, mas tem muita dificuldade de articular palavras sem audição e tato: há apenas 25% de chance de que qualquer frase seja inteligível. No início de cada rodada, o alvo tem 50% de largar qualquer objeto que esteja segurando. Também tem 50% de chance de errar qualquer ataque, fica desprevenido e sofre uma penalidade de –4 na CA (para um total de –8). Move-se com metade do seu deslocamento (em uma direção aleatória), sofre uma penalidade de –8 em testes de perícias baseadas em Força ou Destreza e falha automaticamente em testes de Percepção. Além disso, precisa fazer um teste de Vontade para lançar qualquer magia (CD 10 + nível da magia). Uma magia lançada sem componente verbal, com o talento Magia Camuflada (+2 PM), não sofre essa limitação.",
       "source": "Manual do Arcano. 85",
       "subtitle": "Encantamento de Nível 3",
       "levels": [
@@ -28297,7 +28297,7 @@
         "Alvo": "1 objeto",
         "Duração": "Permanente",
         "Teste de Resistência": "Nenhum",
-        "Componente Material": "Uma pedra filosofal (veja no Capítulo 1). A pedra fi losofal não é consumida ao lançar a magia.",
+        "Componente Material": "Uma pedra filosofal (veja no Capítulo 1). A pedra filosofal não é consumida ao lançar a magia.",
         "Custo de XP": "100 XP"
       },
       "description": "Esta magia transforma 1kg de qualquer metal em 1kg de cobre, prata ou ouro. Se o objeto tocado pesa mais de 1kg, apenas parte dele será transformada. Por exemplo, uma espada grande comum pesa 4kg. Assim, para transformá-la em uma espada grande de prata, seria necessário lançar esta magia quatro vezes.",
@@ -29238,7 +29238,7 @@
         "Teste de Resistência": "Nenhum",
         "Componente Material": "Pó de jade (no valor de 250 TO)"
       },
-      "description": "Uma magia de adivinhação lançada para ver qualquer coisa dentro da área enxerga a visão falsa. Você defi ne como é a visão falsa seguindo os mesmos parâmetros de uma imagem maior.",
+      "description": "Uma magia de adivinhação lançada para ver qualquer coisa dentro da área enxerga a visão falsa. Você define como é a visão falsa seguindo os mesmos parâmetros de uma imagem maior.",
       "source": "Manual Básico.218",
       "subtitle": "Ilusão de Nível 5",
       "levels": [

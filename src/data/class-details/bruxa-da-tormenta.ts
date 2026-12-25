@@ -83,7 +83,7 @@ export const classDetail = {
       "title": "Anticarisma",
       "level": 3,
       "paragraphs": [
-        "Seu carisma se torna nulo, você falha automaticamente em testes de perícia baseadas em Carisma exceto intimidação. Para testes de Intimidação você utiliza seu Mod.For e Mod.Con ao invés de Carisma."
+        "Seu carisma se torna nulo, você falha automaticamente em testes de perícia baseadas em Carisma exceto intimidação. Para testes de Intimidação você utiliza seu Mod. For e Mod. Con ao invés de Carisma."
       ],
       "tables": []
     },

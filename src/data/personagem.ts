@@ -137,7 +137,7 @@ export const abilityRules: RuleBlock[] = [
   {
     title: 'Em parâmetros',
     paragraphs: [
-      'Uma habilidade pode ser aplicada em um parâmetro(resistência, ataque, dano, etc) apenas uma vez, exceto em casos que a fonte diga explicitamente o contrário.',
+      'Uma habilidade pode ser aplicada em um parâmetro (resistência, ataque, dano, etc) apenas uma vez, exceto em casos que a fonte diga explicitamente o contrário.',
       'Toda habilidade de classe que adiciona um modificador de habilidade a um parâmetro, como Autoconfiança (Car na CA), por exemplo, passa a ser limitada ao nível de classe caso o personagem faça multiclasse com outras classes básicas antes do 20º nível da classe em questão.',
       'Esta limitação também se aplica a habilidades concedidas por classes de prestígio caso o personagem tenha mais de uma classe de prestígio.'
     ]

@@ -5,20 +5,20 @@ export const armorRules = [
   "Escudos. Existem escudos leves, pesados e de corpo. Colocar ou tirar um escudo de qualquer tipo exige uma ação de movimento. Um personagem com Usar Escudo sabe usar escudos leves. Caso você possua o talento Usar Armaduras Médias, você também sabe usar Escudos Pesados e caso possua Usar Armaduras Pesadas, também sabe usar Escudos de Corpo.",
   "Mesmo que uma classe não ganhe talentos próprios para usar certa armadura, qualquer personagem pode escolher talentos Usar Armadura mais tarde, como talentos normais.",
   "Um personagem vestindo uma armadura ou escudo que não saiba usar aplica a penalidade de armadura não apenas em perícias, mas também em jogadas de ataque e testes de perícias baseadas em Força e Destreza.",
-  "Armaduras magicas concedem RD igual a metade de seu bônus na CA.\nEste bônus não é afetado por qualquer habilidade ou efeito mágico, exceto bônus de encantamento."
+  "Armaduras mágicas concedem RD igual à metade de seu bônus na CA.\nEste bônus não é afetado por qualquer habilidade ou efeito mágico, exceto bônus de encantamento."
 ];
 export const armorProperties = [
   {
-    "name": "Bonus na CA",
-    "text": "Valor que corresponde a quantidade de CA que o usuario da armadura recebe por estar vestindo-a"
+    "name": "Bônus na CA",
+    "text": "Valor que corresponde à quantidade de CA que o usuário da armadura recebe por estar vestindo-a"
   },
   {
     "name": "Bônus Máximo de Destreza",
-    "text": "Valor que corresponde a quantidade maxima de modificador de destreza que o usuario da armadura recebe por estar vestindo-a. Por exemplo, um personagem com 15 de destreza(+2 de modificador) usando uma cota de malha receberia 4 de CA pela armadura e 2 de CA pelo seu modifcador de destreza, totalizando em 6 de CA, entretanto, se o mesmo personagem passasse a usar uma cota de talas, receberia 5 de CA pela armadura e 0 de CA pelo seu modificador de destreza, totalizando em 5 de CA."
+    "text": "Valor que corresponde à quantidade máxima de modificador de destreza que o usuário da armadura recebe por estar vestindo-a. Por exemplo, um personagem com 15 de destreza(+2 de modificador) usando uma cota de malha receberia 4 de CA pela armadura e 2 de CA pelo seu modificador de destreza, totalizando em 6 de CA, entretanto, se o mesmo personagem passasse a usar uma cota de talas, receberia 5 de CA pela armadura e 0 de CA pelo seu modificador de destreza, totalizando em 5 de CA."
   },
   {
     "name": "Penalidade de Armadura",
-    "text": "Valor que corresonde a penalidade que o usuario possue nas pericias que são afetas por esta penalidade(veja em pericias)."
+    "text": "Valor que corresponde à penalidade que o usuário possui nas perícias que são afetadas por esta penalidade (veja em Perícias)."
   }
 ];
 export const armors = [
@@ -176,7 +176,7 @@ export const armors = [
     "weight": "25Kg"
   },
   {
-    "name": "Couro Draconico Cristalino",
+    "name": "Couro Dracônico Cristalino",
     "category": "Armaduras Pesadas",
     "price": "8000",
     "ca": "10",
@@ -226,7 +226,7 @@ export const specialMaterials = [
     }
   },
   {
-    "description": "Adamante. Metal extremamente raro, o adamante é encontrado apenas em meteoritos (e por isso também é chamado de \"metal estelar\". O adamante é escuro, fosco, e mais denso e resistente que o aço.  Armas de adamante causam +1d4 de dano por categoria de arma acima de Pequeno (por exemplo, 1d4 para uma Arma media, 2d4 para uma Arma grande, 3d4 para uma arma Enorme).  Armaduras e escudos pesados de adamante fornecem redução de dano, de acordo com seu tipo: escudos e armaduras leves, RD 1; armaduras médias, RD 2, e pesadas, RD 3.",
+    "description": "Adamante. Metal extremamente raro, o adamante é encontrado apenas em meteoritos (e por isso também é chamado de \"metal estelar\"). O adamante é escuro, fosco, e mais denso e resistente que o aço.  Armas de adamante causam +1d4 de dano por categoria de arma acima de Pequeno (por exemplo, 1d4 para uma Arma média, 2d4 para uma Arma grande, 3d4 para uma arma Enorme).  Armaduras e escudos pesados de adamante fornecem redução de dano, de acordo com seu tipo: escudos e armaduras leves, RD 1; armaduras médias, RD 2, e pesadas, RD 3.",
     "costs": {
       "weapon": "2.000 TO",
       "lightArmor": "1.500 TO",

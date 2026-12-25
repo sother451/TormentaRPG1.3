@@ -491,7 +491,7 @@ export const classDetail = {
       "prerequisite": "20º Nível de Necromante",
       "prerequisiteLevel": 20,
       "paragraphs": [
-        "Conjurar magias em em um de seus Lacaios ou Criaturas Invocadas também conjura a mesma magia em todos os Lacaios e Criaturas Invocadas que estejam a até 36 metros da mesma. Magias conjuradas em seus Lacaios recebem o efeito do talento metamágico “Estender Magia” de forma Gratuita. Por fim, efeitos que fariam seus Lacaios perderem o controle (possessão ou dominação) falham."
+        "Conjurar magias em um de seus Lacaios ou Criaturas Invocadas também conjura a mesma magia em todos os Lacaios e Criaturas Invocadas que estejam a até 36 metros da mesma. Magias conjuradas em seus Lacaios recebem o efeito do talento metamágico “Estender Magia” de forma Gratuita. Por fim, efeitos que fariam seus Lacaios perderem o controle (possessão ou dominação) falham."
       ]
     }
   ]

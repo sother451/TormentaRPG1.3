@@ -258,7 +258,7 @@ export const classDetail = {
         "Garras e Presas, O Companheiro Animal recebe metade do Mod. Sab do Senhor das Feras como bônus em suas JdA.",
         "Brutalidade, As Armas Naturais do Companheiro passam a causar dano como uma Espada Longa para seu tamanho (1d8 para criaturas Médias) ao invés de Adagas.",
         "Veneno, Uma criatura atingida por seu ataque natural deve fazer um teste de Fortitude (CD 10 + MdN + Mod. Sab. do Senhor das Feras). Se falhar, sofre mais 2d12 pontos de dano. No 8º e 16º nível o dano aumenta em 2d12. Uma Criatura imune a venenos também é imune a esta habilidade.",
-        "Inseparaveis,  Enquanto o Companheiro e o Senhor das Feras estão adjacentes ao mesmo inimigo, vocês são considerados como flanqueando a criatura independente de suas posições atuais.",
+        "Inseparáveis,  Enquanto o Companheiro e o Senhor das Feras estão adjacentes ao mesmo inimigo, vocês são considerados como flanqueando a criatura independente de suas posições atuais.",
         "Sagaz, O companheiro recebe um bônus de +4 para uma manobra de combate escolhida.",
         "Instinto, O companheiro recebe faro, visão na penumbra e +4 em testes de Percepção.",
         "Vôo, O companheiro recebe Vôo 12 Metros.",
@@ -275,7 +275,7 @@ export const classDetail = {
       "level": 1,
       "paragraphs": [
         "Todo Familiar tem as características abaixo independente de sua função.",
-        "Pv: ½ do PV máximo do Senhor das Feras + Mod.Con",
+        "Pv: ½ do PV máximo do Senhor das Feras + Mod. Con",
         "Deslocamento: 9 Metros",
         "Perícias: Treinado em Sobrevivência e uma outra Perícia a escolha do Senhor das Feras entre Acrobacia, Atletismo, Atuação, Furtividade, Iniciativa, Intimidação, Intuição, Ladinagem ou Percepção.",
         "Habilidades: For 4, Des 16, Con 10, Int 4, Sab 12, Car 6.",
@@ -335,7 +335,7 @@ export const classDetail = {
       "prerequisite": "8º Nível de Senhor das Feras",
       "prerequisiteLevel": 8,
       "paragraphs": [
-        "Quando um de seus Companheiros Animais morre em combate todos os seus Companheiros Animais recebem uma das habilidades da lista do Companheiro caído, isso não permite um mesmo Companheiro ter a mesma habilidade múltiplas vezes ele pode adquirir apenas habilidades que não possuía. Este benefício dura por 10 minutos ou até você encontrar um novo Companheiro Animal para substituir o caido."
+        "Quando um de seus Companheiros Animais morre em combate todos os seus Companheiros Animais recebem uma das habilidades da lista do Companheiro caído, isso não permite um mesmo Companheiro ter a mesma habilidade múltiplas vezes ele pode adquirir apenas habilidades que não possuía. Este benefício dura por 10 minutos ou até você encontrar um novo Companheiro Animal para substituir o caído."
       ]
     },
     {
@@ -442,7 +442,7 @@ export const classDetail = {
       "prerequisite": "20º Nível de Senhor das Feras",
       "prerequisiteLevel": 20,
       "paragraphs": [
-        "Você recebe +4 em Sabedoria e pode utilizar seu Mod.Sab. e pode utilizar seu bônus de Sabedoria no lugar de Inteligência para perícias, além disso a Habilidade “Táticas da Matilha” sofre as seguintes alterações",
+        "Você recebe +4 em Sabedoria e pode utilizar seu bônus de Sabedoria no lugar de Inteligência para perícias, além disso a Habilidade “Táticas da Matilha” sofre as seguintes alterações",
         "“Ao lançar uma magia de alcance pessoal com tempo de conjuração de uma ação padrão, você pode aplicar até quatro talentos metamágicos qualquer, com custo de até +5 PM, sem pagar seu custo e mesmo que você não os possua, além disso você lança a magia em todos os seus companheiros animais e familiares.\""
       ]
     }

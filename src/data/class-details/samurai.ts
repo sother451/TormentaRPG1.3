@@ -172,7 +172,7 @@ export const classDetail = {
       "title": "Decisão dos Ancestrais",
       "level": 3,
       "paragraphs": [
-        "Até 3 vezes ao dia, quando realizar um teste de perícia pode pedir ajuda aos seus ancestrais, se fizer, adicione seu Mod.Sab ao resultado do teste."
+        "Até 3 vezes ao dia, quando realizar um teste de perícia pode pedir ajuda aos seus ancestrais, se fizer, adicione seu Mod. Sab ao resultado do teste."
       ],
       "tables": []
     },
@@ -358,7 +358,7 @@ export const classDetail = {
       "paragraphs": [
         "Ação Necessária: Padrão",
         "Duração: 1 Rodada",
-        "Você realiza um ataque contra um inimigo, se acertar o alvo deve fazer um teste de fortitude (CD 10 + Mod.Sab + MdN) ou ficará atordoado."
+        "Você realiza um ataque contra um inimigo, se acertar o alvo deve fazer um teste de fortitude (CD 10 + Mod. Sab + MdN) ou ficará atordoado."
       ],
       "tables": []
     },
@@ -490,7 +490,7 @@ export const classDetail = {
       "prerequisite": "16º Nível de Samurai",
       "prerequisiteLevel": 16,
       "paragraphs": [
-        "Sua habilidade “Decisão dos Ancestrais” sofre as seguintes mudanças\n“Até 3 vezes ao dia, quando você ou qualquer aliado a até 9 metros realizar um teste de perícia, você pode pedir ajuda aos seus ancestrais, se fizer, adicione seu Mod.Sab ao resultado do teste”"
+        "Sua habilidade “Decisão dos Ancestrais” sofre as seguintes mudanças\n“Até 3 vezes ao dia, quando você ou qualquer aliado a até 9 metros realizar um teste de perícia, você pode pedir ajuda aos seus ancestrais, se fizer, adicione seu Mod. Sab ao resultado do teste”"
       ]
     },
     {

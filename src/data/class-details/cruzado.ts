@@ -365,7 +365,7 @@ export const classDetail = {
       "prerequisite": "4º Nível de Cruzado",
       "prerequisiteLevel": 4,
       "paragraphs": [
-        "Enquanto vestir sua Armadura Sagrada escolha um dos seguintes efeitos que o estejam afetando entre Abalado, Apavorado, Cego, Confuso, Enredado, Fatigado, Ofuscado, Pasmo ou Surdo, uma vez por dia você pode remover um destes efeitos de si mesmo como uma reação. No 12º Nível pode escolher dois efeitos e no 20º se liberta de todos os efeitos da lista que o estiverem afetando. Você pode pode ativar esta habilidade mesmo que suas condições não permitam."
+        "Enquanto vestir sua Armadura Sagrada escolha um dos seguintes efeitos que o estejam afetando entre Abalado, Apavorado, Cego, Confuso, Enredado, Fatigado, Ofuscado, Pasmo ou Surdo, uma vez por dia você pode remover um destes efeitos de si mesmo como uma reação. No 12º Nível pode escolher dois efeitos e no 20º se liberta de todos os efeitos da lista que o estiverem afetando. Você pode ativar esta habilidade mesmo que suas condições não permitam."
       ]
     },
     {

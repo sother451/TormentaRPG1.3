@@ -308,7 +308,7 @@ export const classDetail = {
       "prerequisite": "12º Nível de Cavaleiro Arcano",
       "prerequisiteLevel": 12,
       "paragraphs": [
-        "Suas Armas Zauber tem margem de crítico e multiplicador aumentado em +1.."
+        "Suas Armas Zauber tem margem de crítico e multiplicador aumentado em +1."
       ]
     },
     {

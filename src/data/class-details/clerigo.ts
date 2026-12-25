@@ -282,7 +282,7 @@ export const classDetail = {
       "prerequisite": "8º Nível de Clérigo",
       "prerequisiteLevel": 8,
       "paragraphs": [
-        "Depois de conjurar uma magia de Necromancia, sua próxima magia nesta rodada, se tiver o descritor de Cura, tem seu custo reduzido em 1 (Mínimo 1). Depois de Conjurar uma magia de Cura, sua próxima magia nesta rodada, se tiver o descritor de Necromancia, tem seu custo reduzido em 1 (Minimo 1)."
+        "Depois de conjurar uma magia de Necromancia, sua próxima magia nesta rodada, se tiver o descritor de Cura, tem seu custo reduzido em 1 (Mínimo 1). Depois de Conjurar uma magia de Cura, sua próxima magia nesta rodada, se tiver o descritor de Necromancia, tem seu custo reduzido em 1 (Mínimo 1)."
       ]
     },
     {
@@ -345,7 +345,7 @@ export const classDetail = {
       "prerequisite": "16º Nível de Clérigo",
       "prerequisiteLevel": 16,
       "paragraphs": [
-        "Aliados que estejam dentro do alcance da sua habilidade “Divina Cómedia”, recebem um bônus de +4 em Jogadas de Ataque e Dano contra mortos-vivos."
+        "Aliados que estejam dentro do alcance da sua habilidade “Divina Comédia”, recebem um bônus de +4 em Jogadas de Ataque e Dano contra mortos-vivos."
       ]
     },
     {

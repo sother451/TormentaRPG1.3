@@ -545,7 +545,7 @@ export const classDetail = {
       "prerequisite": "12º Nível de Metamorfo",
       "prerequisiteLevel": 12,
       "paragraphs": [
-        "Suas manobras causam MdN+Mod.For como dano em criaturas que falham em resisti-las. Em criaturas que têm sucesso em resistir suas manobras elas ainda recebem MdN como dano."
+        "Suas manobras causam MdN + Mod. For como dano em criaturas que falham em resisti-las. Em criaturas que têm sucesso em resistir suas manobras elas ainda recebem MdN como dano."
       ]
     },
     {
@@ -577,7 +577,7 @@ export const classDetail = {
     },
     {
       "id": "talento-fabrica-de-monstro",
-      "name": "Fabrica de Monstro",
+      "name": "Fábrica de Monstro",
       "prerequisite": "16º Nível de Metamorfo",
       "prerequisiteLevel": 16,
       "paragraphs": [

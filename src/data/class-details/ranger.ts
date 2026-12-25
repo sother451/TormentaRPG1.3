@@ -206,7 +206,7 @@ export const classDetail = {
       "level": 3,
       "paragraphs": [
         "Existem 4 Escolas de combate de Ranger, no 8º nível você pode escolher uma das escolas e aprender seus ensinamentos.",
-        "Escola do Lobo: a mais balanceada de todas, essa escola mescla o combate corporal com o uso de Magias. Duas vezes por dia, um Ranger usando armadura média ou leve é capaz de conjurar uma Magia como uma ação livre, sem provocar ataque de oportunidade, como parte de uma ataque. Caso a magia exija uma jogada de ataque para acertar um inimigo, você usa a mesma jogada de ataque da habilidade para o acerto dela.",
+        "Escola do Lobo: a mais balanceada de todas, essa escola mescla o combate corporal com o uso de Magias. Duas vezes por dia, um Ranger usando armadura média ou leve é capaz de conjurar uma Magia como uma ação livre, sem provocar ataque de oportunidade, como parte de um ataque. Caso a magia exija uma jogada de ataque para acertar um inimigo, você usa a mesma jogada de ataque da habilidade para o acerto dela.",
         "Escola do Gato: considerada atualmente uma escola “suja”, é usada pelos Rangers mais urbanos e focada em eliminar alvos com apenas um golpe. Um Ranger dessa escola usando apenas armaduras leves pode, duas vezes por dia, passar uma rodada inteira estudando os movimentos de um alvo. Se o Ranger acertar um ataque nesse alvo dentro das próximas duas rodadas, esse ataque será automaticamente um acerto crítico.",
         "Escola do Grifo: focada em aprimorar a conjuração defensiva de Magias. Um Ranger dessa escola, quando usa armadura média, não precisa fazer testes de conjuração por condições adversas. Além disso, duas vezes por dia, ele pode alterar a conjuração de uma das suas magias usando os talentos metamágicos Aumentar Magia, Ampliar Magia e Estender Magia.",
         "Escola do Urso: preferida por Rangers que gostam de caçar criaturas maiores e mais fortes, essa escola favorece a proteção. Sempre que um Ranger ursino estiver vestindo armadura pesada, ele recebe RD igual ao seu Mod. Sab.",
@@ -318,7 +318,7 @@ export const classDetail = {
       "prerequisite": "4º Nível de Ranger",
       "prerequisiteLevel": 4,
       "paragraphs": [
-        "Enquanto enfrentar um inimigo da sua Lista de Presas escolha um dos seguintes efeitos que o estejam afetando entre Abalado, Apavorado, Cego, Confuso, Enredado, Fatigado, Ofuscado, Pasmo ou Surdo, uma vez por dia você pode remover um destes efeitos de si mesmo como uma reação. No 12º Nível pode escolher dois efeitos e no 20º se liberta de todos os efeitos da lista que o estiverem afetando. Você pode pode ativar esta habilidade mesmo que suas condições não permitam."
+        "Enquanto enfrentar um inimigo da sua Lista de Presas escolha um dos seguintes efeitos que o estejam afetando entre Abalado, Apavorado, Cego, Confuso, Enredado, Fatigado, Ofuscado, Pasmo ou Surdo, uma vez por dia você pode remover um destes efeitos de si mesmo como uma reação. No 12º Nível pode escolher dois efeitos e no 20º se liberta de todos os efeitos da lista que o estiverem afetando. Você pode ativar esta habilidade mesmo que suas condições não permitam."
       ]
     },
     {
@@ -444,7 +444,7 @@ export const classDetail = {
         "Habilidades: For +8, Des +2, Con +4, Int +4, Sab +2, Car +2.",
         "Perícias: ganha treinamento em Iniciativa e Percepção.",
         "Talentos: Recebe o talento Vitalidade.",
-        "Se escolheu focar em suas presas, A penalidade que você concede às criaturas pela habilidade se tornam -4 ou -8 para criaturas riscadas, além disso o bônus em margem e multiplicador dobram. Por fim, você ignora a imunidade a críticas de criaturas que já riscou de sua lista."
+        "Se escolheu focar em suas presas, A penalidade que você concede às criaturas pela habilidade se tornam -4 ou -8 para criaturas riscadas, além disso o bônus em margem e multiplicador dobram. Por fim, você ignora a imunidade a críticos de criaturas que já riscou de sua lista."
       ]
     }
   ]

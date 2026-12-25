@@ -127,7 +127,7 @@ export const classDetail = {
       "title": "Atrás das Linhas Inimigas",
       "level": 3,
       "paragraphs": [
-        "A partir do 4º nível, Habilidades como faro, percepção às cegas, sentido sísmico e mágias de adivinhação não te detectam mais automaticamente, porém você ainda pode ser detectado com um teste de Percepção oposto ao seu teste de Furtividade. Além disso, quando usar o talento “Olho do Caçador” pode escolher até 1 Criaturas por NdC que não tenham te percebido ainda e utilizar o talento contra todas simultaneamente (Faça 1 teste e compare a CD contra  cada criatura). Por fim, partir do 8º nível, quando utilizar o talento “Olho do Caçador” os bônus garantidos pelo talento são dobrados."
+        "A partir do 4º nível, Habilidades como faro, percepção às cegas, sentido sísmico e magias de adivinhação não te detectam mais automaticamente, porém você ainda pode ser detectado com um teste de Percepção oposto ao seu teste de Furtividade. Além disso, quando usar o talento “Olho do Caçador” pode escolher até 1 Criaturas por NdC que não tenham te percebido ainda e utilizar o talento contra todas simultaneamente (Faça 1 teste e compare a CD contra  cada criatura). Por fim, partir do 8º nível, quando utilizar o talento “Olho do Caçador” os bônus garantidos pelo talento são dobrados."
       ],
       "tables": []
     },
@@ -135,7 +135,7 @@ export const classDetail = {
       "title": "Ferramentas da Morte",
       "level": 3,
       "paragraphs": [
-        "A partir do 5º nível, Voce e um aliado podem realizar um ataque coordenado. Escolha um aliado que você possa ver, ao invés de realizar seu ataque durante sua ação como normalmente faria, você pode ao invés disso realizar seus ataques durante a ação de seu aliado como se fosse seu próprio turno gastando ações normalmente, você não precisa realizar todos os seus ataques de uma única vez podendo coordenar os golpes com seu aliado, quando você utilizar esta habilidade, tanto você quanto seu aliado causam 1d4 adicional do mesmo tipo com todos os seus ataques durante a rodada. Por exemplo, ao usar essa habilidade o Cavaleiro com 6 de BBA poderia realizar um ataque durante a ação de seu aliado, permitir que seu aliado realize um ataque em então o Cavaleiro poderia dar um segundo ataque após a ação de seu aliado. Você pode alternativamente realizar Manobras no turno de seus aliados ao invés de realizar ataques."
+        "A partir do 5º nível, você e um aliado podem realizar um ataque coordenado. Escolha um aliado que você possa ver, ao invés de realizar seu ataque durante sua ação como normalmente faria, você pode ao invés disso realizar seus ataques durante a ação de seu aliado como se fosse seu próprio turno gastando ações normalmente, você não precisa realizar todos os seus ataques de uma única vez podendo coordenar os golpes com seu aliado, quando você utilizar esta habilidade, tanto você quanto seu aliado causam 1d4 adicional do mesmo tipo com todos os seus ataques durante a rodada. Por exemplo, ao usar essa habilidade o Cavaleiro com 6 de BBA poderia realizar um ataque durante a ação de seu aliado, permitir que seu aliado realize um ataque em então o Cavaleiro poderia dar um segundo ataque após a ação de seu aliado. Você pode alternativamente realizar Manobras no turno de seus aliados ao invés de realizar ataques."
       ],
       "tables": []
     },

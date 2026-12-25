@@ -56,7 +56,7 @@ export const progressiveEnchantments: ProgressiveEnchant[] = [
     id:'afiado', name:'Afiado', appliesTo:'Arma',
     intro:'O aumento na margem de ameaça soma com Precisa e com mitral, mas não com o talento Acerto Crítico Aprimorado.',
     levels:[
-      {slots:1,effect:'Acertos críticos com está arma ignoram 10 pontos de RD.'},
+      {slots:1,effect:'Acertos críticos com esta arma ignoram 10 pontos de RD.'},
       {slots:2,effect:'A margem de ameaça da arma aumenta em +1.'},
       {slots:3,effect:'Um acerto com esta arma causa, além do dano normal, 1 ponto de dano da Constituição. Criaturas imunes a acertos críticos também são imunes ao dano da Constituição.'},
       {slots:4,effect:'O bônus de 2 slots aumenta para +2.'},

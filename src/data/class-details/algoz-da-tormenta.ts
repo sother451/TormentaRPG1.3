@@ -83,7 +83,7 @@ export const classDetail = {
       "title": "Anticarisma",
       "level": 3,
       "paragraphs": [
-        "Seu carisma se torna nulo, você falha automaticamente em testes de perícia baseadas em Carisma exceto intimidação. Para testes de Intimidação você utiliza seu Mod.For e Mod.Con ao invés de Carisma."
+        "Seu carisma se torna nulo, você falha automaticamente em testes de perícia baseadas em Carisma exceto intimidação. Para testes de Intimidação você utiliza seu Mod. For e Mod. Con ao invés de Carisma."
       ],
       "tables": []
     },
@@ -110,7 +110,7 @@ export const classDetail = {
         "A arma é considerada de matéria vermelha, mas não causa dano ao seu criador. A cada três talentos da tormenta a arma recebe um bônus mágico de +1 que pode ser utilizado para comprar poderes ou como bônus numéricos. O bônus numérico deste efeito nunca pode ser maior do que metade de seu nível nesta classe. O benefício do talento “Sangue ácido\" tem seu dano aplicado aos armamentos da tormenta enquanto o criador da arma utiliza ela.",
         "A partir do 6º nível você pode invocar escudos com esta habilidade, recebendo dano de acordo com o tipo do escudo 1d6 (escudo leve), 1d8 (escudo pesado) ou 1d10 (escudo de corpo).",
         "E a partir do 9° nível você pode invocar armaduras com esta habilidade, recebendo dano de acordo com o tipo de armadura 1d8 (armadura leve), 1d10 (armadura média) ou 1d12 (armadura pesada).",
-        "Nas mãos de qualquer outra criatura está arma se comporta como um equipamento mundano de matéria vermelha."
+        "Nas mãos de qualquer outra criatura esta arma se comporta como um equipamento mundano de matéria vermelha."
       ],
       "tables": []
     },

@@ -12,7 +12,7 @@ import {
 import { technologicalNotes, weaponNotes } from '../../data/equipamentos/notas';
 
 const base = import.meta.env.BASE_URL;
-const names: Record<string, string> = { Simples: 'Armas simples', Marciais: 'Armas marciais', 'Exóticas': 'Armas exóticas', 'Armas Alquimicas': 'Itens alquímicos', 'Armas de Cerco': 'Armas de cerco' };
+const names: Record<string, string> = { Simples: 'Armas simples', Marciais: 'Armas marciais', 'Exóticas': 'Armas exóticas', 'Armas Alquímicas': 'Itens alquímicos', 'Armas de Cerco': 'Armas de cerco' };
 const groupBy = <T extends { category: string }>(list: T[]) =>
   [...new Set(list.map((item) => item.category))].map((category) => ({ category, items: list.filter((item) => item.category === category) }));
 const groups = groupBy(weapons);

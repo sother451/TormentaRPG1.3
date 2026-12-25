@@ -167,7 +167,7 @@ export const classDetail = {
         "O servo elemental age no turno do Naturalista, compartilhando de sua rolagem de iniciativa, porém possui Ações próprias. Se você se afastar mais de 30m do servo, ele se une novamente à terra, e precisa ser invocado mais uma vez.",
         "Pv: um Elemental não possui pontos de vida. Ao invés disso, metade do dano recebido pelo Elemental reduz os pontos de vida do Naturalista como dano não letal do mesmo tipo, assim como a cura de qualquer um de vocês recupera seus Pontos de Vida.",
         "Deslocamento: 9 Metros. Este valor aumenta conforme o nível do Naturalista aumenta de acordo com a tabela abaixo.",
-        "Perícias: o Elemental possui 2 + Mod. Int pericias treinadas, mas não pode escolher perícias baseadas em inteligência como Conhecimentos e Ofícios.",
+        "Perícias: o Elemental possui 2 + Mod. Int perícias treinadas, mas não pode escolher perícias baseadas em inteligência como Conhecimentos e Ofícios.",
         "Habilidades: For 16, Des 16, Con --, Int 14, Sab 10, Car 10.",
         "Arma Natural: O elemental possui um ataque com arma natural que causa dano de forma equivalente a uma adaga própria para o seu tamanho (1d4 para criaturas Médias). Este valor aumenta conforme o nível do Naturalista aumenta de acordo com a tabela abaixo. O tipo de dano varia de acordo com o ambiente onde o Naturalista está.",
         "Outras habilidades: um Elemental é imune a atordoamento, dano de habilidade, doença, enjoo, paralisia, sono e veneno. Não precisa respirar, se alimentar e dormir."

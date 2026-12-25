@@ -169,7 +169,7 @@ export const classDetail = {
       "title": "Empatia Selvagem",
       "level": 3,
       "paragraphs": [
-        "Você sabe se comunicar com animais através de linguagem corporal e vocalizações. Você pode fazer testes de Diplomacia com animais, voce soma seu Mod. Sab nesses testes. Normalmente, animais domésticos são indiferentes e animais selvagens são inamistosos (ou mesmo hostis, no caso de um predador faminto). Se você usar empatia selvagem em um animal da mesma espécie de um de seus companheiros animais, recebe um bônus de +4 no teste."
+        "Você sabe se comunicar com animais através de linguagem corporal e vocalizações. Você pode fazer testes de Diplomacia com animais, você soma seu Mod. Sab nesses testes. Normalmente, animais domésticos são indiferentes e animais selvagens são inamistosos (ou mesmo hostis, no caso de um predador faminto). Se você usar empatia selvagem em um animal da mesma espécie de um de seus companheiros animais, recebe um bônus de +4 no teste."
       ],
       "tables": []
     },
@@ -198,7 +198,7 @@ export const classDetail = {
       "tables": []
     },
     {
-      "title": "Sitio Sagrado",
+      "title": "Sítio Sagrado",
       "level": 3,
       "paragraphs": [
         "No 5º nível, você deve fazer uma escolha entre um vínculo com a Natureza ou com sua Divindade.",
@@ -252,7 +252,7 @@ export const classDetail = {
       "tables": []
     },
     {
-      "title": "Convocar Espiritos",
+      "title": "Convocar Espíritos",
       "level": 3,
       "paragraphs": [
         "Você pode lançar uma magia de 10º Ciclo, seu deus Define qual magia você pode escolher de acordo com a lista abaixo ou você pode criar sua própria Magia, caso decida criar sua magia escolha 3 magias que totalizam até 10 níveis, você cria uma magia com o custo e efeito combinado dessas magias, você não precisa preparar a magia escolhida por esta habilidade mas conjurá-la apenas uma vez por dia."
@@ -586,7 +586,7 @@ export const classDetail = {
             "Deslocamento: natação 27m",
             "Corpo Amorfo: Você pode atravessar qualquer barreira que não seja hermeticamente fechada.",
             "Agarrar aprimorado: Pode, como ação livre, realizar uma manobra de agarrar contra oponentes que forem acertados por seus golpes de pancada. Se começar o turno agarrando um inimigo pode engolir o mesmo. Um inimigo engolido começa a sufocar, e automaticamente recebe o dano de pancada no começo de cada turno. Para escapar ele deve ser bem sucedido num teste de manobra. O inimigo recebe todas as penalidades e possíveis benefícios de estar submergido na água enquanto engolido.",
-            "Vórtice: Enquanto estiver na água, pode se tornar um redemoinho, enquanto nesta forma não pode realizar ataques, mas, pode se mover por espaços ocupados por criaturas de tamanho igual ou menor. Criaturas dentro do redemoinho devem ser bem sucedidas num teste de Reflexos(CD igual sua CD de magia) ou ficará agarrada(como na manobra), e recebe o dano da pancada automaticamente no início de seu turno. A cada turno a vítima tem direito a um novo teste para escapar do efeito."
+            "Vórtice: Enquanto estiver na água, pode se tornar um redemoinho, enquanto nesta forma não pode realizar ataques, mas, pode se mover por espaços ocupados por criaturas de tamanho igual ou menor. Criaturas dentro do redemoinho devem ser bem sucedidas num teste de Reflexos(CD igual sua CD de magia) ou ficará agarrada (como na manobra), e recebe o dano da pancada automaticamente no início de seu turno. A cada turno a vítima tem direito a um novo teste para escapar do efeito."
           ]
         },
         {

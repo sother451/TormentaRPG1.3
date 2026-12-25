@@ -144,7 +144,7 @@ export const classDetail = {
       "title": "Andar nas Nuvens",
       "level": 3,
       "paragraphs": [
-        "No 2º nível, seu deslocamento aumenta em +3m e você recebe um bônus de +4 em testes de Atletismo e Acrobacia. No 8º nível, você se torna ainda mais rápido: seu deslocamento aumenta em +6m (total) e seus bônus em Atletismo e Acrobacia Aumenta para +8. Além disso, a partir do 8º nível, você pode se levantar com uma ação livre, em vez de uma ação de movimento. No 14° nível, seu deslocamento aumenta em +9m (total) de deslocamento e seus bônus em Atletismo e Acrobacia aumentam para +12. Por fim, no 20º nível, seu deslocamento aumenta em +12m (total) de deslocamento e seus bônus em em Atletismo e Acrobacia aumenta para +16."
+        "No 2º nível, seu deslocamento aumenta em +3m e você recebe um bônus de +4 em testes de Atletismo e Acrobacia. No 8º nível, você se torna ainda mais rápido: seu deslocamento aumenta em +6m (total) e seus bônus em Atletismo e Acrobacia Aumenta para +8. Além disso, a partir do 8º nível, você pode se levantar com uma ação livre, em vez de uma ação de movimento. No 14° nível, seu deslocamento aumenta em +9m (total) de deslocamento e seus bônus em Atletismo e Acrobacia aumentam para +12. Por fim, no 20º nível, seu deslocamento aumenta em +12m (total) de deslocamento e seus bônus em Atletismo e Acrobacia aumenta para +16."
       ],
       "tables": []
     },
@@ -349,7 +349,7 @@ export const classDetail = {
       "prerequisite": "4º Nível de Monge",
       "prerequisiteLevel": 4,
       "paragraphs": [
-        "Uma vez por dia você pode gastar sua reação e um Marcador de Chi para se livrar de um dos seguintes efeitos que o estejam afetando Abalado, Apavorado, Cego, Confuso, Enredado, Fascinado, Ofuscado, Pasmo ou Surdo. No 12º Nível ele pode escolher dois efeitos e no 20º se liberta de todos os efeitos da lista que o estiverem afetando. Você pode pode ativar esta habilidade mesmo que suas condições não permitam."
+        "Uma vez por dia você pode gastar sua reação e um Marcador de Chi para se livrar de um dos seguintes efeitos que o estejam afetando Abalado, Apavorado, Cego, Confuso, Enredado, Fascinado, Ofuscado, Pasmo ou Surdo. No 12º Nível ele pode escolher dois efeitos e no 20º se liberta de todos os efeitos da lista que o estiverem afetando. Você pode ativar esta habilidade mesmo que suas condições não permitam."
       ]
     },
     {
