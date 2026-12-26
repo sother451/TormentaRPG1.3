@@ -26,6 +26,8 @@
 .tormenta13-r20.t13-escuro .charsheet :is(.sheet-table-nome, .sheet-table-row-nome, .opt-group, .t13-prog h4) { background: var(--t13-titulo); color: #fff; }
 .tormenta13-r20.t13-escuro .charsheet .t13-subtitulo { background: #2d3039 !important; }
 .tormenta13-r20.t13-escuro .charsheet .t13-prog h3 { border-bottom-color: var(--t13-borda); }
+.tormenta13-r20.t13-escuro .charsheet .t13-prog summary.t13-bloco-h3 { border-bottom-color: var(--t13-borda); }
+.tormenta13-r20.t13-escuro .charsheet .t13-prog summary.t13-bloco-h4 { background: var(--t13-titulo); }
 
 .tormenta13-r20.t13-escuro .charsheet [style*="background:black"] { background: var(--t13-titulo) !important; }
 
@@ -69,6 +71,10 @@
 .tormenta13-r20.t13-escuro .charsheet :is(.t13-dica, .t13-vazio, .t13-familia-titulo, .t13-pericias-conta span, .t13-desloc-total .t13-dica, .t13-escolhas label.t13-travada) { color: var(--t13-suave); }
 .tormenta13-r20.t13-escuro .charsheet .t13-familia-titulo { border-bottom-color: var(--t13-borda); }
 .tormenta13-r20.t13-escuro .charsheet :is(.t13-arma-bonus, .t13-escolhas label i, .t13-desloc-total input) { color: var(--t13-verde); -webkit-text-fill-color: currentColor; }
+.tormenta13-r20.t13-escuro .charsheet .t13-magia-ficha { background: var(--t13-campo); border-color: var(--t13-borda); }
+.tormenta13-r20.t13-escuro .charsheet .t13-reserva-classe { background: var(--t13-calculado); color: var(--t13-texto); }
+.t13-escuro .t13-escolha .t13-escolha-aviso { background: #21351f; color: #cfe8c8; }
+.tormenta13-r20.t13-escuro .charsheet .t13-reino-aviso { color: var(--t13-vermelho); }
 .tormenta13-r20.t13-escuro .charsheet .t13-prog-pendentes { color: var(--t13-ambar); }
 .tormenta13-r20.t13-escuro .charsheet .t13-prog-tabela :is(th, td) { border-color: #41444f; }
 

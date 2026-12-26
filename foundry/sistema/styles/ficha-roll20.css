@@ -470,6 +470,20 @@
 .tormenta13-r20 .charsheet .t13-prog-tabela :is(th, td) { border: 1px solid #ccc; padding: 2px 6px; text-align: left; }
 .tormenta13-r20 .charsheet select.t13-atributo { width: auto; min-width: 120px; flex: 0 0 auto; }
 
+/* Magias conhecidas e reserva de PM da classe */
+.tormenta13-r20 .charsheet .t13-magias-lista { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; flex: 1; }
+.tormenta13-r20 .charsheet .t13-magia-ficha { padding: 1px 4px 1px 8px; border: 1px solid #999; border-radius: 10px; background: #fff; font-size: 12px; }
+.tormenta13-r20 .charsheet .t13-reserva-classe { display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: center; padding: 4px 6px; font-size: 13px; background: #e8edfb; color: #111; }
+.tormenta13-r20 .charsheet .t13-reserva-classe button { width: auto; height: auto; min-height: 0; padding: 1px 8px; font-size: 12px; line-height: 1.4; }
+.t13-escolha .t13-escolha-aviso { margin: 0; padding: 4px 8px; background: #dff0d8; color: #1d3b12; }
+.tormenta13-r20 .charsheet .t13-reino-aviso { color: #b3261e; }
+/* Progressão: blocos que abrem e fecham (o já escolhido nasce fechado, com o resumo no título) */
+.tormenta13-r20 .charsheet .t13-prog details.t13-bloco { margin: 4px 0; }
+.tormenta13-r20 .charsheet .t13-prog summary.t13-bloco-h3 { font-size: 14px; border-bottom: 2px solid #000; padding: 2px 0; margin-top: 8px; }
+.tormenta13-r20 .charsheet .t13-prog summary.t13-bloco-h4 { font-size: 13px; background: #000; color: #fff; padding: 2px 6px; }
+.tormenta13-r20 .charsheet .t13-bloco-falta { margin-left: 8px; padding: 0 7px; border-radius: 8px; background: #e2a400; color: #221800; font-size: 11px; font-weight: bold; }
+.tormenta13-r20 .charsheet .t13-bloco-resumo { margin-left: 8px; font-size: 12px; font-weight: normal; opacity: .85; }
+
 /* Aba Habilidades: grupos e linhas recolhíveis */
 .tormenta13-r20 .charsheet .t13-subtitulo { background: #333 !important; font-size: 12px; }
 .tormenta13-r20 .charsheet .t13-grupo-talento { margin-bottom: 8px; }
@@ -508,9 +522,10 @@
 
 /* Magias: tradição da reserva de PM; Cura e Aprimorar junto da descrição */
 .tormenta13-r20 .charsheet select.t13-tradicao { width: auto; min-width: 150px; height: 20px; font-size: 12px; margin-left: 6px; }
-.tormenta13-r20 .charsheet .t13-magia-extra { display: flex; gap: 14px; align-items: center; font-size: 12px; margin: 2px 0; }
+.tormenta13-r20 .charsheet .t13-magia-extra { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; font-size: 12px; margin: 2px 0; }
 .tormenta13-r20 .charsheet .t13-magia-extra label { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; width: auto; }
-.tormenta13-r20 .charsheet .t13-magia-extra input.t13-magia-detalhes { flex: 1 1 auto; width: auto !important; min-width: 0; height: 20px; }
+.tormenta13-r20 .charsheet .t13-magia-extra select { width: 8.5em !important; height: 20px; padding: 0 2px; }
+.tormenta13-r20 .charsheet .t13-magia-extra input.t13-magia-detalhes { flex: 1 1 10em; width: auto !important; min-width: 10em; height: 20px; }
 
 /* Descrição do talento: cresce com o texto (sem suporte do navegador, fica alta e pode ser puxada) */
 .tormenta13-r20 .charsheet textarea.t13-descricao-talento { field-sizing: content; min-height: 140px; max-height: 60vh; width: 100%; line-height: 1.35; }
@@ -525,6 +540,10 @@
 .tormenta13-r20 .charsheet .t13-pericias-conta span { font-size: 11px; color: #555; }
 .tormenta13-r20 .charsheet .t13-pericias-conta.excedeu { background: #fdecea; border-left-color: #c62828; }
 .tormenta13-r20 .charsheet .t13-especialidade { display: inline-flex; align-items: center; white-space: nowrap; }
+
+/* Perícia dada pela classe: marcada, com a cor normal, mas não desmarca */
+.tormenta13-r20 .charsheet .t13-travada-classe { cursor: not-allowed; }
+.tormenta13-r20 .charsheet .t13-travada-classe input { pointer-events: none; }
 
 /* Arma com Acuidade; obrigações do reino no talento Devoto */
 .tormenta13-r20 .charsheet .t13-acuidade select { width: auto; height: 20px; font-size: 11px; padding: 0 2px; }
@@ -573,6 +592,14 @@
 .t13-lancar-opcoes { display: none; margin-top: 6px; }
 .t13-lancar:has(input[name="aprimorar"]:checked) .t13-lancar-opcoes { display: block; }
 .t13-lancar select { max-width: 100%; }
+.t13-lancar .t13-ajustes { margin: 8px 0 0; padding: 4px 8px 6px; border: 1px solid rgba(127, 127, 127, .5); border-radius: 4px; }
+.t13-lancar .t13-ajustes legend { padding: 0 4px; font-weight: bold; }
+.t13-lancar .t13-ajuste { display: flex; align-items: flex-start; gap: 6px; margin: 3px 0; line-height: 1.3; cursor: pointer; }
+.t13-lancar .t13-ajuste.menu { align-items: center; flex-wrap: wrap; }
+.t13-lancar .t13-ajuste input { flex: none; margin: 1px 0 0; }
+.t13-lancar .t13-ajuste small { opacity: .8; }
+.t13-lancar .t13-gratis { display: block; margin-top: 8px; }
+.t13-lancar .t13-lancar-total { margin: 8px 0 0; font-weight: bold; font-size: 1.1em; }
 
 /* Habilidades: família dos talentos e talento sem o pré-requisito */
 .tormenta13-r20 .charsheet .t13-familia-titulo { font-size: 11px; font-weight: bold; text-transform: uppercase; color: #555;
@@ -630,6 +657,8 @@
 .tormenta13-r20.t13-escuro .charsheet :is(.sheet-table-nome, .sheet-table-row-nome, .opt-group, .t13-prog h4) { background: var(--t13-titulo); color: #fff; }
 .tormenta13-r20.t13-escuro .charsheet .t13-subtitulo { background: #2d3039 !important; }
 .tormenta13-r20.t13-escuro .charsheet .t13-prog h3 { border-bottom-color: var(--t13-borda); }
+.tormenta13-r20.t13-escuro .charsheet .t13-prog summary.t13-bloco-h3 { border-bottom-color: var(--t13-borda); }
+.tormenta13-r20.t13-escuro .charsheet .t13-prog summary.t13-bloco-h4 { background: var(--t13-titulo); }
 
 .tormenta13-r20.t13-escuro .charsheet [style*="background:black"] { background: var(--t13-titulo) !important; }
 
@@ -673,6 +702,10 @@
 .tormenta13-r20.t13-escuro .charsheet :is(.t13-dica, .t13-vazio, .t13-familia-titulo, .t13-pericias-conta span, .t13-desloc-total .t13-dica, .t13-escolhas label.t13-travada) { color: var(--t13-suave); }
 .tormenta13-r20.t13-escuro .charsheet .t13-familia-titulo { border-bottom-color: var(--t13-borda); }
 .tormenta13-r20.t13-escuro .charsheet :is(.t13-arma-bonus, .t13-escolhas label i, .t13-desloc-total input) { color: var(--t13-verde); -webkit-text-fill-color: currentColor; }
+.tormenta13-r20.t13-escuro .charsheet .t13-magia-ficha { background: var(--t13-campo); border-color: var(--t13-borda); }
+.tormenta13-r20.t13-escuro .charsheet .t13-reserva-classe { background: var(--t13-calculado); color: var(--t13-texto); }
+.t13-escuro .t13-escolha .t13-escolha-aviso { background: #21351f; color: #cfe8c8; }
+.tormenta13-r20.t13-escuro .charsheet .t13-reino-aviso { color: var(--t13-vermelho); }
 .tormenta13-r20.t13-escuro .charsheet .t13-prog-pendentes { color: var(--t13-ambar); }
 .tormenta13-r20.t13-escuro .charsheet .t13-prog-tabela :is(th, td) { border-color: #41444f; }
 

@@ -244,6 +244,9 @@ export class FichaRoll20 {
   scriptModificadores() {
     const lista = Object.fromEntries(FICHA.alvosDeModificador.map((k) => [k, 0]));
     const comFonte = [];
+    // PM "por nível nesta classe": só na reserva da classe
+    const pmDaClasse = {};
+    const comReserva = new Set((this.reps.pms ?? []).map((l) => l.salvos.xpm_classe).filter(Boolean));
     for (const l of this.reps.mods ?? []) {
       const hab = String(l.salvos.xmod_habilidade ?? "0").replace("@", "").replace("{", "").replace("}", "");
       // Decimal: deslocamento anda de 1,5 em 1,5 m (Movimento Rápido). No Roll20 era parseInt.
@@ -258,7 +261,9 @@ export class FichaRoll20 {
         const alvo = `${tipo.replace("ç", "c").replace(" ", "_").replace("/", "")}_outros`;
         const fonte = String(l.salvos.xmod_fonte ?? "");
         l.script.xmod_coberto = "";
-        if (fonte && total) comFonte.push({ linha: l, fonte, alvo, total, grupo: String(l.salvos.xmod_origem || l.id).split("#")[0] });
+        const classe = tipo === "pm" ? String(l.salvos.xmod_classe ?? "") : "";
+        if (comReserva.has(classe)) pmDaClasse[classe] = (pmDaClasse[classe] ?? 0) + total;
+        else if (fonte && total) comFonte.push({ linha: l, fonte, alvo, total, grupo: String(l.salvos.xmod_origem || l.id).split("#")[0] });
         else lista[alvo] = (lista[alvo] ?? 0) + total;
       }
     }
@@ -286,6 +291,7 @@ export class FichaRoll20 {
       for (const a of usa) lista.intimidacao_outros += inteiro(this.script[`${a}_mod`]);
     }
     Object.assign(this.script, lista);
+    for (const l of this.reps.pms ?? []) l.script.xpm_outros = lista.pm_outros + (pmDaClasse[l.salvos.xpm_classe] ?? 0);
     // Foundry: deslocamento base + Modificadores (aparece em "Com bônus", Outras Estatísticas)
     this.script.deslocamento_total = decimal(this.salvos.deslocamento_valor) + lista.deslocamento_outros;
     this._cache.clear();

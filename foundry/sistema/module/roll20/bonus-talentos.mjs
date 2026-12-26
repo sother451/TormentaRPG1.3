@@ -122,6 +122,7 @@ export const BONUS_DE_TALENTOS = {
   "despistar": [sit("Furtividade", 4, "nas ruas de uma cidade que conheça")],
   "diligente": [sit("Pericias", 4, "depois de uma ação padrão de concentração")],
   "artista-em-conjunto-solo": [sit("Atuaçao", 6, "na situação escolhida (-4 na oposta)")],
+  "identidade-fraca": [sit("Testes", (c) => 1 + porOutrosDaTormenta(c, 3), "companheiro a até 15m; mais longe, vira penalidade")],
   "magias-em-combate": [sit("Vontade", 4, "para conjurar defensivamente")],
   "entre-as-pernas": [sit("CA", 4, "no espaço de uma criatura Grande ou maior")],
   "visao-termica": [sit("Percepçao", 8, "ver seres vivos no escuro")],
@@ -150,6 +151,8 @@ const passosDeslocamento = (c) => 3 * marcos(c.nivelClasse, [2, 8, 14, 20]);
  */
 export const BONUS_DE_HABILIDADES = {
   "barbaro:instinto-selvagem": ["Iniciativa", "Reflexo", "Vontade"].map((a) => b(a, (c) => marcos(c.nivelClasse, [3, 9, 15]))),
+  // Convite Rubro: a parte de Testes vem do talento Identidade Fraca
+  "bruxa-da-tormenta:convite-rubro": [sit("Magia CD", (c) => Math.min(c.nivelClasse, 1 + porOutrosDaTormenta(c, 3)), "companheiro a até 18m; mais longe, vira penalidade")],
   "metamorfo:forma-bestial": [b("CON", (c) => 2 * marcos(c.nivelClasse, [8, 16]))],
   "barbaro:furia": [sit("FOR", 4, "em fúria"), sit("CON", 4, "em fúria"), sit("CA", -2, "em fúria")],
   "ninja:passo-ninja": [b("Acrobacia", passos), b("Furtividade", passos), b("Deslocamento", passosDeslocamento)],
@@ -168,7 +171,13 @@ export const BONUS_DE_HABILIDADES = {
 /** Talentos de classe (escolhidos nas vagas): chave = slug do nome; ctx.nivelClasse = nível na classe dona do talento. */
 export const BONUS_DE_TALENTOS_DE_CLASSE = {
   /* Sempre ativos */
-  "velho-como-o-mundo": [b("INT", 4), b("PM", (c) => 2 * c.nivelClasse)],
+  // "2 PM adicionais por nível nesta classe": só na reserva da classe (porClasse)
+  "velho-como-o-mundo": [b("INT", 4), b("PM", (c) => 2 * c.nivelClasse, { porClasse: true })],
+  "expansao-de-grimorio": [b("INT", 4), b("PM", (c) => 2 * c.nivelClasse, { porClasse: true })],
+  // Avatar dos Deuses: só com o vínculo com a divindade (Sítio Sagrado)
+  "avatar-dos-deuses": [b("SAB", (c) => (c.vinculoDivino ? 4 : 0)), b("PM", (c) => (c.vinculoDivino ? 2 * c.nivelClasse : 0), { porClasse: true })],
+  "contos-da-floresta": [b("SAB", 4)],
+  "ritual-do-lich": [b("INT", 2), b("SAB", 2), b("CAR", 2), b("CA", 5), b("Resistencias", 4), ...["Furtividade", "Intuiçao", "Percepçao"].map((p) => b(p, 8))],
   "auto-perfeicao": [b("SAB", 4)],
   "cacada-incansavel": [b("CA", 10), b("Resistencias", 10)],
   "golpe-do-flagelo": [b("Ataque CaC", 3), b("Dano CaC", 3)],
@@ -177,6 +186,7 @@ export const BONUS_DE_TALENTOS_DE_CLASSE = {
   "sentenca-de-morte": ataqueEDano(2, "contra alvo com menos da metade dos PV"),
   "oportunista": ataqueEDano(3, "contra inimigo já ferido por outros nesta rodada"),
   "protecao-da-magia": [sit("Resistencias", 4, "contra magias arcanas")],
+  "desalmado": [sit("Magia CD", 3, "por 1 minuto depois de recuperar PE com Glutão")],
   "roubar-segundos": [sit("CA", (c) => Math.min(1, Math.floor(c.nivelClasse / 2)), "depois de afetar outros com magia"),
     sit("Iniciativa", (c) => Math.min(2, Math.floor(c.nivelClasse / 2)), "depois de afetar outros com magia")],
   "movimentos-continuos": ataqueEDano(3, "ataques desarmados sem repetir técnica"),
@@ -274,7 +284,7 @@ function caixaDoTalento(linha, system, reinos) {
   if (system && identificarTalento(linha.nome).chave === "devoto" && !devotoDeClasse(system)) {
     const reino = reinoDe(system.divindade);
     const regras = reinos.find((r) => r.nome === reino)?.regras ?? [];
-    return { rotulo: reino ? `Reino: ${reino}` : "Escolha o reino em Divindade (aba Personagem)", caixa: true, regras, quantas: () => 1,
+    return { rotulo: reino ? `Reino: ${reino}` : "Escolha o reino na aba Progressão", caixa: true, regras, quantas: () => 1,
       opcoes: [{ nome: SIGO_AS_OBRIGACOES, texto: "Dá mais um talento, de magia ou poder concedido (aba Progressão)" }] };
   }
   return escolhasDoTexto(linha.descricao);
@@ -374,7 +384,7 @@ function contextoDaLinha(system, linha, classes, opcoes = {}) {
   const concedido = String(linha.xtal_concedido ?? "");
   if (concedido) return { ...ctx, nivelClasse: nivelNaClasse(system, concedido.split(":")[0]) };
   const chave = identificarTalento(linha.nome).chave;
-  const dona = classes.find((c) => (c.talentos ?? []).some((x) => slug(x.nome) === chave));
+  const dona = donaDoTalento(system, classes, chave);
   return { ...ctx, nivelClasse: dona ? nivelNaClasse(system, dona.id) : ctx.nivel };
 }
 
@@ -418,7 +428,8 @@ export function modificadoresDosTalentos(system, { classes = [], talentos: gerai
   };
   const talentos = ordenadas(system.rep_talento).map(([id, t]) => ({ id, chave: t.xtal_opcao ? "" : identificarTalento(t.nome).chave, escolhas: escolhasDaLinhaEmSlug(t), opcao: String(t.xtal_opcao ?? ""), nome: String(t.nome ?? "").trim(),
     concedido: String(t.xtal_concedido ?? ""), semPre: String(t.xtal_semprereq ?? "").trim(), linha: t }));
-  const ctx = { nivel: nivelDoPersonagem(system), tormenta: talentos.filter((t) => TORMENTA.has(t.chave)).length };
+  const ctx = { nivel: nivelDoPersonagem(system), tormenta: talentos.filter((t) => TORMENTA.has(t.chave)).length,
+    vinculoDivino: talentos.some((t) => t.concedido === "druida:sitio-sagrado" && t.escolhas.includes("divindade")) };
   const desejadas = new Map();
   for (const t of talentos) {
     // Habilidade de classe (pelo id da habilidade), talento de classe ou talento geral
@@ -432,8 +443,8 @@ export function modificadoresDosTalentos(system, { classes = [], talentos: gerai
       ctxT = { ...ctx, nivelClasse: nivelNaClasse(system, t.concedido.split(":")[0]) };
     } else if (!t.concedido && BONUS_DE_TALENTOS_DE_CLASSE[t.chave]) {
       efeitos = BONUS_DE_TALENTOS_DE_CLASSE[t.chave];
-      const dona = classes.find((c) => (c.talentos ?? []).some((x) => slug(x.nome) === t.chave));
-      ctxT = { ...ctx, nivelClasse: dona ? nivelNaClasse(system, dona.id) : ctx.nivel };
+      const dona = donaDoTalento(system, classes, t.chave);
+      ctxT = { ...ctx, nivelClasse: dona ? nivelNaClasse(system, dona.id) : ctx.nivel, classe: dona?.id ?? "" };
     } else if (!t.concedido) {
       efeitos = BONUS_DE_TALENTOS[t.chave];
     }
@@ -477,7 +488,7 @@ export function modificadoresDosTalentos(system, { classes = [], talentos: gerai
       const sufixo = (e.postura ? " (postura)" : e.situacional ? ` (situacional: ${e.nota})` : (escolha && !tipo ? " (escolha o parâmetro)" : "")) + sufixoPre;
       desejadas.set(`${t.id}#${n}`, {
         origem: `${t.id}#${n}`, nome: `${t.nome}${sufixo}`, tipo, hab: e.hab ?? "0", extra: valor,
-        situacional: Boolean(e.situacional), escolha, desligado, fonte: fonteDe(t)
+        situacional: Boolean(e.situacional), escolha, desligado, fonte: fonteDe(t), classe: e.porClasse ? ctxT.classe ?? "" : ""
       });
     });
   }
@@ -493,6 +504,12 @@ export function modificadoresDosTalentos(system, { classes = [], talentos: gerai
       extra: -cada * perdem, situacional: false, escolha: null, fonte: "" });
   }
   return desejadas;
+}
+
+/** Classe dona de um talento de classe; talento que duas classes têm (Expansão de Grimório): a que o personagem tem. */
+function donaDoTalento(system, classes, chave) {
+  const donas = classes.filter((c) => (c.talentos ?? []).some((x) => slug(x.nome) === chave));
+  return donas.find((c) => nivelNaClasse(system, c.id) > 0) ?? donas[0];
 }
 
 /** Nível do personagem numa classe (pelo id do catálogo; a linha da ficha tem o nome da classe). */
@@ -518,7 +535,8 @@ function resistenciasDaClasse(system, classes, talentos) {
     ?? classes.find((c) => s && (c.id.startsWith(`${s}-`) || s.startsWith(`${c.id}-`)));
   const m = /Resist[êe]ncia Aprimorada\s*\(([^)]*)\)?/i.exec(classe?.talentosAdicionais ?? "");
   if (!m) return saida;
-  const proprias = talentos.filter((t) => t.chave === "resistencia-aprimorada");
+  // As linhas dos talentos bônus da classe ("bonus:...") são esta mesma resistência, não outra
+  const proprias = talentos.filter((t) => !t.concedido && t.chave === "resistencia-aprimorada");
   if (proprias.some((t) => !t.escolhas.length)) return saida;
   const manual = Object.values(system.rep_mods ?? {}).some((x) => !x.xmod_origem && /resist[êe]ncia aprimorada/i.test(String(x.xmod_nome ?? "")));
   if (manual) return saida;
@@ -527,7 +545,7 @@ function resistenciasDaClasse(system, classes, talentos) {
     if (tidas.has(res)) return;
     tidas.add(res);
     const origem = `classe:${classe.id}:resistencia#${res}`;
-    saida.set(origem, { origem, nome: `Resistência Aprimorada (${res}) — talento adicional de ${classe.nome}`, tipo: res,
+    saida.set(origem, { origem, nome: `Resistência Aprimorada (${res}) — talento bônus de ${classe.nome}`, tipo: res,
       hab: "0", extra: 2, situacional: false, escolha: null, fonte: "Talento de Destino" });
   });
   return saida;
@@ -569,6 +587,7 @@ export function sincronizacaoDeModificadores(system, { novoId, apagar }, condico
     if ((Number(m.xmod_extra) || 0) !== d.extra) update[`${caminho}.xmod_extra`] = d.extra;
     if ((m.xmod_habilidade ?? "0") !== d.hab) update[`${caminho}.xmod_habilidade`] = d.hab;
     if ((m.xmod_fonte ?? "") !== (d.fonte ?? "")) update[`${caminho}.xmod_fonte`] = d.fonte ?? "";
+    if ((m.xmod_classe ?? "") !== (d.classe ?? "")) update[`${caminho}.xmod_classe`] = d.classe ?? "";
     // Parâmetro: fixo do talento, ou a escolha (a do nome do talento ganha; senão fica a do jogador).
     if (d.tipo && m.xmod_tipo !== d.tipo) update[`${caminho}.xmod_tipo`] = d.tipo;
   }
@@ -577,7 +596,7 @@ export function sincronizacaoDeModificadores(system, { novoId, apagar }, condico
     if (existentes.has(origem)) continue;
     update[`system.rep_mods.${novoId()}`] = {
       xmod_origem: origem, xmod_nome: d.nome, xmod_tipo: d.tipo ?? "Nenhum", xmod_habilidade: d.hab,
-      xmod_extra: d.extra, xmod_fonte: d.fonte ?? "", xmod_equip: !d.situacional && !d.desligado, ordem: ++ordem
+      xmod_extra: d.extra, xmod_fonte: d.fonte ?? "", xmod_classe: d.classe ?? "", xmod_equip: !d.situacional && !d.desligado, ordem: ++ordem
     };
   }
   return update;
@@ -604,7 +623,7 @@ export function acuidadeDaArma(system, arma = {}) {
 }
 
 /** Maior bônus ligado de uma fonte em Modificadores, nos parâmetros dados (as linhas de um talento contam juntas). */
-function maiorAtivo(system, fonte, tipos, menos = null) {
+export function maiorAtivo(system, fonte, tipos, menos = null) {
   const porTalento = {};
   for (const [id, m] of Object.entries(system.rep_mods ?? {})) {
     if (!m.xmod_equip || m.xmod_fonte !== fonte || !tipos.includes(m.xmod_tipo) || menos?.test(String(m.xmod_nome ?? ""))) continue;

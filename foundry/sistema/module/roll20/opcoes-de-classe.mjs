@@ -52,7 +52,12 @@ export const RESERVAS = {
     return { maximo: `${base}+@{nivel}+@{car_mod}`, inicial: base + c.nivel + c.mods.car };
   } },
   "cavaleiro-nobre-vassalo:orgulho-cavaleiro": { nome: "Usos por dia",
-    regra: (c) => ({ maximo: "max(1, @{meio_nivel}+@{car_mod})", inicial: Math.max(1, Math.floor(c.nivel / 2) + c.mods.car) }) }
+    regra: (c) => ({ maximo: "max(1, @{meio_nivel}+@{car_mod})", inicial: Math.max(1, Math.floor(c.nivel / 2) + c.mods.car) }) },
+  // porDia: só a conta de usos por dia (a janela Lançar desconta; ajustes-de-magia.mjs)
+  ...Object.fromEntries(["clerigo:simbolo-sagrado", "cronomante:item-poder", "necromante:item-poder", "numeromante:item-poder"]
+    .map((k) => [k, { nome: "Usos por dia", porDia: true, regra: () => conta(1) }])),
+  "numeromante:dado-numeromantico": { nome: "Usos por dia", porDia: true, regra: (c) => conta(c.nivelClasse >= 5 ? 2 : 1) },
+  "talento:dominio-da-magia": { nome: "Usos por dia", porDia: true, regra: (c) => conta(c.nivel >= 12 ? 2 : 1) }
 };
 
 /** O jogador montou a fórmula de usos à mão: a ficha não mexe. */

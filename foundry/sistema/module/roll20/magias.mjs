@@ -19,10 +19,16 @@ const marcado = (v) => v === true || v === "1" || v === 1 || v === "on";
  * Linha de PM que paga a magia.
  * @param {object} system
  * @param {string} procedencia  "Arcana" | "Divina" | "Nenhum"
+ * @param {string} classe  classe que aprendeu a magia (lugar da aba Progressão): paga com a reserva dela
  * @returns {string|null} id da linha em rep_pms
  */
-export function reservaDaMagia(system, procedencia) {
-  const linhas = ordenadas(system.rep_pms);
+export function reservaDaMagia(system, procedencia, classe = "") {
+  const todas = ordenadas(system.rep_pms);
+  const daClasse = classe && todas.find(([, l]) => l.xpm_classe === classe);
+  if (daClasse) return daClasse[0];
+  // Zauber e essências têm reserva própria: só pagam magia se não houver outra
+  const deMagia = todas.filter(([, l]) => !["cavaleiro-arcano", "usurpador"].includes(l.xpm_classe));
+  const linhas = deMagia.length ? deMagia : todas;
   if (!linhas.length) return null;
   if (procedencia === "Arcana" || procedencia === "Divina") {
     const daTradicao = linhas.filter(([, l]) => l.xpm_tradicao === procedencia);
@@ -175,9 +181,13 @@ const CONJURADORES = {
 
 /** Maior nível de magia que o personagem usa (é o máximo de PM num Aprimorar); null se nenhuma classe dele tem tabela. */
 export function maiorNivelDeMagia(system) {
+  // Níveis de Bruxa da Tormenta e Mestre das Bonecas somam na primeira classe arcana
+  const classes = Object.values(system.rep_class ?? {});
+  let somam = classes.filter((c) => /^(bruxa da tormenta|mestre das bonecas)/.test(chaveDaMagia(c.xclass_nome))).reduce((s, c) => s + inteiro(c.xclasse_nivel), 0);
   const niveis = Object.values(system.rep_class ?? {}).flatMap((c) => {
     const [passo, maximo] = CONJURADORES[chaveDaMagia(c.xclass_nome)] ?? [];
-    const nivel = inteiro(c.xclasse_nivel);
+    let nivel = inteiro(c.xclasse_nivel);
+    if (nivel > 0 && /mante|naturalista/.test(chaveDaMagia(c.xclass_nome))) [nivel, somam] = [nivel + somam, 0];
     return passo && nivel > 0 ? [Math.min(maximo, 1 + Math.floor((nivel - 1) / passo))] : [];
   });
   return niveis.length ? Math.max(...niveis) : null;
@@ -286,7 +296,7 @@ const escapar = (t) => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt
  * @param {{nome, base, opcoes: object[], regra?: string, maximo?: number|null, disponivel?: number|null}} info
  *   opcoes vazio = magia fora do compêndio: PM a mais livre
  */
-export function conteudoDoLancamento({ nome, base, opcoes = [], regra = "", maximo = null, disponivel = null }) {
+export function conteudoDoLancamento({ nome, base, opcoes = [], regra = "", maximo = null, disponivel = null, aprimorar = true, ajustes = "" }) {
   const aviso = (pm) => [maximo !== null && pm > maximo ? `acima do seu máximo, ${maximo} PM` : "",
     disponivel !== null && pm > disponivel ? "faltam PM" : ""].filter(Boolean).join("; ");
   const rotulo = (v) => {
@@ -298,8 +308,9 @@ export function conteudoDoLancamento({ nome, base, opcoes = [], regra = "", maxi
     : `<label>PM a mais: <input type="number" name="extra" value="1" min="1" step="1" style="width:5em"></label>`;
   return `<div class="t13-lancar">
     <p><strong>${escapar(nome)}</strong>: ${base} PM${disponivel !== null ? ` (você tem ${disponivel} PM)` : ""}</p>
-    <label class="t13-lancar-caixa"><input type="checkbox" name="aprimorar"> Aprimorar (gastar mais PM)</label>
+    ${aprimorar ? `<label class="t13-lancar-caixa"><input type="checkbox" name="aprimorar"> Aprimorar (gastar mais PM)</label>
     <div class="t13-lancar-opcoes">${regra ? `<p class="hint">${escapar(regra)}</p>` : ""}${campo}
-    ${maximo !== null ? `<p class="hint">Máximo de PM: ${maximo} (o maior nível de magia que você usa).</p>` : ""}</div>
+    ${maximo !== null ? `<p class="hint">Máximo de PM: ${maximo} (o maior nível de magia que você usa).</p>` : ""}</div>` : ""}
+    ${ajustes}${ajustes ? '<p class="t13-lancar-total"></p>' : ""}
   </div>`;
 }

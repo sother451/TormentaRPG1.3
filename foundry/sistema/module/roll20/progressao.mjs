@@ -197,6 +197,23 @@ function adicionaisTidos(system, classes) {
   return tidos;
 }
 
+/**
+ * Talentos bônus da primeira classe (os "talentos adicionais" do site), um por linha da ficha. O que o jogador já
+ * escreveu na ficha fora de uma vaga não se repete.
+ * @returns {{chave: string, nome: string, texto: string}[]}
+ */
+function talentosBonus(system, catalogo, classe) {
+  if (!classe?.talentosAdicionais) return [];
+  const escritos = new Set(Object.values(system.rep_talento ?? {}).filter((t) => !t.xtal_concedido && !t.xtal_vaga && !t.xtal_opcao)
+    .flatMap((t) => talentosAdicionaisDaClasse(t.nome)).map((n) => chaveAdicional(n)));
+  return talentosAdicionaisDaClasse(classe.talentosAdicionais).filter((n) => !escritos.has(chaveAdicional(n))).map((n) => {
+    const base = talentoDoCatalogo(catalogo, n);
+    const nome = base && !n.includes("(") ? base.nome : n;
+    const texto = String(base?.descricao ?? "").replace(/<p><strong>Pré-requisitos:.*?<\/p>/, "").replace(/<[^>]+>/g, "\n").replace(/\n{2,}/g, "\n").trim();
+    return { chave: `bonus:${classe.id}:${slug(nome)}`, nome, texto: `Talento bônus de ${classe.nome}.\n${texto}` };
+  });
+}
+
 /** Talento adicional como opção de vaga (descrição e pré-requisito do talento do compêndio com o mesmo nome). */
 function talentoAdicional(catalogo, classe, nome) {
   const base = talentoDoCatalogo(catalogo, nome);
@@ -457,7 +474,8 @@ export function linhaDeTalento(talento, vagaId) {
 
 /**
  * Habilidades da tabela de cada classe até o nível atual: entram como linhas de "Talentos & Habilidades"
- * (tipo Classe, marcadas com xtal_concedido); as que passaram do nível saem. Com o índice das raças, entra também
+ * (tipo Classe, marcadas com xtal_concedido); as que passaram do nível saem. Os talentos bônus da primeira classe entram
+ * do mesmo jeito ("bonus:<classe>:<talento>"). Com o índice das raças, entra também
  * uma linha com os traços da raça (visão, imunidades, magias... em texto). Devolve o update.
  */
 export function sincronizacaoDeHabilidades(system, catalogo, { novoId, apagar }, { racas = null, mods = { con: 0, car: 0 } } = {}) {
@@ -465,6 +483,9 @@ export function sincronizacaoDeHabilidades(system, catalogo, { novoId, apagar },
   const raca = racas && racaDoIndice(racas, system.raca);
   if (raca?.tracos?.length) {
     desejadas.set(`raca:${chaveDaRaca(raca.nome)}:tracos`, { nome: `Traços de ${raca.nome}`, tipo: "Racial", texto: raca.tracos.map((t) => `• ${t}`).join("\n") });
+  }
+  for (const { chave, nome, texto } of talentosBonus(system, catalogo, classesDoPersonagem(system, catalogo)[0]?.dados)) {
+    desejadas.set(chave, { nome, tipo: "Talento", texto });
   }
   for (const c of classesDoPersonagem(system, catalogo)) {
     if (!c.dados) continue;
@@ -489,6 +510,10 @@ export function sincronizacaoDeHabilidades(system, catalogo, { novoId, apagar },
     mods, tem: (t) => tidos.has(t) });
   const existentes = new Map();
   for (const [id, t] of Object.entries(system.rep_talento ?? {})) {
+    // Talento com usos por dia que a janela Lançar desconta
+    if (!t.xtal_concedido && !t.xtal_opcao) {
+      for (const [campo, valor] of Object.entries(reserva(`talento:${slug(String(t.nome ?? "").replace(/\([^)]*\)/g, " "))}`, t))) update[`system.rep_talento.${id}.${campo}`] = valor;
+    }
     if (!t.xtal_concedido || (!racas && t.xtal_concedido.startsWith("raca:"))) continue;
     if (!desejadas.has(t.xtal_concedido) || existentes.has(t.xtal_concedido)) Object.assign(update, apagar("system.rep_talento", id));
     else {
@@ -515,11 +540,12 @@ export function sincronizacaoDeHabilidades(system, catalogo, { novoId, apagar },
  * @param {Array<{id, v}>} linhas  reps.talento de FichaRoll20.paraTemplate
  */
 export function gruposDeTalentos(linhas = [], { catalogo = null, avisos = [] } = {}) {
-  const grupos = { raca: [], habilidades: [], opcoes: [], classe: [], gerais: [] };
+  const grupos = { raca: [], bonus: [], habilidades: [], opcoes: [], classe: [], gerais: [] };
   const semPre = new Map(avisos.map((x) => [x.nome, x.falta]));
   for (const l of linhas) {
     const item = { ...l, aviso: semPre.get(l.v.nome) ?? "" };
     if (String(l.v.xtal_concedido ?? "").startsWith("raca:")) grupos.raca.push(item);
+    else if (/^bonus:/.test(l.v.xtal_concedido ?? "") || /^c-.+-adicional$/.test(l.v.xtal_vaga ?? "")) grupos.bonus.push(item);
     else if (l.v.xtal_opcao) grupos.opcoes.push(item);
     else if (l.v.xtal_concedido) grupos.habilidades.push(item);
     else if (l.v.tipo === "Classe") grupos.classe.push(item);

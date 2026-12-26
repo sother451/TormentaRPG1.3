@@ -14,7 +14,8 @@ import { podeAdicionarTalento } from "../roll20/progressao.mjs";
 import { contextoDaFicha, conferirPrerequisitos } from "../roll20/prerequisitos.mjs";
 import { carregarCatalogo, carregarIndiceDeRacas } from "../roll20/catalogo.mjs";
 import { contextoDaProgressao } from "../roll20/contexto.mjs";
-import { htmlDaEscolha, itensDaVaga, ligarEscolha, vagasDaProgressao } from "../roll20/janela-escolha.mjs";
+import { htmlDaEscolha, itensDaVaga, ligarEscolha, textoCorrido, vagasDaProgressao } from "../roll20/janela-escolha.mjs";
+import { itensDeMagia, magiasConhecidas, modsPermanentes } from "../roll20/conjuracao.mjs";
 import { marcarModificadoresIguais } from "../roll20/bonus-talentos.mjs";
 import { faixaDeCondicoes } from "../roll20/condicoes.mjs";
 import { aplicarTema, mudarTema, temaEscuro } from "../tema.mjs";
@@ -49,6 +50,7 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       aba: FichaRoll20Sheet.#aba,
       rolar: FichaRoll20Sheet.#rolar,
       repRolar: FichaRoll20Sheet.#repRolar,
+      textoDaMagia: FichaRoll20Sheet.#textoDaMagia,
       repAdicionar: FichaRoll20Sheet.#repAdicionar,
       repApagar: FichaRoll20Sheet.#repApagar,
       abrir_grimorio: FichaRoll20Sheet.#abrirGrimorio,
@@ -61,6 +63,9 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       mexerReserva: FichaRoll20Sheet.#mexerReserva,
       recolher: FichaRoll20Sheet.#recolher,
       recolherTodos: FichaRoll20Sheet.#recolherTodos,
+      abrirBlocos: FichaRoll20Sheet.#abrirBlocos,
+      escolherMagia: FichaRoll20Sheet.#escolherMagia,
+      tirarMagia: FichaRoll20Sheet.#tirarMagia,
       importarRoll20: FichaRoll20Sheet.#importarRoll20,
       trocarTema: FichaRoll20Sheet.#trocarTema,
       descansoRapido: FichaRoll20Sheet.#descansoRapido,
@@ -91,7 +96,7 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     } catch (erro) {
       console.error("tormenta13 | progressão", erro);
     }
-    const progressao = contextoDaProgressao(fonte, ficha, reps.talento, { catalogo, racas, mestre: game.user.isGM });
+    const progressao = contextoDaProgressao(fonte, ficha, reps.talento, { catalogo, racas, mestre: game.user.isGM, detalhes: this.ui.detalhes });
     this._prog = progressao.prog;
     return Object.assign(contexto, {
       actor: this.actor, v, b, ...progressao,
@@ -153,6 +158,13 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         this.actor.escolherRaca(mudanca);
       });
     }
+    // Aba Progressão: reino do Devoto (o mesmo campo Divindade da aba Personagem)
+    for (const campo of this.element.querySelectorAll("select[data-reino]")) {
+      campo.addEventListener("change", (event) => {
+        event.stopPropagation();
+        if (this.isEditable) this.actor.update({ "system.divindade": campo.value });
+      });
+    }
     // Aba Progressão: escolhas da raça (deformidade, arma de elfo, descendência...)
     for (const campo of this.element.querySelectorAll("[data-traco]")) {
       campo.addEventListener("change", (event) => {
@@ -185,6 +197,13 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // Listas abertas continuam abertas depois de redesenhar a ficha
     for (const lista of this.element.querySelectorAll("details[data-detalhe]")) {
       lista.addEventListener("toggle", () => { this.ui.detalhes[lista.dataset.detalhe] = lista.open; });
+    }
+    // Aba Progressão: guarda só o bloco que o jogador abriu ou fechou (o navegador também avisa quando ele nasce aberto)
+    for (const bloco of this.element.querySelectorAll("details[data-bloco]")) {
+      bloco.addEventListener("toggle", () => {
+        const { bloco: chave, padrao } = bloco.dataset;
+        if (chave in this.ui.detalhes || bloco.open !== (padrao === "sim")) this.ui.detalhes[chave] = bloco.open;
+      });
     }
     for (const campo of this.element.querySelectorAll("[data-campo]")) {
       campo.addEventListener("change", (event) => {
@@ -221,6 +240,11 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return this.actor.usarLinha(secao, id);
   }
 
+  static #textoDaMagia(event, alvo) {
+    const { secao, id } = FichaRoll20Sheet.#linhaDe(alvo);
+    return this.actor.mostrarTextoDaMagia(secao, id);
+  }
+
   static #mexerReserva(event, alvo) {
     if (!this.isEditable) return;
     return this.actor.mexerReserva(FichaRoll20Sheet.#linhaDe(alvo).id, alvo.dataset.acao);
@@ -255,10 +279,18 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const vaga = vagasDaProgressao(this._prog ?? {}).find((v) => v.id === id);
     if (!vaga || vaga.escolhido) return;
     const itens = itensDaVaga(vaga, await carregarCatalogo(), this.actor.system._source.rep_talento);
+    await this.#abrirEscolha(vaga.rotulo, itens, async (opcao, janela) => {
+      await janela.close();
+      await this.actor.preencherVaga(id, opcao);
+    });
+  }
+
+  /** Janela de escolha (busca, filtros e texto). `escolher(id, janela)` pode devolver { aviso } para continuar aberta. */
+  async #abrirEscolha(titulo, itens, escolher) {
     await foundry.applications.instances.get(`t13-escolha-${this.actor.id}`)?.close();
     const janela = new DialogV2({
       id: `t13-escolha-${this.actor.id}`,
-      window: { title: `${this.actor.name}: ${vaga.rotulo}`, resizable: true },
+      window: { title: `${this.actor.name}: ${titulo}`, resizable: true },
       classes: ["t13-janela-escolha", ...(temaEscuro() ? ["t13-escuro"] : [])],
       position: { width: 820 },
       content: '<div class="t13-escolha-alvo"></div>',
@@ -267,14 +299,37 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     await janela.render({ force: true });
     const alvoDaLista = janela.element.querySelector(".t13-escolha-alvo");
     alvoDaLista.innerHTML = htmlDaEscolha(itens);
-    let feito = false;
-    ligarEscolha(alvoDaLista.firstElementChild, itens, async (opcao) => {
-      if (feito) return;
-      feito = true;
-      await janela.close();
-      await this.actor.preencherVaga(id, opcao);
-    });
+    ligarEscolha(alvoDaLista.firstElementChild, itens, (opcao) => escolher(opcao, janela));
     janela.setPosition({ height: "auto" });
+  }
+
+  /** Aba Progressão: escolhe as magias conhecidas de um lugar; a janela fica aberta até preencher todas. */
+  static async #escolherMagia(event, alvo) {
+    if (!this.isEditable) return;
+    const id = alvo.closest("[data-lugar]")?.dataset.lugar;
+    const catalogo = await carregarCatalogo();
+    const lugar = () => magiasConhecidas(this.actor.system._source, catalogo, modsPermanentes(this.actor.system._source, this.actor.system.ficha))
+      .classes.flatMap((c) => c.grupos).find((g) => g.id === id);
+    const agora = lugar();
+    if (!agora?.faltam) return;
+    const compendio = await game.packs.get("tormenta13.magias").getDocuments();
+    const itens = itensDeMagia(agora, compendio, this.actor.system._source, catalogo, { mestre: game.user.isGM, texto: textoCorrido });
+    await this.#abrirEscolha(`${agora.rotulo} (faltam ${agora.faltam})`, itens, async (opcao, janela) => {
+      const antes = lugar();
+      if (!antes?.faltam) { await janela.close(); return null; }
+      const magia = compendio.find((m) => m.id === opcao);
+      await this.actor.aprenderMagia(magia, antes);
+      const faltam = lugar()?.faltam ?? 0;
+      if (!faltam) { await janela.close(); return null; }
+      return { aviso: `${magia.name} foi para a aba Magias. Falta${faltam > 1 ? "m" : ""} ${faltam}.` };
+    });
+  }
+
+  /** Aba Progressão: tira uma magia conhecida (apaga a linha da aba Magias). */
+  static #tirarMagia(event, alvo) {
+    if (!this.isEditable) return;
+    const { secao, linha } = alvo.closest("[data-linha]").dataset;
+    return this.actor.apagarLinha(secao, linha);
   }
 
   /** Aba Progressão: libera a vaga (apaga o talento da ficha). */
@@ -377,6 +432,12 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       console.error("tormenta13 | pré-requisitos", erro);
       return { ok: true, motivo: "", confira: [] };
     }
+  }
+
+  /** Aba Progressão: abre todos os blocos ou recolhe os que já estão escolhidos. */
+  static #abrirBlocos(event, alvo) {
+    const abrir = alvo.dataset.abrir === "1";
+    for (const bloco of this.element.querySelectorAll("details[data-bloco]")) bloco.open = abrir || bloco.dataset.padrao === "sim";
   }
 
   static #trocarTema() {

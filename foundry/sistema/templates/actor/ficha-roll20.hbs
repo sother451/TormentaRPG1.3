@@ -563,7 +563,7 @@
 					&nbsp;
 				</div>
 				<div class="sheet-table-data-center" style="vertical-align:top; width:50%">
-					{{#with @root.pericias_conta as |pc|}}<div class="t13-pericias-conta{{#if pc.excedeu}} excedeu{{/if}}" title="{{pc.texto}}">Treinadas: <b>{{pc.gasto}} de {{pc.total}}</b>{{#if pc.sobra}} — pode marcar mais {{pc.sobra}}{{/if}}{{#if pc.excedeu}} — passou do limite{{/if}}<br><span>Da classe: {{pc.fixa}}{{#if pc.aviso}}. {{pc.aviso}}{{/if}}</span></div>{{/with}}{{#if @root.pericias_falham}}<div class="t13-pericias-conta excedeu"><b>Anticarisma:</b> falham sozinhas {{@root.pericias_falham}}. Intimidação usa os modificadores de Força e Constituição (somados em Outros).</div>{{/if}}<div class="sheet-table">
+					{{#with @root.pericias_conta as |pc|}}<div class="t13-pericias-conta{{#if pc.excedeu}} excedeu{{/if}}" title="{{pc.texto}}">Escolhidas: <b>{{pc.gasto}} de {{pc.total}}</b>{{#if pc.sobra}} — pode marcar mais {{pc.sobra}}{{/if}}{{#if pc.excedeu}} — passou do limite{{/if}}<br><span>Da classe, fora da conta: {{pc.fixa}}{{#if pc.aviso}}. {{pc.aviso}}{{/if}}</span></div>{{/with}}{{#if @root.pericias_falham}}<div class="t13-pericias-conta excedeu"><b>Anticarisma:</b> falham sozinhas {{@root.pericias_falham}}. Intimidação usa os modificadores de Força e Constituição (somados em Outros).</div>{{/if}}<div class="sheet-table">
 						<input type="hidden" value="{{b.pericia_treinada}}" />
 						<span class="sheet-table-nome">Perícias</span>
 						<div class="sheet-table-row">
@@ -582,7 +582,7 @@
 								<button class="button-pericia-treinada" style="font-size:100%;" title="Teste-Acrobacia" type="button" data-action="rolar" data-macro=":teste_acrobacia"><i class="fa-solid fa-dice-d20"></i></button>
 							</div>
 							<div class="sheet-table-data-center">
-								<input class="check-pericia-treinada-show" title="Acrobacia_treinada" type="checkbox" name="system.acrobacia_treinada" {{#if v.acrobacia_treinada}}checked{{/if}} />						
+								{{#if (lookup pericias_dadas 'acrobacia')}}<span class="t13-travada-classe" title="{{lookup pericias_dadas 'acrobacia'}}"><input class="check-pericia-treinada-show" type="checkbox" checked tabindex="-1" aria-disabled="true" /></span>{{else}}<input class="check-pericia-treinada-show" title="Acrobacia_treinada" type="checkbox" name="system.acrobacia_treinada" {{#if v.acrobacia_treinada}}checked{{/if}} />{{/if}}						
 							</div>
 							<span class="sheet-table-data-center"></span>
 							<span class="sheet-table-data-left">Acrobacia &bull;</span>
@@ -606,7 +606,7 @@
 								{{#if v.adestrar_animais_treinada}}<button class="button-pericia-treinada" style="font-size:100%;" title="Teste-Adestrar_Animais" type="button" data-action="rolar" data-macro=":teste_adestrar_animais"><i class="fa-solid fa-dice-d20"></i></button>{{/if}}
 							</div>
 							<div class="sheet-table-data-center">
-								<input class="check-pericia-treinada-show" title="Adestrar_Animais_treinada" type="checkbox" name="system.adestrar_animais_treinada" {{#if v.adestrar_animais_treinada}}checked{{/if}} />						
+								{{#if (lookup pericias_dadas 'adestrar_animais')}}<span class="t13-travada-classe" title="{{lookup pericias_dadas 'adestrar_animais'}}"><input class="check-pericia-treinada-show" type="checkbox" checked tabindex="-1" aria-disabled="true" /></span>{{else}}<input class="check-pericia-treinada-show" title="Adestrar_Animais_treinada" type="checkbox" name="system.adestrar_animais_treinada" {{#if v.adestrar_animais_treinada}}checked{{/if}} />{{/if}}						
 							</div>
 							<span class="sheet-table-data-center"></span>
 							<span class="sheet-table-data-left">Adestrar Animais</span>
@@ -630,7 +630,7 @@
 								<button class="button-pericia-treinada" style="font-size:100%;" title="Teste-atletismo" type="button" data-action="rolar" data-macro=":teste_atletismo"><i class="fa-solid fa-dice-d20"></i></button>
 							</div>
 							<div class="sheet-table-data-center">
-								<input class="check-pericia-treinada-show" title="atletismo_treinada" type="checkbox" name="system.atletismo_treinada" {{#if v.atletismo_treinada}}checked{{/if}} />						
+								{{#if (lookup pericias_dadas 'atletismo')}}<span class="t13-travada-classe" title="{{lookup pericias_dadas 'atletismo'}}"><input class="check-pericia-treinada-show" type="checkbox" checked tabindex="-1" aria-disabled="true" /></span>{{else}}<input class="check-pericia-treinada-show" title="atletismo_treinada" type="checkbox" name="system.atletismo_treinada" {{#if v.atletismo_treinada}}checked{{/if}} />{{/if}}						
 							</div>
 							<span class="sheet-table-data-center"></span>
 							<span class="sheet-table-data-left">Atletismo &bull;</span>
@@ -654,7 +654,7 @@
 								<button class="button-pericia-treinada" style="font-size:100%;" title="Teste-atuacao" type="button" data-action="rolar" data-macro=":teste_atuacao"><i class="fa-solid fa-dice-d20"></i></button>
 							</div>
 							<div class="sheet-table-data-center">
-								<input class="check-pericia-treinada-show" title="atuacao_treinada" type="checkbox" name="system.atuacao_treinada" {{#if v.atuacao_treinada}}checked{{/if}} />						
+								{{#if (lookup pericias_dadas 'atuacao')}}<span class="t13-travada-classe" title="{{lookup pericias_dadas 'atuacao'}}"><input class="check-pericia-treinada-show" type="checkbox" checked tabindex="-1" aria-disabled="true" /></span>{{else}}<input class="check-pericia-treinada-show" title="atuacao_treinada" type="checkbox" name="system.atuacao_treinada" {{#if v.atuacao_treinada}}checked{{/if}} />{{/if}}						
 							</div>
 							<span class="sheet-table-data-center"></span>
 							<span class="sheet-table-data-left">Atuação</span>
@@ -678,7 +678,7 @@
 								<button class="button-pericia-treinada" style="font-size:100%;" title="Teste-cavalgar" type="button" data-action="rolar" data-macro=":teste_cavalgar"><i class="fa-solid fa-dice-d20"></i></button>
 							</div>
 							<div class="sheet-table-data-center">
-								<input class="check-pericia-treinada-show" title="cavalgar_treinada" type="checkbox" name="system.cavalgar_treinada" {{#if v.cavalgar_treinada}}checked{{/if}} />						
+								{{#if (lookup pericias_dadas 'cavalgar')}}<span class="t13-travada-classe" title="{{lookup pericias_dadas 'cavalgar'}}"><input class="check-pericia-treinada-show" type="checkbox" checked tabindex="-1" aria-disabled="true" /></span>{{else}}<input class="check-pericia-treinada-show" title="cavalgar_treinada" type="checkbox" name="system.cavalgar_treinada" {{#if v.cavalgar_treinada}}checked{{/if}} />{{/if}}						
 							</div>
 							<span class="sheet-table-data-center"></span>
 							<span class="sheet-table-data-left">Cavalgar</span>
@@ -702,7 +702,7 @@
 								{{#if v.conhecimento_treinada}}<button class="button-pericia-treinada" style="font-size:100%;" title="Teste-conhecimento" type="button" data-action="rolar" data-macro=":teste_conhecimento"><i class="fa-solid fa-dice-d20"></i></button>{{/if}}
 							</div>
 							<div class="sheet-table-data-center">
-								<input class="check-pericia-treinada-show" title="conhecimento_treinada" type="checkbox" name="system.conhecimento_treinada" {{#if v.conhecimento_treinada}}checked{{/if}} />						
+								{{#if (lookup pericias_dadas 'conhecimento')}}<span class="t13-travada-classe" title="{{lookup pericias_dadas 'conhecimento'}}"><input class="check-pericia-treinada-show" type="checkbox" checked tabindex="-1" aria-disabled="true" /></span>{{else}}<input class="check-pericia-treinada-show" title="conhecimento_treinada" type="checkbox" name="system.conhecimento_treinada" {{#if v.conhecimento_treinada}}checked{{/if}} />{{/if}}						
 							</div>
 							<span class="sheet-table-data-center"></span>
 							<span class="sheet-table-data-left">Conhecimento</span>
@@ -726,7 +726,7 @@
 								<button class="button-pericia-treinada" style="font-size:100%;" title="Teste-curar" type="button" data-action="rolar" data-macro=":teste_curar"><i class="fa-solid fa-dice-d20"></i></button>
 							</div>
 							<div class="sheet-table-data-center">
-								<input class="check-pericia-treinada-show" title="curar_treinada" type="checkbox" name="system.curar_treinada" {{#if v.curar_treinada}}checked{{/if}} />						
+								{{#if (lookup pericias_dadas 'curar')}}<span class="t13-travada-classe" title="{{lookup pericias_dadas 'curar'}}"><input class="check-pericia-treinada-show" type="checkbox" checked tabindex="-1" aria-disabled="true" /></span>{{else}}<input class="check-pericia-treinada-show" title="curar_treinada" type="checkbox" name="system.curar_treinada" {{#if v.curar_treinada}}checked{{/if}} />{{/if}}						
 							</div>
 							<span class="sheet-table-data-center"></span>
 							<span class="sheet-table-data-left">Curar</span>
@@ -750,7 +750,7 @@
 								<button class="button-pericia-treinada" style="font-size:100%;" title="Teste-Diplomacia" type="button" data-action="rolar" data-macro=":teste_diplomacia"><i class="fa-solid fa-dice-d20"></i></button>
 							</div>
 							<div class="sheet-table-data-center">
-								<input class="check-pericia-treinada-show" title="Diplomacia_treinada" type="checkbox" name="system.diplomacia_treinada" {{#if v.diplomacia_treinada}}checked{{/if}} />						
+								{{#if (lookup pericias_dadas 'diplomacia')}}<span class="t13-travada-classe" title="{{lookup pericias_dadas 'diplomacia'}}"><input class="check-pericia-treinada-show" type="checkbox" checked tabindex="-1" aria-disabled="true" /></span>{{else}}<input class="check-pericia-treinada-show" title="Diplomacia_treinada" type="checkbox" name="system.diplomacia_treinada" {{#if v.diplomacia_treinada}}checked{{/if}} />{{/if}}						
 							</div>
 							<span class="sheet-table-data-center"></span>
 							<span class="sheet-table-data-left">Diplomacia</span>
@@ -774,7 +774,7 @@
 								<button class="button-pericia-treinada" style="font-size:100%;" title="Teste-enganacao" type="button" data-action="rolar" data-macro=":teste_enganacao"><i class="fa-solid fa-dice-d20"></i></button>
 							</div>
 							<div class="sheet-table-data-center">
-								<input class="check-pericia-treinada-show" title="enganacao_treinada" type="checkbox" name="system.enganacao_treinada" {{#if v.enganacao_treinada}}checked{{/if}} />						
+								{{#if (lookup pericias_dadas 'enganacao')}}<span class="t13-travada-classe" title="{{lookup pericias_dadas 'enganacao'}}"><input class="check-pericia-treinada-show" type="checkbox" checked tabindex="-1" aria-disabled="true" /></span>{{else}}<input class="check-pericia-treinada-show" title="enganacao_treinada" type="checkbox" name="system.enganacao_treinada" {{#if v.enganacao_treinada}}checked{{/if}} />{{/if}}						
 							</div>
 							<span class="sheet-table-data-center"></span>
 							<span class="sheet-table-data-left">Enganação</span>
@@ -798,7 +798,7 @@
 								<button class="button-pericia-treinada" style="font-size:100%;" title="Teste-Furtividade" type="button" data-action="rolar" data-macro=":teste_furtividade"><i class="fa-solid fa-dice-d20"></i></button>
 							</div>
 							<div class="sheet-table-data-center">
-								<input class="check-pericia-treinada-show" title="Furtividade_treinada" type="checkbox" name="system.furtividade_treinada" {{#if v.furtividade_treinada}}checked{{/if}} />						
+								{{#if (lookup pericias_dadas 'furtividade')}}<span class="t13-travada-classe" title="{{lookup pericias_dadas 'furtividade'}}"><input class="check-pericia-treinada-show" type="checkbox" checked tabindex="-1" aria-disabled="true" /></span>{{else}}<input class="check-pericia-treinada-show" title="Furtividade_treinada" type="checkbox" name="system.furtividade_treinada" {{#if v.furtividade_treinada}}checked{{/if}} />{{/if}}						
 							</div>
 							<span class="sheet-table-data-center"></span>
 							<input type="hidden" value="{{b.furtividade_tamanho}}" />
@@ -823,7 +823,7 @@
 								{{#if v.identificar_magia_treinada}}<button class="button-pericia-treinada" style="font-size:100%;" title="Teste-identificar_magia" type="button" data-action="rolar" data-macro=":teste_identificar_magia"><i class="fa-solid fa-dice-d20"></i></button>{{/if}}
 							</div>
 							<div class="sheet-table-data-center">
-								<input class="check-pericia-treinada-show" title="identificar_magia_treinada" type="checkbox" name="system.identificar_magia_treinada" {{#if v.identificar_magia_treinada}}checked{{/if}} />						
+								{{#if (lookup pericias_dadas 'identificar_magia')}}<span class="t13-travada-classe" title="{{lookup pericias_dadas 'identificar_magia'}}"><input class="check-pericia-treinada-show" type="checkbox" checked tabindex="-1" aria-disabled="true" /></span>{{else}}<input class="check-pericia-treinada-show" title="identificar_magia_treinada" type="checkbox" name="system.identificar_magia_treinada" {{#if v.identificar_magia_treinada}}checked{{/if}} />{{/if}}						
 							</div>
 							<span class="sheet-table-data-center"></span>
 							<span class="sheet-table-data-left">Identificar Magia</span>
@@ -847,7 +847,7 @@
 								<button class="button-pericia-treinada" style="font-size:100%;" title="Teste-iniciativa" type="button" data-action="rolar" data-macro=":teste_iniciativa"><i class="fa-solid fa-dice-d20"></i></button>
 							</div>
 							<div class="sheet-table-data-center">
-								<input class="check-pericia-treinada-show" title="iniciativa_treinada" type="checkbox" name="system.iniciativa_treinada" {{#if v.iniciativa_treinada}}checked{{/if}} />						
+								{{#if (lookup pericias_dadas 'iniciativa')}}<span class="t13-travada-classe" title="{{lookup pericias_dadas 'iniciativa'}}"><input class="check-pericia-treinada-show" type="checkbox" checked tabindex="-1" aria-disabled="true" /></span>{{else}}<input class="check-pericia-treinada-show" title="iniciativa_treinada" type="checkbox" name="system.iniciativa_treinada" {{#if v.iniciativa_treinada}}checked{{/if}} />{{/if}}						
 							</div>
 							<span class="sheet-table-data-center"></span>
 							<span class="sheet-table-data-left">Iniciativa</span>
@@ -871,7 +871,7 @@
 								<button class="button-pericia-treinada" style="font-size:100%;" title="Teste-intimidacao" type="button" data-action="rolar" data-macro=":teste_intimidacao"><i class="fa-solid fa-dice-d20"></i></button>
 							</div>
 							<div class="sheet-table-data-center">
-								<input class="check-pericia-treinada-show" title="intimidacao_treinada" type="checkbox" name="system.intimidacao_treinada" {{#if v.intimidacao_treinada}}checked{{/if}} />						
+								{{#if (lookup pericias_dadas 'intimidacao')}}<span class="t13-travada-classe" title="{{lookup pericias_dadas 'intimidacao'}}"><input class="check-pericia-treinada-show" type="checkbox" checked tabindex="-1" aria-disabled="true" /></span>{{else}}<input class="check-pericia-treinada-show" title="intimidacao_treinada" type="checkbox" name="system.intimidacao_treinada" {{#if v.intimidacao_treinada}}checked{{/if}} />{{/if}}						
 							</div>
 							<span class="sheet-table-data-center"></span>
 							<span class="sheet-table-data-left">Intimidação</span>
@@ -895,7 +895,7 @@
 								<button class="button-pericia-treinada" style="font-size:100%;" title="Teste-intuicao" type="button" data-action="rolar" data-macro=":teste_intuicao"><i class="fa-solid fa-dice-d20"></i></button>
 							</div>
 							<div class="sheet-table-data-center">
-								<input class="check-pericia-treinada-show" title="intuicao_treinada" type="checkbox" name="system.intuicao_treinada" {{#if v.intuicao_treinada}}checked{{/if}} />						
+								{{#if (lookup pericias_dadas 'intuicao')}}<span class="t13-travada-classe" title="{{lookup pericias_dadas 'intuicao'}}"><input class="check-pericia-treinada-show" type="checkbox" checked tabindex="-1" aria-disabled="true" /></span>{{else}}<input class="check-pericia-treinada-show" title="intuicao_treinada" type="checkbox" name="system.intuicao_treinada" {{#if v.intuicao_treinada}}checked{{/if}} />{{/if}}						
 							</div>
 							<span class="sheet-table-data-center"></span>
 							<span class="sheet-table-data-left">Intuição</span>
@@ -919,7 +919,7 @@
 								{{#if v.ladinagem_treinada}}<button class="button-pericia-treinada" style="font-size:100%;" title="Teste-ladinagem" type="button" data-action="rolar" data-macro=":teste_ladinagem"><i class="fa-solid fa-dice-d20"></i></button>{{/if}}
 							</div>
 							<div class="sheet-table-data-center">
-								<input class="check-pericia-treinada-show" title="ladinagem_treinada" type="checkbox" name="system.ladinagem_treinada" {{#if v.ladinagem_treinada}}checked{{/if}} />						
+								{{#if (lookup pericias_dadas 'ladinagem')}}<span class="t13-travada-classe" title="{{lookup pericias_dadas 'ladinagem'}}"><input class="check-pericia-treinada-show" type="checkbox" checked tabindex="-1" aria-disabled="true" /></span>{{else}}<input class="check-pericia-treinada-show" title="ladinagem_treinada" type="checkbox" name="system.ladinagem_treinada" {{#if v.ladinagem_treinada}}checked{{/if}} />{{/if}}						
 							</div>
 							<span class="sheet-table-data-center"></span>
 							<span class="sheet-table-data-left">Ladinagem &bull;</span>
@@ -943,7 +943,7 @@
 								<button class="button-pericia-treinada" style="font-size:100%;" title="Teste-jogatina" type="button" data-action="rolar" data-macro=":teste_jogatina"><i class="fa-solid fa-dice-d20"></i></button>
 							</div>
 							<div class="sheet-table-data-center">
-								<input class="check-pericia-treinada-show" title="jogatina_treinada" type="checkbox" name="system.jogatina_treinada" {{#if v.jogatina_treinada}}checked{{/if}} />						
+								{{#if (lookup pericias_dadas 'jogatina')}}<span class="t13-travada-classe" title="{{lookup pericias_dadas 'jogatina'}}"><input class="check-pericia-treinada-show" type="checkbox" checked tabindex="-1" aria-disabled="true" /></span>{{else}}<input class="check-pericia-treinada-show" title="jogatina_treinada" type="checkbox" name="system.jogatina_treinada" {{#if v.jogatina_treinada}}checked{{/if}} />{{/if}}						
 							</div>
 							<span class="sheet-table-data-center"></span>
 							<span class="sheet-table-data-left">Jogatina</span>
@@ -967,7 +967,7 @@
 								<button class="button-pericia-treinada" style="font-size:100%;" title="Teste-meditacao" type="button" data-action="rolar" data-macro=":teste_meditacao"><i class="fa-solid fa-dice-d20"></i></button>
 							</div>
 							<div class="sheet-table-data-center">
-								<input class="check-pericia-treinada-show" title="meditacao_treinada" type="checkbox" name="system.meditacao_treinada" {{#if v.meditacao_treinada}}checked{{/if}} />						
+								{{#if (lookup pericias_dadas 'meditacao')}}<span class="t13-travada-classe" title="{{lookup pericias_dadas 'meditacao'}}"><input class="check-pericia-treinada-show" type="checkbox" checked tabindex="-1" aria-disabled="true" /></span>{{else}}<input class="check-pericia-treinada-show" title="meditacao_treinada" type="checkbox" name="system.meditacao_treinada" {{#if v.meditacao_treinada}}checked{{/if}} />{{/if}}						
 							</div>
 							<span class="sheet-table-data-center"></span>
 							<span class="sheet-table-data-left">Meditação</span>
@@ -991,7 +991,7 @@
 								<button class="button-pericia-treinada" style="font-size:100%;" title="Teste-obter_informacao" type="button" data-action="rolar" data-macro=":teste_obter_informacao"><i class="fa-solid fa-dice-d20"></i></button>
 							</div>
 							<div class="sheet-table-data-center">
-								<input class="check-pericia-treinada-show" title="obter_informacao_treinada" type="checkbox" name="system.obter_informacao_treinada" {{#if v.obter_informacao_treinada}}checked{{/if}} />						
+								{{#if (lookup pericias_dadas 'obter_informacao')}}<span class="t13-travada-classe" title="{{lookup pericias_dadas 'obter_informacao'}}"><input class="check-pericia-treinada-show" type="checkbox" checked tabindex="-1" aria-disabled="true" /></span>{{else}}<input class="check-pericia-treinada-show" title="obter_informacao_treinada" type="checkbox" name="system.obter_informacao_treinada" {{#if v.obter_informacao_treinada}}checked{{/if}} />{{/if}}						
 							</div>
 							<span class="sheet-table-data-center"></span>
 							<span class="sheet-table-data-left">Obter Informação</span>
@@ -1015,7 +1015,7 @@
 								<button class="button-pericia-treinada" style="font-size:100%;" title="Teste-oficio" type="button" data-action="rolar" data-macro=":teste_oficio"><i class="fa-solid fa-dice-d20"></i></button>
 							</div>
 							<div class="sheet-table-data-center">
-								<input class="check-pericia-treinada-show" title="oficio_treinada" type="checkbox" name="system.oficio_treinada" {{#if v.oficio_treinada}}checked{{/if}} />						
+								{{#if (lookup pericias_dadas 'oficio')}}<span class="t13-travada-classe" title="{{lookup pericias_dadas 'oficio'}}"><input class="check-pericia-treinada-show" type="checkbox" checked tabindex="-1" aria-disabled="true" /></span>{{else}}<input class="check-pericia-treinada-show" title="oficio_treinada" type="checkbox" name="system.oficio_treinada" {{#if v.oficio_treinada}}checked{{/if}} />{{/if}}						
 							</div>
 							<span class="sheet-table-data-center"></span>
 							<span class="sheet-table-data-left">Ofício</span>
@@ -1039,7 +1039,7 @@
 								<button class="button-pericia-treinada" style="font-size:100%;" title="Teste-percepcao" type="button" data-action="rolar" data-macro=":teste_percepcao"><i class="fa-solid fa-dice-d20"></i></button>
 							</div>
 							<div class="sheet-table-data-center">
-								<input class="check-pericia-treinada-show" title="percepcao_treinada" type="checkbox" name="system.percepcao_treinada" {{#if v.percepcao_treinada}}checked{{/if}} />						
+								{{#if (lookup pericias_dadas 'percepcao')}}<span class="t13-travada-classe" title="{{lookup pericias_dadas 'percepcao'}}"><input class="check-pericia-treinada-show" type="checkbox" checked tabindex="-1" aria-disabled="true" /></span>{{else}}<input class="check-pericia-treinada-show" title="percepcao_treinada" type="checkbox" name="system.percepcao_treinada" {{#if v.percepcao_treinada}}checked{{/if}} />{{/if}}						
 							</div>
 							<span class="sheet-table-data-center"></span>
 							<span class="sheet-table-data-left">Percepção</span>
@@ -1063,7 +1063,7 @@
 								<button class="button-pericia-treinada" style="font-size:100%;" title="Teste-sobrevivencia" type="button" data-action="rolar" data-macro=":teste_sobrevivencia"><i class="fa-solid fa-dice-d20"></i></button>
 							</div>
 							<div class="sheet-table-data-center">
-								<input class="check-pericia-treinada-show" title="sobrevivencia_treinada" type="checkbox" name="system.sobrevivencia_treinada" {{#if v.sobrevivencia_treinada}}checked{{/if}} />						
+								{{#if (lookup pericias_dadas 'sobrevivencia')}}<span class="t13-travada-classe" title="{{lookup pericias_dadas 'sobrevivencia'}}"><input class="check-pericia-treinada-show" type="checkbox" checked tabindex="-1" aria-disabled="true" /></span>{{else}}<input class="check-pericia-treinada-show" title="sobrevivencia_treinada" type="checkbox" name="system.sobrevivencia_treinada" {{#if v.sobrevivencia_treinada}}checked{{/if}} />{{/if}}						
 							</div>
 							<span class="sheet-table-data-center"></span>
 							<span class="sheet-table-data-left">Sobrevivência</span>
@@ -1090,13 +1090,13 @@
 						<div class="sheet-table-row" style="vertical-align: top">				
 							<div class="sheet-table-data-center" style="vertical-align: top;width:33%">
 								<div class="sheet-table"><span class="sheet-table-nome">Atuações</span></div>
-								<div class="repcontainer" data-secao="atuacao">{{#each @root.reps.atuacao}}<div class="repitem" data-linha="{{id}}"><div class="itemcontrol"><button type="button" class="repcontrol_del" data-action="repApagar" title="Apagar">✕</button></div>
+								<div class="repcontainer" data-secao="atuacao">{{#each @root.reps.atuacao}}<div class="repitem" data-linha="{{id}}"><div class="itemcontrol">{{#unless v.xatuacao_origem}}<button type="button" class="repcontrol_del" data-action="repApagar" title="Apagar">✕</button>{{/unless}}</div>
 									<div class="sheet-table-row">
 										<div class="sheet-table-data-center">
-											<span class="t13-especialidade">{{#if @root.v.atuacao_treinada}}<input type="checkbox" title="Treinada nesta especialidade (conta como uma perícia)" name="system.rep_atuacao.{{id}}.xatuacao_treinada" {{#if v.xatuacao_treinada}}checked{{/if}} />{{/if}}<button type="button" data-action="rolar" data-macro="atuacao:xatuacao_teste"><i class="fa-solid fa-dice-d20"></i></button></span>
+											<span class="t13-especialidade">{{#if v.xatuacao_origem}}<span class="t13-travada-classe" title="Dada pela classe: não conta nas escolhas"><input type="checkbox" checked tabindex="-1" aria-disabled="true" /></span>{{else}}{{#if @root.v.atuacao_treinada}}<input type="checkbox" title="Treinada nesta especialidade (conta como uma perícia)" name="system.rep_atuacao.{{id}}.xatuacao_treinada" {{#if v.xatuacao_treinada}}checked{{/if}} />{{/if}}{{/if}}<button type="button" data-action="rolar" data-macro="atuacao:xatuacao_teste"><i class="fa-solid fa-dice-d20"></i></button></span>
 										</div>
 										<div class="sheet-table-data-center" style="vertical-align: top;width:70%">
-											<input type="text" name="system.rep_atuacao.{{id}}.xatuacao_nome" value="{{v.xatuacao_nome}}" title="{{v.xatuacao_nome}}" />
+											<input type="text" name="system.rep_atuacao.{{id}}.xatuacao_nome"{{#if v.xatuacao_origem}} placeholder="escreva qual"{{/if}} value="{{v.xatuacao_nome}}" title="{{v.xatuacao_nome}}" />
 										</div>
 										<div class="sheet-table-data-center" style="vertical-align: top;width:30%">
 											<input type="text" name="system.rep_atuacao.{{id}}.xatuacao_valor" value="{{v.xatuacao_valor}}" title="{{v.xatuacao_valor}}" />
@@ -1109,13 +1109,13 @@
 								<div class="sheet-table"><span class="sheet-table-nome">Conhecimentos</span></div>
 								<input style="display:none" class="check-pericia-treinada-show" title="conhecimento_treinada" type="checkbox" data-campo="system.conhecimento_treinada" {{#if v.conhecimento_treinada}}checked{{/if}} />
 								<div class="button-pericia-treinada">
-									<div class="repcontainer" data-secao="conhecimento">{{#each @root.reps.conhecimento}}<div class="repitem" data-linha="{{id}}"><div class="itemcontrol"><button type="button" class="repcontrol_del" data-action="repApagar" title="Apagar">✕</button></div>
+									<div class="repcontainer" data-secao="conhecimento">{{#each @root.reps.conhecimento}}<div class="repitem" data-linha="{{id}}"><div class="itemcontrol">{{#unless v.xconhecimento_origem}}<button type="button" class="repcontrol_del" data-action="repApagar" title="Apagar">✕</button>{{/unless}}</div>
 										<div class="sheet-table-row">
 											<div class="sheet-table-data-center">
-												<span class="t13-especialidade">{{#if @root.v.conhecimento_treinada}}<input type="checkbox" title="Treinada nesta especialidade (conta como uma perícia)" name="system.rep_conhecimento.{{id}}.xconhecimento_treinada" {{#if v.xconhecimento_treinada}}checked{{/if}} />{{/if}}{{#if v.xconhecimento_treinada}}<button type="button" data-action="rolar" data-macro="conhecimento:xconhecimento_teste"><i class="fa-solid fa-dice-d20"></i></button>{{/if}}</span>
+												<span class="t13-especialidade">{{#if v.xconhecimento_origem}}<span class="t13-travada-classe" title="Dada pela classe: não conta nas escolhas"><input type="checkbox" checked tabindex="-1" aria-disabled="true" /></span>{{else}}{{#if @root.v.conhecimento_treinada}}<input type="checkbox" title="Treinada nesta especialidade (conta como uma perícia)" name="system.rep_conhecimento.{{id}}.xconhecimento_treinada" {{#if v.xconhecimento_treinada}}checked{{/if}} />{{/if}}{{/if}}{{#if v.xconhecimento_treinada}}<button type="button" data-action="rolar" data-macro="conhecimento:xconhecimento_teste"><i class="fa-solid fa-dice-d20"></i></button>{{/if}}</span>
 											</div>
 											<div class="sheet-table-data-center" style="vertical-align: top;width:70%">
-												<input type="text" name="system.rep_conhecimento.{{id}}.xconhecimento_nome" value="{{v.xconhecimento_nome}}" title="{{v.xconhecimento_nome}}" />
+												<input type="text" name="system.rep_conhecimento.{{id}}.xconhecimento_nome"{{#if v.xconhecimento_origem}} placeholder="escreva qual"{{/if}} value="{{v.xconhecimento_nome}}" title="{{v.xconhecimento_nome}}" />
 											</div>
 											<div class="sheet-table-data-center" style="vertical-align: top;width:30%">
 												<input type="text" name="system.rep_conhecimento.{{id}}.xconhecimento_valor" value="{{v.xconhecimento_valor}}" title="{{v.xconhecimento_valor}}" />
@@ -1127,13 +1127,13 @@
 							<div class="sheet-table-data-center" style="vertical-align: top"></div>
 							<div class="sheet-table-data-center" style="vertical-align: top;width:33%">	
 								<div class="sheet-table"><span class="sheet-table-nome">Oficios</span></div>
-								<div class="repcontainer" data-secao="oficio">{{#each @root.reps.oficio}}<div class="repitem" data-linha="{{id}}"><div class="itemcontrol"><button type="button" class="repcontrol_del" data-action="repApagar" title="Apagar">✕</button></div>
+								<div class="repcontainer" data-secao="oficio">{{#each @root.reps.oficio}}<div class="repitem" data-linha="{{id}}"><div class="itemcontrol">{{#unless v.xoficio_origem}}<button type="button" class="repcontrol_del" data-action="repApagar" title="Apagar">✕</button>{{/unless}}</div>
 									<div class="sheet-table-row">
 										<div class="sheet-table-data-center">
-											<span class="t13-especialidade">{{#if @root.v.oficio_treinada}}<input type="checkbox" title="Treinada nesta especialidade (conta como uma perícia)" name="system.rep_oficio.{{id}}.xoficio_treinada" {{#if v.xoficio_treinada}}checked{{/if}} />{{/if}}<button type="button" data-action="rolar" data-macro="oficio:xatuacao_teste"><i class="fa-solid fa-dice-d20"></i></button></span>
+											<span class="t13-especialidade">{{#if v.xoficio_origem}}<span class="t13-travada-classe" title="Dada pela classe: não conta nas escolhas"><input type="checkbox" checked tabindex="-1" aria-disabled="true" /></span>{{else}}{{#if @root.v.oficio_treinada}}<input type="checkbox" title="Treinada nesta especialidade (conta como uma perícia)" name="system.rep_oficio.{{id}}.xoficio_treinada" {{#if v.xoficio_treinada}}checked{{/if}} />{{/if}}{{/if}}<button type="button" data-action="rolar" data-macro="oficio:xatuacao_teste"><i class="fa-solid fa-dice-d20"></i></button></span>
 										</div>
 										<div class="sheet-table-data-center" style="vertical-align: top;width:70%">
-											<input type="text" name="system.rep_oficio.{{id}}.xoficio_nome" value="{{v.xoficio_nome}}" title="{{v.xoficio_nome}}" />
+											<input type="text" name="system.rep_oficio.{{id}}.xoficio_nome"{{#if v.xoficio_origem}} placeholder="escreva qual"{{/if}} value="{{v.xoficio_nome}}" title="{{v.xoficio_nome}}" />
 										</div>
 										<div class="sheet-table-data-center" style="vertical-align: top;width:30%">
 											<input type="text" name="system.rep_oficio.{{id}}.xoficio_valor" value="{{v.xoficio_valor}}" title="{{v.xoficio_valor}}" />
@@ -1286,6 +1286,84 @@
 			</div>
 		</div>
 		<div class="t13-recolher-todos"><button type="button" data-action="recolherTodos" data-abrir="1">Expandir tudo</button><button type="button" data-action="recolherTodos" data-abrir="0">Recolher tudo</button></div><div class="t13-grupo-talento" data-grupo="raca"><div class="sheet-table"><span class="sheet-table-nome t13-subtitulo">Traços da Raça (entram sozinhos com a raça)</span></div>{{#unless @root.grupos_talento.raca.length}}<p class="t13-vazio">Nenhum.</p>{{/unless}}<div class="repcontainer" data-secao="talento">{{#each @root.grupos_talento.raca}}{{#if cabecalho}}<div class="t13-familia-titulo">{{cabecalho}}</div>{{/if}}<div class="repitem{{#if aviso}} t13-sem-prereq{{/if}}" data-linha="{{id}}" data-recolhido="{{#if (lookup @root.ui.abertos id)}}nao{{else}}sim{{/if}}"{{#if aviso}} title="Sem o pré-requisito: {{aviso}}"{{/if}}><div class="itemcontrol"><button type="button" class="t13-recolher" data-action="recolher" title="Mostrar/esconder detalhes"></button><button type="button" class="repcontrol_del" data-action="repApagar" title="Apagar">✕</button></div>  
+			<div class="sheet-table">
+				<span class="sheet-table-data-center" style="width:5%">
+					<button style="font-family: &#x27;dicefontd20&#x27;; vertical-align: top;border-radius:5px" type="button" data-action="repRolar"><i class="fa-solid fa-dice-d20"></i></button>  
+				</span>
+				<span class="sheet-table-data-center" style="width:15%;">
+					<select title="repetindo_talento_X_tipo" name="system.rep_talento.{{id}}.tipo">
+						<option value="Nenhum" {{#if (eq v.tipo "Nenhum")}}selected{{/if}}>Nenhum</option>
+						<option value="Racial" {{#if (eq v.tipo "Racial")}}selected{{/if}}>Racial</option>
+						<option value="Classe" {{#if (eq v.tipo "Classe")}}selected{{/if}}>Classe</option>
+						<option value="Talento" {{#if (eq v.tipo "Talento")}}selected{{/if}}>Talento</option>
+						<option value="Outro" {{#if (eq v.tipo "Outro")}}selected{{/if}}>Outro</option>
+					</select>
+				</span>
+				<span class="sheet-table-data-center"><input type="text" name="system.rep_talento.{{id}}.nome" value="{{v.nome}}" title="{{v.nome}}" /></span>
+				<span class="sheet-table-data-center" style="width:8%;"><input title="repetindo_talento_X_usado" type="number" min="0" step="1" name="system.rep_talento.{{id}}.usos_atual" value="{{v.usos_atual}}" /></span>
+				<span class="sheet-table-data-center" style="width:2%;vertical-align:middle;font-size:150%;">/</span>
+				<span class="sheet-table-data-center" style="width:8%;"><input title="repetindo_talento_X_uso|max" type="number" disabled value="{{v.max_usos}}" /></span>
+			</div>
+
+			{{#with uso}}<div class="t13-escolhas t13-uso">{{#if postura}}<label><input type="checkbox" data-postura {{#if ativa}}checked{{/if}} {{#unless @root.editavel}}disabled{{/unless}} /> Em uso (uma postura por vez)</label>{{/if}}{{#if usavel}}<button type="button" data-action="usarOpcao" title="Desconta o custo e manda o texto ao chat">Usar</button><label>custo <input type="number" min="0" class="t13-custo" name="system.rep_talento.{{../id}}.xtal_custo" value="{{custoBase}}" /></label>{{#unless (eq custo custoBase)}}<i>agora custa {{custo}}</i>{{/unless}}{{#if reserva}}<span>{{reserva.nome}}: <b>{{reserva.atual}}</b></span>{{/if}}{{/if}}</div>{{/with}}{{#with reserva}}<div class="t13-escolhas t13-uso"><b>{{nome}}</b>{{#if recupera}}<button type="button" data-action="mexerReserva" data-acao="recuperar" title="Ação completa">Recuperar {{recupera}} (ação completa)</button>{{/if}}{{#if furia}}<button type="button" data-action="mexerReserva" data-acao="encher">Entrar em fúria</button><button type="button" data-action="mexerReserva" data-acao="rodada">Passou 1 rodada</button>{{/if}}</div>{{/with}}{{#with lamina}}<div class="t13-escolhas t13-uso"><label><input type="checkbox" data-postura {{#if ativa}}checked{{/if}} {{#unless @root.editavel}}disabled{{/unless}} /> Em uso (golpes custam menos)</label></div>{{/with}}
+			{{#each escolhas}}<div class="t13-escolhas{{#if pendentes}} pendente{{/if}}" data-max="{{max}}">{{#if fechado}}<details class="t13-regras" data-detalhe="{{chave}}" {{#if (lookup @root.ui.detalhes chave)}}open{{/if}}><summary><b>{{rotulo}} ({{feitas}} de {{max}})</b>{{#if resumo}}: {{resumo}}{{/if}}</summary><div class="t13-escolhas-lista">{{else}}<span class="t13-escolhas-rotulo">{{rotulo}} ({{feitas}} de {{max}}):</span>{{/if}}{{#each campos}}{{#if ../texto}}<input type="text" data-escolha-indice="{{indice}}" value="{{valor}}" list="t13-{{../chave}}" {{#unless @root.editavel}}disabled{{/unless}} />{{else}}<select data-escolha-indice="{{indice}}" {{#unless @root.editavel}}disabled{{/unless}}><option value="">— escolher —</option>{{#each opcoes}}<option value="{{nome}}" {{#if escolhida}}selected{{/if}}>{{nome}}</option>{{/each}}</select>{{/if}}{{/each}}{{#if sugestoes}}<datalist id="t13-{{chave}}">{{#each sugestoes}}<option value="{{this}}"></option>{{/each}}</datalist>{{/if}}{{#each opcoes}}<label title="{{texto}}{{#if falta}} | Falta: {{falta}}{{/if}}"{{#if travada}} class="t13-travada"{{/if}}><input type="checkbox" data-escolha="{{nome}}" {{#if travada}}disabled{{/if}} {{#if marcada}}checked{{/if}} {{#unless @root.editavel}}disabled{{/unless}} /> {{nome}}{{#if efeito}} <i>({{efeito}})</i>{{else if ../caixa}} <i>{{texto}}</i>{{/if}}</label>{{/each}}{{#if fechado}}</div>{{#if textos.length}}<ul>{{#each textos}}<li><b>{{nome}}:</b> {{texto}}</li>{{/each}}</ul>{{/if}}</details>{{/if}}{{#if regras.length}}<details class="t13-regras"><summary>Obrigações e restrições</summary><ul>{{#each regras}}<li>{{this}}</li>{{/each}}</ul></details>{{/if}}</div>{{/each}}
+			<div>
+				<div class="t13-detalhes">
+					<div class="sheet-table"><span class="sheet-table-nome">Descrição</span></div>
+					<textarea class="t13-descricao-talento" title="repetindo_talento_X_descricao" name="system.rep_talento.{{id}}.descricao">{{v.descricao}}</textarea>
+					<div>
+						<b>Mostrar Formula de Usos?</b>
+						<input type="checkbox" class="sheet-section-usos-show" title="repetindo_talento_X_descricao-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_talento.{{id}}.usos_formula_show" {{#if v.usos_formula_show}}checked{{/if}} /><span></span>
+						<div class="sheet-table sheet-section-usos">
+							<span class="sheet-table-nome">Formula Usos</span>
+							<div class="sheet-table-row">
+								<span class="sheet-table-header" style="width:20%;">Total</span>
+								<span class="sheet-table-header" style="width:5%;"></span>
+								<span class="sheet-table-header" style="width:15%;">Nivel</span>
+								<span class="sheet-table-header" style="width:15%;">Habilidade</span>
+								<span class="sheet-table-header" style="width:15%;">Mod</span>
+								<span class="sheet-table-header" style="width:10%;">Outros</span>
+								<span class="sheet-table-header" style="width:20%;">Temp</span>
+							</div>
+							<div class="sheet-table-row">
+								<span class="sheet-table-data-center" style="width:20%;"><input type="number" disabled value="{{v.usos_total}}" /></span>
+								<span class="sheet-table-data-center" style="width:5%;"> = </span>
+								<span class="sheet-table-data-center" style="width:15%;">
+									<select name="system.rep_talento.{{id}}.usos_nivel">
+										<option value="0" {{#if (eq v.usos_nivel "0")}}selected{{/if}}>Nenhum</option>
+										<option value="@{nivel}" {{#if (eq v.usos_nivel "@{nivel}")}}selected{{/if}}>1</option>
+										<option value="@{meio_nivel}" {{#if (eq v.usos_nivel "@{meio_nivel}")}}selected{{/if}}>1/2</option>
+									</select>
+								</span>
+								<span class="sheet-table-data-center" style="width:15%;">
+									<select name="system.rep_talento.{{id}}.usos_habilidade">
+										<option value="0" {{#if (eq v.usos_habilidade "0")}}selected{{/if}}>Nenhum</option>
+										<option value="@{for_mod}" {{#if (eq v.usos_habilidade "@{for_mod}")}}selected{{/if}}>FOR</option>
+										<option value="@{des_mod}" {{#if (eq v.usos_habilidade "@{des_mod}")}}selected{{/if}}>DES</option>
+										<option value="@{con_mod}" {{#if (eq v.usos_habilidade "@{con_mod}")}}selected{{/if}}>CON</option>
+										<option value="@{int_mod}" {{#if (eq v.usos_habilidade "@{int_mod}")}}selected{{/if}}>INT</option>
+										<option value="@{sab_mod}" {{#if (eq v.usos_habilidade "@{sab_mod}")}}selected{{/if}}>SAB</option>
+										<option value="@{car_mod}" {{#if (eq v.usos_habilidade "@{car_mod}")}}selected{{/if}}>CAR</option>
+									</select>
+								</span>
+								<span class="sheet-table-data-center" style="width:15%;"><input type="number" disabled value="{{v.usos_mod}}" /></span>
+								<span class="sheet-table-data-center" style="width:10%;"><input type="number" disabled value="{{v.xusos_outros}}" /></span>
+								<span class="sheet-table-data-center" style="width:20%;"><input type="number" name="system.rep_talento.{{id}}.usos_temp" value="{{v.usos_temp}}" /></span>
+							</div>
+						</div>
+					</div>
+					<div>
+						<b>Mostrar Macro?</b>
+						<input type="checkbox" class="sheet-section-macro-show" title="repetindo_talento_X_descricao-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_talento.{{id}}.descricao_macro_show" {{#if v.descricao_macro_show}}checked{{/if}} /><span></span>
+						<div class="sheet-section-macro">
+							<div class="sheet-table"><span class="sheet-table-nome">Macro</span></div>
+							<textarea style="height:50px;" class="sheet-section-macro" title="repetindo_talento_X_descricao" name="system.rep_talento.{{id}}.macro">{{v.macro}}</textarea>
+						</div>
+					</div>
+				</div>
+				<hr>
+			</div>
+		</div>{{/each}}</div></div><div class="t13-grupo-talento" data-grupo="bonus"><div class="sheet-table"><span class="sheet-table-nome t13-subtitulo">Talentos Bônus da Classe (entram sozinhos com a primeira classe; na multiclasse, o escolhido)</span></div>{{#unless @root.grupos_talento.bonus.length}}<p class="t13-vazio">Nenhum.</p>{{/unless}}<div class="repcontainer" data-secao="talento">{{#each @root.grupos_talento.bonus}}{{#if cabecalho}}<div class="t13-familia-titulo">{{cabecalho}}</div>{{/if}}<div class="repitem{{#if aviso}} t13-sem-prereq{{/if}}" data-linha="{{id}}" data-recolhido="{{#if (lookup @root.ui.abertos id)}}nao{{else}}sim{{/if}}"{{#if aviso}} title="Sem o pré-requisito: {{aviso}}"{{/if}}><div class="itemcontrol"><button type="button" class="t13-recolher" data-action="recolher" title="Mostrar/esconder detalhes"></button><button type="button" class="repcontrol_del" data-action="repApagar" title="Apagar">✕</button></div>  
 			<div class="sheet-table">
 				<span class="sheet-table-data-center" style="width:5%">
 					<button style="font-family: &#x27;dicefontd20&#x27;; vertical-align: top;border-radius:5px" type="button" data-action="repRolar"><i class="fa-solid fa-dice-d20"></i></button>  
@@ -1685,7 +1763,7 @@
 		<div class="sheet-table"><span class="sheet-table-nome">Informações Magicas</span></div>
 		<input type="hidden" value="{{b.pm_outros}}" />
 		<div class="repcontainer" data-secao="pms">{{#each @root.reps.pms}}<div class="repitem" data-linha="{{id}}"><div class="itemcontrol"><button type="button" class="repcontrol_del" data-action="repApagar" title="Apagar">✕</button></div>
-			<div class="sheet-table">	
+			{{#with (lookup @root.reservas_magia id)}}<div class="t13-reserva-classe"><b>{{nome}}</b><span>CD <b>{{cd}}</b></span>{{#if total}}<span>Magias até o <b>{{ciclo}}º ciclo</b></span><span>Conhecidas: <b>{{feitas}} de {{total}}</b></span><span>Prepara <b>{{prepara}}</b> por dia</span>{{#unless (eq feitas total)}}<button type="button" data-action="aba" data-aba="progressao">Escolher magias</button>{{/unless}}{{/if}}{{#if dano}}<span title="{{danoDe}}">{{dano}}</span>{{/if}}{{#if titulo}}<span>{{titulo}}</span>{{/if}}</div>{{/with}}<div class="sheet-table">	
 				<span class="sheet-table-nome">PMs <select class="t13-tradicao" name="system.rep_pms.{{id}}.xpm_tradicao" title="Magias desta tradição gastam PM desta reserva"><option value="" {{#if (eq v.xpm_tradicao "")}}selected{{/if}}>Arcanas e divinas</option><option value="Arcana" {{#if (eq v.xpm_tradicao "Arcana")}}selected{{/if}}>Arcanas</option><option value="Divina" {{#if (eq v.xpm_tradicao "Divina")}}selected{{/if}}>Divinas</option></select></span>		
 				<div class="sheet-table-row" style="vertical-align:top">
 					<span class="sheet-table-header" style="width:10%">Nivel</span>
@@ -2195,7 +2273,7 @@
 							<input class="section-magia-show" type="hidden" value="{{b.xmagias_show}}" />
 							<div class="section-magia">
 								<span class="sheet-table-data-center" style="width:5%;">
-									<button style="font-family: &#x27;dicefontd20&#x27;; vertical-align: top;border-radius:5px" type="button" data-action="repRolar"><i class="fa-solid fa-dice-d20"></i></button>
+									<button style="font-family: &#x27;dicefontd20&#x27;; vertical-align: top;border-radius:5px" type="button" data-action="repRolar"><i class="fa-solid fa-dice-d20"></i></button><button type="button" class="t13-botao-texto" data-action="textoDaMagia" title="Mostrar o texto da magia no chat (não rola nem gasta PM)"><i class="fa-solid fa-book-open"></i></button>
 								</span>
 								<input type="hidden" value="{{b.xmagias_nivel}}" />
 								<span class="sheet-table-data-center" style="width:5%;"><input title="xmagias_pm" type="number" name="system.rep_magias0.{{id}}.xmagias_pm" value="{{v.xmagias_pm}}" /></span>
@@ -2288,7 +2366,7 @@
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Descrição?</b>
 											<input type="checkbox" class="sheet-section-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_magias0.{{id}}.description_show" {{#if v.description_show}}checked{{/if}} /><span></span>
-											<div class="sheet-section t13-magia-extra"><label title="Rola Cura no lugar de Dano"><input type="checkbox" name="system.rep_magias0.{{id}}.xmagias_cura" {{#if v.xmagias_cura}}checked{{/if}} /> Cura</label> <label title="Ao lançar, a ficha pergunta se quer aprimorar e quantos PM gastar"><input type="checkbox" name="system.rep_magias0.{{id}}.xmagias_aprimora" {{#if v.xmagias_aprimora}}checked{{/if}} /> Aprimorar</label><input type="text" class="t13-magia-detalhes" title="Alcance, alvo e duração por extenso" placeholder="Alcance, duração..." name="system.rep_magias0.{{id}}.xmagias_detalhes" value="{{v.xmagias_detalhes}}" /></div><textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias0.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
+											<div class="sheet-section t13-magia-extra"><label title="Rola Cura no lugar de Dano"><input type="checkbox" name="system.rep_magias0.{{id}}.xmagias_cura" {{#if v.xmagias_cura}}checked{{/if}} /> Cura</label> <label title="Ao lançar, a ficha pergunta se quer aprimorar e quantos PM gastar"><input type="checkbox" name="system.rep_magias0.{{id}}.xmagias_aprimora" {{#if v.xmagias_aprimora}}checked{{/if}} /> Aprimorar</label><label title="Dada pela raça, por talento ou por item: não conta nas magias conhecidas da classe"><input type="checkbox" name="system.rep_magias0.{{id}}.xmagias_fora" {{#if v.xmagias_fora}}checked{{/if}} /> Fora das conhecidas</label><label title="Ataque que a magia rola no chat. Automático: segue o texto da magia">Ataque <select name="system.rep_magias0.{{id}}.xmagias_ataque"><option value="" {{#if (eq v.xmagias_ataque "")}}selected{{/if}}>automático</option><option value="nao" {{#if (eq v.xmagias_ataque "nao")}}selected{{/if}}>não rola</option><option value="cac" {{#if (eq v.xmagias_ataque "cac")}}selected{{/if}}>toque</option><option value="dis" {{#if (eq v.xmagias_ataque "dis")}}selected{{/if}}>toque à distância</option></select></label><input type="text" class="t13-magia-detalhes" title="Alcance, alvo e duração por extenso" placeholder="Alcance, duração..." name="system.rep_magias0.{{id}}.xmagias_detalhes" value="{{v.xmagias_detalhes}}" /></div><textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias0.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
 										</div>
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Macro?</b>
@@ -2325,7 +2403,7 @@
 							<input class="section-magia-show" type="hidden" value="{{b.xmagias_show}}" />
 							<div class="section-magia">
 								<span class="sheet-table-data-center" style="width:5%;">
-									<button style="font-family: &#x27;dicefontd20&#x27;; vertical-align: top;border-radius:5px" type="button" data-action="repRolar"><i class="fa-solid fa-dice-d20"></i></button>
+									<button style="font-family: &#x27;dicefontd20&#x27;; vertical-align: top;border-radius:5px" type="button" data-action="repRolar"><i class="fa-solid fa-dice-d20"></i></button><button type="button" class="t13-botao-texto" data-action="textoDaMagia" title="Mostrar o texto da magia no chat (não rola nem gasta PM)"><i class="fa-solid fa-book-open"></i></button>
 								</span>
 								<input type="hidden" value="{{b.xmagias_nivel}}" />
 								<span class="sheet-table-data-center" style="width:5%;"><input title="xmagias_pm" type="number" name="system.rep_magias1.{{id}}.xmagias_pm" value="{{v.xmagias_pm}}" /></span>
@@ -2418,7 +2496,7 @@
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Descrição?</b>
 											<input type="checkbox" class="sheet-section-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_magias1.{{id}}.description_show" {{#if v.description_show}}checked{{/if}} /><span></span>
-											<div class="sheet-section t13-magia-extra"><label title="Rola Cura no lugar de Dano"><input type="checkbox" name="system.rep_magias1.{{id}}.xmagias_cura" {{#if v.xmagias_cura}}checked{{/if}} /> Cura</label> <label title="Ao lançar, a ficha pergunta se quer aprimorar e quantos PM gastar"><input type="checkbox" name="system.rep_magias1.{{id}}.xmagias_aprimora" {{#if v.xmagias_aprimora}}checked{{/if}} /> Aprimorar</label><input type="text" class="t13-magia-detalhes" title="Alcance, alvo e duração por extenso" placeholder="Alcance, duração..." name="system.rep_magias1.{{id}}.xmagias_detalhes" value="{{v.xmagias_detalhes}}" /></div><textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias1.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
+											<div class="sheet-section t13-magia-extra"><label title="Rola Cura no lugar de Dano"><input type="checkbox" name="system.rep_magias1.{{id}}.xmagias_cura" {{#if v.xmagias_cura}}checked{{/if}} /> Cura</label> <label title="Ao lançar, a ficha pergunta se quer aprimorar e quantos PM gastar"><input type="checkbox" name="system.rep_magias1.{{id}}.xmagias_aprimora" {{#if v.xmagias_aprimora}}checked{{/if}} /> Aprimorar</label><label title="Dada pela raça, por talento ou por item: não conta nas magias conhecidas da classe"><input type="checkbox" name="system.rep_magias1.{{id}}.xmagias_fora" {{#if v.xmagias_fora}}checked{{/if}} /> Fora das conhecidas</label><label title="Ataque que a magia rola no chat. Automático: segue o texto da magia">Ataque <select name="system.rep_magias1.{{id}}.xmagias_ataque"><option value="" {{#if (eq v.xmagias_ataque "")}}selected{{/if}}>automático</option><option value="nao" {{#if (eq v.xmagias_ataque "nao")}}selected{{/if}}>não rola</option><option value="cac" {{#if (eq v.xmagias_ataque "cac")}}selected{{/if}}>toque</option><option value="dis" {{#if (eq v.xmagias_ataque "dis")}}selected{{/if}}>toque à distância</option></select></label><input type="text" class="t13-magia-detalhes" title="Alcance, alvo e duração por extenso" placeholder="Alcance, duração..." name="system.rep_magias1.{{id}}.xmagias_detalhes" value="{{v.xmagias_detalhes}}" /></div><textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias1.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
 										</div>
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Macro?</b>
@@ -2455,7 +2533,7 @@
 							<input class="section-magia-show" type="hidden" value="{{b.xmagias_show}}" />
 							<div class="section-magia">
 								<span class="sheet-table-data-center" style="width:5%;">
-									<button style="font-family: &#x27;dicefontd20&#x27;; vertical-align: top;border-radius:5px" type="button" data-action="repRolar"><i class="fa-solid fa-dice-d20"></i></button>
+									<button style="font-family: &#x27;dicefontd20&#x27;; vertical-align: top;border-radius:5px" type="button" data-action="repRolar"><i class="fa-solid fa-dice-d20"></i></button><button type="button" class="t13-botao-texto" data-action="textoDaMagia" title="Mostrar o texto da magia no chat (não rola nem gasta PM)"><i class="fa-solid fa-book-open"></i></button>
 								</span>
 								<input type="hidden" value="{{b.xmagias_nivel}}" />
 								<span class="sheet-table-data-center" style="width:5%;"><input title="xmagias_pm" type="number" name="system.rep_magias2.{{id}}.xmagias_pm" value="{{v.xmagias_pm}}" /></span>
@@ -2548,7 +2626,7 @@
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Descrição?</b>
 											<input type="checkbox" class="sheet-section-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_magias2.{{id}}.description_show" {{#if v.description_show}}checked{{/if}} /><span></span>
-											<div class="sheet-section t13-magia-extra"><label title="Rola Cura no lugar de Dano"><input type="checkbox" name="system.rep_magias2.{{id}}.xmagias_cura" {{#if v.xmagias_cura}}checked{{/if}} /> Cura</label> <label title="Ao lançar, a ficha pergunta se quer aprimorar e quantos PM gastar"><input type="checkbox" name="system.rep_magias2.{{id}}.xmagias_aprimora" {{#if v.xmagias_aprimora}}checked{{/if}} /> Aprimorar</label><input type="text" class="t13-magia-detalhes" title="Alcance, alvo e duração por extenso" placeholder="Alcance, duração..." name="system.rep_magias2.{{id}}.xmagias_detalhes" value="{{v.xmagias_detalhes}}" /></div><textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias2.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
+											<div class="sheet-section t13-magia-extra"><label title="Rola Cura no lugar de Dano"><input type="checkbox" name="system.rep_magias2.{{id}}.xmagias_cura" {{#if v.xmagias_cura}}checked{{/if}} /> Cura</label> <label title="Ao lançar, a ficha pergunta se quer aprimorar e quantos PM gastar"><input type="checkbox" name="system.rep_magias2.{{id}}.xmagias_aprimora" {{#if v.xmagias_aprimora}}checked{{/if}} /> Aprimorar</label><label title="Dada pela raça, por talento ou por item: não conta nas magias conhecidas da classe"><input type="checkbox" name="system.rep_magias2.{{id}}.xmagias_fora" {{#if v.xmagias_fora}}checked{{/if}} /> Fora das conhecidas</label><label title="Ataque que a magia rola no chat. Automático: segue o texto da magia">Ataque <select name="system.rep_magias2.{{id}}.xmagias_ataque"><option value="" {{#if (eq v.xmagias_ataque "")}}selected{{/if}}>automático</option><option value="nao" {{#if (eq v.xmagias_ataque "nao")}}selected{{/if}}>não rola</option><option value="cac" {{#if (eq v.xmagias_ataque "cac")}}selected{{/if}}>toque</option><option value="dis" {{#if (eq v.xmagias_ataque "dis")}}selected{{/if}}>toque à distância</option></select></label><input type="text" class="t13-magia-detalhes" title="Alcance, alvo e duração por extenso" placeholder="Alcance, duração..." name="system.rep_magias2.{{id}}.xmagias_detalhes" value="{{v.xmagias_detalhes}}" /></div><textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias2.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
 										</div>
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Macro?</b>
@@ -2585,7 +2663,7 @@
 							<input class="section-magia-show" type="hidden" value="{{b.xmagias_show}}" />
 							<div class="section-magia">
 								<span class="sheet-table-data-center" style="width:5%;">
-									<button style="font-family: &#x27;dicefontd20&#x27;; vertical-align: top;border-radius:5px" type="button" data-action="repRolar"><i class="fa-solid fa-dice-d20"></i></button>
+									<button style="font-family: &#x27;dicefontd20&#x27;; vertical-align: top;border-radius:5px" type="button" data-action="repRolar"><i class="fa-solid fa-dice-d20"></i></button><button type="button" class="t13-botao-texto" data-action="textoDaMagia" title="Mostrar o texto da magia no chat (não rola nem gasta PM)"><i class="fa-solid fa-book-open"></i></button>
 								</span>
 								<input type="hidden" value="{{b.xmagias_nivel}}" />
 								<span class="sheet-table-data-center" style="width:5%;"><input title="xmagias_pm" type="number" name="system.rep_magias3.{{id}}.xmagias_pm" value="{{v.xmagias_pm}}" /></span>
@@ -2678,7 +2756,7 @@
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Descrição?</b>
 											<input type="checkbox" class="sheet-section-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_magias3.{{id}}.description_show" {{#if v.description_show}}checked{{/if}} /><span></span>
-											<div class="sheet-section t13-magia-extra"><label title="Rola Cura no lugar de Dano"><input type="checkbox" name="system.rep_magias3.{{id}}.xmagias_cura" {{#if v.xmagias_cura}}checked{{/if}} /> Cura</label> <label title="Ao lançar, a ficha pergunta se quer aprimorar e quantos PM gastar"><input type="checkbox" name="system.rep_magias3.{{id}}.xmagias_aprimora" {{#if v.xmagias_aprimora}}checked{{/if}} /> Aprimorar</label><input type="text" class="t13-magia-detalhes" title="Alcance, alvo e duração por extenso" placeholder="Alcance, duração..." name="system.rep_magias3.{{id}}.xmagias_detalhes" value="{{v.xmagias_detalhes}}" /></div><textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias3.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
+											<div class="sheet-section t13-magia-extra"><label title="Rola Cura no lugar de Dano"><input type="checkbox" name="system.rep_magias3.{{id}}.xmagias_cura" {{#if v.xmagias_cura}}checked{{/if}} /> Cura</label> <label title="Ao lançar, a ficha pergunta se quer aprimorar e quantos PM gastar"><input type="checkbox" name="system.rep_magias3.{{id}}.xmagias_aprimora" {{#if v.xmagias_aprimora}}checked{{/if}} /> Aprimorar</label><label title="Dada pela raça, por talento ou por item: não conta nas magias conhecidas da classe"><input type="checkbox" name="system.rep_magias3.{{id}}.xmagias_fora" {{#if v.xmagias_fora}}checked{{/if}} /> Fora das conhecidas</label><label title="Ataque que a magia rola no chat. Automático: segue o texto da magia">Ataque <select name="system.rep_magias3.{{id}}.xmagias_ataque"><option value="" {{#if (eq v.xmagias_ataque "")}}selected{{/if}}>automático</option><option value="nao" {{#if (eq v.xmagias_ataque "nao")}}selected{{/if}}>não rola</option><option value="cac" {{#if (eq v.xmagias_ataque "cac")}}selected{{/if}}>toque</option><option value="dis" {{#if (eq v.xmagias_ataque "dis")}}selected{{/if}}>toque à distância</option></select></label><input type="text" class="t13-magia-detalhes" title="Alcance, alvo e duração por extenso" placeholder="Alcance, duração..." name="system.rep_magias3.{{id}}.xmagias_detalhes" value="{{v.xmagias_detalhes}}" /></div><textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias3.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
 										</div>
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Macro?</b>
@@ -2715,7 +2793,7 @@
 							<input class="section-magia-show" type="hidden" value="{{b.xmagias_show}}" />
 							<div class="section-magia">
 								<span class="sheet-table-data-center" style="width:5%;">
-									<button style="font-family: &#x27;dicefontd20&#x27;; vertical-align: top;border-radius:5px" type="button" data-action="repRolar"><i class="fa-solid fa-dice-d20"></i></button>
+									<button style="font-family: &#x27;dicefontd20&#x27;; vertical-align: top;border-radius:5px" type="button" data-action="repRolar"><i class="fa-solid fa-dice-d20"></i></button><button type="button" class="t13-botao-texto" data-action="textoDaMagia" title="Mostrar o texto da magia no chat (não rola nem gasta PM)"><i class="fa-solid fa-book-open"></i></button>
 								</span>
 								<input type="hidden" value="{{b.xmagias_nivel}}" />
 								<span class="sheet-table-data-center" style="width:5%;"><input title="xmagias_pm" type="number" name="system.rep_magias4.{{id}}.xmagias_pm" value="{{v.xmagias_pm}}" /></span>
@@ -2808,7 +2886,7 @@
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Descrição?</b>
 											<input type="checkbox" class="sheet-section-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_magias4.{{id}}.description_show" {{#if v.description_show}}checked{{/if}} /><span></span>
-											<div class="sheet-section t13-magia-extra"><label title="Rola Cura no lugar de Dano"><input type="checkbox" name="system.rep_magias4.{{id}}.xmagias_cura" {{#if v.xmagias_cura}}checked{{/if}} /> Cura</label> <label title="Ao lançar, a ficha pergunta se quer aprimorar e quantos PM gastar"><input type="checkbox" name="system.rep_magias4.{{id}}.xmagias_aprimora" {{#if v.xmagias_aprimora}}checked{{/if}} /> Aprimorar</label><input type="text" class="t13-magia-detalhes" title="Alcance, alvo e duração por extenso" placeholder="Alcance, duração..." name="system.rep_magias4.{{id}}.xmagias_detalhes" value="{{v.xmagias_detalhes}}" /></div><textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias4.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
+											<div class="sheet-section t13-magia-extra"><label title="Rola Cura no lugar de Dano"><input type="checkbox" name="system.rep_magias4.{{id}}.xmagias_cura" {{#if v.xmagias_cura}}checked{{/if}} /> Cura</label> <label title="Ao lançar, a ficha pergunta se quer aprimorar e quantos PM gastar"><input type="checkbox" name="system.rep_magias4.{{id}}.xmagias_aprimora" {{#if v.xmagias_aprimora}}checked{{/if}} /> Aprimorar</label><label title="Dada pela raça, por talento ou por item: não conta nas magias conhecidas da classe"><input type="checkbox" name="system.rep_magias4.{{id}}.xmagias_fora" {{#if v.xmagias_fora}}checked{{/if}} /> Fora das conhecidas</label><label title="Ataque que a magia rola no chat. Automático: segue o texto da magia">Ataque <select name="system.rep_magias4.{{id}}.xmagias_ataque"><option value="" {{#if (eq v.xmagias_ataque "")}}selected{{/if}}>automático</option><option value="nao" {{#if (eq v.xmagias_ataque "nao")}}selected{{/if}}>não rola</option><option value="cac" {{#if (eq v.xmagias_ataque "cac")}}selected{{/if}}>toque</option><option value="dis" {{#if (eq v.xmagias_ataque "dis")}}selected{{/if}}>toque à distância</option></select></label><input type="text" class="t13-magia-detalhes" title="Alcance, alvo e duração por extenso" placeholder="Alcance, duração..." name="system.rep_magias4.{{id}}.xmagias_detalhes" value="{{v.xmagias_detalhes}}" /></div><textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias4.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
 										</div>
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Macro?</b>
@@ -2845,7 +2923,7 @@
 							<input class="section-magia-show" type="hidden" value="{{b.xmagias_show}}" />
 							<div class="section-magia">
 								<span class="sheet-table-data-center" style="width:5%;">
-									<button style="font-family: &#x27;dicefontd20&#x27;; vertical-align: top;border-radius:5px" type="button" data-action="repRolar"><i class="fa-solid fa-dice-d20"></i></button>
+									<button style="font-family: &#x27;dicefontd20&#x27;; vertical-align: top;border-radius:5px" type="button" data-action="repRolar"><i class="fa-solid fa-dice-d20"></i></button><button type="button" class="t13-botao-texto" data-action="textoDaMagia" title="Mostrar o texto da magia no chat (não rola nem gasta PM)"><i class="fa-solid fa-book-open"></i></button>
 								</span>
 								<input type="hidden" value="{{b.xmagias_nivel}}" />
 								<span class="sheet-table-data-center" style="width:5%;"><input title="xmagias_pm" type="number" name="system.rep_magias5.{{id}}.xmagias_pm" value="{{v.xmagias_pm}}" /></span>
@@ -2938,7 +3016,7 @@
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Descrição?</b>
 											<input type="checkbox" class="sheet-section-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_magias5.{{id}}.description_show" {{#if v.description_show}}checked{{/if}} /><span></span>
-											<div class="sheet-section t13-magia-extra"><label title="Rola Cura no lugar de Dano"><input type="checkbox" name="system.rep_magias5.{{id}}.xmagias_cura" {{#if v.xmagias_cura}}checked{{/if}} /> Cura</label> <label title="Ao lançar, a ficha pergunta se quer aprimorar e quantos PM gastar"><input type="checkbox" name="system.rep_magias5.{{id}}.xmagias_aprimora" {{#if v.xmagias_aprimora}}checked{{/if}} /> Aprimorar</label><input type="text" class="t13-magia-detalhes" title="Alcance, alvo e duração por extenso" placeholder="Alcance, duração..." name="system.rep_magias5.{{id}}.xmagias_detalhes" value="{{v.xmagias_detalhes}}" /></div><textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias5.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
+											<div class="sheet-section t13-magia-extra"><label title="Rola Cura no lugar de Dano"><input type="checkbox" name="system.rep_magias5.{{id}}.xmagias_cura" {{#if v.xmagias_cura}}checked{{/if}} /> Cura</label> <label title="Ao lançar, a ficha pergunta se quer aprimorar e quantos PM gastar"><input type="checkbox" name="system.rep_magias5.{{id}}.xmagias_aprimora" {{#if v.xmagias_aprimora}}checked{{/if}} /> Aprimorar</label><label title="Dada pela raça, por talento ou por item: não conta nas magias conhecidas da classe"><input type="checkbox" name="system.rep_magias5.{{id}}.xmagias_fora" {{#if v.xmagias_fora}}checked{{/if}} /> Fora das conhecidas</label><label title="Ataque que a magia rola no chat. Automático: segue o texto da magia">Ataque <select name="system.rep_magias5.{{id}}.xmagias_ataque"><option value="" {{#if (eq v.xmagias_ataque "")}}selected{{/if}}>automático</option><option value="nao" {{#if (eq v.xmagias_ataque "nao")}}selected{{/if}}>não rola</option><option value="cac" {{#if (eq v.xmagias_ataque "cac")}}selected{{/if}}>toque</option><option value="dis" {{#if (eq v.xmagias_ataque "dis")}}selected{{/if}}>toque à distância</option></select></label><input type="text" class="t13-magia-detalhes" title="Alcance, alvo e duração por extenso" placeholder="Alcance, duração..." name="system.rep_magias5.{{id}}.xmagias_detalhes" value="{{v.xmagias_detalhes}}" /></div><textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias5.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
 										</div>
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Macro?</b>
@@ -2975,7 +3053,7 @@
 							<input class="section-magia-show" type="hidden" value="{{b.xmagias_show}}" />
 							<div class="section-magia">
 								<span class="sheet-table-data-center" style="width:5%;">
-									<button style="font-family: &#x27;dicefontd20&#x27;; vertical-align: top;border-radius:5px" type="button" data-action="repRolar"><i class="fa-solid fa-dice-d20"></i></button>
+									<button style="font-family: &#x27;dicefontd20&#x27;; vertical-align: top;border-radius:5px" type="button" data-action="repRolar"><i class="fa-solid fa-dice-d20"></i></button><button type="button" class="t13-botao-texto" data-action="textoDaMagia" title="Mostrar o texto da magia no chat (não rola nem gasta PM)"><i class="fa-solid fa-book-open"></i></button>
 								</span>
 								<input type="hidden" value="{{b.xmagias_nivel}}" />
 								<span class="sheet-table-data-center" style="width:5%;"><input title="xmagias_pm" type="number" name="system.rep_magias6.{{id}}.xmagias_pm" value="{{v.xmagias_pm}}" /></span>
@@ -3068,7 +3146,7 @@
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Descrição?</b>
 											<input type="checkbox" class="sheet-section-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_magias6.{{id}}.description_show" {{#if v.description_show}}checked{{/if}} /><span></span>
-											<div class="sheet-section t13-magia-extra"><label title="Rola Cura no lugar de Dano"><input type="checkbox" name="system.rep_magias6.{{id}}.xmagias_cura" {{#if v.xmagias_cura}}checked{{/if}} /> Cura</label> <label title="Ao lançar, a ficha pergunta se quer aprimorar e quantos PM gastar"><input type="checkbox" name="system.rep_magias6.{{id}}.xmagias_aprimora" {{#if v.xmagias_aprimora}}checked{{/if}} /> Aprimorar</label><input type="text" class="t13-magia-detalhes" title="Alcance, alvo e duração por extenso" placeholder="Alcance, duração..." name="system.rep_magias6.{{id}}.xmagias_detalhes" value="{{v.xmagias_detalhes}}" /></div><textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias6.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
+											<div class="sheet-section t13-magia-extra"><label title="Rola Cura no lugar de Dano"><input type="checkbox" name="system.rep_magias6.{{id}}.xmagias_cura" {{#if v.xmagias_cura}}checked{{/if}} /> Cura</label> <label title="Ao lançar, a ficha pergunta se quer aprimorar e quantos PM gastar"><input type="checkbox" name="system.rep_magias6.{{id}}.xmagias_aprimora" {{#if v.xmagias_aprimora}}checked{{/if}} /> Aprimorar</label><label title="Dada pela raça, por talento ou por item: não conta nas magias conhecidas da classe"><input type="checkbox" name="system.rep_magias6.{{id}}.xmagias_fora" {{#if v.xmagias_fora}}checked{{/if}} /> Fora das conhecidas</label><label title="Ataque que a magia rola no chat. Automático: segue o texto da magia">Ataque <select name="system.rep_magias6.{{id}}.xmagias_ataque"><option value="" {{#if (eq v.xmagias_ataque "")}}selected{{/if}}>automático</option><option value="nao" {{#if (eq v.xmagias_ataque "nao")}}selected{{/if}}>não rola</option><option value="cac" {{#if (eq v.xmagias_ataque "cac")}}selected{{/if}}>toque</option><option value="dis" {{#if (eq v.xmagias_ataque "dis")}}selected{{/if}}>toque à distância</option></select></label><input type="text" class="t13-magia-detalhes" title="Alcance, alvo e duração por extenso" placeholder="Alcance, duração..." name="system.rep_magias6.{{id}}.xmagias_detalhes" value="{{v.xmagias_detalhes}}" /></div><textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias6.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
 										</div>
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Macro?</b>
@@ -3105,7 +3183,7 @@
 							<input class="section-magia-show" type="hidden" value="{{b.xmagias_show}}" />
 							<div class="section-magia">
 								<span class="sheet-table-data-center" style="width:5%;">
-									<button style="font-family: &#x27;dicefontd20&#x27;; vertical-align: top;border-radius:5px" type="button" data-action="repRolar"><i class="fa-solid fa-dice-d20"></i></button>
+									<button style="font-family: &#x27;dicefontd20&#x27;; vertical-align: top;border-radius:5px" type="button" data-action="repRolar"><i class="fa-solid fa-dice-d20"></i></button><button type="button" class="t13-botao-texto" data-action="textoDaMagia" title="Mostrar o texto da magia no chat (não rola nem gasta PM)"><i class="fa-solid fa-book-open"></i></button>
 								</span>
 								<input type="hidden" value="{{b.xmagias_nivel}}" />
 								<span class="sheet-table-data-center" style="width:5%;"><input title="xmagias_pm" type="number" name="system.rep_magias7.{{id}}.xmagias_pm" value="{{v.xmagias_pm}}" /></span>
@@ -3198,7 +3276,7 @@
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Descrição?</b>
 											<input type="checkbox" class="sheet-section-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_magias7.{{id}}.description_show" {{#if v.description_show}}checked{{/if}} /><span></span>
-											<div class="sheet-section t13-magia-extra"><label title="Rola Cura no lugar de Dano"><input type="checkbox" name="system.rep_magias7.{{id}}.xmagias_cura" {{#if v.xmagias_cura}}checked{{/if}} /> Cura</label> <label title="Ao lançar, a ficha pergunta se quer aprimorar e quantos PM gastar"><input type="checkbox" name="system.rep_magias7.{{id}}.xmagias_aprimora" {{#if v.xmagias_aprimora}}checked{{/if}} /> Aprimorar</label><input type="text" class="t13-magia-detalhes" title="Alcance, alvo e duração por extenso" placeholder="Alcance, duração..." name="system.rep_magias7.{{id}}.xmagias_detalhes" value="{{v.xmagias_detalhes}}" /></div><textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias7.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
+											<div class="sheet-section t13-magia-extra"><label title="Rola Cura no lugar de Dano"><input type="checkbox" name="system.rep_magias7.{{id}}.xmagias_cura" {{#if v.xmagias_cura}}checked{{/if}} /> Cura</label> <label title="Ao lançar, a ficha pergunta se quer aprimorar e quantos PM gastar"><input type="checkbox" name="system.rep_magias7.{{id}}.xmagias_aprimora" {{#if v.xmagias_aprimora}}checked{{/if}} /> Aprimorar</label><label title="Dada pela raça, por talento ou por item: não conta nas magias conhecidas da classe"><input type="checkbox" name="system.rep_magias7.{{id}}.xmagias_fora" {{#if v.xmagias_fora}}checked{{/if}} /> Fora das conhecidas</label><label title="Ataque que a magia rola no chat. Automático: segue o texto da magia">Ataque <select name="system.rep_magias7.{{id}}.xmagias_ataque"><option value="" {{#if (eq v.xmagias_ataque "")}}selected{{/if}}>automático</option><option value="nao" {{#if (eq v.xmagias_ataque "nao")}}selected{{/if}}>não rola</option><option value="cac" {{#if (eq v.xmagias_ataque "cac")}}selected{{/if}}>toque</option><option value="dis" {{#if (eq v.xmagias_ataque "dis")}}selected{{/if}}>toque à distância</option></select></label><input type="text" class="t13-magia-detalhes" title="Alcance, alvo e duração por extenso" placeholder="Alcance, duração..." name="system.rep_magias7.{{id}}.xmagias_detalhes" value="{{v.xmagias_detalhes}}" /></div><textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias7.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
 										</div>
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Macro?</b>
@@ -3235,7 +3313,7 @@
 							<input class="section-magia-show" type="hidden" value="{{b.xmagias_show}}" />
 							<div class="section-magia">
 								<span class="sheet-table-data-center" style="width:5%;">
-									<button style="font-family: &#x27;dicefontd20&#x27;; vertical-align: top;border-radius:5px" type="button" data-action="repRolar"><i class="fa-solid fa-dice-d20"></i></button>
+									<button style="font-family: &#x27;dicefontd20&#x27;; vertical-align: top;border-radius:5px" type="button" data-action="repRolar"><i class="fa-solid fa-dice-d20"></i></button><button type="button" class="t13-botao-texto" data-action="textoDaMagia" title="Mostrar o texto da magia no chat (não rola nem gasta PM)"><i class="fa-solid fa-book-open"></i></button>
 								</span>
 								<input type="hidden" value="{{b.xmagias_nivel}}" />
 								<span class="sheet-table-data-center" style="width:5%;"><input title="xmagias_pm" type="number" name="system.rep_magias8.{{id}}.xmagias_pm" value="{{v.xmagias_pm}}" /></span>
@@ -3328,7 +3406,7 @@
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Descrição?</b>
 											<input type="checkbox" class="sheet-section-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_magias8.{{id}}.description_show" {{#if v.description_show}}checked{{/if}} /><span></span>
-											<div class="sheet-section t13-magia-extra"><label title="Rola Cura no lugar de Dano"><input type="checkbox" name="system.rep_magias8.{{id}}.xmagias_cura" {{#if v.xmagias_cura}}checked{{/if}} /> Cura</label> <label title="Ao lançar, a ficha pergunta se quer aprimorar e quantos PM gastar"><input type="checkbox" name="system.rep_magias8.{{id}}.xmagias_aprimora" {{#if v.xmagias_aprimora}}checked{{/if}} /> Aprimorar</label><input type="text" class="t13-magia-detalhes" title="Alcance, alvo e duração por extenso" placeholder="Alcance, duração..." name="system.rep_magias8.{{id}}.xmagias_detalhes" value="{{v.xmagias_detalhes}}" /></div><textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias8.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
+											<div class="sheet-section t13-magia-extra"><label title="Rola Cura no lugar de Dano"><input type="checkbox" name="system.rep_magias8.{{id}}.xmagias_cura" {{#if v.xmagias_cura}}checked{{/if}} /> Cura</label> <label title="Ao lançar, a ficha pergunta se quer aprimorar e quantos PM gastar"><input type="checkbox" name="system.rep_magias8.{{id}}.xmagias_aprimora" {{#if v.xmagias_aprimora}}checked{{/if}} /> Aprimorar</label><label title="Dada pela raça, por talento ou por item: não conta nas magias conhecidas da classe"><input type="checkbox" name="system.rep_magias8.{{id}}.xmagias_fora" {{#if v.xmagias_fora}}checked{{/if}} /> Fora das conhecidas</label><label title="Ataque que a magia rola no chat. Automático: segue o texto da magia">Ataque <select name="system.rep_magias8.{{id}}.xmagias_ataque"><option value="" {{#if (eq v.xmagias_ataque "")}}selected{{/if}}>automático</option><option value="nao" {{#if (eq v.xmagias_ataque "nao")}}selected{{/if}}>não rola</option><option value="cac" {{#if (eq v.xmagias_ataque "cac")}}selected{{/if}}>toque</option><option value="dis" {{#if (eq v.xmagias_ataque "dis")}}selected{{/if}}>toque à distância</option></select></label><input type="text" class="t13-magia-detalhes" title="Alcance, alvo e duração por extenso" placeholder="Alcance, duração..." name="system.rep_magias8.{{id}}.xmagias_detalhes" value="{{v.xmagias_detalhes}}" /></div><textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias8.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
 										</div>
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Macro?</b>
@@ -3365,7 +3443,7 @@
 							<input class="section-magia-show" type="hidden" value="{{b.xmagias_show}}" />
 							<div class="section-magia">
 								<span class="sheet-table-data-center" style="width:5%;">
-									<button style="font-family: &#x27;dicefontd20&#x27;; vertical-align: top;border-radius:5px" type="button" data-action="repRolar"><i class="fa-solid fa-dice-d20"></i></button>
+									<button style="font-family: &#x27;dicefontd20&#x27;; vertical-align: top;border-radius:5px" type="button" data-action="repRolar"><i class="fa-solid fa-dice-d20"></i></button><button type="button" class="t13-botao-texto" data-action="textoDaMagia" title="Mostrar o texto da magia no chat (não rola nem gasta PM)"><i class="fa-solid fa-book-open"></i></button>
 								</span>
 								<input type="hidden" value="{{b.xmagias_nivel}}" />
 								<span class="sheet-table-data-center" style="width:5%;"><input title="xmagias_pm" type="number" name="system.rep_magias9.{{id}}.xmagias_pm" value="{{v.xmagias_pm}}" /></span>
@@ -3458,7 +3536,7 @@
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Descrição?</b>
 											<input type="checkbox" class="sheet-section-show" style="opacity:0;width: 16px;height: 16px;position: relative;top: 5px;left: 6px;margin: -10px;cursor: pointer;z-index: 1;" name="system.rep_magias9.{{id}}.description_show" {{#if v.description_show}}checked{{/if}} /><span></span>
-											<div class="sheet-section t13-magia-extra"><label title="Rola Cura no lugar de Dano"><input type="checkbox" name="system.rep_magias9.{{id}}.xmagias_cura" {{#if v.xmagias_cura}}checked{{/if}} /> Cura</label> <label title="Ao lançar, a ficha pergunta se quer aprimorar e quantos PM gastar"><input type="checkbox" name="system.rep_magias9.{{id}}.xmagias_aprimora" {{#if v.xmagias_aprimora}}checked{{/if}} /> Aprimorar</label><input type="text" class="t13-magia-detalhes" title="Alcance, alvo e duração por extenso" placeholder="Alcance, duração..." name="system.rep_magias9.{{id}}.xmagias_detalhes" value="{{v.xmagias_detalhes}}" /></div><textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias9.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
+											<div class="sheet-section t13-magia-extra"><label title="Rola Cura no lugar de Dano"><input type="checkbox" name="system.rep_magias9.{{id}}.xmagias_cura" {{#if v.xmagias_cura}}checked{{/if}} /> Cura</label> <label title="Ao lançar, a ficha pergunta se quer aprimorar e quantos PM gastar"><input type="checkbox" name="system.rep_magias9.{{id}}.xmagias_aprimora" {{#if v.xmagias_aprimora}}checked{{/if}} /> Aprimorar</label><label title="Dada pela raça, por talento ou por item: não conta nas magias conhecidas da classe"><input type="checkbox" name="system.rep_magias9.{{id}}.xmagias_fora" {{#if v.xmagias_fora}}checked{{/if}} /> Fora das conhecidas</label><label title="Ataque que a magia rola no chat. Automático: segue o texto da magia">Ataque <select name="system.rep_magias9.{{id}}.xmagias_ataque"><option value="" {{#if (eq v.xmagias_ataque "")}}selected{{/if}}>automático</option><option value="nao" {{#if (eq v.xmagias_ataque "nao")}}selected{{/if}}>não rola</option><option value="cac" {{#if (eq v.xmagias_ataque "cac")}}selected{{/if}}>toque</option><option value="dis" {{#if (eq v.xmagias_ataque "dis")}}selected{{/if}}>toque à distância</option></select></label><input type="text" class="t13-magia-detalhes" title="Alcance, alvo e duração por extenso" placeholder="Alcance, duração..." name="system.rep_magias9.{{id}}.xmagias_detalhes" value="{{v.xmagias_detalhes}}" /></div><textarea style="box-sizing: border-box;" class="sheet-section" title="xmagias_descricao" name="system.rep_magias9.{{id}}.xmagias_descricao">{{v.xmagias_descricao}}</textarea>								
 										</div>
 										<div class="sheet-table-data-center" style="width:50%;text-align:left">
 											<b>Mostrar Macro?</b>

@@ -158,18 +158,18 @@ for (const c of catalogo.classes.filter((x) => x.categoria === "basica")) {
 }
 const conta = (s) => contagemDePericias(s, new FichaRoll20(structuredClone(s)), catalogo);
 const gue = (mais = {}) => Object.assign(base(), { rep_class: { a: { ordem: 1, xclass_nome: "Guerreiro", xclasse_nivel: 1 } } }, mais);
-assert.equal(conta(gue()).total, 5);
-assert.equal(conta(gue({ int_valor: 14 })).total, 7);
-assert.equal(conta(gue({ int_valor: 10, int_temp: 4 })).total, 5, "Inteligência temporária não conta");
-assert.equal(conta(gue({ int_valor: 1 })).total, 1, "mínimo 1 no total");
+assert.equal(conta(gue()).total, 4, "a perícia dada pela classe fica fora da conta");
+assert.equal(conta(gue({ int_valor: 14 })).total, 6);
+assert.equal(conta(gue({ int_valor: 10, int_temp: 4 })).total, 4, "Inteligência temporária não conta");
+assert.equal(conta(gue({ int_valor: 1 })).total, 0, "no mínimo fica só a perícia da classe");
 assert.equal(conta(base()), null, "sem classe");
 // Fora da lista gasta duas; o Humano tem duas livres
 const marcas = { atletismo_treinada: true, furtividade_treinada: true };
-assert.deepEqual([conta(gue(marcas)).gasto, conta(gue({ ...marcas, raca: "Humanos" })).gasto, conta(gue({ ...marcas, raca: "Humanos" })).total], [3, 2, 7]);
+assert.deepEqual([conta(gue(marcas)).gasto, conta(gue({ ...marcas, raca: "Humanos" })).gasto, conta(gue({ ...marcas, raca: "Humanos" })).total], [3, 2, 6]);
 // Especialidades: cada uma é uma perícia
 const esp = gue({ conhecimento_treinada: true, rep_conhecimento: { a: { xconhecimento_nome: "Estratégia" }, b: { xconhecimento_nome: "Nobreza" }, c: { xconhecimento_nome: "Religião", xconhecimento_treinada: false } } });
-assert.equal(conta(esp).gasto, 2);
-assert.equal(conta(gue({ int_valor: 14, rep_talento: { a: { nome: "Treino em Perícia" } } })).total, 7 + 3);
+assert.equal(conta(esp).gasto, 1, "Estratégia é da classe");
+assert.equal(conta(gue({ int_valor: 14, rep_talento: { a: { nome: "Treino em Perícia" } } })).total, 6 + 3);
 // A rolagem da especialidade sem a caixa perde o treino
 for (const [p, chave] of [["conhecimento", "conhecimento:xconhecimento_teste"], ["oficio", "oficio:xatuacao_teste"], ["atuacao", "atuacao:xatuacao_teste"]]) {
   const total = async (treinada) => {
@@ -192,7 +192,7 @@ assert.ok(!doGrupo(/perícia treinada/).includes("Perícia treinada (Atletismo)"
 assert.equal(talentoPorId(catalogo, "pericia:ladino:furtividade").nome, "Perícia treinada (Furtividade)");
 const antes = conta(multi).total;
 multi.rep_talento.p = { nome: "Perícia treinada (Furtividade)", xtal_vaga: "c-ladino-adicional" };
-assert.equal(conta(multi).total, antes + 1);
+assert.equal(conta(multi).total, antes, "a perícia da multiclasse fica fora da conta");
 
 /* ---------- Avisos no topo e talento arrastado ---------- */
 const n4 = gue({ raca: "Meio-Orcs", rep_class: { a: { ordem: 1, xclass_nome: "Guerreiro", xclasse_nivel: 4 } } });

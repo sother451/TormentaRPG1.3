@@ -1,10 +1,12 @@
-# Tormenta RPG 1.3 para Foundry VTT (v14) — versão 0.8.1
+# Tormenta RPG 1.3 para Foundry VTT (v14) — versão 0.8.2
 
 Sistema com **a ficha do Roll20 do grupo** (mesmo visual, mesmos campos, mesmas fórmulas e scripts),
 **compêndios prontos** (1.805 itens, com os textos do site do Tormenta 1.3) e **importação de personagens do Roll20**.
 
-> **Versão 0.8.1: para testes.** Passou nos testes automáticos, mas ainda não foi testada dentro do Foundry. Faça uma
-> cópia do mundo antes de atualizar, abra o console (F12) e envie os erros que aparecerem.
+> **Versão 0.8.2: para testes.** A 0.8.1 foi testada dentro do Foundry; as novidades da 0.8.2 só passaram nos testes
+> automáticos. Faça uma cópia do mundo antes de atualizar, abra o console (F12) e envie os erros que aparecerem.
+>
+> O que mudou em cada versão está no [log de atualizações](CHANGELOG.md).
 
 ## Como instalar
 
@@ -45,6 +47,13 @@ Novas versões aparecem na mesma tela com o botão **Update**.
   "Em uso" liga os bônus da postura (uma por vez). Guerreiro e Samurai ganham 3 de energia a cada vez que aprendem golpes ou técnicas,
   em reservas separadas.
 - **Tema escuro (padrão) ou claro:** cada jogador escolhe na aba Configurações, no menu da janela da ficha ou nas configurações do Foundry; vale para todas as fichas.
+- **Classes conjuradoras:** a reserva de PM e a habilidade da CD entram sozinhas na aba Magias; na Progressão, escolha das magias conhecidas com busca e filtros por ciclo e escola.
+- **Talentos e habilidades de magia**: a janela Lançar soma metamágicos e o que depende da situação; Foco em Magia, Dominar Magia e o modificador no dano do 10º nível entram sozinhos (`module/roll20/ajustes-de-magia.mjs`).
+- **Magia no chat**: só ataque (se a magia pede), dano ou cura, CD com o teste de resistência, PM e ajustes; o texto fica recolhido na mensagem ou vai inteiro pelo botão do livro (`module/roll20/chat-da-magia.mjs`).
+- **Reino do Devoto:** quem tem Devoto escolhe o reino na aba Progressão, entre os que a classe permite (Devoto comprado como talento: qualquer um).
+- **Progressão em blocos:** raça, classe e níveis já escolhidos ficam recolhidos, com o resumo no título; só o que falta escolher aparece aberto.
+- **Talentos bônus da classe:** os da primeira classe entram sozinhos na aba Habilidades, num grupo próprio, com o texto de cada um.
+- **Perícias da classe:** a perícia fixa da primeira classe e a escolhida na multiclasse entram marcadas sozinhas e não contam no limite.
 - **Atributos nulos:** Anticarisma, Ritual do Lich e Fantasma Santo travam o atributo em 10 (modificador +0), sem perder os talentos que já tem, mas sem poder pegar outros desse atributo (os da Tormenta continuam liberados); a caixa "Nulo" serve para
   raças e efeitos benéficos. Com Anticarisma, as perícias de Carisma falham sozinhas e Intimidação usa Força e Constituição. Atributo em 0 que
   não é nulo mostra no topo o efeito (Paralisado, Morte ou Inconsciente).

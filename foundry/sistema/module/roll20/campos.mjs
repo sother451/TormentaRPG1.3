@@ -1153,6 +1153,16 @@ export const FICHA = {
    "tipo": "texto",
    "inicial": ""
   },
+  "xcd_auto": {
+   "original": "(foundry)",
+   "tipo": "texto",
+   "inicial": ""
+  },
+  "xprog_pericias": {
+   "original": "(foundry)",
+   "tipo": "texto",
+   "inicial": ""
+  },
   "xprog_raca": {
    "original": "(foundry)",
    "tipo": "texto",
@@ -1472,6 +1482,11 @@ export const FICHA = {
      "tipo": "marcado",
      "inicial": true,
      "valorMarcado": "1"
+    },
+    "xatuacao_origem": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
     }
    },
    "calculados": {}
@@ -1534,6 +1549,11 @@ export const FICHA = {
      "tipo": "marcado",
      "inicial": true,
      "valorMarcado": "1"
+    },
+    "xconhecimento_origem": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
     }
    },
    "calculados": {}
@@ -1746,10 +1766,32 @@ export const FICHA = {
      "inicial": true,
      "valorMarcado": "1"
     },
+    "xmagias_ataque": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": "",
+     "opcoes": [
+      "",
+      "nao",
+      "cac",
+      "dis"
+     ]
+    },
     "xmagias_detalhes": {
      "original": "(foundry)",
      "tipo": "texto",
      "inicial": ""
+    },
+    "xmagias_vaga": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
+    },
+    "xmagias_fora": {
+     "original": "(foundry)",
+     "tipo": "marcado",
+     "inicial": false,
+     "valorMarcado": "1"
     }
    },
    "calculados": {
@@ -1914,10 +1956,32 @@ export const FICHA = {
      "inicial": true,
      "valorMarcado": "1"
     },
+    "xmagias_ataque": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": "",
+     "opcoes": [
+      "",
+      "nao",
+      "cac",
+      "dis"
+     ]
+    },
     "xmagias_detalhes": {
      "original": "(foundry)",
      "tipo": "texto",
      "inicial": ""
+    },
+    "xmagias_vaga": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
+    },
+    "xmagias_fora": {
+     "original": "(foundry)",
+     "tipo": "marcado",
+     "inicial": false,
+     "valorMarcado": "1"
     }
    },
    "calculados": {
@@ -2082,10 +2146,32 @@ export const FICHA = {
      "inicial": true,
      "valorMarcado": "1"
     },
+    "xmagias_ataque": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": "",
+     "opcoes": [
+      "",
+      "nao",
+      "cac",
+      "dis"
+     ]
+    },
     "xmagias_detalhes": {
      "original": "(foundry)",
      "tipo": "texto",
      "inicial": ""
+    },
+    "xmagias_vaga": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
+    },
+    "xmagias_fora": {
+     "original": "(foundry)",
+     "tipo": "marcado",
+     "inicial": false,
+     "valorMarcado": "1"
     }
    },
    "calculados": {
@@ -2250,10 +2336,32 @@ export const FICHA = {
      "inicial": true,
      "valorMarcado": "1"
     },
+    "xmagias_ataque": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": "",
+     "opcoes": [
+      "",
+      "nao",
+      "cac",
+      "dis"
+     ]
+    },
     "xmagias_detalhes": {
      "original": "(foundry)",
      "tipo": "texto",
      "inicial": ""
+    },
+    "xmagias_vaga": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
+    },
+    "xmagias_fora": {
+     "original": "(foundry)",
+     "tipo": "marcado",
+     "inicial": false,
+     "valorMarcado": "1"
     }
    },
    "calculados": {
@@ -2418,10 +2526,32 @@ export const FICHA = {
      "inicial": true,
      "valorMarcado": "1"
     },
+    "xmagias_ataque": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": "",
+     "opcoes": [
+      "",
+      "nao",
+      "cac",
+      "dis"
+     ]
+    },
     "xmagias_detalhes": {
      "original": "(foundry)",
      "tipo": "texto",
      "inicial": ""
+    },
+    "xmagias_vaga": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
+    },
+    "xmagias_fora": {
+     "original": "(foundry)",
+     "tipo": "marcado",
+     "inicial": false,
+     "valorMarcado": "1"
     }
    },
    "calculados": {
@@ -2586,10 +2716,32 @@ export const FICHA = {
      "inicial": true,
      "valorMarcado": "1"
     },
+    "xmagias_ataque": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": "",
+     "opcoes": [
+      "",
+      "nao",
+      "cac",
+      "dis"
+     ]
+    },
     "xmagias_detalhes": {
      "original": "(foundry)",
      "tipo": "texto",
      "inicial": ""
+    },
+    "xmagias_vaga": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
+    },
+    "xmagias_fora": {
+     "original": "(foundry)",
+     "tipo": "marcado",
+     "inicial": false,
+     "valorMarcado": "1"
     }
    },
    "calculados": {
@@ -2754,10 +2906,32 @@ export const FICHA = {
      "inicial": true,
      "valorMarcado": "1"
     },
+    "xmagias_ataque": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": "",
+     "opcoes": [
+      "",
+      "nao",
+      "cac",
+      "dis"
+     ]
+    },
     "xmagias_detalhes": {
      "original": "(foundry)",
      "tipo": "texto",
      "inicial": ""
+    },
+    "xmagias_vaga": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
+    },
+    "xmagias_fora": {
+     "original": "(foundry)",
+     "tipo": "marcado",
+     "inicial": false,
+     "valorMarcado": "1"
     }
    },
    "calculados": {
@@ -2922,10 +3096,32 @@ export const FICHA = {
      "inicial": true,
      "valorMarcado": "1"
     },
+    "xmagias_ataque": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": "",
+     "opcoes": [
+      "",
+      "nao",
+      "cac",
+      "dis"
+     ]
+    },
     "xmagias_detalhes": {
      "original": "(foundry)",
      "tipo": "texto",
      "inicial": ""
+    },
+    "xmagias_vaga": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
+    },
+    "xmagias_fora": {
+     "original": "(foundry)",
+     "tipo": "marcado",
+     "inicial": false,
+     "valorMarcado": "1"
     }
    },
    "calculados": {
@@ -3090,10 +3286,32 @@ export const FICHA = {
      "inicial": true,
      "valorMarcado": "1"
     },
+    "xmagias_ataque": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": "",
+     "opcoes": [
+      "",
+      "nao",
+      "cac",
+      "dis"
+     ]
+    },
     "xmagias_detalhes": {
      "original": "(foundry)",
      "tipo": "texto",
      "inicial": ""
+    },
+    "xmagias_vaga": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
+    },
+    "xmagias_fora": {
+     "original": "(foundry)",
+     "tipo": "marcado",
+     "inicial": false,
+     "valorMarcado": "1"
     }
    },
    "calculados": {
@@ -3258,10 +3476,32 @@ export const FICHA = {
      "inicial": true,
      "valorMarcado": "1"
     },
+    "xmagias_ataque": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": "",
+     "opcoes": [
+      "",
+      "nao",
+      "cac",
+      "dis"
+     ]
+    },
     "xmagias_detalhes": {
      "original": "(foundry)",
      "tipo": "texto",
      "inicial": ""
+    },
+    "xmagias_vaga": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
+    },
+    "xmagias_fora": {
+     "original": "(foundry)",
+     "tipo": "marcado",
+     "inicial": false,
+     "valorMarcado": "1"
     }
    },
    "calculados": {
@@ -3395,6 +3635,11 @@ export const FICHA = {
       "Talento Moreau",
       "Talento de Classe"
      ]
+    },
+    "xmod_classe": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
     }
    },
    "calculados": {
@@ -3419,6 +3664,11 @@ export const FICHA = {
      "tipo": "marcado",
      "inicial": true,
      "valorMarcado": "1"
+    },
+    "xoficio_origem": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
     }
    },
    "calculados": {}
@@ -3483,11 +3733,26 @@ export const FICHA = {
      "original": "(foundry)",
      "tipo": "texto",
      "inicial": ""
+    },
+    "xpm_classe": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
+    },
+    "xpm_hab_auto": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
+    },
+    "xpm_max": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
     }
    },
    "calculados": {
     "xpm_outros": "@{pm_outros}",
-    "xpm_total": "(@{xpm_base}+@{xpm_habilidade}+(@{xpm_nivel}-1)*@{xpm_pmnivel}+@{pm_outros}+@{xpm_temp})"
+    "xpm_total": "(@{xpm_base}+@{xpm_habilidade}+(@{xpm_nivel}-1)*@{xpm_pmnivel}+@{xpm_outros}+@{xpm_temp})"
    }
   },
   "talento": {

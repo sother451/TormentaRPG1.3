@@ -22,6 +22,7 @@
 import { escolhasDaLinhaEmSlug, identificarTalento } from "./bonus-talentos.mjs";
 import { especialidadesTreinadas } from "./pericias.mjs";
 import { chaveDaRaca } from "./racas.mjs";
+import { maiorNivelDeMagia } from "./magias.mjs";
 import { devotosComObrigacoes, reinoDe } from "./reinos.mjs";
 
 const sem = (t) => String(t ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -113,7 +114,7 @@ export function contextoDaFicha(system, ficha, catalogo, racas = {}, { mestre = 
       algum: pms.length > 0 || magias.length > 0,
       arcana: pms.some((p) => p.xpm_tradicao === "Arcana") || magias.some((m) => m.procedencia === "Arcana"),
       divina: pms.some((p) => p.xpm_tradicao === "Divina") || magias.some((m) => m.procedencia === "Divina"),
-      maxCiclo: magias.length ? Math.max(...magias.map((m) => m.ciclo)) : -1
+      maxCiclo: Math.max(maiorNivelDeMagia(system) ?? -1, ...magias.map((m) => m.ciclo))
     },
     catalogo: new Set(catalogo.talentos.map((t) => solta(slug(t.nome))))
   };

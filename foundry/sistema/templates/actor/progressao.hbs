@@ -15,6 +15,17 @@
   {{/if}}
 </div>
 {{/inline}}
+{{#*inline "lugarDeMagia"}}
+<div class="t13-vaga t13-vaga-magias {{#if faltam}}pendente{{else}}feita{{/if}}" data-lugar="{{id}}">
+  <span class="t13-vaga-rotulo">{{rotulo}}{{#if escolhidas.length}} <i>({{escolhidas.length}} de {{quantas}})</i>{{/if}}</span>
+  <span class="t13-magias-lista">
+    {{#each escolhidas}}<span class="t13-magia-ficha" data-secao="magias{{ciclo}}" data-linha="{{id}}">{{nome}}{{#if ../variosCiclos}} <i>{{ciclo}}º</i>{{/if}}
+      <button type="button" class="t13-vaga-liberar" data-action="tirarMagia" title="Apagar a magia da ficha">✕</button></span>{{/each}}
+    {{#if faltam}}<button type="button" class="t13-vaga-abrir" data-action="escolherMagia"><i class="fa-solid fa-magnifying-glass"></i> Escolher {{faltam}} {{#if (eq faltam 1)}}magia{{else}}magias{{/if}}</button>{{/if}}
+  </span>
+</div>
+{{/inline}}
+{{#*inline "blocoSituacao"}}{{#if aviso}}<span class="t13-bloco-falta">{{aviso}}</span>{{else if faltam}}<span class="t13-bloco-falta">{{#if (eq faltam 1)}}falta 1{{else}}faltam {{faltam}}{{/if}}</span>{{else}}<span class="t13-bloco-resumo">✓ {{resumo}}</span>{{/if}}{{/inline}}
 
 <div class="t13-prog">
   <div class="sheet-table"><span class="sheet-table-nome">Progressão — {{prog.nivel}}º nível de personagem</span></div>
@@ -25,6 +36,9 @@
   {{/unless}}
   {{#if prog.pendentes}}
   <p class="t13-prog-pendentes">{{prog.pendentes}} escolha(s) pendente(s).</p>
+  {{/if}}
+  {{#if prog.temFeitos}}
+  <p class="t13-recolher-todos"><button type="button" data-action="abrirBlocos" data-abrir="1">Mostrar tudo</button><button type="button" data-action="abrirBlocos" data-abrir="0">Só o que falta</button></p>
   {{/if}}
   <p class="t13-dica">Cada vaga abre uma janela com busca, filtros e o texto completo. Talentos sem o pré-requisito ficam escondidos até você pedir para mostrar; só o mestre
     pode escolhê-los. "Confira com o mestre": a ficha não tem como saber parte do pré-requisito (autorização do mestre, arma escolhida...).</p>
@@ -41,7 +55,8 @@
 
   {{#with prog.raca as |raca|}}
   <section class="t13-prog-raca">
-    <h3>Raça{{#if raca.nome}} — {{raca.nome}}{{/if}}</h3>
+    <details class="t13-bloco" data-bloco="{{raca.bloco.chave}}" data-padrao="{{#if raca.bloco.padrao}}sim{{else}}nao{{/if}}" {{#if raca.bloco.aberto}}open{{/if}}>
+    <summary class="t13-bloco-h3"><b>Raça{{#if raca.nome}} — {{raca.nome}}{{/if}}</b>{{> blocoSituacao raca.bloco}}</summary>
     {{#unless raca.nome}}
     <p class="t13-prog-aviso">Arraste uma raça do compêndio para a ficha (ou escreva o nome em <b>Raça</b>, aba Personagem).</p>
     {{else}}
@@ -98,44 +113,89 @@
     {{#if raca.campos.length}}<p class="t13-dica">Os valores somam em Outros do atributo (aba Personagem); cada atributo só uma vez.</p>{{/if}}
     {{/unless}}
     {{/unless}}
+    </details>
   </section>
   {{/with}}
 
-  {{#if prog.devoto.length}}
+  {{#if (or prog.reino prog.devoto.length)}}
   <section>
-    <h3>Devoto</h3>
+    <details class="t13-bloco" data-bloco="{{prog.blocoDevoto.chave}}" data-padrao="{{#if prog.blocoDevoto.padrao}}sim{{else}}nao{{/if}}" {{#if prog.blocoDevoto.aberto}}open{{/if}}>
+    <summary class="t13-bloco-h3"><b>Devoto</b>{{> blocoSituacao prog.blocoDevoto}}</summary>
+    {{#with prog.reino as |reino|}}
+    <div class="t13-vaga {{#if reino.pendente}}pendente{{else}}feita{{/if}}">
+      <span class="t13-vaga-rotulo">Reino da divindade</span>
+      <select class="t13-atributo" data-reino>
+        <option value="">— escolher —</option>
+        {{#each reino.opcoes}}<option value="{{nome}}" {{#if escolhido}}selected{{/if}} {{#if fora}}disabled{{/if}}>{{nome}} ({{tendencia}})</option>{{/each}}
+      </select>
+      {{#if reino.aviso}}<b class="t13-reino-aviso">{{reino.aviso}}.</b>{{/if}}
+      {{#if reino.escolhido}}<span class="t13-dica">Divindade {{reino.tendencia}}. Influências: {{reino.influencias}}.</span>{{/if}}
+      {{#if reino.nota}}<span class="t13-dica">{{reino.nota}}.</span>{{/if}}
+      {{#if reino.regras.length}}<details class="t13-regras" data-detalhe="reino" {{#if @root.ui.detalhes.reino}}open{{/if}}><summary>Obrigações e restrições (para seguir e ganhar um talento, marque a caixa em Devoto, aba Habilidades)</summary>
+        <ul>{{#each reino.regras}}<li>{{this}}</li>{{/each}}</ul></details>{{/if}}
+    </div>
+    {{/with}}
     {{#each prog.devoto}}{{> vaga}}{{/each}}
+    </details>
   </section>
   {{/if}}
 
   {{#with pericias_conta as |pc|}}
   <section>
-    <h3>Perícias treinadas — {{pc.gasto}} de {{pc.total}}</h3>
+    <details class="t13-bloco" data-bloco="{{pc.bloco.chave}}" data-padrao="{{#if pc.bloco.padrao}}sim{{else}}nao{{/if}}" {{#if pc.bloco.aberto}}open{{/if}}>
+    <summary class="t13-bloco-h3"><b>Perícias escolhidas — {{pc.gasto}} de {{pc.total}}</b>{{> blocoSituacao pc.bloco}}</summary>
     <div class="t13-pericias-conta{{#if pc.excedeu}} excedeu{{/if}}">
+      Da classe, já marcadas e fora da conta: {{pc.fixa}}<br>
       {{#each pc.partes}}{{valor}} — {{rotulo}}<br>{{/each}}
       {{#if pc.aviso}}<b>{{pc.aviso}}</b><br>{{/if}}
       <span>Marque na aba Parametros. Perícia fora da lista da classe gasta duas escolhas; cada especialidade de Atuação, Conhecimento e Ofício conta como uma perícia.</span>
     </div>
+    </details>
   </section>
   {{/with}}
 
   {{#each prog.classes}}
   <section class="t13-prog-classe">
-    <h3>{{nome}} — {{nivel}}º nível</h3>
+    <details class="t13-bloco" data-bloco="{{bloco.chave}}" data-padrao="{{#if bloco.padrao}}sim{{else}}nao{{/if}}" {{#if bloco.aberto}}open{{/if}}>
+    <summary class="t13-bloco-h3"><b>{{nome}} — {{nivel}}º nível</b>{{> blocoSituacao bloco}}</summary>
     {{#unless conhecida}}
     <p class="t13-prog-aviso">Classe não encontrada no compêndio: as habilidades dela não entram sozinhas na ficha.</p>
     {{/unless}}
     {{#each vagas}}{{> vaga}}{{/each}}
     {{#each opcoes}}
     <div class="t13-prog-opcoes">
-      <h4>{{titulo}}{{#if total}} — {{feitas}} de {{total}}{{/if}}</h4>
-      {{#each vagas}}{{> vaga}}{{/each}}
+      <details class="t13-bloco" data-bloco="{{bloco.chave}}" data-padrao="{{#if bloco.padrao}}sim{{else}}nao{{/if}}" {{#if bloco.aberto}}open{{/if}}>
+    <summary class="t13-bloco-h4"><b>{{titulo}}{{#if total}} — {{feitas}} de {{total}}{{/if}}</b>{{> blocoSituacao bloco}}</summary>
+      {{#each novas}}{{> vaga}}{{/each}}
+      {{#if feitasAntes.length}}
+      <details data-bloco="{{blocoFeitas.chave}}" data-padrao="nao" {{#if blocoFeitas.aberto}}open{{/if}}>
+        <summary>Já escolhidas ({{blocoFeitas.quantas}}): <span class="t13-dica">{{blocoFeitas.resumo}}</span></summary>
+        {{#each feitasAntes}}{{> vaga}}{{/each}}
+      </details>
+      {{/if}}
       <details data-detalhe="{{chave}}" {{#if (lookup @root.ui.detalhes chave)}}open{{/if}}>
         <summary>Ler todas as opções</summary>
         <ul class="t13-opcoes-textos">{{#each textos}}<li><b>{{nome}}</b>{{#if custo}} <i>({{custo}})</i>{{/if}}{{#if prerequisito}} <i>Pré-requisito: {{prerequisito}}.</i>{{/if}} {{texto}}</li>{{/each}}</ul>
       </details>
+      </details>
     </div>
     {{/each}}
+    {{#with magias as |m|}}
+    <div class="t13-prog-opcoes">
+      <details class="t13-bloco" data-bloco="{{m.bloco.chave}}" data-padrao="{{#if m.bloco.padrao}}sim{{else}}nao{{/if}}" {{#if m.bloco.aberto}}open{{/if}}>
+      <summary class="t13-bloco-h4"><b>Magias conhecidas — {{m.feitas}} de {{m.total}}</b>{{> blocoSituacao m.bloco}}</summary>
+      {{#each m.abertas}}{{> lugarDeMagia}}{{/each}}
+      {{#if m.prontas.length}}
+      <details data-bloco="{{m.blocoProntas.chave}}" data-padrao="nao" {{#if m.blocoProntas.aberto}}open{{/if}}>
+        <summary>Já escolhidas ({{m.blocoProntas.quantas}})</summary>
+        {{#each m.prontas}}{{> lugarDeMagia}}{{/each}}
+      </details>
+      {{/if}}
+      {{#if m.amais}}<p class="t13-prog-aviso">Na ficha, além das conhecidas: {{m.amais}}. Se vier da raça, de talento ou de item, marque "Fora das conhecidas" na magia (aba Magias, Mostrar Descrição).</p>{{/if}}
+      <p class="t13-dica">{{#if m.nota}}{{m.nota}}. {{/if}}As magias escolhidas vão para a aba Magias. As que já estavam na ficha ocupam os lugares sozinhas.</p>
+      </details>
+    </div>
+    {{/with}}
     {{#if ganhos.length}}
     <details>
       <summary>Habilidades de classe até agora (entram sozinhas em Habilidades)</summary>
@@ -147,12 +207,14 @@
       </table>
     </details>
     {{/if}}
+    </details>
   </section>
   {{/each}}
 
   {{#each prog.niveis}}
   <section class="t13-prog-nivel">
-    <h4>{{nivel}}º nível</h4>
+    <details class="t13-bloco" data-bloco="{{bloco.chave}}" data-padrao="{{#if bloco.padrao}}sim{{else}}nao{{/if}}" {{#if bloco.aberto}}open{{/if}}>
+    <summary class="t13-bloco-h4"><b>{{nivel}}º nível</b>{{> blocoSituacao bloco}}</summary>
     {{#each vagas}}{{> vaga}}{{/each}}
     {{#if atributo}}
     <div class="t13-vaga {{#if atributo.escolhido}}feita{{else}}pendente{{/if}}">
@@ -166,6 +228,7 @@
       <span class="t13-dica">Soma +1 em Outros do atributo (aba Personagem). Não pode ser o mesmo do nível par anterior.</span>
     </div>
     {{/if}}
+    </details>
   </section>
   {{/each}}
 </div>

@@ -115,6 +115,10 @@
 }
 .tormenta13-chat .t13-rolagem.critico { background: #d7f5d0; border-color: #3fb315; color: #1d6b07; }
 .tormenta13-chat .t13-rolagem.falha { background: #fbd9d9; border-color: #b31515; color: #8a0b0b; }
+.tormenta13-chat .t13-texto-magia { background: #fff; color: #111; padding: 4px 6px; }
+.tormenta13-chat details.t13-texto-magia { margin-top: 4px; border: 1px solid #222; border-radius: 4px; }
+.tormenta13-chat .t13-texto-magia summary { cursor: pointer; font-weight: bold; }
+.tormenta13-chat .t13-texto-magia p { margin: 4px 0; }
 .tormenta13-chat .t13-emote { font-style: italic; }
 
 /* ------------------------------------------------------------------ */

@@ -68,9 +68,9 @@ assert.deepEqual(vaga20.grupos[0].opcoes.map((o) => o.nome).sort(), ["Máquina d
 let n = 0;
 const op = { novoId: () => `h${++n}`, apagar: (caminho, chave) => ({ [`${caminho}.-=${chave}`]: null }) };
 const up = sincronizacaoDeHabilidades({ rep_class: { a: { xclass_nome: "Guerreiro", xclasse_nivel: 5 } } }, catalogo, op);
-const nomes = Object.values(up).map((l) => l.nome).sort();
+const nomes = Object.values(up).filter((l) => !l.xtal_concedido.startsWith("bonus:")).map((l) => l.nome).sort();
 assert.deepEqual(nomes, ["Conhecimento de Golpes", "Conhecimentos de Posturas", "Treinamento de Armaduras", "Treinamento de Armas"]);
-assert.ok(Object.values(up).every((l) => l.tipo === "Classe" && l.xtal_concedido.startsWith("guerreiro:")));
+assert.ok(Object.values(up).filter((l) => !l.xtal_concedido.startsWith("bonus:")).every((l) => l.tipo === "Classe" && l.xtal_concedido.startsWith("guerreiro:")));
 // caindo para o 2º nível, Treinamento de Armaduras e de Armas saem
 const comHab = { rep_class: { a: { xclass_nome: "Guerreiro", xclasse_nivel: 2 } }, rep_talento: {} };
 for (const [k, v] of Object.entries(up)) comHab.rep_talento[k.split(".").at(-1)] = v;

@@ -7,8 +7,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import Handlebars from "handlebars";
+import { sincronizacaoDePericias } from "../../module/roll20/pericias.mjs";
 import { FichaRoll20 } from "../../module/roll20/motor.mjs";
-import { htmlDaEscolha, htmlDoTexto, itensDaVaga, ligarEscolha, normalizar, vagasDaProgressao } from "../../module/roll20/janela-escolha.mjs";
+import { htmlDaEscolha, htmlDoTexto, itensDaVaga, ligarEscolha, normalizar, textoCorrido, vagasDaProgressao } from "../../module/roll20/janela-escolha.mjs";
+import { itensDeMagia, magiasConhecidas, modsPermanentes, sincronizacaoDePm } from "../../module/roll20/conjuracao.mjs";
 import { linhaDeInventario } from "../../module/roll20/inventario.mjs";
 import { linhaDeItem } from "../../module/roll20/do-item.mjs";
 import { atualizacaoDeRaca } from "../../module/roll20/racas.mjs";
@@ -26,6 +28,7 @@ const aba = process.argv[3] ?? "personagem";
 
 // Mesmo comportamento do helper "eq" do Foundry.
 Handlebars.registerHelper("eq", (a, b) => a === b);
+Handlebars.registerHelper("or", (...x) => x.slice(0, -1).some(Boolean));
 Handlebars.registerPartial("systems/tormenta13/templates/actor/progressao.hbs",
   fs.readFileSync(path.join(RAIZ, "templates/actor/progressao.hbs"), "utf8"));
 const lerDados = (arquivo) => JSON.parse(fs.readFileSync(path.join(RAIZ, "data", `${arquivo}.json`), "utf8"));
@@ -128,6 +131,17 @@ for (const [n, nome] of (process.env.TALENTOS ?? "").split(",").filter(Boolean).
 aplicar(fonte, sincronizacaoDeHabilidades(fonte, catalogo, {
   novoId: () => `h${++contadorIds}`, apagar: (caminho, chave) => ({ [`${caminho}.-=${chave}`]: null })
 }, { racas }));
+aplicar(fonte, sincronizacaoDePericias(fonte, catalogo, { novoId: () => `p${++contadorIds}`, apagar: (caminho, chave) => ({ [`${caminho}.-=${chave}`]: null }) }));
+{
+  const f = new FichaRoll20(structuredClone(fonte));
+  aplicar(fonte, sincronizacaoDePm(fonte, catalogo, { novoId: () => `q${++contadorIds}`, apagar: (caminho, chave) => ({ [`${caminho}.-=${chave}`]: null }) }, (c) => f.numero(c)));
+}
+// MAGIAS="Curar Ferimentos Leves@clerigo:n1;Luz": magias a mais, com ou sem o lugar
+for (const [n, x] of (process.env.MAGIAS ?? "").split(";").filter(Boolean).entries()) {
+  const [nome, lugar] = x.split("@"), m = doCompendio("magias", nome);
+  const { secao, dados } = linhaDeItem({ type: "magia", name: m.name, system: m.system });
+  (fonte[`rep_${secao}`] ??= {})[`g${n}`] = { ordem: 50 + n, ...dados, ...(lugar ? { xmagias_vaga: lugar } : {}) };
+}
 for (const [n, x] of (process.env.OPCOES ?? "").split(";").filter(Boolean).entries()) {
   const [id, vaga] = x.split("@");
   fonte.rep_talento[`o${n}`] = { ordem: 100 + n, ...linhaDeTalento(talentoPorId(catalogo, id), vaga) };
@@ -168,7 +182,8 @@ const { v, b, reps } = ficha.paraTemplate(fonte);
 for (const linha of reps.mods ?? []) linha.cond = String(linha.v?.xmod_origem ?? "").startsWith("cond:");
 const compilar = (arquivo) => Handlebars.compile(fs.readFileSync(path.join(RAIZ, "templates/actor", arquivo), "utf8"));
 // O mesmo contexto da ficha (module/roll20/contexto.mjs); na prévia, uma habilidade de classe aparece aberta
-const extra = contextoDaProgressao(fonte, ficha, reps.talento, { catalogo, racas, mestre: process.env.MESTRE === "1" });
+const extra = contextoDaProgressao(fonte, ficha, reps.talento, { catalogo, racas, mestre: process.env.MESTRE === "1",
+  detalhes: Object.fromEntries((process.env.DETALHES ?? "").split(",").filter(Boolean).map((x) => [x, true])) });
 const abertos = { [extra.grupos_talento.habilidades[0]?.id]: true, [extra.grupos_talento.raca[0]?.id]: true, ...Object.fromEntries((process.env.ABERTOS ?? "").split(",").filter(Boolean).map((x) => [x, true])) };
 const contexto = { actor: { name: "Valen" }, v, b, reps, ...extra,
   condicoes: [...extra.faixa_atributos, ...faixaDeCondicoes(condicoes)], editavel: true,
@@ -210,6 +225,8 @@ document.addEventListener("click", (e) => {
   if (r) { const l = r.closest(".repitem"); l.dataset.recolhido = l.dataset.recolhido === "sim" ? "nao" : "sim"; return; }
   const t = e.target.closest("[data-action=recolherTodos]");
   if (t) { document.querySelectorAll(".repitem[data-recolhido]").forEach((l) => l.dataset.recolhido = t.dataset.abrir === "1" ? "nao" : "sim"); return; }
+  const a = e.target.closest("[data-action=abrirBlocos]");
+  if (a) { document.querySelectorAll("details[data-bloco]").forEach((d) => d.open = a.dataset.abrir === "1" || d.dataset.padrao === "sim"); return; }
   const b = e.target.closest("[data-aba]"); if (!b) return;
   document.querySelectorAll(".sheet-tabstoggle").forEach((i) => i.setAttribute("value", b.dataset.aba));
 });`;
@@ -219,14 +236,19 @@ const janelas = Object.fromEntries(vagasDaProgressao(extra.prog).filter((x) => !
   const itens = itensDaVaga(x, catalogo, fonte.rep_talento);
   return [x.id, { titulo: x.rotulo, itens, html: htmlDaEscolha(itens) }];
 }));
+// Lugares de magia (só dois, para o arquivo não ficar enorme)
+for (const g of magiasConhecidas(fonte, catalogo, modsPermanentes(fonte, ficha)).classes.flatMap((c) => c.grupos).filter((x) => x.faltam).filter((_, i, l) => i === 0 || i === l.length - 1)) {
+  const itens = itensDeMagia(g, lerDados("magias"), fonte, catalogo, { texto: textoCorrido });
+  janelas[g.id] = { titulo: `${g.rotulo} (faltam ${g.faltam})`, itens, html: htmlDaEscolha(itens), faltam: g.faltam };
+}
 const escapar = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const scriptJanela = `const escapar = ${escapar}; const normalizar = ${normalizar}; const JANELAS = ${JSON.stringify(janelas).replace(/</g, "\\u003c")};
 const htmlDoTexto = ${htmlDoTexto};
 ${ligarEscolha}
-document.addEventListener("click", (e) => { const b = e.target.closest("[data-action=preencherVaga]"); if (!b) return;
-  const vaga = b.closest(".t13-vaga"), j = JANELAS[vaga.dataset.vaga]; const d = document.createElement("dialog"); d.className = "t13-previa-janela" + (document.querySelector("form.t13-escuro") ? " t13-escuro" : "");
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-action=preencherVaga], [data-action=escolherMagia]"); if (!b) return;
+  const vaga = b.closest(".t13-vaga"), j = JANELAS[vaga.dataset.vaga ?? vaga.dataset.lugar]; if (!j) return; const d = document.createElement("dialog"); d.className = "t13-previa-janela" + (document.querySelector("form.t13-escuro") ? " t13-escuro" : "");
   d.innerHTML = "<header>" + escapar(j.titulo) + "<button type=button>✕</button></header>" + j.html; document.body.append(d); d.showModal(); d.querySelector("header button").onclick = () => d.remove();
-  ligarEscolha(d.querySelector(".t13-escolha"), j.itens, (id) => { d.remove(); b.outerHTML = "<span class=t13-vaga-escolha>" + escapar(j.itens.find((i) => i.id === id).nome) + "</span>"; vaga.classList.replace("pendente", "feita"); }); });`;
+  ligarEscolha(d.querySelector(".t13-escolha"), j.itens, (id) => { if (j.faltam > 1) { j.faltam--; return { aviso: j.itens.find((i) => i.id === id).nome + " foi para a aba Magias. Faltam " + j.faltam + "." }; } d.remove(); b.outerHTML = "<span class=t13-vaga-escolha>" + escapar(j.itens.find((i) => i.id === id).nome) + "</span>"; vaga.classList.replace("pendente", "feita"); }); });`;
 
 fs.writeFileSync(saida, `<!doctype html><meta charset="utf-8"><title>Prévia da ficha</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">

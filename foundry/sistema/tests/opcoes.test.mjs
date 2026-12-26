@@ -25,7 +25,7 @@ for (const c of catalogo.classes) {
   const u = sincronizacaoDeHabilidades(system, catalogo, { novoId: () => `h${++n}`, apagar: () => ({}) });
   for (const v of Object.values(u)) if (v?.xtal_concedido) concedidos.add(v.xtal_concedido);
 }
-for (const chave of [...Object.keys(ESCOLHAS_DE_CLASSE), ...Object.keys(RESERVAS), "guerreiro:morrer-pela-lamina", "barbaro:furia"]) {
+for (const chave of [...Object.keys(ESCOLHAS_DE_CLASSE), ...Object.keys(RESERVAS).filter((k) => !k.startsWith("talento:")), "guerreiro:morrer-pela-lamina", "barbaro:furia"]) {
   assert.ok(concedidos.has(chave), `habilidade ${chave} existe na tabela da classe`);
 }
 const nomes = new Set(catalogo.talentos.map((t) => slug(t.nome.replace(/\([^)]*\)/g, " "))));
