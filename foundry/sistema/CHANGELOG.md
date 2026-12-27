@@ -3,6 +3,88 @@
 Da versão mais nova para a mais antiga. Cada versão traz o que mudou para quem joga; no fim ficam as
 [regras decididas pela mesa](#regras-decididas-pela-mesa) e o que [ainda está na mão ou em aberto](#ainda-na-mão-ou-em-aberto).
 
+## 0.8.3 — 27/12/2026
+- Aba Magias refeita. No topo ficam os PM de cada classe (o número é editável ali mesmo), a CD, quantas magias estão preparadas e
+  quantas a classe prepara por dia, as conhecidas e o ciclo máximo. Embaixo, três listas:
+  - Preparadas, a que abre primeiro: um cartão por magia com execução, alcance, alvo, duração, ataque, dano ou cura, CD, o que dá
+    para aprimorar, o texto e o botão Lançar com o custo. Os números já contam talentos e habilidades, como na rolagem do chat.
+  - Conhecidas: todas as magias por ciclo, com busca por nome ou texto e filtros. A estrela prepara ou tira a magia com um clique;
+    clicar na linha abre o texto e a edição de todos os campos. "Criar magia própria", no fim da lista, serve para as que não
+    estão no compêndio.
+  - PM e contas: as tabelas de PM, toque, CD e dano mágico, que antes ficavam escondidas no botão de filtro.
+- Quem já marcava magias como preparadas continua com elas marcadas. Preparar além do limite só avisa, não impede. Truques
+  não contam no limite.
+- O talento Devoto agora abre, na aba Progressão, a escolha das duas magias divinas de nível 0. Elas vão para a aba Magias e a
+  CD usa a Sabedoria, como a do Clérigo. Antes era só um campo de texto na aba Habilidades; o que já estava anotado lá aparece
+  na Progressão, para consulta.
+- As magias do Devoto contam os três usos por dia: o número aparece ao lado do nome, desce ao lançar e volta no descanso longo.
+  Sem usos, a ficha avisa e não lança.
+- Samurai: toda Técnica do Bushido custa 1 de energia, e usar uma delas desconta sozinho. As já escolhidas também passam a custar 1.
+- Samurai de 20º nível: Vidência dos Ancestrais agora abre também a vaga da técnica de 20º nível (Andorinha Reversa ou O Tempo
+  Fica Parado), além da vaga do talento de 20º nível. As outras vagas de técnica não oferecem mais essas duas.
+- As nove classes que aprendem magias (Clérigo, Cruzado, Druida, Senhor das Feras, Ranger, Cronomante, Geomante, Necromante e
+  Numeromante) agora têm a habilidade Magias na aba Habilidades, com o texto do site. No Cruzado e no Ranger esse texto estava
+  misturado em Devoto e em Sentidos Aguçados.
+- Cinco habilidades que apareciam sem texto agora têm: Ativação Metamagia, Controlar Construtos e Fabricar Itens (Artífice),
+  Habilidade de Companheiro e Habilidade de Familiar (Senhor das Feras).
+- Toda rolagem mostra no chat "Como foi calculado": um clique ali, ou no número rolado, abre a conta inteira, com o dado, metade
+  do nível, BBA, atributo, perícia treinada e cada modificador com o nome e a fonte. Vale para perícias, resistências, ataques,
+  armas (com os talentos da arma e o crítico), magias (ataque, dano, cura e CD, com metamágicos e talentos), iniciativa e
+  descanso rápido.
+- Artífice: a Chave Sônica libera Ladinagem sem treino e põe em Ofícios a linha "Chave sônica", que não é treinada nem gasta
+  escolha. O bônus vale em todo Ofício; na Ladinagem fica em Modificadores, para ligar ao abrir fechaduras e operar mecanismos.
+- Bardo: Conhecimentos de Bardo libera qualquer Conhecimento sem treino, com nível + Inteligência. A linha "Qualquer outro" serve
+  para os que ele não tem treinados. O talento Domínio do Conhecimento faz o mesmo.
+- Jack of All Trades (Bardo), Maestria em Perícia (Ladino) e Homem dos Sete Instrumentos liberam a rolagem das perícias que exigem treino
+  e somam sozinhos: +1 nas não treinadas (Bardo e talento) e metade do nível de Ladino em todas (Maestria).
+- Corrigido: Máx DES parecia dar bônus de CA. Toda ficha nova vinha com uma armadura vazia equipada, com limite 0, que cortava a
+  Destreza inteira. Agora o limite só vale com uma armadura de verdade: com Máx DES 4 e Destreza +5 entram 4, e sem ela entram 5.
+- Armaduras e escudos: Treinamento de Armaduras, Especialização em Armadura, Especialização em Escudo, Conforto do Aço e
+  Reconhecimento e Infiltração entram sozinhos na CA, no limite de Destreza e na penalidade. Uma linha abaixo do escudo explica a
+  conta. Quem já tinha somado esses bônus nos números da armadura precisa voltar aos valores da tabela.
+- Casca Grossa troca a Destreza pela Constituição na CA. Ao equipar uma armadura ela desliga, e volta quando a armadura sai.
+- Armadura que o personagem não sabe usar: a penalidade vale também nos ataques e nas outras perícias de Força e Destreza.
+- Escudo também tem a caixa de penalidade. Ela soma com a da armadura nas mesmas perícias (cota −3 e escudo −2 dão −5) e, para quem
+  não sabe usar o escudo, vale também nos ataques e nas outras perícias de Força e Destreza.
+- Quadro Outras Estatísticas (aba Parâmetros) refeito. Em cima, os quatro deslocamentos com o valor que vale e a base para
+  editar; o voo, a natação e a escalada que vêm de talentos também entram. Embaixo, redução de dano, resistência a energia e
+  imunidades: cada linha mostra o valor final, o tipo e a composição ("Anel 10 + Sulfure 5"). Um clique abre a fonte de cada parte e
+  o que não conta, com o motivo.
+- RD e RE seguem a regra dos bônus: fontes diferentes somam, da mesma fonte vale a maior. O que o texto chama de cumulativo soma
+  sempre. Herança Extraplanar aumenta a resistência da raça para 10, então não soma com ela.
+- As RDs usam os tipos e o sentido do site: "RD/Mágica 10" desconta de qualquer golpe, menos os de arma mágica. Com mais de um tipo, a
+  linha "Golpe comum" junta tudo e diz também quanto sai contra cada exceção.
+- Resistência a todas as energias entra na conta de cada uma, e quem é imune a uma energia vê "Imune" na linha dela.
+- Botão "+ Adicionar" em cada um dos três: RD, RE ou imunidade que veio de item, magia ou bênção, com valor, tipo, origem e fonte. Ela
+  entra na mesma conta, e a caixa da esquerda desliga a linha quando o efeito acaba. O que estava escrito nos campos antigos
+  aparece como "Anotação antiga", para passar para as linhas.
+- RD, RE e imunidades de raça, classe e talentos agora aparecem sozinhas, no nível certo e com as escolhas feitas (Pele de Aço some
+  com armadura, por exemplo). As que dependem de uma ativação ficam tracejadas, com a condição ao lado, e
+  ficam fora da conta. Corpo Aberrante dá RD 1 e RE 1 a todas as energias, e as duas crescem juntas.
+  O desconto no dano sofrido é feito pela mesa.
+- Saiu a coluna F. Arcana da armadura, que não entrava em nenhuma conta.
+- Ficha nova começa com armadura e escudo desmarcados em Equipado. As fichas que já existem ficam como estão.
+- Autoconfiança, Sexto Sentido e Sétimo Sentido entram sozinhos (o modificador ou o nível na classe, o que for menor) e desligam com
+  a armadura ou o escudo que o texto proíbe. Quem já os somava em Modificadores com o mesmo nome fica como está.
+- Classes de prestígio respeitam os pré-requisitos: arrastar uma sem cumpri-los não funciona mais, só o mestre pode passar por
+  cima. A Progressão tem o botão "Classe de prestígio", que abre a janela só com as que o personagem pode escolher; uma caixa
+  mostra também as outras e o que falta em cada uma. Quem já tem uma sem o pré-requisito vê um aviso, e nada sai da ficha.
+- Substituir Magias: em cada nível que dá magia nova, a Progressão permite trocar uma magia de ciclo menor que o personagem já
+  tinha por uma nova do maior ciclo que ele podia conjurar naquele nível. É opcional, uma troca por nível, e a ficha mostra o
+  que saiu e o que entrou. Truques (nível 0) não entram na troca.
+- Talentos de classe também podem ocupar os talentos dos níveis ímpares, além da vaga de destino ou de classe (4º, 8º, 12º e
+  16º níveis), desde que a ficha cumpra o pré-requisito. Eles vêm primeiro na lista e têm um filtro próprio, "Classe: Ranger",
+  por exemplo.
+- Cada talento respeita o nível em que foi ganho: o do 1º nível só aceita o que o personagem já podia pegar no 1º nível, mesmo
+  que ele hoje esteja no 12º. Vale para nível de personagem e de classe, atributos ganhos ao subir, talentos e habilidades que
+  vieram depois. Escolhas antigas que não respeitam isso recebem um aviso na Progressão, mas continuam valendo.
+- Talentos Moreau só aparecem na vaga da raça Moreau, e cada personagem tem só um.
+- Ataque de toque das magias, corpo a corpo ou à distância, usa o atributo do conjurador no lugar de Força ou Destreza.
+- Corrigido: Elfo-do-Céu e Feithnari estavam sem o voo de 18 m. Fichas que já existem se acertam sozinhas; um voo maior posto
+  à mão fica como está.
+- Meio-Elfo pode escolher o voo de 18 m do Elfo-do-Céu.
+- Druida: o texto da Forma Selvagem diz 19º nível para a quinta forma, como a tabela.
+
 ## 0.8.2 — 26/12/2026
 
 Feita a partir dos testes da 0.8.1 no Foundry. As novidades desta versão passaram nos testes automáticos, mas ainda não
@@ -133,10 +215,14 @@ Ajustes do primeiro teste em mesa.
 ## Regras decididas pela mesa
 
 **Rolagens e bônus**
-- Toda rolagem soma metade do nível, inclusive a cura. Cura acelerada não soma.
+- Toda rolagem soma metade do nível, inclusive a cura (também Chuva Restauradora e Reparar Objetos). Cura acelerada
+  não soma.
+- Máx DES é o limite de Destreza que entra na CA, nunca um bônus. Casca Grossa usa Constituição no lugar da Destreza, só sem
+  armadura; escudo pode.
 - Bônus da mesma fonte não somam: vale o maior. O modificador de habilidade não tem fonte e soma sempre.
 
 **Magias**
+- Truques (nível 0) não contam no limite de magias preparadas por dia.
 - O custo da magia é o nível dela. A versão mais forte custa o próprio nível, sem somar o da base.
 - O modificador de conjuração só entra no dano ou na cura a partir do 10º nível da própria classe, nas classes que têm essa
   habilidade. O Senhor das Feras depende do talento Tática dos Dragões (12º nível).
@@ -144,22 +230,33 @@ Ajustes do primeiro teste em mesa.
 - Potencializar: rola normalmente, soma os bônus e multiplica o total por 1,5.
 - Níveis de Bruxa da Tormenta e Mestre das Bonecas somam na classe arcana do personagem.
 - Estudos Diletantes dá 1 magia a mais por nível, a partir do 2º. Expansão de Grimório inclui magias de nível 0.
+- Ataque de magia: d20 + BBA + metade do nível + atributo do conjurador (o mesmo da CD). Tamanho, bônus e penalidades de ataque
+  da ficha continuam somando.
 - Toques ofensivos rolam ataque de toque mesmo quando o texto não cita. As versões "em Massa" não rolam.
 
 **Personagem**
 - Perícias treinadas: a fixa da classe + 4 + modificador de Inteligência, no mínimo 1. Fora da lista da classe, custa 2 escolhas.
-- Talento "à escolha" nunca é talento de classe.
+- O pré-requisito vale para o nível em que o talento foi ganho, e não para o nível atual. Talento nenhum fica vazio para ser
+  comprado depois.
+- O talento dos níveis ímpares pode ser de classe, com o pré-requisito cumprido. O talento que vem da raça não pode.
 - Multiclasse: um talento adicional da nova classe ou uma perícia da lista dela.
 - Cada talento da Tormenta tira 2 de Carisma. O Lefou não perde pelo talento da raça e perde 1 por cada outro.
 - Atributo nulo vale 10 (modificador +0).
 - Para pré-requisitos, o bônus base de ataque conta como igual ao nível.
+- Pré-requisito de classe de prestígio: 8 graduações numa perícia são treinada e 5º nível (nível + 3, como no site), e o BBA
+  conta completo, igual ao nível de personagem.
+- Toda Técnica do Bushido custa 1 de energia.
+- Talento Moreau: só para a raça Moreau e só um, o da raça.
+- A energia do Samurai funciona como a do Guerreiro: 3 pontos cada vez que aprende técnicas (1º, 5º, 9º, 13º e 17º níveis) e
+  recupera 3 com uma ação completa.
+- Meio-Elfo pode pegar o voo de 18 m do Elfo-do-Céu.
+- Druida mantém 5 formas ativas a partir do 19º nível.
 
 ## Ainda na mão ou em aberto
 
 - **Só no texto, a mesa aplica:** Equações Taumatológicas, Truque das Equações, Autofagia, Peste Sanguínea, Luz e Trevas,
   Transfusão Mágica, os metamágicos grátis de Contos da Floresta e da Escola do Grifo, os PV do Lich e os custos de Zauber e
   Essência.
+- **Armadura à mão:** Armadura Sagrada do Cruzado, obra-prima, mitral e outras melhorias mudam os números na própria linha da armadura.
 - **Metamágicos de lembrete:** área, alcance e duração não são reescritos na magia, e Germinar rola o dano uma vez só.
-- **Aguardando decisão:** custo de energia das técnicas do Samurai; voo de 18 m para o Meio-Elfo; Druida com 5 formas no
-  19º ou no 20º nível; se Chuva Restauradora e Reparar Objetos somam metade do nível.
 - **Para depois:** ficha simples de NPC; fichas de companheiro animal, autômato e montaria; peso e preço de itens.

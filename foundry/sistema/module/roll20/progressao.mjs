@@ -2,7 +2,8 @@
  * Progressão do personagem (aba Progressão): vagas de talento por nível e habilidades de classe.
  *
  * Regras (compêndio original, página Personagem):
- * - um talento no 1º nível e em todo nível ímpar; no 1º nível, mais um talento qualquer;
+ * - um talento no 1º nível e em todo nível ímpar; no 1º nível, mais um talento qualquer. Podem ser de classe, com o
+ *   pré-requisito; o talento da raça não;
  * - 4º e 12º: talento de combate, magia, Tormenta ou poder concedido;
  * - 6º e 14º: talento de perícia;
  * - 4º, 8º, 12º e 16º: talento de destino ou de classe;
@@ -14,14 +15,14 @@
  * - raça: talentos da raça (tracos-raciais.mjs); Devoto (Destino) seguindo as obrigações: mais um de magia ou poder;
  * - pré-requisitos (module/roll20/prerequisitos.mjs, recebido como `conferir`): talento sem o pré-requisito fica
  *   bloqueado na lista da vaga (com o que falta) para o jogador; o mestre pode escolhê-lo mesmo assim. Os que dependem
- *   do mestre ficam liberados com "confira".
+ *   do mestre ficam liberados com "confira". Cada vaga confere como a ficha era no nível em que ela foi ganha.
  * Golpes, posturas, gritos, técnicas, músicas e orgulhos (opcoes-de-classe.mjs) são vagas da classe, por nível nela.
  * As habilidades da tabela da classe entram sozinhas na ficha conforme o nível da classe.
  *
  * Puro (testável em Node).
  */
 
-import { camposDaOpcao, camposDaReserva, LISTAS, opcaoPorId, vagasDeOpcoes } from "./opcoes-de-classe.mjs";
+import { cabeNaVaga, camposDaOpcao, camposDaReserva, LISTAS, opcaoPorId, vagasDeOpcoes } from "./opcoes-de-classe.mjs";
 import { periciasDeClasse } from "./pericias.mjs";
 import { chaveDaRaca, racaDoIndice } from "./racas.mjs";
 import { devotosComObrigacoes } from "./reinos.mjs";
@@ -35,6 +36,7 @@ const CATEGORIAS = {
   "Metamágicos": "magia", "Talentos de Destino": "destino", "Talentos de Poder Concedido": "poder",
   "Talentos da Tormenta": "tormenta", "Talentos Raciais": "racial", "Talentos Moreau": "racial"
 };
+const MOREAU = "Talentos Moreau";
 export const ATRIBUTOS = ["FOR", "DES", "CON", "INT", "SAB", "CAR"];
 
 /** Catálogo a partir de data/talentos.json (formato de item) e data/classes-progressao.json. */
@@ -44,7 +46,8 @@ export function montarCatalogo(talentosItens, classes, reinos = [], opcoes = {})
     nome: t.name,
     grupo: t.system?.grupo ?? "",
     categoria: CATEGORIAS[t.system?.grupo] ?? "outros",
-    prerequisito: t.system?.prerequisitos ?? "",
+    // Heranças Moreau: só da raça (o site não escreve o pré-requisito)
+    prerequisito: t.system?.prerequisitos || (t.system?.grupo === MOREAU ? "Moreau" : ""),
     descricao: t.system?.descricao ?? "",
     // "Este talento pode ser adquirido várias vezes"
     repetivel: /(?:adquirid|escolhe|escolhid)[^.]{0,40}(?:v[áa]rias|diversas|m[úu]ltiplas) vezes/i.test(t.system?.descricao ?? "")
@@ -63,7 +66,7 @@ export function montarCatalogo(talentosItens, classes, reinos = [], opcoes = {})
 /** Classe do catálogo para uma linha de "Informação de Classe" (pelo nome). */
 export function classeDaLinha(catalogo, nome) {
   const s = slug(nome);
-  if (!s) return null;
+  if (!s || !catalogo) return null;
   return catalogo.classes.find((c) => c.id === s || slug(c.nome) === s)
     ?? catalogo.classes.find((c) => c.id.startsWith(`${s}-`) || s.startsWith(`${c.id}-`)) ?? null;
 }
@@ -79,23 +82,36 @@ export function vagasDoNivel(n) {
   return v;
 }
 
+/** Vaga ganha ao subir de nível (e não pela raça). */
+const ehDeNivel = (vaga) => /^n\d+-/.test(vaga.id);
+
+/** Nível de personagem em que a vaga foi ganha (raça = 1º; a do Devoto, o do talento); 0 = vale o nível atual. */
+function nivelDaVaga(id, system) {
+  const texto = String(id ?? "");
+  if (texto.startsWith("raca-")) return 1;
+  if (texto.startsWith("devoto-")) return nivelDaVaga(system.rep_talento?.[texto.slice(7)]?.xtal_vaga, system);
+  return Number(/^n(\d+)-/.exec(texto)?.[1]) || 0;
+}
+
 /** Talentos que podem ocupar uma vaga. */
 function opcoesDaVaga(vaga, catalogo, classesDoPersonagem) {
-  const gerais = catalogo.talentos.filter((t) => t.categoria !== "classe");
+  // Talento Moreau só na vaga da raça (um por personagem)
+  const gerais = catalogo.talentos.filter((t) => t.categoria !== "classe" && t.grupo !== MOREAU);
   if (vaga.opcoes) return vaga.opcoes;
+  const deClasse = () => catalogo.talentos.filter((t) => t.categoria === "classe" && t.faixa < 20
+    && classesDoPersonagem.some((c) => c.id === t.classe && c.nivel >= t.faixa));
   switch (vaga.tipo) {
-    case "geral": return gerais;
+    case "geral": return ehDeNivel(vaga) ? [...deClasse(), ...gerais] : gerais;
     case "combate": return gerais.filter((t) => ["combate", "magia", "tormenta", "poder"].includes(t.categoria));
     case "pericia": return gerais.filter((t) => t.categoria === "pericia");
     case "classe": return [
-      ...gerais.filter((t) => t.categoria === "destino"),
-      ...catalogo.talentos.filter((t) => t.categoria === "classe" && t.faixa < 20
-        && classesDoPersonagem.some((c) => c.id === t.classe && c.nivel >= t.faixa))
+      ...deClasse(),
+      ...gerais.filter((t) => t.categoria === "destino")
     ];
     case "vigesimo": return talentosDoVigesimo(catalogo, vaga.classe);
     case "so-combate": return gerais.filter((t) => t.categoria === "combate");
     case "tormenta": return gerais.filter((t) => t.categoria === "tormenta");
-    case "moreau": return gerais.filter((t) => t.grupo === "Talentos Moreau");
+    case "moreau": return catalogo.talentos.filter((t) => t.grupo === MOREAU);
     case "magia-poder": return gerais.filter((t) => ["magia", "poder"].includes(t.categoria));
     default: return [];
   }
@@ -117,7 +133,7 @@ export function talentoDoCatalogo(catalogo, nome) {
 
 /**
  * Pode adicionar este talento à ficha? (arrastar do compêndio, vaga da Progressão)
- * - só um dos três talentos do 20º nível de cada classe;
+ * - só um dos três talentos do 20º nível de cada classe; só um talento Moreau;
  * - pré-requisitos (conferir → module/roll20/prerequisitos.mjs).
  * @returns {{ok: boolean, motivo: string, confira: string[]}}
  */
@@ -128,6 +144,10 @@ export function podeAdicionarTalento(system, catalogo, nome, conferir = null) {
     const tidos = new Set(Object.values(system.rep_talento ?? {}).map((t) => solta(t.nome)));
     const outro = talentosDoVigesimo(catalogo, talento.classe).find((t) => t.id !== talento.id && tidos.has(solta(t.nome)));
     if (outro) return { ok: false, motivo: `só um talento do 20º nível por classe (já tem ${outro.nome})`, confira: [] };
+  }
+  if (talento.grupo === MOREAU) {
+    const outro = Object.values(system.rep_talento ?? {}).find((t) => !t.xtal_opcao && talentoDoCatalogo(catalogo, t.nome)?.grupo === MOREAU);
+    if (outro) return { ok: false, motivo: `só um talento Moreau por personagem (já tem ${outro.nome})`, confira: [] };
   }
   if (!conferir || !talento.prerequisito) return { ok: true, motivo: "", confira: [] };
   const r = conferir(talento.prerequisito, { daTormenta: talento.categoria === "tormenta" });
@@ -283,12 +303,20 @@ export function montarProgressao(system, catalogo, { conferir = null, mestre = f
   const soltosTidos = new Set(soTalentos.map(([, t]) => solta(t.nome)));
   // Pré-requisito de cada talento, conferido uma vez
   const cache = new Map();
-  const conferido = (t, naFicha = false) => {
+  const conferido = (t, naFicha = false, noNivel = 0) => {
     if (!conferir || !t.prerequisito) return { ok: true, falta: [], confira: [] };
-    if (naFicha) return conferir(t.prerequisito, { naFicha });
-    if (t.categoria === "tormenta") return conferir(t.prerequisito, { daTormenta: true });
-    if (!cache.has(t.prerequisito)) cache.set(t.prerequisito, conferir(t.prerequisito));
-    return cache.get(t.prerequisito);
+    if (naFicha) return conferir(t.prerequisito, { naFicha, noNivel });
+    if (t.categoria === "tormenta") return conferir(t.prerequisito, { daTormenta: true, noNivel });
+    const chave = `${noNivel}|${t.prerequisito}`;
+    if (!cache.has(chave)) cache.set(chave, conferir(t.prerequisito, { noNivel }));
+    return cache.get(chave);
+  };
+  /** Confere como no nível em que a vaga foi ganha; `cedo`: hoje cumpre, naquele nível não. */
+  const naVaga = (t, n, naFicha = false) => {
+    const agora = conferido(t, naFicha);
+    if (!n || n >= nivel) return { ...agora, cedo: false };
+    const r = conferido(t, naFicha, n);
+    return { ...r, cedo: r.ok === false && agora.ok !== false };
   };
   const atributos = lerJSON(system.xprog_atributos, {});
   let pendentes = 0;
@@ -321,13 +349,15 @@ export function montarProgressao(system, catalogo, { conferir = null, mestre = f
       }
     }
     if (!escolhido && !v.opcional) { pendentes++; vagasAbertas.push(v); }
+    const n = nivelDaVaga(v.id, system);
+    const quando = (r) => `${r.falta.join(", ")}${r.cedo ? ` (este talento é do ${n}º nível)` : ""}`;
     const todas = escolhido ? [] : opcoesDaVaga(v, catalogo, conhecidas);
     const opcoes = todas
       .filter((t) => v.opcoes || t.repetivel || (!nomesTidos.has(slug(t.nome)) && !soltosTidos.has(solta(t.nome))))
       .map((t) => {
-        const r = conferido(t);
+        const r = naVaga(t, n);
         return { id: t.id, nome: t.custo && v.lista?.reserva && !v.lista.custo ? `${t.nome} — custo ${t.custo}${t.variavel ? " ou mais" : ""}` : t.nome, grupo: t.grupo, prerequisito: t.prerequisito, bloqueado: r.ok === false,
-          travado: r.ok === false && !mestre, falta: r.falta.join(", "), confira: r.confira.join(", ") };
+          travado: r.ok === false && !mestre, falta: quando(r), confira: r.confira.join(", ") };
       });
     // Agrupadas para o <select> (optgroup); as bloqueadas por pré-requisito vão juntas no fim.
     const grupos = [];
@@ -339,12 +369,19 @@ export function montarProgressao(system, catalogo, { conferir = null, mestre = f
       g.opcoes.push(o);
     }
     // Já na ficha sem vaga: passa a ocupar esta
-    const naFicha = escolhido ? [] : v.tipo === "opcao" ? semVaga.filter((x) => x.opcao.startsWith(`${v.lista.classe}:${v.lista.lista}:`)) : semVaga.filter((x) => !x.opcao && (v.opcoes && !v.nomes ? todas.some((t) => chaveAdicional(t.nome) === chaveAdicional(x.nome))
+    const naFicha = escolhido ? [] : v.tipo === "opcao" ? semVaga.filter((x) => x.opcao.startsWith(`${v.lista.classe}:${v.lista.lista}:`) && cabeNaVaga(v.lista, v.nivel, opcaoPorId(catalogo, `opcao:${x.opcao}`))) : semVaga.filter((x) => !x.opcao && (v.opcoes && !v.nomes ? todas.some((t) => chaveAdicional(t.nome) === chaveAdicional(x.nome))
       : v.nomes ? v.nomes.some((n) => slug(n) === slug(x.nome)) : x.talento && todas.some((t) => t.id === x.talento.id)));
-    if (naFicha.length) grupos.unshift({ grupo: "Já na ficha, sem vaga", opcoes: naFicha.map((x) => ({ id: `linha:${x.linha}`, nome: x.nome })) });
+    const livres = [];
+    for (const x of naFicha) {
+      const r = x.talento ? naVaga(x.talento, n, true) : { cedo: false };
+      const o = { id: `linha:${x.linha}`, nome: x.nome };
+      if (r.cedo) bloqueadas.push({ ...o, grupo: "Já na ficha, sem vaga", prerequisito: x.talento.prerequisito, bloqueado: true, travado: !mestre, falta: quando(r) });
+      else livres.push(o);
+    }
+    if (livres.length) grupos.unshift({ grupo: "Já na ficha, sem vaga", opcoes: livres });
     if (bloqueadas.length) grupos.push({ grupo: `Sem o pré-requisito (${bloqueadas.length})`, bloqueadas: true, opcoes: bloqueadas });
     const { opcoes: _prontas, lista: _lista, ...resto } = v;
-    const disponiveis = naFicha.length + opcoes.filter((o) => !o.bloqueado).length;
+    const disponiveis = livres.length + opcoes.filter((o) => !o.bloqueado).length;
     return { ...resto, escolhido, grupos, disponiveis, semOpcoes: !escolhido && !grupos.length };
   };
 
@@ -413,7 +450,15 @@ export function montarProgressao(system, catalogo, { conferir = null, mestre = f
     }
   }
 
-  return { nivel, classes: resumoClasses, niveis: niveis.reverse(), pendentes, avisos, racial, devoto,
+  // Escolhidos numa vaga de nível baixo demais: só avisa, o talento continua valendo
+  const cedoDemais = !conferir ? [] : talentos.flatMap(([, t]) => {
+    const n = t.xtal_opcao || String(t.xtal_semprereq ?? "").trim() || !idsDasVagas.has(t.xtal_vaga) ? 0 : nivelDaVaga(t.xtal_vaga, system);
+    const regra = n && regraDaLinha(catalogo, t);
+    const r = regra?.prerequisito ? naVaga(regra, n, true) : null;
+    return r?.cedo ? [{ nome: t.nome, nivel: n, falta: r.falta.join(", ") }] : [];
+  });
+
+  return { nivel, classes: resumoClasses, niveis: niveis.reverse(), pendentes, avisos, cedoDemais, racial, devoto,
     semVaga: semVaga.map((x) => x.nome), ganhos: nivel ? avisosDeGanho(vagasAbertas) : [] };
 }
 
@@ -424,7 +469,7 @@ const marcado = (v) => v === true || v === "1" || v === 1 || v === "on";
 
 /** O que o jogador ganhou e ainda não escolheu, para a faixa do topo da ficha: [{ onde, texto }] (do 1º nível em diante). */
 function avisosDeGanho(vagas) {
-  const TEXTO = { geral: "talento (qualquer um, menos de classe)", combate: "talento de combate, magia, Tormenta ou poder concedido", pericia: "talento de perícia",
+  const TEXTO = { geral: "talento (qualquer um)", "geral-raca": "talento (qualquer um, menos de classe)", combate: "talento de combate, magia, Tormenta ou poder concedido", pericia: "talento de perícia",
     classe: "talento de destino ou de classe", "so-combate": "talento de combate", tormenta: "talento da Tormenta", moreau: "talento Moreau",
     lista: "talento da lista da raça", "magia-poder": "talento de magia ou poder concedido", vigesimo: "talento do 20º nível", adicional: "talento adicional ou perícia" };
   const juntos = new Map();
@@ -437,8 +482,9 @@ function avisosDeGanho(vagas) {
     }
     const nivel = Number(/^n(\d+)-/.exec(v.id)?.[1]) || 0;
     const onde = nivel ? `${nivel}º nível` : v.id.startsWith("raca-") ? "Raça" : v.id.startsWith("devoto-") ? "Devoto" : v.tipo === "adicional" ? "Multiclasse" : "20º nível da classe";
-    const chave = `${onde}|${v.tipo}`;
-    if (!juntos.has(chave)) juntos.set(chave, { onde, nivel, tipo: v.tipo, n: 0 });
+    const tipo = v.tipo === "geral" && !ehDeNivel(v) ? "geral-raca" : v.tipo;
+    const chave = `${onde}|${tipo}`;
+    if (!juntos.has(chave)) juntos.set(chave, { onde, nivel, tipo, n: 0 });
     juntos.get(chave).n++;
   }
   return [...juntos.values()].sort((a, b) => a.nivel - b.nivel)
@@ -471,6 +517,8 @@ export function linhaDeTalento(talento, vagaId) {
     xtal_vaga: vagaId
   };
 }
+
+const TEXTO_DAS_MAGIAS = /\n+Magias\n\* Tipo e níveis de magia:[\s\S]*?\* Preparação de Magia:[^\n]*/;
 
 /**
  * Habilidades da tabela de cada classe até o nível atual: entram como linhas de "Talentos & Habilidades"
@@ -509,17 +557,32 @@ export function sincronizacaoDeHabilidades(system, catalogo, { novoId, apagar },
   const reserva = (chave, linha) => camposDaReserva(chave, linha, { nivel: classes.reduce((s, c) => s + c.nivel, 0), nivelClasse: classes.find((c) => c.id === chave.split(":")[0])?.nivel ?? 0,
     mods, tem: (t) => tidos.has(t) });
   const existentes = new Map();
+  // Técnica de 20º nível do Samurai escolhida numa vaga antiga: vai para a vaga do 20º nível
+  const daVidencia = "op-samurai-tecnicas-20-1";
+  let videnciaLivre = !Object.values(system.rep_talento ?? {}).some((t) => t.xtal_vaga === daVidencia);
   for (const [id, t] of Object.entries(system.rep_talento ?? {})) {
+    if (videnciaLivre && /^op-samurai-tecnicas-/.test(t.xtal_vaga ?? "") && /^20º/.test(opcaoPorId(catalogo, t.xtal_opcao)?.prerequisito ?? "")) {
+      update[`system.rep_talento.${id}.xtal_vaga`] = daVidencia;
+      videnciaLivre = false;
+    }
     // Talento com usos por dia que a janela Lançar desconta
     if (!t.xtal_concedido && !t.xtal_opcao) {
       for (const [campo, valor] of Object.entries(reserva(`talento:${slug(String(t.nome ?? "").replace(/\([^)]*\)/g, " "))}`, t))) update[`system.rep_talento.${id}.${campo}`] = valor;
     }
+    // Técnicas do Samurai escolhidas antes de terem custo: todas custam 1
+    if (/^samurai:tecnicas-do-bushido:/.test(t.xtal_opcao ?? "") && !Number(t.xtal_custo)) update[`system.rep_talento.${id}.xtal_custo`] = 1;
     if (!t.xtal_concedido || (!racas && t.xtal_concedido.startsWith("raca:"))) continue;
     if (!desejadas.has(t.xtal_concedido) || existentes.has(t.xtal_concedido)) Object.assign(update, apagar("system.rep_talento", id));
     else {
       existentes.set(t.xtal_concedido, id);
       const d = desejadas.get(t.xtal_concedido);
       if (t.nome !== d.nome) update[`system.rep_talento.${id}.nome`] = d.nome;
+      // Entrou sem texto (o compêndio ainda não tinha): recebe o de agora
+      if (d.descricao && String(t.descricao ?? "").trim() === `${d.classe}, ${d.nivel}º nível.`) update[`system.rep_talento.${id}.descricao`] = `${d.classe}, ${d.nivel}º nível.\n${d.descricao}`;
+      // Cruzado e Ranger: o texto das magias vinha dentro desta habilidade; agora é a habilidade Magias
+      if (/^(cruzado:devoto|ranger:sentido-agucado)$/.test(t.xtal_concedido) && TEXTO_DAS_MAGIAS.test(t.descricao ?? "")) {
+        update[`system.rep_talento.${id}.descricao`] = t.descricao.replace(TEXTO_DAS_MAGIAS, "");
+      }
       for (const [campo, valor] of Object.entries(reserva(t.xtal_concedido, t))) update[`system.rep_talento.${id}.${campo}`] = valor;
     }
   }

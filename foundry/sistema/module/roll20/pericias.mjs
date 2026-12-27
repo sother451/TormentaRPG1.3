@@ -10,6 +10,7 @@
  * Puro (testável em Node).
  */
 import { classesDoPersonagem } from "./progressao.mjs";
+import { sincronizacaoSemTreino, USAR } from "./sem-treino.mjs";
 import { slug } from "./texto.mjs";
 import { PERICIAS, periciasDaRaca } from "./tracos-raciais.mjs";
 
@@ -92,7 +93,7 @@ export function sincronizacaoDePericias(system, catalogo, { novoId, apagar }) {
   for (const p of ESPECIALIZAVEIS) {
     const daqui = dadas.filter((d) => d.campo === p);
     const origem = `x${p}_origem`, treinada = `x${p}_treinada`, nome = `x${p}_nome`;
-    const linhas = Object.entries(system[`rep_${p}`] ?? {}).sort((a, b) => (Number(a[1].ordem) || 0) - (Number(b[1].ordem) || 0));
+    const linhas = Object.entries(system[`rep_${p}`] ?? {}).filter(([, l]) => !String(l[origem] ?? "").startsWith(USAR)).sort((a, b) => (Number(a[1].ordem) || 0) - (Number(b[1].ordem) || 0));
     const base = marcado(system[`${p}_treinada`]);
     const livre = new Map(linhas);
     const usadas = new Set();
@@ -128,6 +129,7 @@ export function sincronizacaoDePericias(system, catalogo, { novoId, apagar }) {
     sozinhas.delete(campo);
     if (marcado(system[`${campo}_treinada`])) update[`system.${campo}_treinada`] = false;
   }
+  Object.assign(update, sincronizacaoSemTreino(system, { novoId, apagar }));
   const depois = sozinhas.size ? JSON.stringify([...sozinhas]) : "";
   if (depois !== (antes.length ? JSON.stringify(antes) : "")) update["system.xprog_pericias"] = depois;
   return update;

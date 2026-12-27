@@ -12,6 +12,7 @@ import { classeDaMagia } from "./conjuracao.mjs";
 import { reservaDaMagia } from "./magias.mjs";
 import { classesDoPersonagem } from "./progressao.mjs";
 import { slug } from "./texto.mjs";
+import { comNome } from "./conta.mjs";
 
 const inteiro = (v) => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : 0; };
 const marcos = (nivel, lista) => lista.filter((n) => nivel >= n).length;
@@ -209,13 +210,17 @@ export function contaDoLancamento(base, ajustes, escolha = null, { dado = 0, sys
     if (valor && (!o.exige || marcados[o.exige]) && o.restam !== 0) usados.push({ ...o, valor });
     else if (!valor && o.senao) usados.push(o.senao);
   }
-  const conta = { cd: 0, dano: 0, cura: 0, ataque: 0, dados: [], usos: [], notas: [], potencializar: false, maximizar: false, minimo: false, umDado: false, curaPorPm: 0 };
+  const conta = { cd: 0, dano: 0, cura: 0, ataque: 0, dados: [], usos: [], notas: [], potencializar: false, maximizar: false, minimo: false, umDado: false, curaPorPm: 0,
+    // De onde veio cada número, para "Como foi calculado"
+    partes: { cd: [], dano: [], cura: [], ataque: [] } };
   const porFonte = { cd: new Map(), dano: new Map() };
-  const somar = (campo, valor, fonte, tipos) => {
+  const anotar = (campo, nome, valor) => valor && conta.partes[campo].push({ nome, valor });
+  const somar = (campo, valor, fonte, tipos, nome) => {
     if (!valor) return;
-    if (!fonte) { conta[campo] += valor; return; }
+    if (!fonte) { conta[campo] += valor; anotar(campo, nome, valor); return; }
     const ja = porFonte[campo].get(fonte) ?? maiorAtivo(system, fonte, tipos);
     conta[campo] += Math.max(0, valor - ja);
+    anotar(campo, nome, Math.max(0, valor - ja));
     porFonte[campo].set(fonte, Math.max(ja, valor));
   };
   let pm = base, reduz = 0, dobra = false;
@@ -226,8 +231,9 @@ export function contaDoLancamento(base, ajustes, escolha = null, { dado = 0, sys
     pm += custo; reduz += menos; dobra ||= Boolean(a.dobra);
     if (custo || menos) partes.push(`${sinal(custo - menos)} PM`);
     const cd = (a.cd ?? 0) + (a.rola ? dado : 0), dano = (a.dano ?? 0) + (a.rola ? dado : 0);
-    somar("cd", cd, a.fonte, ["Magia CD"]);
-    somar("dano", dano, a.semFonteNoDano ? "" : a.fonte, ["Dano Magia", "Danos"]);
+    somar("cd", cd, a.fonte, ["Magia CD"], a.nome);
+    somar("dano", dano, a.semFonteNoDano ? "" : a.fonte, ["Dano Magia", "Danos"], a.nome);
+    anotar("cura", a.nome, a.cura); anotar("ataque", a.nome, a.ataque);
     conta.cura += a.cura ?? 0; conta.ataque += a.ataque ?? 0; conta.curaPorPm += a.curaPorPm ?? 0;
     if (a.rola) partes.push(`${a.rola}: ${dado}`);
     if (cd) partes.push(`CD ${sinal(cd)}`);
@@ -250,15 +256,20 @@ export function contaDoLancamento(base, ajustes, escolha = null, { dado = 0, sys
     conta.notas.push(`${gratis.nome}: sem gastar PM`);
   }
   conta.cura += conta.curaPorPm * conta.gasto;
+  anotar("cura", "Pelos PM gastos", conta.curaPorPm * conta.gasto);
   return conta;
 }
 
+/** " + 2 + 1", cada número com o nome de quem o deu. */
+const comPartes = (conta, campo) => conta.partes[campo].map((p) => ` + ${comNome(p.nome, p.valor)}`).join("");
+
 /** Fórmula de dano ou cura com os ajustes: "6d6 + 5" potencializada → "floor((6d6 + 5)*1.5)". */
-export function formulaAjustada(formula, conta, cura = false) {
+export function formulaAjustada(formula, conta, cura = false, nomes = false) {
   const mais = cura ? conta.cura : conta.dano;
   let f = formula.trim();
   if (!cura) for (const d of conta.dados) f += ` + ${d}`;
-  if (mais) f += ` ${mais > 0 ? "+" : "-"} ${Math.abs(mais)}`;
+  if (mais && nomes) f += comPartes(conta, cura ? "cura" : "dano");
+  else if (mais) f += ` ${mais > 0 ? "+" : "-"} ${Math.abs(mais)}`;
   const maximo = f.replace(/(\d+)d(\d+)/g, (_, n, faces) => String(n * faces));
   const jogada = f.replace(/(\d+)d(\d+)/g, (_, n, faces) => {
     const min = conta.minimo ? `min${Math.floor(faces / 2)}` : "";
@@ -273,15 +284,20 @@ export function formulaAjustada(formula, conta, cura = false) {
  * Macro da magia (depois de macroDeMagia) com a CD, o ataque, o dano ou a cura ajustados e a lista do que valeu.
  * @param {string} dano  dano da linha (entra no lugar de @{xmagias_dano})
  * @param {string} cd    expressão da CD da classe ("" = a da ficha)
+ * @param {boolean} nomes  põe em cada número o nome de quem o deu, para "Como foi calculado" (conta.mjs)
+ * @param {string} atributo  atributo do conjurador, "@{int_mod}": o ataque da magia usa ele no lugar de Força ou Destreza ("" = o da ficha)
  */
-export function macroAjustada(macro, conta, { dano = "", cd = "" } = {}) {
+export function macroAjustada(macro, conta, { dano = "", cd = "", atributo = "", nomes = false } = {}) {
   let texto = String(macro ?? "");
-  if (cd || conta.cd) texto = texto.replaceAll("@{magia_cd}", `(${cd || "@{magia_cd}"}${conta.cd ? ` + ${conta.cd}` : ""})`);
-  if (conta.ataque) texto = texto.replace(/@\{toque_(cac|dis)\}/g, (campo) => `(${campo} + ${conta.ataque})`);
+  if (cd || conta.cd) texto = texto.replaceAll("@{magia_cd}", `(${cd || "@{magia_cd}"}${conta.cd ? (nomes ? comPartes(conta, "cd") : ` + ${conta.cd}`) : ""})`);
+  if (conta.ataque || atributo) {
+    texto = texto.replace(/@\{toque_(cac|dis)\}/g, (campo, tipo) =>
+      `(${campo}${atributo ? ` - @{toque_${tipo}_mod} + ${atributo}` : ""}${conta.ataque ? (nomes ? comPartes(conta, "ataque") : ` + ${conta.ataque}`) : ""})`);
+  }
   const muda = conta.potencializar || conta.maximizar || conta.minimo || conta.umDado || conta.dano || conta.cura || conta.dados.length;
   if (muda) {
     texto = texto.replace(/\{\{(Dano|Cura): \[\[((?:(?!\]\]).)+)\]\]\}\}/s, (_, rotulo, formula) =>
-      `{{${rotulo}: [[${formulaAjustada(formula.replace("@{xmagias_dano}", dano || "0"), conta, rotulo === "Cura")}]]}}`);
+      `{{${rotulo}: [[${formulaAjustada(formula.replace("@{xmagias_dano}", nomes ? comNome(rotulo === "Cura" ? "Cura da magia" : "Dano da magia", dano || "0") : dano || "0"), conta, rotulo === "Cura", nomes)}]]}}`);
   }
   if (conta.notas.length) texto += `{{Ajustes: ${conta.notas.join("; ")}}}`;
   return texto;

@@ -3,7 +3,10 @@
  * - PM: uma reserva por classe (na multiclasse os PM não se somam): base + modificador + PM por nível seguinte;
  * - magias conhecidas: truques (nível 0), as de 1º ciclo no 1º nível e as de cada nível seguinte, "de qualquer nível que
  *   possa lançar". Conta pelo nível na classe; Bruxa da Tormenta e Mestre das Bonecas somam na classe arcana;
- * - magia que já está na ficha ocupa sozinha um lugar que combine; a marcada "Fora das conhecidas" não conta.
+ * - Substituir Magias: cada nível que dá magia nova permite, sem obrigar, trocar uma magia de ciclo menor que já tinha (do
+ *   1º ciclo para cima, truque não) por uma do maior ciclo daquele nível. A nova fica no lugar da antiga e guarda a troca em xmagias_troca;
+ * - magia que já está na ficha ocupa sozinha um lugar que combine; a marcada "Fora das conhecidas" não conta;
+ * - talento Devoto (Destino): duas magias divinas de nível 0, lançadas como um clérigo (CD pela Sabedoria).
  * Puro (testável em Node).
  */
 import { escolhasDaLinhaEmSlug, identificarTalento } from "./bonus-talentos.mjs";
@@ -94,27 +97,48 @@ export function lugaresDeMagia(system, c, mods, principal = true) {
   return lugares;
 }
 
+/** Linha do talento Devoto comprado (o Devoto que a classe dá não traz estas magias). */
+const talentoDevoto = (system) => Object.values(system.rep_talento ?? {}).find((t) => !t.xtal_concedido && !t.xtal_opcao
+  && identificarTalento(t.nome).chave === "devoto" && !String(t.xtal_semprereq ?? "").trim());
+const LUGAR_DO_DEVOTO = "devoto:truques";
+export const USOS_DO_DEVOTO = 3;
+
+/** Lugar das magias do talento Devoto (null = não tem o talento). anotadas: o que o jogador escreveu na linha do talento em versões antigas. */
+export function lugarDoDevoto(system) {
+  const t = talentoDevoto(system);
+  return t ? { id: LUGAR_DO_DEVOTO, classe: "", rotulo: "Magias divinas de nível 0", nivel: 99, quantas: 2, min: 0, max: 0, tradicao: "Divina", proibidas: [], escolas: null, duracao: null,
+    anotadas: String(t.xtal_textos ?? "").split("|").map((x) => x.trim()).filter(Boolean).join(", ") } : null;
+}
+
+/** Trocas guardadas na linha ("5>Luz|9>Sono"): [{ nivel, saiu }] da mais antiga para a mais nova. */
+const lerTrocas = (texto) => String(texto ?? "").split("|").map((x) => /^(\d+)>(.+)$/.exec(x)).filter(Boolean).map(([, n, saiu]) => ({ nivel: Number(n), saiu }));
+const escreverTrocas = (trocas) => trocas.map((t) => `${t.nivel}>${t.saiu.replace(/[|>]/g, " ")}`).join("|");
+
 /** Magias da ficha: { id, ciclo, nome, ... } na ordem da ficha. */
 export function magiasDaFicha(system) {
   return Array.from({ length: 10 }, (_, ciclo) => Object.entries(system[`rep_magias${ciclo}`] ?? {}).sort(([, a], [, b]) => num(a.ordem) - num(b.ordem))
-    .map(([id, l]) => ({ id, ciclo, nome: String(l.xmagias_nome ?? "").trim(), vaga: String(l.xmagias_vaga ?? ""), fora: marcado(l.xmagias_fora),
+    .map(([id, l]) => ({ id, ciclo, nome: String(l.xmagias_nome ?? "").trim(), vaga: String(l.xmagias_vaga ?? ""), trocas: lerTrocas(l.xmagias_troca), fora: marcado(l.xmagias_fora),
       procedencia: ["Arcana", "Divina"].includes(l.xmagias_procedencia) ? l.xmagias_procedencia : "", escola: String(l.xmagias_descritor ?? "") }))).flat().filter((m) => m.nome);
 }
 
-const cabe = (g, m) => m.ciclo >= g.min && m.ciclo <= g.max && g.escolhidas.length < g.quantas;
+/** Maior ciclo que a magia pode ter no lugar: a que entrou numa troca vai até o ciclo do nível da troca. */
+const maximoPara = (g, m) => Math.max(g.max, m.vaga === g.id && m.trocas.length ? g.cicloEm?.(m.trocas.at(-1).nivel) ?? 0 : 0);
+const cabe = (g, m) => m.ciclo >= g.min && m.ciclo <= maximoPara(g, m) && g.escolhidas.length < g.quantas;
 const serve = (g, m) => cabe(g, m) && (!g.tradicao || !m.procedencia || m.procedencia === g.tradicao) && !g.proibidas.includes(m.escola)
   && (!g.escolas || g.escolas.includes(m.escola));
 
 /**
  * Magias conhecidas de cada classe conjuradora.
- * @returns {{classes: {id, nome, nivel, regra, ciclo, grupos, feitas, total, faltam}[], amais: object[]}}
+ * @returns {{classes: {id, nome, nivel, regra, ciclo, grupos, feitas, total, faltam}[], devoto: object|null, amais: object[]}}
  */
 export function magiasConhecidas(system, catalogo, mods) {
   const lista = conjuradoras(system, catalogo);
   const comLista = lista.filter((c) => !c.regra.semLista);
   const classes = lista.map((c) => ({ ...c, ciclo: cicloNoNivel(c.regra, c.nivel),
-    grupos: lugaresDeMagia(system, c, mods, c === comLista[0]).map((g) => ({ ...g, escolhidas: [] })) }));
-  const grupos = classes.flatMap((c) => c.grupos);
+    grupos: lugaresDeMagia(system, c, mods, c === comLista[0]).map((g) => ({ ...g, escolhidas: [], cicloEm: (n) => (n <= c.nivel ? cicloNoNivel(c.regra, n) : 0) })) }));
+  const lugar = lugarDoDevoto(system);
+  const devoto = lugar && { ...lugar, escolhidas: [] };
+  const grupos = [...classes.flatMap((c) => c.grupos), ...(devoto ? [devoto] : [])];
   const soltas = [];
   for (const m of magiasDaFicha(system).filter((x) => !x.fora)) {
     const g = grupos.find((x) => x.id === m.vaga);
@@ -134,9 +158,54 @@ export function magiasConhecidas(system, catalogo, mods) {
     c.total = c.grupos.reduce((s, g) => s + g.quantas, 0);
     c.faltam = c.grupos.reduce((s, g) => s + g.faltam, 0);
     c.feitas = c.total - c.faltam;
+    c.trocas = trocasDaClasse(c);
   }
-  return { classes, amais };
+  if (devoto) devoto.faltam = devoto.quantas - devoto.escolhidas.length;
+  return { classes, devoto, amais };
 }
+
+/**
+ * Substituir Magias: { feitas: [{ nivel, saiu, entrou }], livres: níveis que ainda não trocaram, opcoes: [{ magia, lugar, ciclo, nivel }] }.
+ * Cada opção é uma magia que pode sair e o ciclo da que entra; nivel = o mais baixo que ainda permite a troca.
+ */
+function trocasDaClasse(c) {
+  const tidas = c.grupos.flatMap((lugar) => lugar.escolhidas.map((magia) => ({ lugar, magia, trocas: magia.vaga === lugar.id ? magia.trocas.filter((t) => t.nivel <= c.nivel) : [] })));
+  const feitas = tidas.flatMap(({ magia, trocas }) => trocas.map((t, i) => ({ ...t, entrou: trocas[i + 1]?.saiu ?? magia.nome }))).sort((a, b) => a.nivel - b.nivel);
+  const usados = new Set(feitas.map((t) => t.nivel));
+  const livres = c.grupos.filter((g) => /:n\d+$/.test(g.id) && cicloNoNivel(c.regra, g.nivel) > 1 && !usados.has(g.nivel)).map((g) => g.nivel).sort((a, b) => a - b);
+  const opcoes = tidas.filter(({ magia }) => magia.ciclo >= 1).flatMap(({ lugar, magia, trocas }) => {
+    const desde = Math.max(lugar.nivel, trocas.at(-1)?.nivel ?? 0);
+    const porCiclo = new Map();
+    for (const n of livres) {
+      const ciclo = cicloNoNivel(c.regra, n);
+      if (n > desde && ciclo > magia.ciclo && !porCiclo.has(ciclo)) porCiclo.set(ciclo, n);
+    }
+    return [...porCiclo].map(([ciclo, nivel]) => ({ magia, lugar, ciclo, nivel, trocas }));
+  });
+  return { feitas, livres, opcoes };
+}
+
+/** Janela "qual magia sai": as opções de troca da classe, do maior ciclo que entra para o menor. */
+export function itensDeTroca(c, compendio, { texto = (t) => t } = {}) {
+  const doNome = new Map(compendio.map((m) => [slug(m.name), m.system]));
+  return c.trocas.opcoes.map((o) => ({ id: `${o.ciclo}|${o.magia.ciclo}|${o.magia.id}`, nome: o.magia.nome, grupo: `Entra uma de ${o.ciclo}º ciclo`, ciclo: o.ciclo, sai: o.magia.ciclo,
+    info: `${nomeDoCiclo(o.magia.ciclo)}, troca do ${o.nivel}º nível`, prerequisito: "", falta: "", confira: "", bloqueado: false, travado: false, acao: "Trocar",
+    texto: texto(doNome.get(slug(o.magia.nome))?.descricao ?? "") }))
+    .sort((a, b) => b.ciclo - a.ciclo || a.sai - b.sai || a.nome.localeCompare(b.nome, "pt-BR"));
+}
+
+/** A troca escolhida em itensDeTroca: { magia (a que sai), nivel, lugar (para itensDeMagia), campos (da linha nova) }; null = não vale mais. */
+export function trocaPeloId(c, id) {
+  const o = c?.trocas.opcoes.find((x) => `${x.ciclo}|${x.magia.ciclo}|${x.magia.id}` === id);
+  if (!o) return null;
+  const { regra } = c;
+  const lugar = { id: o.lugar.id, min: o.ciclo, max: o.ciclo, tradicao: regra.tradicao, proibidas: regra.proibidas ?? [], escolas: regra.escolas ?? null, duracao: regra.duracao ?? null,
+    rotulo: `Magia nova de ${o.ciclo}º ciclo no lugar de ${o.magia.nome}` };
+  return { magia: o.magia, nivel: o.nivel, lugar, campos: { ...camposDoLugar(lugar), xmagias_troca: escreverTrocas([...o.trocas, { nivel: o.nivel, saiu: o.magia.nome }]) } };
+}
+
+/** Todos os lugares de magia da ficha: os das classes e o do talento Devoto. */
+export const todosOsLugares = ({ classes, devoto }) => [...classes.flatMap((c) => c.grupos), ...(devoto ? [devoto] : [])];
 
 /** "Só pode ser aprendida e lançada por ...": o que falta ao personagem ("" = pode). */
 export function restricaoDaMagia(texto, { classes = [], reino = "" } = {}) {
@@ -253,13 +322,39 @@ export function ajusteDePmAtual(system, total) {
 
 /** Classe de quem é a magia: a do lugar escolhido; sem lugar, a da reserva que paga. { id, hab } ("" = nenhuma) */
 export function classeDaMagia(system, linha, reserva) {
+  if (linha.xmagias_vaga === LUGAR_DO_DEVOTO) return { id: "", hab: "sab" };
   const id = [String(linha.xmagias_vaga ?? "").split(":")[0], system.rep_pms?.[reserva]?.xpm_classe].find((c) => CONJURACAO[c]) ?? "";
   return { id, hab: id ? habilidadeTrocada(system) || CONJURACAO[id].hab : "" };
 }
 
+/** A magia vem do talento Devoto? Vale também para a divina digitada ou arrastada por quem não tem classe divina. */
+const doDevoto = (system, linha, lista) => linha.xmagias_vaga === LUGAR_DO_DEVOTO || (!linha.xmagias_vaga && !marcado(linha.xmagias_fora) && linha.xmagias_procedencia === "Divina"
+  && Boolean(talentoDevoto(system)) && !lista.some((c) => c.regra.tradicao !== "Arcana"));
+const MODIFICADOR = /^@\{(for|des|con|int|sab|car)_mod\}$/;
+
+/**
+ * Atributo do conjurador para o ataque das magias ("@{int_mod}"; "" = não se sabe, vale o do toque na ficha): o mesmo da CD.
+ * Com mais de uma habilidade-chave, o da classe da magia; sem classe conjuradora, o escolhido na CD ou na reserva de PM.
+ */
+export function atributoDoConjurador(system, linha, reserva, catalogo) {
+  const lista = conjuradoras(system, catalogo);
+  if (doDevoto(system, linha, lista)) return "@{sab_mod}";
+  const { hab } = classeDaMagia(system, linha, reserva);
+  const daFicha = MODIFICADOR.test(system.magia_cd_mod) ? system.magia_cd_mod : "";
+  if (hab && (!daFicha || new Set(lista.map((c) => c.regra.hab)).size > 1)) return `@{${hab}_mod}`;
+  const daReserva = String(system.rep_pms?.[reserva]?.xpm_habilidade ?? "");
+  return daFicha || (MODIFICADOR.test(daReserva) ? daReserva : "");
+}
+
 /** Multiclasse com habilidades-chave diferentes: a CD da magia usa a da classe dela ("" = a CD da ficha serve). */
 export function cdDaMagia(system, linha, reserva, catalogo) {
-  const habs = new Set(conjuradoras(system, catalogo).map((c) => `@{${c.regra.hab}_mod}`));
+  const lista = conjuradoras(system, catalogo);
+  // Talento Devoto: como um clérigo
+  if (doDevoto(system, linha, lista)) {
+    const atual = String(system.magia_cd_mod || "0");
+    return /^(0|@\{(for|des|con|int|car)_mod\})$/.test(atual) ? `(@{magia_cd} - ${atual} + @{sab_mod})` : "";
+  }
+  const habs = new Set(lista.map((c) => `@{${c.regra.hab}_mod}`));
   const classe = classeDaMagia(system, linha, reserva);
   const hab = `@{${classe.hab}_mod}`;
   return classe.id && habs.size > 1 && habs.has(system.magia_cd_mod) && hab !== system.magia_cd_mod ? `(@{magia_cd} - @{magia_cd_mod} + ${hab})` : "";

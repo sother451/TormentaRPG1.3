@@ -51,6 +51,9 @@ const CD_ARCANA = sit("Magia CD", 2, "magias arcanas");
 const MAGIA_E_PERCEPCAO = varios(["Identificar Magia", "Percepçao"], 4);
 const escolhaDeArma = (opcoes, mais = {}) => ({ id: "arma", rotulo: "+1 de ataque com a arma", quantas: 1, opcoes, ...mais });
 
+/** Voo de 18m do texto da raça: entra também nas fichas que já existiam (o índice antigo trazia 0). */
+const VOO = { deslocamento_voo: 18 };
+
 /** Chave: nome da raça no compêndio (racas-indice.json). */
 export const TRACOS = {
   "Anões": { bonus: [VENENOS_E_MAGIAS, ESQUIVA,
@@ -66,10 +69,10 @@ export const TRACOS = {
     { id: "pericias", rotulo: "+2 em duas perícias", quantas: 2, quando: ["sexo", "Fêmea"],
       opcoes: [...["Curar", "Oficio", "Sobrevivencia"].map((p) => opcaoDePericia(p, 2)), { nome: "Profissão", texto: "A ficha não tem essa perícia: some à mão no teste" }] }] },
   "Elfos": { bonus: [...MAGIA_E_PERCEPCAO, ENCANTAMENTOS, CD_ARCANA], escolhas: [escolhaDeArma(ARMAS_DE_ELFO)] },
-  "Elfos-do-Céu": { bonus: [b("Percepçao", 4), ENCANTAMENTOS] },
+  "Elfos-do-Céu": { bonus: [b("Percepçao", 4), ENCANTAMENTOS], campos: VOO },
   "Elfos do Mar": { bonus: NO_MAR, escolhas: [escolhaDeArma(ARMAS_DO_MAR)] },
   "Elfos Sombrios": { bonus: [...MAGIA_E_PERCEPCAO, VENENOS_E_MAGIAS, CD_ARCANA, LUZ], escolhas: [escolhaDeArma(ARMAS_SOMBRIAS)] },
-  "Feithnari": { bonus: [b("Percepçao", 4)] },
+  "Feithnari": { bonus: [b("Percepçao", 4)], campos: VOO },
   "Finntroll": { bonus: [...varios(["Identificar Magia", "Intimidaçao"], 4), sit("Resistencias", 4, "contra magias"), LUZ] },
   "Gnolls": { bonus: [b("CA", 1), FARO], naturais: [mordida] },
   "Gnomos": { bonus: [b("Intuiçao", 4), sit("Oficio", 4, "alquimia"), ESQUIVA] },
@@ -99,6 +102,7 @@ export const TRACOS = {
         { nome: "Elfo: CD +2 nas magias arcanas", efeitos: [CD_ARCANA] },
         { nome: "Elfo: Visão na Penumbra" }, { nome: "Elfo: Braquiação" }, { nome: "Elfo: Vigilância" },
         { nome: "Elfo-do-Céu: +4 em Percepção", efeitos: [b("Percepçao", 4)] },
+        { nome: "Elfo-do-Céu: voo 18m", campo: "deslocamento_voo", valor: 18 },
         { nome: "Elfo do Mar: +1 com uma arma do mar" },
         { nome: "Elfo do Mar: Terreno Predileto (embaixo d’água)", efeitos: NO_MAR },
         { nome: "Elfo do Mar: Percepção às Cegas 12m (embaixo d’água)" },
@@ -161,7 +165,7 @@ function escolhidos(system) {
 const visivel = (def, feitas) => !def.quando || (feitas[def.quando[0]] ?? []).includes(def.quando[1]);
 
 /** Opções marcadas (só das escolhas que valem agora). */
-function opcoesMarcadas(system) {
+export function opcoesMarcadas(system) {
   const raca = tracosDaRaca(system);
   if (!raca) return [];
   const feitas = escolhidos(system);
@@ -202,7 +206,7 @@ export function mudarTraco(system, e, { id, nome, marcar }) {
 }
 
 /** Tem a Deformidade Aprimorada valendo? (muda a deformidade do Lefou) */
-const aprimorada = (system) => Object.values(system.rep_talento ?? {}).some((t) => /^deformidade aprimorada/i.test(String(t.nome ?? "")) && !String(t.xtal_semprereq ?? "").trim());
+export const aprimorada = (system) => Object.values(system.rep_talento ?? {}).some((t) => /^deformidade aprimorada/i.test(String(t.nome ?? "")) && !String(t.xtal_semprereq ?? "").trim());
 
 /** Linhas de Modificadores da raça: [{ origem, nome, tipo, valor, situacional }]. */
 export function bonusDosTracos(system) {
@@ -296,11 +300,13 @@ export function sincronizacaoDaRaca(system, { novoId, apagar }) {
     if (system[campo] !== nova) update[`system.${campo}`] = nova;
   }
 
-  // Deslocamento da deformidade (Lefou)
-  const campos = Object.fromEntries(marcadas.filter((o) => o.campo).map((o) => [o.campo, mais ? 9 : 4.5]));
+  // Deslocamento da raça e das escolhas dela (deformidade do Lefou, voo do Meio-Elfo)
+  const campos = { ...raca?.campos, ...Object.fromEntries(marcadas.filter((o) => o.campo).map((o) => [o.campo, o.valor ?? (mais ? 9 : 4.5)])) };
   for (const c of new Set([...Object.keys(antes.campos ?? {}), ...Object.keys(campos)])) {
     if (campos[c]) feito.campos[c] = campos[c];
     if (campos[c] === antes.campos?.[c]) continue;
+    // Já tem esse deslocamento ou um maior (posto à mão): fica
+    if (campos[c] && antes.campos?.[c] === undefined && Number(system[c]) >= campos[c]) continue;
     // Trocou de raça: o deslocamento da raça nova já entrou por atualizacaoDeRaca
     if (!campos[c] && Number(system[c]) !== antes.campos[c]) continue;
     if (Number(system[c]) !== (campos[c] ?? 0)) update[`system.${c}`] = campos[c] ?? 0;

@@ -51,14 +51,34 @@ Hooks.once("init", () => {
     makeDefault: true, label: "Ficha de item Tormenta 1.3"
   });
 
-  // Parte da ficha usada como {{> ...}} dentro do template gerado
-  foundry.applications.handlebars.loadTemplates([`systems/${SYSTEM_ID}/templates/actor/progressao.hbs`]);
+  // Partes da ficha usadas como {{> ...}} dentro do template gerado
+  foundry.applications.handlebars.loadTemplates(["progressao", "magias", "estatisticas"].map((n) => `systems/${SYSTEM_ID}/templates/actor/${n}.hbs`));
 
   game.tormenta13 = { importarDoRoll20 };
 });
 
 /** O compêndio de magias que a v0.2.0 criou no mundo fica igual à lista do site. */
 Hooks.once("ready", () => limparMagiasAntigas());
+
+/** Clicar num número rolado abre (ou fecha) o "Como foi calculado" da mensagem. */
+Hooks.once("ready", () => document.addEventListener("click", (evento) => {
+  if (!evento.target.closest?.(".tormenta13-chat .t13-rolagem")) return;
+  const conta = evento.target.closest(".tormenta13-chat").querySelector("details.t13-conta");
+  if (conta) conta.open = !conta.open;
+}));
+
+/** Iniciativa rolada no rastreador de combate também mostra a conta. */
+Hooks.on("preCreateChatMessage", (mensagem) => {
+  try {
+    if (!mensagem.getFlag("core", "initiativeRoll")) return;
+    const { token, scene, actor } = mensagem.speaker ?? {};
+    const ator = game.scenes.get(scene)?.tokens.get(token)?.actor ?? game.actors.get(actor);
+    const conta = ator?.contaDaIniciativa?.(mensagem.rolls?.[0]);
+    if (conta) mensagem.updateSource({ flavor: `${mensagem.flavor ?? ""}<div class="tormenta13-chat">${conta}</div>` });
+  } catch (erro) {
+    console.warn(`${SYSTEM_ID} | conta da iniciativa`, erro);
+  }
+});
 
 /** Compêndios de magias: filtro de tradição e escola. */
 Hooks.on("renderCompendium", (app, element) => filtroDeMagias(app, element));

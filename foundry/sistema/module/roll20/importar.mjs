@@ -67,6 +67,9 @@ export function importarDoRoll20(json) {
     else if (!(campo in FICHA.calculados) && campo !== "character_name") ignorados.push(nome);
   }
 
+  // O Roll20 só exporta o que foi mexido, e lá as caixas "Equipado" nascem marcadas (aqui, desmarcadas)
+  for (const campo of ["armadura_equipado", "escudo_equip"]) system[campo] ??= true;
+
   // Ordem das linhas: a do Roll20 (_reporder) e, depois, as que não estavam na lista.
   for (const [chave, linhas] of Object.entries(system)) {
     if (!chave.startsWith("rep_")) continue;

@@ -142,7 +142,6 @@ export const ESCOLHAS_DE_TALENTO = {
   "alma-do-dragao": caixas("Sopro", ["Cone de fogo", "Cone de frio", "Cone de ácido", "Cone de energia negativa", "Linha de ácido", "Linha de eletricidade"]),
   "companheiro-draconico": caixas("Sopro", ["Cone de fogo", "Cone de frio", "Cone de ácido", "Cone de energia negativa", "Linha de ácido", "Linha de eletricidade"]),
   "dominio-da-guerra": texto("Outra arma", armas),
-  "devoto": texto("Magias divinas de nível 0", null, 2),
   // Bônus que já existiam (bonus-talentos.mjs): a escolha define o parâmetro em Modificadores
   "resistencia-aprimorada": [{ ...caixas("Resistência", ["Fortitude", "Reflexo", "Vontade"])[0], peloModificador: true }],
   "foco-em-pericia": [{ rotulo: "Perícia", modo: "lista", quantas: uma, opcoes: nomes(PERICIAS), peloModificador: true }],

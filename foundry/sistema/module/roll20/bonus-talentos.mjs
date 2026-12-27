@@ -19,6 +19,7 @@
  * parênteses), então valem também os digitados à mão ou importados do Roll20.
  * Puro (testável em Node).
  */
+import { defesaDaFicha, impedidaPelaArmadura, PERICIAS_COM_PENALIDADE, sabeUsarArmadura, sabeUsarEscudo } from "./armadura.mjs";
 import { slug } from "./progressao.mjs";
 import { modificadoresDasCondicoes } from "./condicoes.mjs";
 import { armasDaRaca, bonusDosTracos, carismaPorTalentoDaTormenta, semPenalidadeDeCarisma } from "./tracos-raciais.mjs";
@@ -43,7 +44,7 @@ const RESISTENCIAS = ["Fortitude", "Reflexo", "Vontade"];
  * Fonte do bônus (xmod_fonte): da mesma fonte só vale o maior (motor.mjs). Cada grupo de talentos é uma fonte.
  * Condições não têm fonte: somam sempre.
  */
-const FONTE_DO_GRUPO = {
+export const FONTE_DO_GRUPO = {
   "Talentos de Combate": "Talento de Combate", "Talentos de Perícia": "Talento de Perícia", "Talentos de Magia": "Talento de Magia",
   "Metamágicos": "Talento de Magia", "Talentos de Destino": "Talento de Destino", "Talentos de Poder Concedido": "Poder Concedido",
   "Talentos da Tormenta": "Talento da Tormenta", "Talentos Raciais": "Talento Racial", "Talentos Moreau": "Talento Moreau"
@@ -112,7 +113,8 @@ export const BONUS_DE_TALENTOS = {
   "mobilidade-perfeita": sitVarios(["CA", "Resistencias"], 2, "depois de se deslocar no turno"),
   "bloqueio-ambidestro": [sit("CA", 1, "usando duas armas")],
   "truque-do-desarme": [sit("CA", 4, "ação completa, por uma rodada")],
-  "especializacao-em-armadura": [sit("CA", 1, "com o tipo de armadura escolhido")],
+  // A CA do escudo entra sozinha (armadura.mjs), como a da Especialização em Armadura
+  "especializacao-em-escudo": [sit("Resistencias", 2, "contra magias, com o escudo escolhido")],
   "brecha-na-guarda": danoArmas(4, { situacional: true, nota: "contra atordoados, caídos ou desprevenidos" }),
   "faro-para-medo": [sit("Ataques", 2, "criatura abalada ou apavorada no faro"),
     ...danoArmas(2, { situacional: true, nota: "criatura abalada ou apavorada no faro" })],
@@ -153,6 +155,13 @@ export const BONUS_DE_HABILIDADES = {
   "barbaro:instinto-selvagem": ["Iniciativa", "Reflexo", "Vontade"].map((a) => b(a, (c) => marcos(c.nivelClasse, [3, 9, 15]))),
   // Convite Rubro: a parte de Testes vem do talento Identidade Fraca
   "bruxa-da-tormenta:convite-rubro": [sit("Magia CD", (c) => Math.min(c.nivelClasse, 1 + porOutrosDaTormenta(c, 3)), "companheiro a até 18m; mais longe, vira penalidade")],
+  // "Adiciona metade de seu nível nesta classe a todos seus testes de Perícia"
+  "ladino:maestria-em-pericia": [b("Pericias", (c) => Math.floor(c.nivelClasse / 2), { umaVez: true })],
+  // "Modificador ou nível nesta classe, o que for menor"; a armadura ou o escudo desligam (sem: regra de armadura.mjs)
+  "bardo:autoconfianca": [b("CA", 0, { hab: "@{car_mod}", teto: (c) => c.nivelClasse, sem: "tudo" })],
+  "cavaleiro-nobre-vassalo:autoconfianca": [b("CA", 0, { hab: "@{car_mod}", teto: (c) => c.nivelClasse + c.nivelEm("bardo") })],
+  "monge:sexto-sentido": [b("CA", 0, { hab: "@{sab_mod}", teto: (c) => c.nivelClasse, sem: "media" })],
+  "monge:setimo-sentido": ["Iniciativa", "Percepçao"].map((a) => b(a, 0, { hab: "@{sab_mod}", teto: (c) => c.nivelClasse, sem: "media" })),
   "metamorfo:forma-bestial": [b("CON", (c) => 2 * marcos(c.nivelClasse, [8, 16]))],
   "barbaro:furia": [sit("FOR", 4, "em fúria"), sit("CON", 4, "em fúria"), sit("CA", -2, "em fúria")],
   "ninja:passo-ninja": [b("Acrobacia", passos), b("Furtividade", passos), b("Deslocamento", passosDeslocamento)],
@@ -374,7 +383,7 @@ export function atualizacaoDeEscolha(system, id, nome, marcar, { classes = [], o
 }
 
 /** ctx (nivel, tormenta, nivelClasse) de uma linha de talento. */
-function contextoDaLinha(system, linha, classes, opcoes = {}) {
+export function contextoDaLinha(system, linha, classes, opcoes = {}) {
   const linhas = Object.values(system.rep_talento ?? {}).filter((t) => !t.xtal_opcao);
   const nomes = linhas.map((t) => identificarTalento(t.nome).chave);
   const validos = new Set(linhas.filter((t) => !String(t.xtal_semprereq ?? "").trim()).map((t) => identificarTalento(t.nome).chave));
@@ -429,6 +438,7 @@ export function modificadoresDosTalentos(system, { classes = [], talentos: gerai
   const talentos = ordenadas(system.rep_talento).map(([id, t]) => ({ id, chave: t.xtal_opcao ? "" : identificarTalento(t.nome).chave, escolhas: escolhasDaLinhaEmSlug(t), opcao: String(t.xtal_opcao ?? ""), nome: String(t.nome ?? "").trim(),
     concedido: String(t.xtal_concedido ?? ""), semPre: String(t.xtal_semprereq ?? "").trim(), linha: t }));
   const ctx = { nivel: nivelDoPersonagem(system), tormenta: talentos.filter((t) => TORMENTA.has(t.chave)).length,
+    nivelEm: (id) => nivelNaClasse(system, id),
     vinculoDivino: talentos.some((t) => t.concedido === "druida:sitio-sagrado" && t.escolhas.includes("divindade")) };
   const desejadas = new Map();
   for (const t of talentos) {
@@ -470,6 +480,8 @@ export function modificadoresDosTalentos(system, { classes = [], talentos: gerai
         tipo: e.alvo, hab: "0", extra: valor, situacional: Boolean(e.situacional), escolha: null, desligado, fonte: fonteDe(t) });
     }
     if (!efeitos) continue;
+    // Já somado à mão, com o mesmo nome, numa linha de Modificadores: não conta duas vezes
+    if (efeitos.some((e) => e.teto || e.umaVez) && Object.values(system.rep_mods ?? {}).some((m) => !m.xmod_origem && slug(m.xmod_nome).includes(slug(t.nome)))) continue;
     const usadas = {};
     efeitos.forEach((e, n) => {
       if (e.nivel && ctxT.nivel < e.nivel) return;
@@ -486,13 +498,15 @@ export function modificadoresDosTalentos(system, { classes = [], talentos: gerai
         tipo = validas[usadas[escolha]] ?? null;
       }
       const sufixo = (e.postura ? " (postura)" : e.situacional ? ` (situacional: ${e.nota})` : (escolha && !tipo ? " (escolha o parâmetro)" : "")) + sufixoPre;
+      const impedida = !desligado && e.sem ? impedidaPelaArmadura(system, e.sem) : "";
       desejadas.set(`${t.id}#${n}`, {
-        origem: `${t.id}#${n}`, nome: `${t.nome}${sufixo}`, tipo, hab: e.hab ?? "0", extra: valor,
-        situacional: Boolean(e.situacional), escolha, desligado, fonte: fonteDe(t), classe: e.porClasse ? ctxT.classe ?? "" : ""
+        origem: `${t.id}#${n}`, nome: `${t.nome}${sufixo}${impedida ? ` (desligado: ${impedida})` : ""}`, tipo, hab: e.hab ?? "0", extra: valor, teto: e.teto ? e.teto(ctxT) : 0,
+        situacional: Boolean(e.situacional), escolha, desligado: desligado || Boolean(impedida), fonte: fonteDe(t), classe: e.porClasse ? ctxT.classe ?? "" : ""
       });
     });
   }
   for (const [k, d] of resistenciasDaClasse(system, classes, talentos)) desejadas.set(k, d);
+  for (const [k, d] of armaduraSemTreino(system, classes)) desejadas.set(k, d);
   for (const e of bonusDosTracos(system)) {
     desejadas.set(e.origem, { origem: e.origem, nome: e.nome, tipo: e.tipo, hab: "0", extra: e.valor, situacional: e.situacional, escolha: null, fonte: "Raça" });
   }
@@ -504,6 +518,32 @@ export function modificadoresDosTalentos(system, { classes = [], talentos: gerai
       extra: -cada * perdem, situacional: false, escolha: null, fonte: "" });
   }
   return desejadas;
+}
+
+/**
+ * "Um personagem vestindo uma armadura ou escudo que não saiba usar aplica a penalidade não apenas em perícias, mas também em
+ * jogadas de ataque e testes de perícias baseadas em Força e Destreza": uma linha por parâmetro, sem fonte.
+ */
+function armaduraSemTreino(system, classes) {
+  const saida = new Map();
+  const primeira = ordenadas(system.rep_class)[0]?.[1];
+  const s = slug(primeira?.xclass_nome);
+  const classe = s ? classes.find((c) => c.id === s || slug(c.nome) === s) ?? classes.find((c) => c.id.startsWith(`${s}-`) || s.startsWith(`${c.id}-`)) : null;
+  const { penalidades } = defesaDaFicha(system);
+  const armadura = sabeUsarArmadura(system, classe) === false ? penalidades.armadura : 0;
+  const escudo = sabeUsarEscudo(system, classe) === false ? penalidades.escudo : 0;
+  if (!armadura && !escudo) return saida;
+  const nome = `${armadura ? (escudo ? "Armadura e escudo" : "Armadura") : "Escudo"} que não sabe usar`;
+  const pericias = PERICIAS.filter((p) => {
+    const campo = slug(p).replace(/-/g, "_");
+    const hab = system[`${campo}_hab`] ?? (["cavalgar", "iniciativa"].includes(campo) ? "@{des_mod}" : "");
+    return !PERICIAS_COM_PENALIDADE.includes(campo) && ["@{for_mod}", "@{des_mod}"].includes(hab);
+  });
+  for (const tipo of ["Ataques", "Toques", ...pericias]) {
+    const origem = `armadura:sem-treino#${slug(tipo)}`;
+    saida.set(origem, { origem, nome, tipo, hab: "0", extra: armadura + escudo, situacional: false, escolha: null, fonte: "" });
+  }
+  return saida;
 }
 
 /** Classe dona de um talento de classe; talento que duas classes têm (Expansão de Grimório): a que o personagem tem. */
@@ -579,14 +619,15 @@ export function sincronizacaoDeModificadores(system, { novoId, apagar }, condico
     }
     existentes.add(m.xmod_origem);
     const caminho = `system.rep_mods.${id}`;
-    // Pré-requisito: some → desliga; volta → religa (as situacionais voltam desligadas).
-    const estavaDesligado = String(m.xmod_nome ?? "").endsWith("(desligado: sem pré-requisito)");
+    // Pré-requisito (ou armadura que impede): some → desliga; volta → religa (as situacionais voltam desligadas).
+    const estavaDesligado = String(m.xmod_nome ?? "").includes("(desligado: ");
     if (d.desligado && m.xmod_equip) update[`${caminho}.xmod_equip`] = false;
     else if (!d.desligado && estavaDesligado) update[`${caminho}.xmod_equip`] = !d.situacional;
     if (m.xmod_nome !== d.nome) update[`${caminho}.xmod_nome`] = d.nome;
     if ((Number(m.xmod_extra) || 0) !== d.extra) update[`${caminho}.xmod_extra`] = d.extra;
     if ((m.xmod_habilidade ?? "0") !== d.hab) update[`${caminho}.xmod_habilidade`] = d.hab;
     if ((m.xmod_fonte ?? "") !== (d.fonte ?? "")) update[`${caminho}.xmod_fonte`] = d.fonte ?? "";
+    if ((Number(m.xmod_teto) || 0) !== (d.teto ?? 0)) update[`${caminho}.xmod_teto`] = d.teto ?? 0;
     if ((m.xmod_classe ?? "") !== (d.classe ?? "")) update[`${caminho}.xmod_classe`] = d.classe ?? "";
     // Parâmetro: fixo do talento, ou a escolha (a do nome do talento ganha; senão fica a do jogador).
     if (d.tipo && m.xmod_tipo !== d.tipo) update[`${caminho}.xmod_tipo`] = d.tipo;
@@ -596,7 +637,7 @@ export function sincronizacaoDeModificadores(system, { novoId, apagar }, condico
     if (existentes.has(origem)) continue;
     update[`system.rep_mods.${novoId()}`] = {
       xmod_origem: origem, xmod_nome: d.nome, xmod_tipo: d.tipo ?? "Nenhum", xmod_habilidade: d.hab,
-      xmod_extra: d.extra, xmod_fonte: d.fonte ?? "", xmod_classe: d.classe ?? "", xmod_equip: !d.situacional && !d.desligado, ordem: ++ordem
+      xmod_extra: d.extra, xmod_fonte: d.fonte ?? "", xmod_classe: d.classe ?? "", xmod_teto: d.teto ?? 0, xmod_equip: !d.situacional && !d.desligado, ordem: ++ordem
     };
   }
   return update;
@@ -641,7 +682,7 @@ export function maiorAtivo(system, fonte, tipos, menos = null) {
  * - Treinamento de Armas: habilidade de classe.
  * Da mesma fonte só vale o maior: cada bônus acima entra só no que passa do que Modificadores já soma nessa fonte.
  * - Arma de Valkaria (já somada em Modificadores) não acumula com a Especialização: sai nas armas especializadas.
- * @returns {{ataque, dano, margem, fontes: string[], disponiveis: {xarma_especializada, xarma_mestre, xarma_racial}}}
+ * @returns {{ataque, dano, margem, partes: {nome, ataque, dano}[], fontes: string[], disponiveis: {xarma_especializada, xarma_mestre, xarma_racial}}}
  */
 export function bonusDeArma(system, arma = {}) {
   const linhas = Object.values(system.rep_talento ?? {});
@@ -654,7 +695,7 @@ export function bonusDeArma(system, arma = {}) {
     ? marcos(nivelNaClasse(system, "guerreiro"), [5, 9, 13, 17]) : 0;
   if (treino) disponiveis.xarma_treinamento = true;
   let ataque = 0, dano = 0, margem = 0;
-  const fontes = [];
+  const fontes = [], partes = [];
   const distancia = arma.xarma_tipo === "@{ataque_dis}";
   const ativo = (fonte, menos) => ({
     ataque: maiorAtivo(system, fonte, ["Testes", "Ataques", distancia ? "Ataque Dis" : "Ataque CaC"], menos),
@@ -664,6 +705,7 @@ export function bonusDeArma(system, arma = {}) {
     const ja = ativo(fonte);
     const [maisAtaque, maisDano] = [Math.max(0, a - ja.ataque), Math.max(0, d - ja.dano)];
     ataque += maisAtaque; dano += maisDano;
+    partes.push({ nome, ataque: maisAtaque, dano: maisDano });
     fontes.push(maisAtaque < a || maisDano < d ? `${nome} (vale o maior da mesma fonte)` : nome);
   };
   // Talentos de combate: Especialização e Mestre em Arma (cumulativo com ela)
@@ -685,10 +727,11 @@ export function bonusDeArma(system, arma = {}) {
     const sem = ativo("Poder Concedido", /^Arma de Valkaria/);
     if (com.ataque !== sem.ataque || com.dano !== sem.dano) {
       ataque -= com.ataque - sem.ataque; dano -= com.dano - sem.dano;
+      partes.push({ nome: "Arma de Valkaria não acumula", ataque: sem.ataque - com.ataque, dano: sem.dano - com.dano });
       fontes.push("sem Arma de Valkaria (não acumula)");
     }
   }
-  return { ataque, dano, margem, fontes, disponiveis };
+  return { ataque, dano, margem, partes, fontes, disponiveis };
 }
 
 /** Texto curto para a linha da arma: "+1 ataque, +2 dano, margem +2". */

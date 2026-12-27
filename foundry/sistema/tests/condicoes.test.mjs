@@ -84,6 +84,7 @@ assert.deepEqual([r.cura, r.multiplicador], [20, 3], "10º nível: triplo, até 
 sys.rep_pms = { p: { ordem: 1, xpm_nivel: 10, xpm_base: 4, xpm_habilidade: "0", xpm_pmnivel: 2, xpm_temp: 0, xpm_uso: true, xpm_atual: 3 } };
 sys.rep_talento.t2 = { ordem: 2, nome: "Fúria", usos_nivel: 3, usos_habilidade: "0", usos_temp: 0, usos_atual: 0 };
 sys.rep_talento.t3 = { ordem: 3, nome: "Sem usos", usos_atual: 0 };
+sys.rep_magias0 = { a: { ordem: 1, xmagias_nome: "Luz", xmagias_usos: 1 }, b: { ordem: 2, xmagias_nome: "Virtude", xmagias_usos: 3 }, c: { ordem: 3 } };
 sys.for_temp = -2;
 sys.sab_temp = 2;
 const fl = new FichaRoll20(structuredClone(sys));
@@ -91,6 +92,7 @@ const longo = descansoLongo(sys, fl);
 assert.equal(longo.update["system.pv"], fl.numero("pv_max"));
 assert.equal(longo.update["system.rep_pms.p.xpm_atual"], 4 + 9 * 2, "PM total da linha");
 assert.equal(longo.update["system.rep_talento.t2.usos_atual"], 3);
+assert.deepEqual(Object.keys(longo.update).filter((k) => /magias0/.test(k)), ["system.rep_magias0.a.xmagias_usos"], "usos do Devoto voltam");
 assert.ok(!("system.rep_talento.t3.usos_atual" in longo.update), "talento sem usos não muda");
 assert.equal(longo.update["system.for_temp"], -1, "dano de habilidade volta 1");
 assert.ok(!("system.sab_temp" in longo.update), "bônus temporário não mexe");

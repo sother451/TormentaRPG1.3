@@ -46,7 +46,8 @@ export function regraDaRaca(descricao) {
   }));
   return {
     pacotes, nota, tamanhos,
-    voo: metros(/(\d+)\s*(?:m|metros) em voo/i.exec(t)) || metros(/voo (\d+)\s*m/i.exec(t)),
+    voo: metros(/(\d+)\s*(?:m|metros) em voo/i.exec(t)) || metros(/voo (\d+)\s*m/i.exec(t))
+      || metros(/voar (?:a uma velocidade|com deslocamento) de (\d+)\s*m/i.exec(t)),
     nado: metros(/nata[çc][ãa]o (\d+)\s*m/i.exec(t)),
     escalada: metros(/(\d+)\s*m em escalada/i.exec(t))
   };

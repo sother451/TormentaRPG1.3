@@ -1,0 +1,54 @@
+{{!-- Outras Estatísticas (aba Parâmetros): module/roll20/estatisticas.mjs --}}
+<section class="t13-est">
+	<span class="sheet-table-nome">Outras Estatísticas</span>
+	<div class="t13-est-desloc">
+		{{#each estatisticas.deslocamentos}}
+		<div class="t13-est-passo{{#unless tem}} sem{{/unless}}"{{#if titulo}} title="{{titulo}}"{{/if}}>
+			<span class="t13-est-rotulo"><i class="fas {{icone}}" aria-hidden="true"></i> {{rotulo}}</span>
+			<b>{{total}}</b>
+			<label>Base <input type="number" min="0" step="any" name="system.{{campo}}" value="{{valor}}" aria-label="Deslocamento base: {{rotulo}}" /></label>
+			{{#if nota}}<small>{{nota}}</small>{{/if}}
+		</div>
+		{{/each}}
+	</div>
+	{{#each estatisticas.grupos}}
+	<div class="t13-est-grupo repcontainer" data-secao="{{secao}}">
+		<div class="t13-est-topo"><h5 title="{{dica}}">{{rotulo}}</h5>
+			<button type="button" data-action="repAdicionar" data-secao="{{secao}}" title="Adicionar uma que veio de item, magia ou outra origem">+ Adicionar</button></div>
+		{{#if vazio}}<p class="t13-est-nada">Nenhuma.</p>{{/if}}
+		{{#if imunidade}}
+		{{#if linhas}}<ul class="t13-est-imunes">{{#each linhas}}<li><b>{{nome}}</b> <small>{{conta}}</small></li>{{/each}}</ul>{{/if}}
+		{{else}}
+		{{#each linhas}}
+		{{#if partes}}
+		<details class="t13-est-def{{#if total}} total{{/if}}" data-detalhe="{{chave}}"{{#if (lookup @root.ui.detalhes chave)}} open{{/if}}>
+			<summary><b{{#if (eq valor "Imune")}} class="imune"{{/if}}>{{valor}}</b><span{{#if dica}} title="{{dica}}"{{/if}}>{{#if icone}}<i class="fas {{icone}}" aria-hidden="true"></i> {{/if}}{{nome}}</span><small>{{conta}}{{#if quantasFora}} <em>{{quantasFora}} não conta{{#unless (eq quantasFora 1)}}m{{/unless}}</em>{{/if}}</small></summary>
+			<ul>{{#each partes}}<li{{#if fora}} class="fora"{{/if}}><span>{{texto}}</span> <small>{{porque}}</small></li>{{/each}}</ul>
+		</details>
+		{{else}}
+		<div class="t13-est-def"><b{{#if (eq valor "Imune")}} class="imune"{{/if}}>{{valor}}</b><span{{#if dica}} title="{{dica}}"{{/if}}>{{#if icone}}<i class="fas {{icone}}" aria-hidden="true"></i> {{/if}}{{nome}}</span><small>{{conta}}</small></div>
+		{{/if}}
+		{{/each}}
+		{{/if}}
+		{{#each situacionais}}<div class="t13-est-def situacional"><b>{{valor}}</b><span>{{nome}}</span><small>{{fonte}}: {{quando}}</small></div>{{/each}}
+		{{#if minhas}}<div class="t13-est-minhas">
+			{{#each minhas}}
+			<div class="t13-est-minha repitem{{#unless ativo}} desligada{{/unless}}" data-linha="{{id}}">
+				<input type="checkbox" name="system.rep_{{../secao}}.{{id}}.xdef_ativo" {{#if ativo}}checked{{/if}} title="Ligada: desmarque quando o efeito acabar" aria-label="Ligada" />
+				{{#if ../imunidade}}
+				<input type="text" name="system.rep_{{../secao}}.{{id}}.xdef_tipo" value="{{tipo}}" list="t13-est-imunidades" placeholder="Imune a..." aria-label="Imune a" />
+				{{else}}
+				<input type="number" min="0" name="system.rep_{{../secao}}.{{id}}.xdef_valor" value="{{valor}}" aria-label="Valor" />
+				<select name="system.rep_{{../secao}}.{{id}}.xdef_tipo" aria-label="Tipo">{{#each opcoes}}<option value="{{valor}}"{{#if marcada}} selected{{/if}}>{{texto}}</option>{{/each}}</select>
+				{{/if}}
+				<input type="text" name="system.rep_{{../secao}}.{{id}}.xdef_nome" value="{{nome}}" placeholder="De onde vem" aria-label="De onde vem" />
+				{{#unless ../imunidade}}<select class="fonte" name="system.rep_{{../secao}}.{{id}}.xdef_fonte" title="Fonte: de fontes diferentes somam; da mesma fonte, vale a maior. Se o texto diz que é cumulativa, use Outra." aria-label="Fonte">{{#each fontes}}<option value="{{valor}}"{{#if marcada}} selected{{/if}}>{{texto}}</option>{{/each}}</select>{{/unless}}
+				<button type="button" class="repcontrol_del" data-action="repApagar" title="Apagar" aria-label="Apagar">✕</button>
+			</div>
+			{{/each}}
+		</div>{{/if}}
+		{{#if antiga}}<label class="t13-est-antiga">Anotação antiga (não entra na conta) <input type="text" name="system.{{secao}}" value="{{antiga}}" title="{{antiga}}" /></label>{{/if}}
+	</div>
+	{{/each}}
+	<datalist id="t13-est-imunidades">{{#each estatisticas.sugestoes}}<option value="{{this}}"></option>{{/each}}</datalist>
+</section>

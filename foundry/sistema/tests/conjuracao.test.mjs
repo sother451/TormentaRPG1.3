@@ -1,9 +1,9 @@
 /** Classes conjuradoras: reserva de PM, CD e magias conhecidas. */
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { ajusteDePmAtual, cdDaMagia, CONJURACAO, itensDeMagia, magiasConhecidas, modsPermanentes, resumoDasReservas, sincronizacaoDePm } from "../module/roll20/conjuracao.mjs";
+import { ajusteDePmAtual, atributoDoConjurador, cdDaMagia, CONJURACAO, itensDeMagia, itensDeTroca, trocaPeloId, magiasConhecidas, modsPermanentes, resumoDasReservas, sincronizacaoDePm } from "../module/roll20/conjuracao.mjs";
 import { contextoDaProgressao } from "../module/roll20/contexto.mjs";
-import { maiorNivelDeMagia, reservaDaMagia } from "../module/roll20/magias.mjs";
+import { maiorNivelDeMagia, reservaDaMagia, tradicoesDaMagia } from "../module/roll20/magias.mjs";
 import { FichaRoll20 } from "../module/roll20/motor.mjs";
 import { montarCatalogo } from "../module/roll20/progressao.mjs";
 
@@ -108,6 +108,40 @@ assert.deepEqual(conhecidas(nova([["Cavaleiro Arcano", 3]])).classes[0].grupos, 
   assert.deepEqual(conhecidas(s).classes[0].grupos[3].escolhidas.map((x) => x.nome), ["Curar", "Dois"], "o lugar escolhido vale primeiro");
 }
 
+/* Ataque das magias: atributo do conjurador */
+{
+  const atr = (s, vaga = "") => { sinc(s); const id = Object.entries(s.rep_pms ?? {}).find(([, l]) => l.xpm_classe === vaga.split(":")[0])?.[0] ?? null; return atributoDoConjurador(s, { xmagias_vaga: vaga }, id, catalogo); };
+  assert.equal(atr(nova([["Numeromante", 1]]), "numeromante:n1"), "@{int_mod}");
+  assert.equal(atr(nova([["Clérigo", 1]]), "clerigo:n1"), "@{sab_mod}");
+  assert.equal(atr(nova([["Clérigo", 1], ["Numeromante", 1]]), "numeromante:n1"), "@{int_mod}", "multiclasse: o da classe da magia");
+  assert.equal(atr(nova([["Numeromante", 1], ["Clérigo", 1]]), "clerigo:n1"), "@{sab_mod}");
+  assert.equal(atr(nova([["Guerreiro", 1]])), "", "sem conjuração fica o da ficha");
+  assert.equal(atr(nova([["Guerreiro", 1]], { magia_cd_mod: "@{car_mod}" })), "@{car_mod}", "escolhido à mão na CD");
+}
+
+/* Talento Devoto: duas divinas de nível 0, como um clérigo */
+{
+  const d = nova([["Guerreiro", 1]], { magia_cd_mod: "0", rep_talento: { t: { ordem: 1, nome: "Devoto", xtal_textos: "Luz|" } } });
+  const lugar = conhecidas(d).devoto;
+  assert.deepEqual([lugar.faltam, lugar.anotadas], [2, "Luz"]);
+  const opcoes = itensDeMagia(lugar, compendio, d, catalogo);
+  assert.ok(opcoes.length > 5 && opcoes.every((o) => o.ciclo === 0 && !o.travado));
+  assert.ok(opcoes.every((o) => compendio.some((m) => m.name === o.nome && m.system.ciclo === 0 && tradicoesDaMagia(m).includes("Divina"))), "nenhuma só arcana");
+  const ctx = () => contextoDaProgressao(d, f(d), [], { catalogo }).prog;
+  assert.ok(ctx().ganhos.some((g) => g.onde === "Devoto" && /2 magias divinas de nível 0/.test(g.texto)));
+  const antes = ctx().pendentes;
+  const linha = (nome, vaga) => ({ xmagias_nome: nome, xmagias_procedencia: "Divina", xmagias_vaga: vaga });
+  d.rep_magias0 = { a: linha(opcoes[0].nome, "devoto:truques"), b: linha(opcoes[1].nome, "") };
+  assert.equal(ctx().pendentes, antes - 2, "a que já estava na ficha também ocupa o lugar");
+  for (const l of Object.values(d.rep_magias0)) assert.equal(cdDaMagia(d, l, null, catalogo), "(@{magia_cd} - 0 + @{sab_mod})");
+  assert.equal(conhecidas(nova([["Clérigo", 1]], { rep_talento: { t: { nome: "Devoto", xtal_concedido: "clerigo:devoto" } } })).devoto, null, "o da classe não dá as duas");
+  assert.equal(atributoDoConjurador(d, d.rep_magias0.a, null, catalogo), "@{sab_mod}");
+  assert.equal(Object.keys(contextoDaProgressao(d, f(d), [], { catalogo }).usos_devoto).length, 2);
+  // Clérigo com o talento: primeiro enche os truques da classe
+  const c = nova([["Clérigo", 1]], { rep_talento: { t: { nome: "Devoto" } }, rep_magias0: { a: linha("Luz", "") } });
+  assert.deepEqual([conhecidas(c).devoto.faltam, conhecidas(c).classes[0].grupos[0].escolhidas.length], [2, 1]);
+}
+
 /* Janela: tradição, ciclo, escolas proibidas e magias só de devotos */
 const lugar = (s, id) => conhecidas(s).classes.flatMap((c) => c.grupos).find((g) => g.id === id);
 const itens = (s, id, mais) => itensDeMagia(lugar(s, id), compendio, s, catalogo, mais);
@@ -137,5 +171,38 @@ const itens = (s, id, mais) => itensDeMagia(lugar(s, id), compendio, s, catalogo
   assert.equal(prog.classes[0].magias.faltam, 10);
   assert.ok(prog.classes[0].bloco.aberto && prog.ganhos.some((g) => g.onde === "Magias de Clérigo" && g.texto === "escolha 10 magias"));
   assert.deepEqual(reservas_magia, {});
+}
+{ // Substituir Magias: uma troca por nível que dá magia, por uma do maior ciclo daquele nível
+  const classe = (s) => conhecidas(s).classes[0];
+  const s = nova([["Clérigo", 5]], { divindade: "Vida",
+    rep_magias0: { l: { xmagias_nome: "Luz", xmagias_vaga: "clerigo:truques" } },
+    rep_magias1: { a: { xmagias_nome: "Abençoar Água", xmagias_vaga: "clerigo:n1" }, b: { xmagias_nome: "Curar Ferimentos Leves", xmagias_vaga: "clerigo:n4" } } });
+  assert.deepEqual(classe(s).trocas.livres, [3, 4, 5], "no 2º nível ainda não há ciclo menor que o mais alto");
+  const opcoes = () => itensDeTroca(classe(s), compendio).map((i) => [i.nome, i.ciclo, Number(/(\d+)º nível$/.exec(i.info)[1])]);
+  assert.deepEqual(opcoes(), [["Abençoar Água", 3, 5], ["Curar Ferimentos Leves", 3, 5], ["Abençoar Água", 2, 3]], "truque (Luz) não sai");
+  // Troca do 3º nível: Abençoar Água (1º ciclo) por uma de 2º, no mesmo lugar
+  const t = trocaPeloId(classe(s), "2|1|a");
+  const entram = itensDeMagia(t.lugar, compendio, s, catalogo);
+  assert.ok(entram.length && entram.every((i) => i.ciclo === 2));
+  assert.deepEqual(t.campos, { xmagias_vaga: "clerigo:n1", xmagias_procedencia: "Divina", xmagias_troca: "3>Abençoar Água" });
+  delete s.rep_magias1.a;
+  s.rep_magias2 = { x: { xmagias_nome: "Augúrio", ...t.campos } };
+  assert.deepEqual([classe(s).trocas.feitas, classe(s).trocas.livres, conhecidas(s).amais], [[{ nivel: 3, saiu: "Abençoar Água", entrou: "Augúrio" }], [4, 5], []]);
+  assert.deepEqual(classe(s).grupos.find((g) => g.id === "clerigo:n1").escolhidas.map((m) => m.nome), ["Augúrio"], "fica no lugar da que saiu, mesmo sendo de 2º ciclo");
+  // Trocar a que já tinha entrado: só num nível depois do 3º, e o histórico continua
+  assert.deepEqual(opcoes().filter(([nome]) => nome === "Augúrio"), [["Augúrio", 3, 5]]);
+  const de5 = trocaPeloId(classe(s), "3|2|x");
+  assert.equal(de5.campos.xmagias_troca, "3>Abençoar Água|5>Augúrio");
+  delete s.rep_magias2.x;
+  s.rep_magias3 = { y: { xmagias_nome: "Dissipar Magia", ...de5.campos } };
+  assert.deepEqual(classe(s).trocas.feitas.map((x) => [x.nivel, x.saiu, x.entrou]), [[3, "Abençoar Água", "Augúrio"], [5, "Augúrio", "Dissipar Magia"]]);
+  assert.ok(!opcoes().some(([, ciclo]) => ciclo === 3), "a troca do 5º nível já foi usada");
+  assert.equal(trocaPeloId(classe(s), "3|1|b"), null);
+  // Nível a menos: a troca deixa de valer e a magia aparece como além das conhecidas
+  s.rep_class.c0.xclasse_nivel = 4;
+  assert.deepEqual(conhecidas(s).amais.map((m) => m.nome), ["Dissipar Magia"]);
+  // 1º nível não troca; classe sem magias do compêndio também não
+  assert.deepEqual(classe(nova([["Clérigo", 1]])).trocas, { feitas: [], livres: [], opcoes: [] });
+  assert.equal(classe(nova([["Usurpador", 5]])).trocas.livres.length, 0);
 }
 console.log("conjuracao.test.mjs: todos os testes passaram");

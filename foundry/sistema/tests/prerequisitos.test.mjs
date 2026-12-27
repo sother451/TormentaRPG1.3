@@ -4,7 +4,8 @@ import { FichaRoll20 } from "../module/roll20/motor.mjs";
 import { FICHA } from "../module/roll20/campos.mjs";
 import { montarCatalogo, montarProgressao, podeAdicionarTalento, talentosDoVigesimo, talentosAdicionaisDaClasse, talentoPorId,
   linhaDeTalento } from "../module/roll20/progressao.mjs";
-import { contextoDaFicha, conferirPrerequisitos, proficienciasDoTexto } from "../module/roll20/prerequisitos.mjs";
+import { contextoDaFicha, conferirPrerequisitos } from "../module/roll20/prerequisitos.mjs";
+import { proficienciasDoTexto } from "../module/roll20/armadura.mjs";
 import { BONUS_DE_HABILIDADES, BONUS_DE_TALENTOS_DE_CLASSE, ESCOLHAS_NA_LINHA, modificadoresDosTalentos, identificarTalento,
   sincronizacaoDeModificadores, escolhasDaLinha, atualizacaoDeEscolha, bonusDeArma } from "../module/roll20/bonus-talentos.mjs";
 import { slug } from "../module/roll20/progressao.mjs";

@@ -472,9 +472,8 @@
 
 /* Magias conhecidas e reserva de PM da classe */
 .tormenta13-r20 .charsheet .t13-magias-lista { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; flex: 1; }
+.tormenta13-r20 .charsheet .t13-magia-troca { padding-right: 8px !important; }
 .tormenta13-r20 .charsheet .t13-magia-ficha { padding: 1px 4px 1px 8px; border: 1px solid #999; border-radius: 10px; background: #fff; font-size: 12px; }
-.tormenta13-r20 .charsheet .t13-reserva-classe { display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: center; padding: 4px 6px; font-size: 13px; background: #e8edfb; color: #111; }
-.tormenta13-r20 .charsheet .t13-reserva-classe button { width: auto; height: auto; min-height: 0; padding: 1px 8px; font-size: 12px; line-height: 1.4; }
 .t13-escolha .t13-escolha-aviso { margin: 0; padding: 4px 8px; background: #dff0d8; color: #1d3b12; }
 .tormenta13-r20 .charsheet .t13-reino-aviso { color: #b3261e; }
 /* Progressão: blocos que abrem e fecham (o já escolhido nasce fechado, com o resumo no título) */
@@ -489,6 +488,7 @@
 .tormenta13-r20 .charsheet .t13-grupo-talento { margin-bottom: 8px; }
 .tormenta13-r20 .charsheet .t13-vazio { color: #666; font-style: italic; margin: 2px 6px; }
 .tormenta13-r20 .charsheet .t13-recolher-todos { text-align: right; margin: 2px 0; }
+.tormenta13-r20 .charsheet .t13-recolher-todos .t13-prestigio { float: left; margin-left: 0; }
 .tormenta13-r20 .charsheet .t13-recolher-todos button { font-size: 11px; margin-left: 4px; }
 .tormenta13-r20 .charsheet .repitem[data-recolhido="sim"] > .sheet-table ~ *:not(.t13-escolhas) { display: none !important; }
 .tormenta13-r20 .charsheet .repitem[data-recolhido] { padding-right: 110px; }
@@ -522,10 +522,6 @@
 
 /* Magias: tradição da reserva de PM; Cura e Aprimorar junto da descrição */
 .tormenta13-r20 .charsheet select.t13-tradicao { width: auto; min-width: 150px; height: 20px; font-size: 12px; margin-left: 6px; }
-.tormenta13-r20 .charsheet .t13-magia-extra { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; font-size: 12px; margin: 2px 0; }
-.tormenta13-r20 .charsheet .t13-magia-extra label { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; width: auto; }
-.tormenta13-r20 .charsheet .t13-magia-extra select { width: 8.5em !important; height: 20px; padding: 0 2px; }
-.tormenta13-r20 .charsheet .t13-magia-extra input.t13-magia-detalhes { flex: 1 1 10em; width: auto !important; min-width: 10em; height: 20px; }
 
 /* Descrição do talento: cresce com o texto (sem suporte do navegador, fica alta e pode ser puxada) */
 .tormenta13-r20 .charsheet textarea.t13-descricao-talento { field-sizing: content; min-height: 140px; max-height: 60vh; width: 100%; line-height: 1.35; }
@@ -626,9 +622,181 @@
 .tormenta13-r20 .charsheet .t13-opcoes-textos li { margin-bottom: 4px; white-space: pre-line; }
 .tormenta13-r20 .charsheet .t13-tema { margin: 4px 0 8px; }
 .tormenta13-r20 .charsheet .t13-tema select { width: auto; }
+/* Magias do talento Devoto: usos que restam hoje */
 /* Deslocamento somado com os Modificadores */
 .tormenta13-r20 .charsheet .t13-desloc-total input { font-weight: bold; color: #1b5e20; }
 .tormenta13-r20 .charsheet .t13-desloc-total .t13-dica { font-size: 11px; color: #555; }
+
+/* ------------------------------------------------------------------------------------------------
+   Aba Magias (templates/actor/magias.hbs): PM no topo, preparadas em cartões, conhecidas em lista
+   ------------------------------------------------------------------------------------------------ */
+.tormenta13-r20 .charsheet .t13-mag { --m-cartao: #fff; --m-faixa: #eef1f8; --m-borda: #c3c8d4; --m-texto: #16181d; --m-suave: #565b66; --m-forte: #2b4fb3; --m-sobre-forte: #fff;
+  --m-estrela: #b87900; --m-dano: #a32219; --m-cura: #1c6b2c; --m-aviso: #8a4b00; container-type: inline-size; color: var(--m-texto); font-size: 13px; line-height: 1.35; }
+.tormenta13-r20 .charsheet .t13-mag [hidden] { display: none !important; }
+.tormenta13-r20 .charsheet .t13-mag small { font-size: 11px; font-weight: normal; color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-mag button { width: auto; height: auto; min-height: 0; margin: 0; font-size: 13px; line-height: 1.3; }
+.tormenta13-r20 .charsheet .t13-mag :is(button, summary, input, select):focus-visible { outline: 2px solid var(--m-forte); outline-offset: 1px; }
+.tormenta13-r20 .charsheet .t13-mag .t13-mag-linha { padding-right: 0; }
+.tormenta13-r20 .charsheet .t13-mag .t13-mag-cartao { padding-right: 11px; }
+.tormenta13-r20 .charsheet .t13-mag > :is(.t13-mag-preparadas, .t13-mag-conhecidas, .t13-mag-contas) { display: none; }
+.tormenta13-r20 .charsheet .t13-mag[data-lista="preparadas"] > .t13-mag-preparadas,
+.tormenta13-r20 .charsheet .t13-mag[data-lista="conhecidas"] > .t13-mag-conhecidas,
+.tormenta13-r20 .charsheet .t13-mag[data-lista="contas"] > .t13-mag-contas { display: block; }
+
+.tormenta13-r20 .charsheet .t13-mag-topo { display: grid; gap: 6px; margin: 4px 0 10px; }
+.tormenta13-r20 .charsheet .t13-mag-reserva { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; padding: 8px 12px; background: var(--m-faixa); border-radius: 6px; }
+.tormenta13-r20 .charsheet .t13-mag-reserva-nome { font-size: 15px; min-width: 125px; }
+.tormenta13-r20 .charsheet .t13-mag-reserva-nome span { display: block; font-size: 11px; color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-mag-pm { flex: 0 1 190px; }
+.tormenta13-r20 .charsheet .t13-mag-pm label { display: flex; align-items: center; gap: 6px; width: auto; font-weight: bold; white-space: nowrap; }
+.tormenta13-r20 .charsheet .t13-mag .t13-mag-pm input[type="number"] { width: 58px !important; height: 28px; font-size: 17px; font-weight: bold; text-align: center; }
+.tormenta13-r20 .charsheet .t13-mag-barra { height: 5px; margin-top: 4px; border-radius: 3px; background: var(--m-borda); overflow: hidden; }
+.tormenta13-r20 .charsheet .t13-mag-barra i { display: block; height: 100%; background: var(--m-forte); }
+.tormenta13-r20 .charsheet .t13-mag-pm.pouco .t13-mag-barra i { background: var(--m-dano); }
+.tormenta13-r20 .charsheet .t13-mag-numeros { display: flex; flex-wrap: wrap; gap: 4px 20px; flex: 1 1 auto; }
+.tormenta13-r20 .charsheet .t13-mag-numeros small { display: block; }
+.tormenta13-r20 .charsheet .t13-mag-numeros b { font-size: 15px; white-space: nowrap; }
+.tormenta13-r20 .charsheet .t13-mag-numeros .passou b { color: var(--m-aviso); }
+.tormenta13-r20 .charsheet .t13-mag-aviso { flex: 1 0 100%; margin: 0; color: var(--m-aviso); }
+.tormenta13-r20 .charsheet .t13-mag .t13-mag-escolher { padding: 4px 12px; }
+
+.tormenta13-r20 .charsheet .t13-mag-abas { display: flex; gap: 2px; margin-bottom: 10px; border-bottom: 1px solid var(--m-borda); }
+.tormenta13-r20 .charsheet .t13-mag .t13-mag-abas button { padding: 7px 16px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--m-suave); font-size: 14px; }
+.tormenta13-r20 .charsheet .t13-mag .t13-mag-abas button:hover { color: var(--m-texto); }
+.tormenta13-r20 .charsheet .t13-mag .t13-mag-abas button[aria-pressed="true"] { color: var(--m-texto); font-weight: bold; border-bottom-color: var(--m-forte); }
+.tormenta13-r20 .charsheet .t13-mag-abas b { margin-left: 4px; font-size: 12px; color: var(--m-suave); }
+
+.tormenta13-r20 .charsheet .t13-mag-grupo { margin-bottom: 14px; }
+.tormenta13-r20 .charsheet .t13-mag h4 { margin: 0 0 5px; padding: 0; border: 0; background: none; color: var(--m-texto); font: bold 14px/1.3 inherit; font-family: inherit; }
+.tormenta13-r20 .charsheet .t13-mag h4 span { margin-left: 4px; font-size: 12px; color: var(--m-suave); font-weight: normal; }
+
+/* Preparadas */
+.tormenta13-r20 .charsheet .t13-mag-cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 8px; align-items: start; }
+.tormenta13-r20 .charsheet .t13-mag-cartao { display: flex; flex-direction: column; gap: 7px; padding: 9px 11px; background: var(--m-cartao); border: 1px solid var(--m-borda); border-radius: 6px; }
+.tormenta13-r20 .charsheet .t13-mag-cartao-topo { display: flex; align-items: flex-start; gap: 2px; }
+.tormenta13-r20 .charsheet .t13-mag-cartao-topo > div { flex: 1; min-width: 0; }
+.tormenta13-r20 .charsheet .t13-mag-cartao-topo small { display: block; }
+.tormenta13-r20 .charsheet .t13-mag-cartao .t13-mag-nome { font-size: 16px; line-height: 1.2; }
+.tormenta13-r20 .charsheet .t13-mag .t13-mag-icone { flex: 0 0 auto; width: 28px; height: 26px; padding: 0; border: 0 !important; background: none; color: var(--m-suave); font-size: 14px; }
+.tormenta13-r20 .charsheet .t13-mag .t13-mag-icone:hover { background: var(--m-faixa); color: var(--m-texto); }
+.tormenta13-r20 .charsheet .t13-mag .t13-mag-estrela[aria-pressed="true"] { color: var(--m-estrela); }
+.tormenta13-r20 .charsheet .t13-mag dl { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 12px; margin: 0; }
+.tormenta13-r20 .charsheet .t13-mag dl > div { min-width: 0; }
+.tormenta13-r20 .charsheet .t13-mag dt { font-size: 11px; font-weight: normal; color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-mag dd { margin: 0; overflow-wrap: anywhere; }
+.tormenta13-r20 .charsheet .t13-mag-pe { display: flex; align-items: center; gap: 10px; }
+.tormenta13-r20 .charsheet .t13-mag-rolagens { display: flex; flex-wrap: wrap; gap: 3px 14px; flex: 1; min-width: 0; }
+.tormenta13-r20 .charsheet .t13-mag-rolagens small { margin-right: 4px; }
+.tormenta13-r20 .charsheet .t13-mag-rolagens b { font-size: 15px; white-space: nowrap; }
+.tormenta13-r20 .charsheet .t13-mag-rolagens .dano b { color: var(--m-dano); }
+.tormenta13-r20 .charsheet .t13-mag-rolagens .cura b { color: var(--m-cura); }
+.tormenta13-r20 .charsheet .t13-mag-rolagens em { font-style: normal; font-size: 12px; }
+.tormenta13-r20 .charsheet .t13-mag .t13-mag-lancar { flex: 0 0 auto; padding: 6px 14px; border: 1px solid var(--m-forte); border-radius: 5px; background: var(--m-forte); color: var(--m-sobre-forte); white-space: nowrap; }
+.tormenta13-r20 .charsheet .t13-mag .t13-mag-lancar:hover { filter: brightness(1.12); }
+.tormenta13-r20 .charsheet .t13-mag .t13-mag-lancar b { margin-left: 4px; }
+.tormenta13-r20 .charsheet .t13-mag .sem-pm > .t13-mag-pe .t13-mag-lancar { background: none; color: var(--m-aviso); border-color: var(--m-aviso); }
+.tormenta13-r20 .charsheet .t13-mag .t13-mag-lancar:disabled { opacity: .5; cursor: not-allowed; filter: none; }
+.tormenta13-r20 .charsheet .t13-mag-versoes, .tormenta13-r20 .charsheet .t13-mag-usos { margin: 0; font-size: 12px; color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-mag-usos.acabou { color: var(--m-aviso); }
+.tormenta13-r20 .charsheet .t13-mag .t13-mag-usos input { width: 44px !important; }
+.tormenta13-r20 .charsheet .t13-mag summary { cursor: pointer; }
+.tormenta13-r20 .charsheet .t13-mag-cartao summary { font-size: 12px; color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-mag .t13-texto-magia { max-width: 95ch; padding: 6px 0 2px; font-size: 13px; line-height: 1.45; }
+.tormenta13-r20 .charsheet .t13-mag .t13-texto-magia p { margin: 0 0 6px; }
+.tormenta13-r20 .charsheet .t13-mag-nenhuma { padding: 22px 14px; text-align: center; background: var(--m-faixa); border-radius: 6px; }
+.tormenta13-r20 .charsheet .t13-mag-nenhuma p { margin: 0 0 8px; }
+.tormenta13-r20 .charsheet .t13-mag-nenhuma button { padding: 6px 16px; }
+
+/* Conhecidas */
+.tormenta13-r20 .charsheet .t13-mag-busca { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.tormenta13-r20 .charsheet .t13-mag .t13-mag-busca input { flex: 1 1 200px; width: auto !important; height: 28px; padding: 2px 8px; }
+.tormenta13-r20 .charsheet .t13-mag .t13-mag-busca select { flex: 0 1 auto; width: auto !important; max-width: 130px; height: 28px; }
+.tormenta13-r20 .charsheet .t13-mag-linha { border-bottom: 1px solid var(--m-borda); }
+.tormenta13-r20 .charsheet .t13-mag-linha > summary { display: grid; grid-template-columns: 28px minmax(150px, 2.2fr) minmax(64px, .9fr) minmax(70px, 1fr) minmax(64px, 1fr) 46px 28px 58px; align-items: center; gap: 0 8px; padding: 4px 2px; list-style: none; }
+.tormenta13-r20 .charsheet .t13-mag-linha > summary::-webkit-details-marker { display: none; }
+.tormenta13-r20 .charsheet .t13-mag-linha > summary:hover, .tormenta13-r20 .charsheet .t13-mag-linha[open] > summary { background: var(--m-faixa); }
+.tormenta13-r20 .charsheet .t13-mag-linha .t13-mag-nome { min-width: 0; }
+.tormenta13-r20 .charsheet .t13-mag-linha .t13-mag-nome small { display: block; line-height: 1.2; }
+.tormenta13-r20 .charsheet .t13-mag-col { font-size: 12px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tormenta13-r20 .charsheet .t13-mag-col.forte { font-weight: bold; }
+.tormenta13-r20 .charsheet .t13-mag .t13-mag-linha .t13-mag-lancar { padding: 4px 0; text-align: center; background: none; color: var(--m-forte); }
+.tormenta13-r20 .charsheet .t13-mag .t13-mag-linha .t13-mag-lancar:hover { background: var(--m-forte); color: var(--m-sobre-forte); filter: none; }
+.tormenta13-r20 .charsheet .t13-mag-dentro { padding: 4px 10px 12px 38px; }
+.tormenta13-r20 .charsheet .t13-mag-dentro > details > summary { font-weight: bold; padding: 4px 0; }
+.tormenta13-r20 .charsheet .t13-mag-campos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 10px; margin: 4px 0 8px; }
+.tormenta13-r20 .charsheet .t13-mag :is(.t13-mag-campos label, .t13-mag-area) { display: block; width: auto; font-size: 11px; font-weight: normal; color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-mag-campos .largo { grid-column: span 2; }
+.tormenta13-r20 .charsheet .t13-mag-campos .inteiro { grid-column: 1 / -1; }
+.tormenta13-r20 .charsheet .t13-mag :is(.t13-mag-campos input, .t13-mag-campos select, .t13-mag-area textarea) { display: block; width: 100% !important; height: 26px; font-size: 13px; box-sizing: border-box; }
+.tormenta13-r20 .charsheet .t13-mag .t13-mag-area textarea { height: 90px; margin-bottom: 8px; }
+.tormenta13-r20 .charsheet .t13-mag-caixas { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 8px; }
+.tormenta13-r20 .charsheet .t13-mag-caixas label { width: auto; font-weight: normal; }
+.tormenta13-r20 .charsheet .t13-mag .t13-mag-apagar { color: var(--m-dano); }
+/* Janela estreita: a linha guarda nome, dano e botões; o resto está ao abrir */
+@container (max-width: 620px) {
+  .tormenta13-r20 .charsheet .t13-mag-linha > summary { grid-template-columns: 28px minmax(120px, 1fr) auto auto 28px 58px; }
+  .tormenta13-r20 .charsheet .t13-mag-linha .t13-mag-col.extra { display: none; }
+  .tormenta13-r20 .charsheet .t13-mag-campos { grid-template-columns: repeat(2, 1fr); }
+}
+.tormenta13-r20 .charsheet .t13-mag-adicionar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 14px 0 10px; }
+.tormenta13-r20 .charsheet .t13-mag .t13-mag-adicionar select { width: auto !important; height: 28px; }
+.tormenta13-r20 .charsheet .t13-mag .t13-mag-adicionar button { padding: 4px 14px; }
+.tormenta13-r20 .charsheet .t13-mag .t13-mag-contas .repitem { padding-right: 22px; }
+
+/* ------------------------------------------------------------------------------------------------
+   Outras Estatísticas (templates/actor/estatisticas.hbs): deslocamentos, RD, RE e imunidades
+   ------------------------------------------------------------------------------------------------ */
+.tormenta13-r20 .charsheet .t13-est { --e-faixa: #eef1f8; --e-borda: #c3c8d4; --e-texto: #16181d; --e-suave: #565b66; display: block; margin-bottom: 4px; color: var(--e-texto); font-size: 12px; line-height: 1.3; text-align: left; }
+.tormenta13-r20 .charsheet .t13-est > .sheet-table-nome { display: block; width: 100%; box-sizing: border-box; }
+.tormenta13-r20 .charsheet .t13-est small { font-size: 11px; font-weight: normal; color: var(--e-suave); }
+.tormenta13-r20 .charsheet .t13-est-desloc { display: grid; grid-template-columns: repeat(4, 1fr); margin: 4px 0 6px; background: var(--e-faixa); border-radius: 6px; }
+.tormenta13-r20 .charsheet .t13-est-passo { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 6px 4px; text-align: center; }
+.tormenta13-r20 .charsheet .t13-est-passo + .t13-est-passo { border-left: 1px solid var(--e-borda); }
+.tormenta13-r20 .charsheet .t13-est-passo > b { font-size: 19px; line-height: 1.15; }
+.tormenta13-r20 .charsheet .t13-est-passo.sem > b { color: var(--e-suave); font-weight: normal; }
+.tormenta13-r20 .charsheet .t13-est-rotulo i { color: var(--e-suave); }
+.tormenta13-r20 .charsheet .t13-est-passo label { display: flex; align-items: center; justify-content: center; gap: 4px; width: auto; font-size: 11px; font-weight: normal; color: var(--e-suave); }
+.tormenta13-r20 .charsheet .t13-est .t13-est-passo input { width: 40px !important; height: 20px; padding: 0 2px; text-align: center; }
+.tormenta13-r20 .charsheet .t13-est-passo small { overflow-wrap: anywhere; }
+.tormenta13-r20 .charsheet .t13-est-grupo { padding: 5px 2px 6px; border-top: 1px solid var(--e-borda); }
+.tormenta13-r20 .charsheet .t13-est-desloc + .t13-est-grupo { border-top: 0; }
+.tormenta13-r20 .charsheet .t13-est h5 { margin: 0 0 3px; padding: 0; border: 0; background: none; color: var(--e-texto); font-family: inherit; font-size: 13px; font-weight: bold; line-height: 1.3; cursor: help; }
+.tormenta13-r20 .charsheet .t13-est-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+.tormenta13-r20 .charsheet .t13-est .t13-est-topo h5 { margin: 0; }
+.tormenta13-r20 .charsheet .t13-est .t13-est-topo button { width: auto; height: 22px; min-height: 0; padding: 0 8px; font-size: 11px; line-height: 1; }
+.tormenta13-r20 .charsheet .t13-est-nada { margin: 0 0 3px; color: var(--e-suave); }
+.tormenta13-r20 .charsheet .t13-est ul { margin: 0; padding: 0; list-style: none; }
+.tormenta13-r20 .charsheet .t13-est li { margin: 0; }
+.tormenta13-r20 .charsheet .t13-est-imunes { display: flex; flex-wrap: wrap; gap: 4px; }
+.tormenta13-r20 .charsheet .t13-est-imunes li { padding: 2px 8px; background: var(--e-faixa); border: 1px solid var(--e-borda); border-radius: 4px; }
+.tormenta13-r20 .charsheet .t13-est-def { margin: 0 0 3px; background: var(--e-faixa); border: 1px solid var(--e-borda); border-radius: 4px; }
+.tormenta13-r20 .charsheet .t13-est :is(div.t13-est-def, .t13-est-def > summary) { display: grid; grid-template-columns: 42px 128px 1fr; align-items: center; gap: 8px; padding: 2px 8px 2px 4px; }
+.tormenta13-r20 .charsheet .t13-est-def > summary { position: relative; cursor: pointer; list-style: none; }
+.tormenta13-r20 .charsheet .t13-est .t13-est-def > summary { padding-right: 22px; }
+.tormenta13-r20 .charsheet .t13-est-def > summary::after { content: "▸"; position: absolute; right: 8px; top: 50%; transform: translateY(-50%); color: var(--e-suave); }
+.tormenta13-r20 .charsheet .t13-est-def[open] > summary::after { content: "▾"; }
+.tormenta13-r20 .charsheet .t13-est-def > summary:focus-visible { outline: 2px solid var(--e-suave); outline-offset: 1px; }
+.tormenta13-r20 .charsheet .t13-est-def b { font-size: 16px; line-height: 1.3; text-align: center; }
+.tormenta13-r20 .charsheet .t13-est-def b.imune { font-size: 12px; }
+.tormenta13-r20 .charsheet .t13-est-def i { width: 14px; color: var(--e-suave); text-align: center; }
+.tormenta13-r20 .charsheet .t13-est-def em { font-style: normal; text-decoration: underline dotted; white-space: nowrap; }
+.tormenta13-r20 .charsheet .t13-est-def > ul { padding: 3px 8px 4px 54px; border-top: 1px solid var(--e-borda); }
+.tormenta13-r20 .charsheet .t13-est-def li { display: flex; justify-content: space-between; gap: 8px; }
+.tormenta13-r20 .charsheet .t13-est-def li.fora > span { color: var(--e-suave); text-decoration: line-through; }
+.tormenta13-r20 .charsheet .t13-est .t13-est-def.total { background: none; }
+.tormenta13-r20 .charsheet .t13-est .situacional { background: none; border-style: dashed; }
+.tormenta13-r20 .charsheet .t13-est-minhas { margin-top: 5px; }
+.tormenta13-r20 .charsheet .t13-est .t13-est-minha { display: flex; align-items: center; gap: 4px; margin: 0 0 3px; padding: 0; }
+.tormenta13-r20 .charsheet .t13-est .t13-est-minha > * { flex: 0 0 auto; margin: 0; }
+.tormenta13-r20 .charsheet .t13-est .t13-est-minha :is(input[type="text"], input[type="number"], select) { height: 24px; padding: 0 4px; box-sizing: border-box; font-size: 12px; text-align: left; }
+.tormenta13-r20 .charsheet .t13-est .t13-est-minha input[type="text"] { flex: 1 1 0; width: 0 !important; min-width: 0; }
+.tormenta13-r20 .charsheet .t13-est .t13-est-minha input[type="number"] { width: 42px !important; text-align: center; }
+.tormenta13-r20 .charsheet .t13-est .t13-est-minha select { width: 108px !important; }
+.tormenta13-r20 .charsheet .t13-est .t13-est-minha select.fonte { width: 84px !important; }
+.tormenta13-r20 .charsheet .t13-est .t13-est-minha .repcontrol_del { position: static; width: 20px; min-height: 0; height: 22px; padding: 0; }
+.tormenta13-r20 .charsheet .t13-est-minha.desligada :is(input:not([type="checkbox"]), select) { opacity: .55; }
+.tormenta13-r20 .charsheet .t13-est .t13-est-antiga { display: block; width: auto; margin-top: 5px; font-size: 11px; font-weight: normal; color: var(--e-suave); }
+.tormenta13-r20 .charsheet .t13-est .t13-est-antiga input { display: block; width: 100% !important; height: 24px; padding: 0 6px; box-sizing: border-box; text-align: left; }
 
 /* ------------------------------------------------------------------------------------------------
    Tema escuro (opcional, por jogador): classe t13-escuro na janela da ficha e na janela de escolha.
@@ -696,14 +864,13 @@
 .tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="nota"] ~ button.tab_button[name="act_nota"],
 .tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="configuracao"] ~button.tab_button[name="act_configuracao"],
 .tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="progressao"] ~ button.tab_button[name="act_progressao"] { color: #14161c; }
-.tormenta13-r20.t13-escuro .charsheet button:not(.tab_button, .repcontrol_del, .t13-vaga-liberar, .xmagia_preparada, .t13-ganho) { border: 1px solid #6b7080; border-radius: 4px; }
+.tormenta13-r20.t13-escuro .charsheet button:not(.tab_button, .repcontrol_del, .t13-vaga-liberar, .xmagia_preparada, .t13-ganho, .t13-mag-abas button, .t13-mag-lancar) { border: 1px solid #6b7080; border-radius: 4px; }
 
 /* Textos de apoio */
 .tormenta13-r20.t13-escuro .charsheet :is(.t13-dica, .t13-vazio, .t13-familia-titulo, .t13-pericias-conta span, .t13-desloc-total .t13-dica, .t13-escolhas label.t13-travada) { color: var(--t13-suave); }
 .tormenta13-r20.t13-escuro .charsheet .t13-familia-titulo { border-bottom-color: var(--t13-borda); }
 .tormenta13-r20.t13-escuro .charsheet :is(.t13-arma-bonus, .t13-escolhas label i, .t13-desloc-total input) { color: var(--t13-verde); -webkit-text-fill-color: currentColor; }
 .tormenta13-r20.t13-escuro .charsheet .t13-magia-ficha { background: var(--t13-campo); border-color: var(--t13-borda); }
-.tormenta13-r20.t13-escuro .charsheet .t13-reserva-classe { background: var(--t13-calculado); color: var(--t13-texto); }
 .t13-escuro .t13-escolha .t13-escolha-aviso { background: #21351f; color: #cfe8c8; }
 .tormenta13-r20.t13-escuro .charsheet .t13-reino-aviso { color: var(--t13-vermelho); }
 .tormenta13-r20.t13-escuro .charsheet .t13-prog-pendentes { color: var(--t13-ambar); }
@@ -741,3 +908,10 @@
 .t13-escuro .t13-escolha .t13-escolha-texto h3 { color: #fff; }
 .t13-escuro .t13-escolha .t13-escolha-texto .confira { color: var(--t13-ambar); }
 .t13-escuro .t13-escolha .t13-escolha-ok:disabled { background: #33353d; border-color: var(--t13-borda); color: var(--t13-suave); }
+
+/* Aba Magias */
+.tormenta13-r20.t13-escuro .charsheet .t13-mag { --m-cartao: #25272e; --m-faixa: #2b2e38; --m-borda: #444854; --m-texto: #e8e5df; --m-suave: #aeb0b8; --m-forte: #a6bcf9; --m-sobre-forte: #14161c;
+  --m-estrela: #f0c765; --m-dano: #ff9c92; --m-cura: #8fd694; --m-aviso: #f0c765; }
+
+/* Outras Estatísticas */
+.tormenta13-r20.t13-escuro .charsheet .t13-est { --e-faixa: #2b2e38; --e-borda: #444854; --e-texto: #e8e5df; --e-suave: #aeb0b8; }

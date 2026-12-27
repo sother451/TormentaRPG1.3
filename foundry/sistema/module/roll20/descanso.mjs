@@ -6,6 +6,7 @@
  *   Os usos diários das habilidades e talentos também voltam.
  * Nunca recupera acima do máximo. Puro (testável em Node): recebe a FichaRoll20 para ler os valores calculados.
  */
+import { USOS_DO_DEVOTO } from "./conjuracao.mjs";
 import { inteiro } from "./motor.mjs";
 
 const ATRIBUTOS = ["for", "des", "con", "int", "sab", "car"];
@@ -44,11 +45,16 @@ export function descansoLongo(system, ficha) {
     if (atual < total) { update[`system.rep_pms.${id}.xpm_atual`] = total; partes.push(`PM ${atual} → ${total}`); }
   }
 
-  let usos = 0;
+  let usos = 0, magias = 0;
   for (const [id, linha] of Object.entries(system.rep_talento ?? {})) {
     const max = ficha.numero("max_usos", ficha.linha("talento", id));
     if (max > 0 && inteiro(linha.usos_atual) < max) { update[`system.rep_talento.${id}.usos_atual`] = max; usos++; }
   }
+  // Magias do talento Devoto: três usos por dia cada
+  for (const [id, linha] of Object.entries(system.rep_magias0 ?? {})) {
+    if (inteiro(linha.xmagias_usos ?? USOS_DO_DEVOTO) < USOS_DO_DEVOTO) { update[`system.rep_magias0.${id}.xmagias_usos`] = USOS_DO_DEVOTO; magias++; }
+  }
+  if (magias) partes.push(`usos de ${magias} magia(s) do Devoto`);
   if (usos) partes.push(`usos diários de ${usos} habilidade(s)/talento(s)`);
 
   // Dano de habilidade: Temp negativo volta 1 ponto.

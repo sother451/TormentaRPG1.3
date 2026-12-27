@@ -201,7 +201,7 @@ export const FICHA = {
   "armadura_equipado": {
    "original": "armadura_equipado",
    "tipo": "marcado",
-   "inicial": true,
+   "inicial": false,
    "valorMarcado": "1"
   },
   "armadura": {
@@ -243,7 +243,7 @@ export const FICHA = {
   "escudo_equip": {
    "original": "ESCUDO_equip",
    "tipo": "marcado",
-   "inicial": true,
+   "inicial": false,
    "valorMarcado": "1"
   },
   "escudo": {
@@ -1203,6 +1203,11 @@ export const FICHA = {
    "tipo": "marcado",
    "inicial": false,
    "valorMarcado": "1"
+  },
+  "escudo_penalidade": {
+   "original": "(foundry)",
+   "tipo": "numero",
+   "inicial": 0
   }
  },
  "calculados": {
@@ -1257,17 +1262,17 @@ export const FICHA = {
   "mod_testes": "",
   "mod_danos": "",
   "pericia_treinada": "(3 + ceil(@{nivel}/2))",
-  "acrobacia": "(@{meio_nivel} + @{acrobacia_hab} + @{Acrobacia_treinada}*@{pericia_treinada} + @{Acrobacia_outros} + (@{armadura_penalidade} * @{armadura_equipado}) + @{Acrobacia_temp} )",
+  "acrobacia": "(@{meio_nivel} + @{acrobacia_hab} + @{Acrobacia_treinada}*@{pericia_treinada} + @{Acrobacia_outros} + @{armadura_penalidade_total} + @{Acrobacia_temp} )",
   "acrobacia_outros": "0",
   "adestrar_animais": "(@{meio_nivel} + @{Adestrar_Animais_hab} + @{Adestrar_Animais_treinada}*@{pericia_treinada} + @{Adestrar_Animais_outros} + @{Adestrar_Animais_temp} )",
   "adestrar_animais_outros": "0",
-  "atletismo": "(@{meio_nivel} + @{atletismo_hab} + @{atletismo_treinada}*@{pericia_treinada} + @{atletismo_outros} + (@{armadura_penalidade} * @{armadura_equipado}) + @{atletismo_temp} )",
+  "atletismo": "(@{meio_nivel} + @{atletismo_hab} + @{atletismo_treinada}*@{pericia_treinada} + @{atletismo_outros} + @{armadura_penalidade_total} + @{atletismo_temp} )",
   "atletismo_outros": "0",
   "atuacao": "(@{meio_nivel} + @{atuacao_hab} + @{atuacao_treinada}*@{pericia_treinada} + @{atuacao_outros} + @{atuacao_temp} )",
   "atuacao_outros": "0",
   "cavalgar": "(@{meio_nivel} + @{cavalgar_hab} + @{cavalgar_treinada}*@{pericia_treinada} + @{cavalgar_outros} + @{cavalgar_temp} )",
   "cavalgar_outros": "0",
-  "conhecimento": "(@{meio_nivel} + @{conhecimento_hab} + @{conhecimento_treinada}*@{pericia_treinada} + @{conhecimento_outros} + @{conhecimento_temp} )",
+  "conhecimento": "(@{meio_nivel} + @{conhecimento_hab} + @{conhecimento_treinada}*@{pericia_treinada} + (1 - @{conhecimento_treinada}) * @{conhecimento_geral} + @{conhecimento_outros} + @{conhecimento_temp} )",
   "conhecimento_outros": "0",
   "curar": "(@{meio_nivel} + @{curar_hab} + @{curar_treinada}*@{pericia_treinada} + @{curar_outros} + @{curar_temp} )",
   "curar_outros": "0",
@@ -1276,7 +1281,7 @@ export const FICHA = {
   "enganacao": "(@{meio_nivel} + @{enganacao_hab} + @{enganacao_treinada}*@{pericia_treinada} + @{enganacao_outros} + @{enganacao_temp} )",
   "enganacao_outros": "0",
   "furtividade_tamanho": "0",
-  "furtividade": "(@{meio_nivel} + @{Furtividade_hab} + @{Furtividade_treinada}*@{pericia_treinada} + @{Furtividade_outros} + (@{armadura_penalidade} * @{armadura_equipado}) + @{Furtividade_temp} + @{furtividade_tamanho})",
+  "furtividade": "(@{meio_nivel} + @{Furtividade_hab} + @{Furtividade_treinada}*@{pericia_treinada} + @{Furtividade_outros} + @{armadura_penalidade_total} + @{Furtividade_temp} + @{furtividade_tamanho})",
   "furtividade_outros": "0",
   "identificar_magia": "(@{meio_nivel} + @{identificar_magia_hab} + @{identificar_magia_treinada}*@{pericia_treinada} + @{identificar_magia_outros} + @{identificar_magia_temp} )",
   "identificar_magia_outros": "0",
@@ -1286,7 +1291,7 @@ export const FICHA = {
   "intimidacao_outros": "0",
   "intuicao": "(@{meio_nivel} + @{intuicao_hab} + @{intuicao_treinada}*@{pericia_treinada} + @{intuicao_outros} + @{intuicao_temp} )",
   "intuicao_outros": "0",
-  "ladinagem": "(@{meio_nivel} + @{ladinagem_hab} + @{ladinagem_treinada}*@{pericia_treinada} + @{ladinagem_outros} + (@{armadura_penalidade} * @{armadura_equipado}) + @{ladinagem_temp} )",
+  "ladinagem": "(@{meio_nivel} + @{ladinagem_hab} + @{ladinagem_treinada}*@{pericia_treinada} + @{ladinagem_outros} + @{armadura_penalidade_total} + @{ladinagem_temp} )",
   "ladinagem_outros": "0",
   "jogatina": "(@{meio_nivel} + @{jogatina_hab} + @{jogatina_treinada}*@{pericia_treinada} + @{jogatina_outros} + @{jogatina_temp} )",
   "jogatina_outros": "0",
@@ -1558,6 +1563,27 @@ export const FICHA = {
    },
    "calculados": {}
   },
+  "imunidades": {
+   "salvos": {
+    "xdef_ativo": {
+     "original": "(foundry)",
+     "tipo": "marcado",
+     "inicial": true,
+     "valorMarcado": "1"
+    },
+    "xdef_tipo": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
+    },
+    "xdef_nome": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
+    }
+   },
+   "calculados": {}
+  },
   "item_magico": {
    "salvos": {
     "itemextra": {
@@ -1792,6 +1818,16 @@ export const FICHA = {
      "tipo": "marcado",
      "inicial": false,
      "valorMarcado": "1"
+    },
+    "xmagias_troca": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
+    },
+    "xmagias_usos": {
+     "original": "(foundry)",
+     "tipo": "numero",
+     "inicial": 3
     }
    },
    "calculados": {
@@ -1982,6 +2018,11 @@ export const FICHA = {
      "tipo": "marcado",
      "inicial": false,
      "valorMarcado": "1"
+    },
+    "xmagias_troca": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
     }
    },
    "calculados": {
@@ -2172,6 +2213,11 @@ export const FICHA = {
      "tipo": "marcado",
      "inicial": false,
      "valorMarcado": "1"
+    },
+    "xmagias_troca": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
     }
    },
    "calculados": {
@@ -2362,6 +2408,11 @@ export const FICHA = {
      "tipo": "marcado",
      "inicial": false,
      "valorMarcado": "1"
+    },
+    "xmagias_troca": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
     }
    },
    "calculados": {
@@ -2552,6 +2603,11 @@ export const FICHA = {
      "tipo": "marcado",
      "inicial": false,
      "valorMarcado": "1"
+    },
+    "xmagias_troca": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
     }
    },
    "calculados": {
@@ -2742,6 +2798,11 @@ export const FICHA = {
      "tipo": "marcado",
      "inicial": false,
      "valorMarcado": "1"
+    },
+    "xmagias_troca": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
     }
    },
    "calculados": {
@@ -2932,6 +2993,11 @@ export const FICHA = {
      "tipo": "marcado",
      "inicial": false,
      "valorMarcado": "1"
+    },
+    "xmagias_troca": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
     }
    },
    "calculados": {
@@ -3122,6 +3188,11 @@ export const FICHA = {
      "tipo": "marcado",
      "inicial": false,
      "valorMarcado": "1"
+    },
+    "xmagias_troca": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
     }
    },
    "calculados": {
@@ -3312,6 +3383,11 @@ export const FICHA = {
      "tipo": "marcado",
      "inicial": false,
      "valorMarcado": "1"
+    },
+    "xmagias_troca": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
     }
    },
    "calculados": {
@@ -3502,6 +3578,11 @@ export const FICHA = {
      "tipo": "marcado",
      "inicial": false,
      "valorMarcado": "1"
+    },
+    "xmagias_troca": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
     }
    },
    "calculados": {
@@ -3640,6 +3721,11 @@ export const FICHA = {
      "original": "(foundry)",
      "tipo": "texto",
      "inicial": ""
+    },
+    "xmod_teto": {
+     "original": "(foundry)",
+     "tipo": "numero",
+     "inicial": 0
     }
    },
    "calculados": {
@@ -3754,6 +3840,100 @@ export const FICHA = {
     "xpm_outros": "@{pm_outros}",
     "xpm_total": "(@{xpm_base}+@{xpm_habilidade}+(@{xpm_nivel}-1)*@{xpm_pmnivel}+@{xpm_outros}+@{xpm_temp})"
    }
+  },
+  "rds": {
+   "salvos": {
+    "xdef_ativo": {
+     "original": "(foundry)",
+     "tipo": "marcado",
+     "inicial": true,
+     "valorMarcado": "1"
+    },
+    "xdef_tipo": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
+    },
+    "xdef_nome": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
+    },
+    "xdef_valor": {
+     "original": "(foundry)",
+     "tipo": "numero",
+     "inicial": 0
+    },
+    "xdef_fonte": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": "Item",
+     "opcoes": [
+      "",
+      "Classe",
+      "Raça",
+      "Magia",
+      "Item",
+      "Talento de Combate",
+      "Talento de Perícia",
+      "Talento de Magia",
+      "Talento de Destino",
+      "Poder Concedido",
+      "Talento da Tormenta",
+      "Talento Racial",
+      "Talento Moreau",
+      "Talento de Classe"
+     ]
+    }
+   },
+   "calculados": {}
+  },
+  "res": {
+   "salvos": {
+    "xdef_ativo": {
+     "original": "(foundry)",
+     "tipo": "marcado",
+     "inicial": true,
+     "valorMarcado": "1"
+    },
+    "xdef_tipo": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": "todas"
+    },
+    "xdef_nome": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
+    },
+    "xdef_valor": {
+     "original": "(foundry)",
+     "tipo": "numero",
+     "inicial": 0
+    },
+    "xdef_fonte": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": "Item",
+     "opcoes": [
+      "",
+      "Classe",
+      "Raça",
+      "Magia",
+      "Item",
+      "Talento de Combate",
+      "Talento de Perícia",
+      "Talento de Magia",
+      "Talento de Destino",
+      "Poder Concedido",
+      "Talento da Tormenta",
+      "Talento Racial",
+      "Talento Moreau",
+      "Talento de Classe"
+     ]
+    }
+   },
+   "calculados": {}
   },
   "talento": {
    "salvos": {
@@ -3922,9 +4102,9 @@ export const FICHA = {
   ":teste_oficio": "/em testa oficio: [[1d20 + @{oficio}]]",
   ":teste_percepcao": "/em testa percepcao: [[1d20 + @{percepcao}]]",
   ":teste_sobrevivencia": "/em testa sobrevivencia: [[1d20 + @{sobrevivencia}]]",
-  "atuacao:xatuacao_teste": "/em testa Atuação: @{xatuacao_nome} [[1d20 + @{atuacao} + @{xatuacao_valor} + (@{xatuacao_treinada} - 1) * @{atuacao_treinada} * @{pericia_treinada}]]",
-  "conhecimento:xconhecimento_teste": "/em testa Conhecimento: @{xconhecimento_nome} [[1d20 + @{conhecimento} + @{xconhecimento_valor} + (@{xconhecimento_treinada} - 1) * @{conhecimento_treinada} * @{pericia_treinada}]]",
-  "oficio:xatuacao_teste": "/em testa Ofício: @{xoficio_nome} [[1d20 + @{oficio} + @{xoficio_valor} + (@{xoficio_treinada} - 1) * @{oficio_treinada} * @{pericia_treinada}]]",
+  "atuacao:xatuacao_teste": "/em testa Atuação: @{xatuacao_nome} [[1d20 + @{atuacao} + @{xatuacao_valor} + (@{xatuacao_treinada} - 1) * @{atuacao_treinada} * @{pericia_treinada} + (1 - @{xatuacao_treinada}) * @{atuacao_treinada} * @{atuacao_sem_treino}]]",
+  "conhecimento:xconhecimento_teste": "/em testa Conhecimento: @{xconhecimento_nome} [[1d20 + @{conhecimento} + @{xconhecimento_valor} + (@{xconhecimento_treinada} - 1) * @{conhecimento_treinada} * @{pericia_treinada} + (1 - @{xconhecimento_treinada}) * @{conhecimento_treinada} * @{conhecimento_sem_treino} + (1 - @{xconhecimento_treinada}) * @{conhecimento_treinada} * @{conhecimento_geral}]]",
+  "oficio:xatuacao_teste": "/em testa Ofício: @{xoficio_nome} [[1d20 + @{oficio} + @{xoficio_valor} + (@{xoficio_treinada} - 1) * @{oficio_treinada} * @{pericia_treinada} + (1 - @{xoficio_treinada}) * @{oficio_treinada} * @{oficio_sem_treino}]]",
   ":melee_attack_roll": "/em investe um ataque corpo-a-corpo que resulta em: [[1d20 + @{ataque_cac}]]",
   ":ranged_attack_roll": "/em dispara um ataque a DISTANCIA que resulta em: [[1d20 + @{ataque_dis}]]",
   ":melee_attack_roll_2": "/em investe um toque corpo-a-corpo que resulta em: [[1d20 + @{toque_cac}]]",

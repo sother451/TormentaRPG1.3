@@ -10,8 +10,10 @@ import { magiasConhecidas, modsPermanentes, resumoDasReservas } from "./conjurac
 import { faixaDeAtributos } from "./atributos-nulos.mjs";
 import { recuperacao, RESERVAS, usoDaOpcao } from "./opcoes-de-classe.mjs";
 import { contagemDePericias, periciasDadas, NOMES as NOMES_DAS_PERICIAS } from "./pericias.mjs";
-import { conferirPrerequisitos, contextoDaFicha } from "./prerequisitos.mjs";
+import { conferenciaDaFicha } from "./prerequisitos.mjs";
 import { gruposDeTalentos, montarProgressao } from "./progressao.mjs";
+import { periciasLiberadas } from "./sem-treino.mjs";
+import { itensDePrestigio, prestigioSemRequisito } from "./prestigio.mjs";
 import { blocoDaRaca } from "./racas.mjs";
 import { escolhaDoReino, REINOS } from "./reinos.mjs";
 
@@ -38,9 +40,12 @@ export function contextoDaProgressao(fonte, ficha, linhasDeTalento, { catalogo =
   let prog = structuredClone(VAZIA);
   let pericias = null;
   if (catalogo) {
-    const ctx = contextoDaFicha(fonte, ficha, catalogo, racas, { mestre });
-    prog = montarProgressao(fonte, catalogo, { conferir: (texto, opcoes) => conferirPrerequisitos(texto, ctx, opcoes), mestre });
+    prog = montarProgressao(fonte, catalogo, { conferir: conferenciaDaFicha(fonte, ficha, catalogo, racas, { mestre }), mestre });
     pericias = contagemDePericias(fonte, ficha, catalogo);
+    // Botão "Classe de prestígio": quantas o personagem já pode escolher
+    const prestigio = itensDePrestigio(fonte, ficha, catalogo, racas);
+    prog.prestigio = prestigio.length ? { podem: prestigio.filter((c) => !c.bloqueado).length } : null;
+    prog.semRequisito = prestigioSemRequisito(fonte, ficha, catalogo, racas);
   }
   prog.raca = blocoDaRaca(fonte, racas);
   prog.pendentes += prog.raca.pendentes;
@@ -50,16 +55,24 @@ export function contextoDaProgressao(fonte, ficha, linhasDeTalento, { catalogo =
     prog.ganhos.unshift({ onde: "Devoto", texto: "escolha o reino" });
   }
   // Magias conhecidas de cada classe conjuradora
-  const conhecidas = catalogo ? magiasConhecidas(fonte, catalogo, modsPermanentes(fonte, ficha)) : { classes: [], amais: [] };
+  const conhecidas = catalogo ? magiasConhecidas(fonte, catalogo, modsPermanentes(fonte, ficha)) : { classes: [], devoto: null, amais: [] };
   for (const c of conhecidas.classes) {
     const naProg = prog.classes.find((x) => x.nome === c.nome);
     if (!naProg || !c.grupos.length) continue;
     naProg.magias = { classe: c.id, feitas: c.feitas, total: c.total, faltam: c.faltam, nota: c.regra.nota ?? "",
+      trocas: c.trocas.feitas.length || c.trocas.livres.length ? { feitas: c.trocas.feitas, livres: c.trocas.livres.length, pode: c.trocas.opcoes.length > 0 } : null,
       grupos: c.grupos.map(({ id, rotulo, quantas, faltam, escolhidas }) => ({ id, rotulo, quantas, faltam, escolhidas, variosCiclos: !/:(truques|n1|grimorio-\d)$/.test(id) })),
       amais: c === conhecidas.classes.filter((x) => x.grupos.length).at(-1) ? conhecidas.amais.map((m) => m.nome).join(", ") : "" };
     prog.pendentes += c.faltam;
     if (c.faltam) prog.ganhos.push({ onde: `Magias de ${c.nome}`, texto: `escolha ${c.faltam} ${c.faltam > 1 ? "magias" : "magia"}` });
   }
+  // Talento Devoto: duas magias divinas de nível 0
+  if (conhecidas.devoto) {
+    const d = prog.devotoMagias = conhecidas.devoto;
+    prog.pendentes += d.faltam;
+    if (d.faltam) prog.ganhos.push({ onde: "Devoto", texto: `escolha ${d.faltam} ${d.faltam > 1 ? "magias divinas" : "magia divina"} de nível 0` });
+  }
+  const usosDoDevoto = Object.fromEntries((conhecidas.devoto?.escolhidas ?? []).map((m) => [m.id, true]));
   marcarBlocos(prog, pericias, detalhes);
   const grupos = gruposDeTalentos(linhasDeTalento, { catalogo, avisos: prog.avisos });
   for (const l of Object.values(grupos).flat()) {
@@ -82,6 +95,6 @@ export function contextoDaProgressao(fonte, ficha, linhasDeTalento, { catalogo =
     dica: n.automatico ? `Nulo por ${n.via}: conta como 10 (modificador +0)` : "Nulo: conta como 10 (modificador +0)" }]));
   const falham = ficha.periciasQueFalham?.() ?? [];
   const dadas = Object.fromEntries((catalogo ? periciasDadas(fonte, catalogo) : []).map((d) => [d.campo, `Dada pela classe (${d.de}): não conta nas escolhas`]));
-  return { nulos, reservas_magia: resumoDasReservas(fonte, ficha, conhecidas, { cdDaRaca, modNoDano }), pericias_dadas: dadas, pericias_falham: falham.map((p) => NOMES_DAS_PERICIAS[p.replace(/_/g, "-")] ?? p).join(", "), faixa_atributos: faixaDeAtributos(fonte, ficha),
+  return { nulos, usos_devoto: usosDoDevoto, reservas_magia: resumoDasReservas(fonte, ficha, conhecidas, { cdDaRaca, modNoDano }), pericias_dadas: dadas, pericias_liberadas: periciasLiberadas(fonte), pericias_falham: falham.map((p) => NOMES_DAS_PERICIAS[p.replace(/_/g, "-")] ?? p).join(", "), faixa_atributos: faixaDeAtributos(fonte, ficha),
     prog, grupos_talento: grupos, bonus_armas: bonusDasArmas(fonte), pericias_conta: pericias, reinos: REINOS };
 }

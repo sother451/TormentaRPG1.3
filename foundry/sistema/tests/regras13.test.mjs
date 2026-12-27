@@ -85,6 +85,19 @@ sincronizar(lefou);
 assert.equal(lefou.deslocamento_escalada, 9);
 traco(lefou, "deformidade", "Dentes afiados");
 assert.equal(lefou.deslocamento_escalada, 0);
+
+// Voo de 18m: escolha do Meio-Elfo, e fichas antigas de Elfo-do-Céu e Feithnari com voo 0
+const meio = comRaca("Meio-Elfos");
+traco(meio, "variante", "Elfo-do-Céu: voo 18m");
+assert.equal(meio.deslocamento_voo, 18);
+traco(meio, "variante", "Elfo: Vigilância");
+assert.equal(meio.deslocamento_voo, 0, "trocou a escolha: o voo sai");
+for (const [raca, antes, depois] of [["Elfos-do-Céu", 0, 18], ["Feithnari", 0, 18], ["Elfos-do-Céu", 24, 24]]) {
+  const s = Object.assign(base(), { raca, xprog_raca: JSON.stringify({ raca, pacote: "", atributos: [] }), deslocamento_voo: antes });
+  sincronizar(s);
+  assert.equal(s.deslocamento_voo, depois, `${raca} com voo ${antes}`);
+  assert.deepEqual(sincronizacaoDaRaca(s, op), {}, "só uma vez");
+}
 assert.equal(num(lefou, "intimidacao_outros"), 4);
 assert.ok(Object.values(lefou.rep_arma).some((a) => a.xarma_nome === "Mordida" && a.xarma_dano === "1d4"));
 
@@ -197,15 +210,16 @@ assert.equal(conta(multi).total, antes, "a perícia da multiclasse fica fora da 
 /* ---------- Avisos no topo e talento arrastado ---------- */
 const n4 = gue({ raca: "Meio-Orcs", rep_class: { a: { ordem: 1, xclass_nome: "Guerreiro", xclasse_nivel: 4 } } });
 const prog = montarProgressao(n4, catalogo);
-assert.deepEqual(prog.ganhos.map((g) => `${g.onde}: ${g.texto}`), ["Raça: escolha 1 talento de combate", "1º nível: escolha 2 talentos (quaisquer, menos de classe)",
+assert.deepEqual(prog.ganhos.map((g) => `${g.onde}: ${g.texto}`), ["Raça: escolha 1 talento de combate", "1º nível: escolha 2 talentos (quaisquer)",
   "Golpes Marciais, 1º nível: escolha 2 golpes", "Posturas, 2º nível: escolha 2 posturas",
-  "3º nível: escolha 1 talento (qualquer um, menos de classe)", "4º nível: escolha 1 talento de combate, magia, Tormenta ou poder concedido", "4º nível: escolha 1 talento de destino ou de classe"]);
+  "3º nível: escolha 1 talento (qualquer um)", "4º nível: escolha 1 talento de combate, magia, Tormenta ou poder concedido", "4º nível: escolha 1 talento de destino ou de classe"]);
 assert.equal(vagaParaTalento(prog, catalogo, "Ataque Poderoso"), "raca-meio-orc-1");
 assert.equal(vagaParaTalento(prog, catalogo, "Foco em Perícia"), "n1-extra");
-assert.equal(vagaParaTalento(prog, catalogo, "Vanguarda"), "n4-classe", "talento de classe só na vaga de classe");
-for (const v of prog.niveis.flatMap((x) => x.vagas).filter((x) => x.tipo === "geral")) {
-  assert.ok(!v.grupos.some((g) => g.opcoes.some((o) => o.id.startsWith("classe:"))), "talento à escolha nunca é de classe");
-}
+assert.equal(vagaParaTalento(prog, catalogo, "Vanguarda"), "n4-classe", "talento de classe vai primeiro para a vaga de classe");
+// Regra de 27/12/2026: o talento dos níveis ímpares pode ser de classe; o da raça não
+const temDeClasse = (v) => v.grupos.some((g) => g.opcoes.some((o) => o.id.startsWith("classe:")));
+assert.ok(prog.niveis.flatMap((x) => x.vagas).filter((x) => x.tipo === "geral").every(temDeClasse));
+assert.ok(!montarProgressao({ ...n4, raca: "Humanos" }, catalogo).racial.some(temDeClasse), "talento da raça nunca é de classe");
 n4.rep_talento.z = { nome: "Ataque Poderoso", xtal_vaga: "raca-meio-orc-1" };
 assert.ok(!montarProgressao(n4, catalogo).ganhos.some((g) => g.onde === "Raça"), "o aviso some depois de escolher");
 n4.raca = "Elfos";

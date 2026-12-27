@@ -26,12 +26,13 @@ export function itensDaVaga(vaga, catalogo, linhas = {}) {
   return vaga.grupos.flatMap((g) => g.opcoes.map((o) => {
     const linha = o.id.startsWith("linha:") ? linhas[o.id.slice(6)] : null;
     const regra = linha ? regraDaLinha(catalogo, linha) : talentoPorId(catalogo, o.id);
-    return { id: o.id, nome: o.nome, grupo: (g.bloqueadas ? o.grupo : g.grupo) || "Outros", prerequisito: o.prerequisito ?? "", falta: o.falta ?? "",
+    return { id: o.id, nome: o.nome, grupo: (regra?.categoria === "classe" && regra.faixa && !linha ? o.grupo?.replace(/^Talentos de /, "Talentos de classe: ") ?? g.grupo : g.bloqueadas ? o.grupo : g.grupo) || "Outros", prerequisito: o.prerequisito ?? "", falta: o.falta ?? "",
       confira: o.confira ?? "", bloqueado: Boolean(o.bloqueado), travado: Boolean(o.travado), texto: textoCorrido(regra?.descricao ?? linha?.descricao) };
   }));
 }
 
-export function htmlDaEscolha(itens) {
+/** @param {string} [semLivres]  aviso quando nenhum item cumpre o pré-requisito (os bloqueados só aparecem marcando a caixa) */
+export function htmlDaEscolha(itens, { semLivres = "" } = {}) {
   const grupos = [...new Set(itens.map((i) => i.grupo))];
   // Segundo filtro (escola e descritores das magias)
   const marcas = [...new Set(itens.flatMap((i) => i.marcas ?? []))].sort((a, b) => a.localeCompare(b, "pt-BR"));
@@ -42,13 +43,13 @@ export function htmlDaEscolha(itens) {
       : i.prerequisito ? `<span>Pré-requisito: ${escapar(i.prerequisito)}</span>` : i.info ? `<span>${escapar(i.info)}</span>` : ""}</button>`)).join("")}</div>`).join("");
   return `<div class="t13-escolha">
     <div class="t13-escolha-topo"><input type="search" class="t13-escolha-busca" placeholder="Buscar pelo nome ou pelo texto" aria-label="Buscar">
-      ${presos ? `<label><input type="checkbox" class="t13-escolha-presos" ${livres ? "" : "checked"}> Mostrar também os que não cumpro o pré-requisito (${presos})</label>` : ""}</div>
+      ${presos ? `<label><input type="checkbox" class="t13-escolha-presos" ${livres || semLivres ? "" : "checked"}> Mostrar também os que não cumpro o pré-requisito (${presos})</label>` : ""}</div>
     ${grupos.length > 1 ? `<div class="t13-escolha-filtros"><button type="button" class="ativo" data-filtro="">Todos</button>${grupos.map((g, n) =>
-    `<button type="button" data-filtro="${n}">${escapar(g.replace(/^Talentos (de |da |do )?/i, ""))}</button>`).join("")}</div>` : ""}
+    `<button type="button" data-filtro="${n}">${escapar(g.replace(/^Talentos de classe:/, "Classe:").replace(/^Talentos (de |da |do )?/i, ""))}</button>`).join("")}</div>` : ""}
     ${marcas.length > 1 ? `<div class="t13-escolha-filtros"><button type="button" class="ativo" data-marca="">Todas as escolas</button>${marcas.map((m) =>
     `<button type="button" data-marca="${escapar(m)}">${escapar(m)}</button>`).join("")}</div>` : ""}
     <p class="t13-escolha-aviso" hidden></p>
-    <div class="t13-escolha-corpo"><div class="t13-escolha-lista">${lista}<p class="t13-escolha-vazio" hidden>Nada encontrado.</p></div>
+    <div class="t13-escolha-corpo"><div class="t13-escolha-lista">${lista}<p class="t13-escolha-vazio" hidden>${escapar((!livres && semLivres) || "Nada encontrado.")}</p></div>
       <div class="t13-escolha-texto"><p class="t13-escolha-vazio">Clique num item da lista para ler o texto.</p></div></div>
   </div>`;
 }
@@ -57,7 +58,7 @@ export const htmlDoTexto = (i) => `<h3>${escapar(i.nome)}</h3><p class="grupo">$
   ${i.prerequisito ? `<p><b>Pré-requisito:</b> ${escapar(i.prerequisito)}</p>` : ""}${i.falta ? `<p class="falta"><b>Falta:</b> ${escapar(i.falta)}</p>` : ""}
   ${i.confira ? `<p class="confira"><b>Confira com o mestre:</b> ${escapar(i.confira)}</p>` : ""}
   <div class="descricao">${escapar(i.texto) || "Sem descrição."}</div>
-  <button type="button" class="t13-escolha-ok" ${i.travado ? "disabled" : ""}>${i.travado ? "Falta o pré-requisito" : `Escolher ${escapar(i.nome)}`}</button>`;
+  <button type="button" class="t13-escolha-ok" ${i.travado ? "disabled" : ""}>${i.travado ? "Falta o pré-requisito" : `${i.acao ?? "Escolher"} ${escapar(i.nome)}`}</button>`;
 
 /**
  * Liga a busca, os filtros e os cliques. `escolher(id)` recebe a opção confirmada (botão ou duplo clique); se devolver

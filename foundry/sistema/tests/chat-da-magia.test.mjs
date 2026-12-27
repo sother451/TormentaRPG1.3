@@ -5,7 +5,7 @@ import { ataquesDaMagia, emColunas, macroCurta, macroPadrao, resistenciaDaMagia,
 import { macroAjustada } from "../module/roll20/ajustes-de-magia.mjs";
 import { FICHA } from "../module/roll20/campos.mjs";
 import { linhaDeItem } from "../module/roll20/do-item.mjs";
-import { macroDeMagia } from "../module/roll20/magias.mjs";
+import { curaAcelerada, macroDeMagia, versoesDaMagia } from "../module/roll20/magias.mjs";
 
 const magias = JSON.parse(fs.readFileSync(new URL("../data/magias.json", import.meta.url), "utf8"));
 const linha = (nome, mais = {}) => ({ ...linhaDeItem(magias.find((m) => m.name === nome)).dados, ...mais });
@@ -46,6 +46,15 @@ assert.ok(bola.includes("Reflexos reduz à metade}}") && bola.includes("{{PM=3 P
 assert.ok(macro(linha("Raio de Frio"), {}, { ...vazia, ataque: 4 }).includes("[[1d20+(@{toque_dis} + 4)]]"), "bônus de ataque no toque à distância");
 assert.ok(macro(linha("Curar Ferimentos Leves"), { cura: true }).includes("{{Cura=[[@{xmagias_dano} + @{meio_nivel}]]}}"));
 assert.ok(!macro(linha("Bênção"), { semDano: true }).includes("[["), "nada a rolar");
+// Curas de valor fixo também somam metade do nível (confirmado pela mesa)
+const chuva = linha("Chuva Restauradora de Allihanna (Absoluta)");
+assert.ok(macro(chuva, { cura: chuva.xmagias_cura, acelerada: curaAcelerada(chuva) }).includes("{{Cura=[[@{xmagias_dano} + @{meio_nivel}]]}}"));
+const consertar = linha("Consertar");
+const reparar = versoesDaMagia(consertar, JSON.parse(fs.readFileSync(new URL("../data/magias-indice.json", import.meta.url), "utf8")));
+for (const [nome, pv] of [["Reparar Objetos", 20], ["Reparar Objetos Maior", 100]]) {
+  const versao = reparar.find((v) => v.nome.startsWith(nome) && v.dano === String(pv));
+  assert.ok(macro(consertar, { versao, acelerada: curaAcelerada(consertar) }).includes(`{{Cura=[[${pv} + @{meio_nivel}]]}}`), nome);
+}
 
 /* Macro reescrita pelo jogador continua dele */
 assert.ok(macroPadrao({ macro_texto: FICHA.repetiveis.magias3.salvos.macro_texto.inicial }) && macroPadrao({}));

@@ -17,6 +17,7 @@ const NOVE_E_DEZESSEIS = "vida-arte";
 
 /**
  * concedido: habilidade da tabela da classe que dá as escolhas; niveis: [nível na classe, quantas].
+ * final: nível que dá uma opção só dele (Vidência dos Ancestrais: uma técnica de 20º nível); as outras vagas não a oferecem.
  * reserva: habilidade de onde sai o custo; custo fixo quando o texto da opção não traz um.
  */
 export const LISTAS = [
@@ -28,7 +29,7 @@ export const LISTAS = [
   { id: "gritos", classe: "barbaro", lista: "gritos-de-poder", titulo: "Gritos de Poder", um: "grito", varios: "gritos",
     niveis: cada([3, 6, 9, 12, 15, 18], 2), reserva: "barbaro:grito-poder" },
   { id: "tecnicas", classe: "samurai", lista: "tecnicas-do-bushido", titulo: "Técnicas do Bushido", um: "técnica", varios: "técnicas",
-    niveis: cada([1, 5, 9, 13, 17], 2), reserva: "samurai:mente-sobre-corpo" },
+    niveis: [...cada([1, 5, 9, 13, 17], 2), [20, 1]], final: 20, reserva: "samurai:mente-sobre-corpo", custo: 1 },
   { id: "musicas", classe: "bardo", lista: "musicas-de-bardo", titulo: "Músicas de Bardo", um: "música", varios: "músicas",
     niveis: [[1, 2], ...cada(impares.slice(1), 1)], extras: [[9, 4, NOVE_E_DEZESSEIS], [16, 4, NOVE_E_DEZESSEIS]], reserva: "bardo:musica-bardo", custo: 1 },
   { id: "orgulhos", classe: "cavaleiro-nobre-vassalo", lista: "orgulho-do-cavaleiro", titulo: "Orgulho do Cavaleiro", um: "efeito", varios: "efeitos",
@@ -114,7 +115,7 @@ export function vagasDeOpcoes(catalogo, classe, nivel, linhas = {}) {
     const vagas = [];
     const criar = (n, k, extra = "") => {
       const id = `op-${classe}-${def.id}-${n}${extra ? `-${extra}` : ""}-${k}`;
-      vagas.push({ id, tipo: "opcao", nivel: n, lista: def, opcoes: livres, rotulo: `${n}º nível: ${def.um}` });
+      vagas.push({ id, tipo: "opcao", nivel: n, lista: def, opcoes: livres.filter((o) => cabeNaVaga(def, n, o)), rotulo: `${n}º nível: ${def.um}${n === def.final ? ` de ${n}º nível` : ""}` });
       return vagas.at(-1);
     };
     for (const [n, quantas] of def.niveis) if (nivel >= n) for (let k = 1; k <= quantas; k++) criar(n, k);
@@ -144,6 +145,9 @@ export function vagasDeOpcoes(catalogo, classe, nivel, linhas = {}) {
     return { def, vagas };
   }).filter((g) => g.vagas.length);
 }
+
+/** A opção cabe na vaga? Só separa as listas com opções do último nível (Samurai, 20º). */
+export const cabeNaVaga = (def, nivelDaVaga, opcao) => !def.final || (nivelDaVaga === def.final) === new RegExp(`^${def.final}º`).test(opcao?.prerequisito ?? "");
 
 /** Campos a mais da linha de uma opção escolhida. */
 export const camposDaOpcao = (opcao) => ({ tipo: "Classe", xtal_opcao: opcao.id.slice(6), xtal_custo: opcao.custo });

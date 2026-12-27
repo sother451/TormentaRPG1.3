@@ -24,6 +24,7 @@ assert.deepEqual(indice.Moreaus.pacotes, ["2"]);
 assert.deepEqual([indice.Nimbus.pacotes, indice.Nimbus.nota], [["4"], "atributo sorteado na mesa"]);
 assert.deepEqual([indice.Sprites.tamanhos[0], indice.Sprites.voo], [{ tamanho: "2", deslocamento: 3 }, 12]);
 assert.equal(indice.Pteros.voo, 15);
+assert.deepEqual([indice["Elfos-do-Céu"].voo, indice.Feithnari.voo], [18, 18]);
 assert.equal(indice["Elfos do Mar"].nado, 9);
 assert.equal(indice["Caçadoras"].escalada, 6);
 assert.equal(indice.Bugbears.tamanhos[0].tamanho, "-1");

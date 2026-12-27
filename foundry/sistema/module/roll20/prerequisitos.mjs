@@ -20,6 +20,7 @@
  * Puro (testável em Node).
  */
 import { escolhasDaLinhaEmSlug, identificarTalento } from "./bonus-talentos.mjs";
+import { proficienciasDoTexto } from "./armadura.mjs";
 import { especialidadesTreinadas } from "./pericias.mjs";
 import { chaveDaRaca } from "./racas.mjs";
 import { maiorNivelDeMagia } from "./magias.mjs";
@@ -41,20 +42,6 @@ const NUMEROS = { um: 1, uma: 1, outro: 1, dois: 2, duas: 2, tres: 3, quatro: 4,
 
 const ordenadas = (secao) => Object.entries(secao ?? {}).sort(([, a], [, b]) => (Number(a.ordem) || 0) - (Number(b.ordem) || 0));
 const marcado = (v) => v === true || v === "1" || v === 1 || v === "on";
-
-/** Proficiências escritas como "Usar Armaduras (leves, médias e pesadas), Usar Armas (simples e marciais), Usar Escudos". */
-export function proficienciasDoTexto(texto) {
-  const p = new Set();
-  for (const m of sem(texto).matchAll(/usar\s+(armaduras?|armas?|escudos?|venenos?)\s*(?:\(([^)]*)\)|((?:leves?|medias?|pesadas?|simples|marciais|exoticas?)(?:\s*(?:,|e)\s*(?:leves?|medias?|pesadas?|simples|marciais|exoticas?))*))?/g)) {
-    const tipo = m[1].replace(/s$/, "");
-    const qual = m[2] ?? m[3] ?? "";
-    if (tipo === "escudo" || tipo === "veneno") { p.add(tipo); continue; }
-    const partes = qual.split(/,|\be\b/).map((s) => s.trim().replace(/s$/, "")).filter(Boolean);
-    if (!partes.length) p.add(tipo);
-    for (const q of partes) p.add(`${tipo}-${q.replace(/^marciai$/, "marcial").replace(/^simple$/, "simples").replace(/^exotica$/, "exotica")}`);
-  }
-  return p;
-}
 
 /**
  * O que a ficha tem, para conferir pré-requisitos.
@@ -118,6 +105,60 @@ export function contextoDaFicha(system, ficha, catalogo, racas = {}, { mestre = 
     },
     catalogo: new Set(catalogo.talentos.map((t) => solta(slug(t.nome))))
   };
+}
+
+/**
+ * A ficha como era no nível de personagem `n`, para as escolhas daquele nível: níveis de classe, talentos ganhos depois,
+ * habilidades de classe e ciclos de magia que ainda não existiam. Na multiclasse a ficha não guarda a ordem dos níveis:
+ * vale o máximo que cada classe podia ter (a primeira desde o 1º nível, as outras a partir do 2º).
+ */
+function sistemaNoNivel(system, catalogo, n) {
+  const linhas = ordenadas(system.rep_class);
+  const niveis = linhas.map(([id, l], i) => [id, { ...l, xclasse_nivel: Math.min(Number(l.xclasse_nivel) || 0, i ? n - 1 : n) }]).filter(([, l]) => l.xclasse_nivel > 0);
+  const classes = niveis.map(([, l]) => ({ s: slug(l.xclass_nome), nivel: l.xclasse_nivel }))
+    .map((c) => ({ ...c, dados: catalogo.classes.find((x) => x.id === c.s || slug(x.nome) === c.s) })).map((c) => ({ ...c, id: c.dados?.id ?? c.s }));
+  const daClasse = (id) => classes.find((c) => c.id === id);
+  const todas = new Set(catalogo.classes.map((c) => c.id));
+  const jaTinha = (t) => {
+    const doNivel = Number(/^n(\d+)-/.exec(t.xtal_vaga ?? "")?.[1]) || 0;
+    if (doNivel) return doNivel <= n;
+    const [classe, hab] = String(t.xtal_concedido || t.xtal_opcao || "").split(":");
+    if (!todas.has(classe)) return true;
+    const c = daClasse(classe);
+    if (!c) return false;
+    if (t.xtal_opcao) return (Number(/-(\d+)(?:-[a-z][a-z-]*)?-\d+$/.exec(t.xtal_vaga ?? "")?.[1]) || 0) <= c.nivel;
+    const h = c.dados?.habilidades.find((x) => x.id === hab);
+    const desde = h && c.dados.tabela.find((l) => l.habilidades.some((x) => slug(x).startsWith(slug(h.nome))))?.nivel;
+    return !desde || desde <= c.nivel;
+  };
+  const antes = { ...system, rep_class: Object.fromEntries(niveis),
+    rep_talento: Object.fromEntries(Object.entries(system.rep_talento ?? {}).filter(([, t]) => jaTinha(t))),
+    rep_pms: Object.fromEntries(Object.entries(system.rep_pms ?? {}).filter(([, l]) => !todas.has(l.xpm_classe) || daClasse(l.xpm_classe))) };
+  // Magias que só vieram com os níveis de depois
+  if (maiorNivelDeMagia(system) !== null) for (let c = (maiorNivelDeMagia(antes) ?? -1) + 1; c <= 9; c++) antes[`rep_magias${c}`] = {};
+  return antes;
+}
+
+/**
+ * Conferência de pré-requisitos da ficha: (texto, { naFicha, daTormenta, noNivel }) => conferirPrerequisitos(...).
+ * noNivel: confere como no nível em que a escolha foi ganha (o talento do 1º nível não pode exigir o 4º).
+ */
+export function conferenciaDaFicha(system, ficha, catalogo, racas = {}, { mestre = false } = {}) {
+  const agora = contextoDaFicha(system, ficha, catalogo, racas, { mestre });
+  const porNivel = new Map();
+  const noNivel = (n) => {
+    if (!n || n >= agora.nivel) return agora;
+    if (!porNivel.has(n)) {
+      const ctx = contextoDaFicha(sistemaNoNivel(system, catalogo, n), ficha, catalogo, racas, { mestre });
+      let ganhos = {};
+      try { ganhos = JSON.parse(system.xprog_atributos || "{}") ?? {}; } catch { ganhos = {}; }
+      const atributos = { ...ctx.atributos };
+      for (const [nivel, a] of Object.entries(ganhos)) { const k = String(a).toLowerCase(); if (Number(nivel) > n && k in atributos) atributos[k]--; }
+      porNivel.set(n, { ...ctx, nivel: n, atributos });
+    }
+    return porNivel.get(n);
+  };
+  return (texto, opcoes = {}) => conferirPrerequisitos(texto, noNivel(opcoes.noNivel), opcoes);
 }
 
 /* -------------------------------------------------------------------------------------------- */

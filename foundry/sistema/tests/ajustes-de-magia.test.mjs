@@ -214,6 +214,8 @@ assert.equal(macroAjustada(macro, contaDoLancamento(3, { autos: [], opcoes: [], 
 assert.equal(macroAjustada(macro, { ...base, cd: 2, ataque: 2, dano: 3, notas: ["Foco"] }, { dano: "6d6" }),
   "{{Ataque: [[1d20+(@{toque_cac} + 2)]]}}{{CD: [[(@{magia_cd} + 2)]]}}{{Dano: [[6d6 + @{dano_magia} + 3]]}}{{Ajustes: Foco}}");
 
+assert.equal(macroAjustada("[[1d20+@{toque_dis}]]", { ...base, ataque: 4, notas: [] }, { atributo: "@{int_mod}" }), "[[1d20+(@{toque_dis} - @{toque_dis_mod} + @{int_mod} + 4)]]");
+
 /* Janela: o que está marcado volta igual */
 {
   const s = novo([["Numeromante", 15]], ["Potencializar Magia", "Magia Camuflada", "Especialização em Raio"]);

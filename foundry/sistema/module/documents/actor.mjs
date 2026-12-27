@@ -1,10 +1,12 @@
 import { FICHA } from "../roll20/campos.mjs";
 import { executarMacro, macroDeArma, macroDeItem } from "../roll20/macro.mjs";
+import { contaDaRolagem, htmlDaConta } from "../roll20/conta.mjs";
 import { inteiro } from "../roll20/motor.mjs";
 import { atualizacaoDeEquipar } from "../roll20/inventario.mjs";
 import { atualizacaoDePostura, recuperacao, RESERVAS, usoDaOpcao } from "../roll20/opcoes-de-classe.mjs";
+import { NIVEL_MAXIMO, podeEntrarNaClasse } from "../roll20/prestigio.mjs";
 import { linhaDeTalento, montarProgressao, regraDaLinha, sincronizacaoDeHabilidades, talentoPorId, vagaParaTalento } from "../roll20/progressao.mjs";
-import { contextoDaFicha, conferirPrerequisitos } from "../roll20/prerequisitos.mjs";
+import { conferenciaDaFicha, contextoDaFicha, conferirPrerequisitos } from "../roll20/prerequisitos.mjs";
 import { carregarCatalogo, carregarIndiceDeMagias, carregarTextosDeMagias, carregarIndiceDeRacas } from "../roll20/catalogo.mjs";
 import { atualizacaoDeRaca } from "../roll20/racas.mjs";
 import { sincronizacaoDaRaca } from "../roll20/tracos-raciais.mjs";
@@ -15,7 +17,7 @@ import { acuidadeDaArma, atualizacaoDeEscolha, atualizacaoDeTexto, bonusDeArma, 
 import { NOMES as NOMES_DAS_PERICIAS, sincronizacaoDePericias } from "../roll20/pericias.mjs";
 import { ajustesDaMagia, contaDoLancamento, custoEmPm, conteudoDosAjustes, lerLancamento, macroAjustada, temOpcoes } from "../roll20/ajustes-de-magia.mjs";
 import { emColunas, macroCurta, macroPadrao, textoDaMagia, textoRecolhido } from "../roll20/chat-da-magia.mjs";
-import { ajusteDePmAtual, camposDoLugar, cdDaMagia, sincronizacaoDePm } from "../roll20/conjuracao.mjs";
+import { ajusteDePmAtual, atributoDoConjurador, camposDoLugar, cdDaMagia, magiasConhecidas, modsPermanentes, sincronizacaoDePm, USOS_DO_DEVOTO } from "../roll20/conjuracao.mjs";
 import { linhaDeItem } from "../roll20/do-item.mjs";
 import { descansoLongo, descansoRapido } from "../roll20/descanso.mjs";
 
@@ -23,7 +25,8 @@ import { descansoLongo, descansoRapido } from "../roll20/descanso.mjs";
 async function rolarNoFoundry(formula) {
   const roll = await new Roll(formula).evaluate();
   const naturais = roll.dice.flatMap((d) => d.results.filter((r) => r.active !== false).map((r) => r.result));
-  return { total: roll.total, formula: roll.formula, naturais, roll };
+  const dados = roll.dice.map((d) => ({ total: d.total, resultados: d.results.filter((r) => r.active !== false).map((r) => r.result) }));
+  return { total: roll.total, formula: roll.formula, naturais, dados, roll };
 }
 
 const escapar = (t) => foundry.utils.escapeHTML?.(String(t)) ?? String(t);
@@ -96,13 +99,43 @@ export class TormentaActor extends foundry.documents.Actor {
     return this.adicionarLinha(secao, { ...dados, ...camposDoLugar(lugar) });
   }
 
+  /** Pode entrar nesta classe? Só as de prestígio têm pré-requisito (module/roll20/prestigio.mjs). */
+  async podeEntrarNaClasse(nome) {
+    try {
+      return podeEntrarNaClasse(this.system._source, this.system.ficha, await carregarCatalogo(), await carregarIndiceDeRacas(), nome, { mestre: game.user.isGM });
+    } catch (erro) {
+      console.error("tormenta13 | classe de prestígio", erro);
+      return { ok: true, falta: [], confira: [] };
+    }
+  }
+
+  /** Aba Progressão: entra no 1º nível de uma classe de prestígio (item do compêndio de classes). */
+  async entrarNaClasse(item) {
+    const { ok, falta } = await this.podeEntrarNaClasse(item.name);
+    if (ok === false && !game.user.isGM) {
+      ui.notifications.warn(`${item.name}: falta ${falta.join(", ")}.`);
+      return null;
+    }
+    if (this.system.ficha.numero("nivel") >= NIVEL_MAXIMO) return null;
+    const { secao, dados } = linhaDeItem(item);
+    return this.adicionarLinha(secao, dados);
+  }
+
+  /** Substituir Magias: a nova entra no lugar da antiga (troca de trocaPeloId). */
+  trocarMagia(troca, magia) {
+    const { secao, dados } = linhaDeItem(magia);
+    const ordem = Math.max(0, ...Object.values(this.system[`rep_${secao}`] ?? {}).map((l) => Number(l.ordem) || 0)) + 1;
+    return this.update({ ...apagar(`system.rep_magias${troca.magia.ciclo}`, troca.magia.id),
+      [`system.rep_${secao}.${foundry.utils.randomID()}`]: { ...dados, ...troca.campos, ordem } });
+  }
+
   /** Vaga aberta da Progressão que combina com um talento arrastado ("" = nenhuma). */
   async vagaPara(nome) {
     try {
       const fonte = this.system.toObject(false);
       const catalogo = await carregarCatalogo();
-      const ctx = contextoDaFicha(fonte, this.system.ficha, catalogo, await carregarIndiceDeRacas(), { mestre: game.user.isGM });
-      return vagaParaTalento(montarProgressao(fonte, catalogo, { conferir: (t, opcoes) => conferirPrerequisitos(t, ctx, opcoes), mestre: game.user.isGM }), catalogo, nome);
+      const conferir = conferenciaDaFicha(fonte, this.system.ficha, catalogo, await carregarIndiceDeRacas(), { mestre: game.user.isGM });
+      return vagaParaTalento(montarProgressao(fonte, catalogo, { conferir, mestre: game.user.isGM }), catalogo, nome);
     } catch (erro) {
       console.error("tormenta13 | vaga do talento", erro);
       return "";
@@ -346,11 +379,11 @@ export class TormentaActor extends foundry.documents.Actor {
   /*  Descanso (module/roll20/descanso.mjs)                                                       */
   /* ------------------------------------------------------------------------------------------ */
 
-  async #mensagem(titulo, linhas, rolls = []) {
+  async #mensagem(titulo, linhas, rolls = [], fim = "") {
     const corpo = linhas.map((l) => `<tr><td colspan="2">${l}</td></tr>`).join("");
     return ChatMessage.implementation.create({
       speaker: ChatMessage.getSpeaker({ actor: this }),
-      content: `<div class="tormenta13-chat"><div class="t13-template"><div class="t13-titulo">${escapar(titulo)}</div><table>${corpo}</table></div></div>`,
+      content: `<div class="tormenta13-chat"><div class="t13-template"><div class="t13-titulo">${escapar(titulo)}</div><table>${corpo}</table></div>${fim}</div>`,
       rolls, ...(rolls.length ? { sound: CONFIG.sounds.dice } : {})
     });
   }
@@ -358,14 +391,16 @@ export class TormentaActor extends foundry.documents.Actor {
   /** Descanso rápido: teste de Constituição, recupera o resultado (× nível/5) em PV. */
   async descansoRapido() {
     const ficha = this.system.ficha;
-    const roll = await new Roll("1d20 + @meio_nivel + @con_mod", { meio_nivel: ficha.numero("meio_nivel"), con_mod: ficha.numero("con_mod") }).evaluate();
+    const teste = "1d20 + @{meio_nivel} + @{con_mod}";
+    const rolagem = await rolarNoFoundry(ficha.expandir(teste, null, { numerico: true }));
+    const { roll } = rolagem;
     const { update, cura, multiplicador } = descansoRapido(this.system._source, ficha, roll.total);
     if (Object.keys(update).length) await this.update(update);
     const conta = multiplicador > 1 ? `${roll.total} × ${multiplicador}` : `${roll.total}`;
     return this.#mensagem(`${this.name}: descanso rápido`, [
       `Teste de Constituição: <span class="t13-rolagem" title="${escapar(roll.formula)}">${roll.total}</span>`,
       cura ? `Recupera <strong>${cura} PV</strong> (${conta}, até o máximo).` : "Já está com os PV no máximo."
-    ], [roll]);
+    ], [roll], htmlDaConta([{ rotulo: "Teste de Constituição", ...contaDaRolagem(ficha.expandir(teste, null, { numerico: true, marcar: true }), rolagem) }]));
   }
 
   /** Descanso longo: todos os PV e PM, usos diários, 1 ponto de dano de habilidade. */
@@ -386,7 +421,7 @@ export class TormentaActor extends foundry.documents.Actor {
     const mudouTalento = chaves.some((k) => k.startsWith("rep_talento"));
     if (chaves.includes("raca") && !options.tormenta13Sincronizacao) this.escolherRaca({ raca: true });
     // Atributos, perícias, raça, tendência... mudam pré-requisitos: confere de novo (só o que o jogador mudou).
-    const mudouPre = !options.tormenta13Sincronizacao && chaves.some((k) => /^(raca|tamanho|tendencia|divindade)$|_valor$|_temp$|_nulo$|_treinada$|^rep_(mods|pms|magias|atuacao|oficio|conhecimento)|^xprog_/.test(k));
+    const mudouPre = !options.tormenta13Sincronizacao && chaves.some((k) => /^(raca|tamanho|tendencia|divindade)$|^(armadura|escudo)|_hab$|_valor$|_temp$|_nulo$|_treinada$|^rep_(mods|pms|magias|atuacao|oficio|conhecimento)|^xprog_/.test(k));
     const mudouPericia = chaves.some((k) => /_treinada$/.test(k)); // também as marcadas pela classe
     if (mudouClasse || mudouTalento || mudouPre || mudouPericia) this.sincronizarBonusDeTalentos();
     if (options.tormenta13Sincronizacao) return;
@@ -440,13 +475,22 @@ export class TormentaActor extends foundry.documents.Actor {
       : resultado.html;
     const dados = {
       speaker: ChatMessage.getSpeaker({ actor: this }),
-      content: `<div class="tormenta13-chat">${html}${fim}</div>`,
+      content: `<div class="tormenta13-chat">${html}${resultado.conta}${fim}</div>`,
       rolls
     };
     if (rolls.length) dados.sound = CONFIG.sounds.dice;
     const modo = game.settings.settings.has("core.messageMode")
       ? game.settings.get("core", "messageMode") : game.settings.get("core", "rollMode");
     return ChatMessage.implementation.create(dados, { messageMode: modo, rollMode: modo });
+  }
+
+  /** Iniciativa do rastreador de combate: a mesma conta das outras rolagens ("" = não deu). */
+  contaDaIniciativa(roll) {
+    const ficha = this.system.ficha;
+    if (!ficha || !roll?._evaluated) return "";
+    const marcado = ficha.expandir("1d20 + @{iniciativa}", null, { numerico: true, marcar: true });
+    const dados = roll.dice.map((d) => ({ total: d.total, resultados: d.results.filter((r) => r.active !== false).map((r) => r.result) }));
+    return htmlDaConta([{ rotulo: "Iniciativa", ...contaDaRolagem(marcado, { total: roll.total, formula: roll.formula, dados }, { origens: (c) => ficha.origensDe(c) }) }]);
   }
 
   /** Botão de rolagem fixo da ficha (testes, resistências, perícias, ataques básicos). */
@@ -529,6 +573,14 @@ export class TormentaActor extends foundry.documents.Actor {
       // Talentos e habilidades que mudam custo, CD e dano (module/roll20/ajustes-de-magia.mjs)
       const catalogo = await carregarCatalogo().catch(() => null);
       const fonte = this.system._source;
+      // Talento Devoto: cada magia só três vezes por dia
+      const doDevoto = secao === "magias0" && catalogo && this.system.ficha
+        && magiasConhecidas(fonte, catalogo, modsPermanentes(fonte, this.system.ficha)).devoto?.escolhidas.some((m) => m.id === id);
+      const usos = doDevoto ? inteiro(dados.xmagias_usos ?? USOS_DO_DEVOTO) : null;
+      if (usos !== null && usos <= 0) {
+        ui.notifications.warn(`${dados.xmagias_nome}: os três usos de hoje do talento Devoto acabaram. Voltam no descanso longo.`);
+        return null;
+      }
       const ajustes = ajustesDaMagia(fonte, dados, { catalogo, reserva, nivel: inteiro(secao.slice(6)), numero: (c) => this.system.ficha?.numero(c) ?? 0 });
       let [versao, extra, escolha] = [null, 0, null];
       const aprimorar = Boolean(opcoes.length || !ref);
@@ -555,6 +607,7 @@ export class TormentaActor extends foundry.documents.Actor {
         restante = inteiro(this.system.rep_pms[reserva].xpm_atual) - gasto;
         gastos[`system.rep_pms.${reserva}.xpm_atual`] = restante;
       }
+      if (usos !== null) gastos[`${caminho}.xmagias_usos`] = usos - 1;
       if (Object.keys(gastos).length) await this.update(gastos);
       // Mensagem curta: só rolagens, CD e lembretes; o texto vai recolhido (module/roll20/chat-da-magia.mjs)
       const curta = macroPadrao(dados);
@@ -564,7 +617,9 @@ export class TormentaActor extends foundry.documents.Actor {
         dano: dados.xmagias_dano, dadosExtras: secao === "magias0" && custo === 0 ? dadosDoNivelZero(maximo) : 0
       });
       const cd = catalogo ? cdDaMagia(this.system._source, dados, reserva, catalogo) : "";
-      const pronta = macroAjustada(macro, conta, { dano: versao?.dano || dados.xmagias_dano, cd });
+      const atributo = catalogo ? atributoDoConjurador(this.system._source, dados, reserva, catalogo) : "";
+      const pronta = macroAjustada(macro, conta, { dano: versao?.dano || dados.xmagias_dano, cd, atributo, nomes: true })
+        + (usos === null ? "" : `{{Devoto=${usos === 1 ? "último uso de hoje" : `${usos === 2 ? "resta" : "restam"} ${usos - 1} de 3 hoje`}}}`);
       return this.executarMacro(curta ? emColunas(pronta) : pronta, this.linha(secao, id), curta ? textoRecolhido(dados, versao) : "");
     }
     if (secao === "itens") {

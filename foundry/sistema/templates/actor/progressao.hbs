@@ -37,14 +37,26 @@
   {{#if prog.pendentes}}
   <p class="t13-prog-pendentes">{{prog.pendentes}} escolha(s) pendente(s).</p>
   {{/if}}
-  {{#if prog.temFeitos}}
-  <p class="t13-recolher-todos"><button type="button" data-action="abrirBlocos" data-abrir="1">Mostrar tudo</button><button type="button" data-action="abrirBlocos" data-abrir="0">Só o que falta</button></p>
+  {{#if (or prog.temFeitos prog.prestigio)}}
+  <p class="t13-recolher-todos">{{#if prog.prestigio}}<button type="button" class="t13-prestigio" data-action="entrarEmPrestigio" title="Ver as classes de prestígio em que o personagem pode entrar"><i class="fa-solid fa-crown"></i> Classe de prestígio{{#if prog.prestigio.podem}} ({{prog.prestigio.podem}}){{/if}}</button>{{/if}}{{#if prog.temFeitos}}<button type="button" data-action="abrirBlocos" data-abrir="1">Mostrar tudo</button><button type="button" data-action="abrirBlocos" data-abrir="0">Só o que falta</button>{{/if}}</p>
   {{/if}}
   <p class="t13-dica">Cada vaga abre uma janela com busca, filtros e o texto completo. Talentos sem o pré-requisito ficam escondidos até você pedir para mostrar; só o mestre
     pode escolhê-los. "Confira com o mestre": a ficha não tem como saber parte do pré-requisito (autorização do mestre, arma escolhida...).</p>
   {{#if prog.avisos.length}}
   <div class="t13-prog-aviso"><b>Talentos na ficha sem o pré-requisito:</b>
     <ul>{{#each prog.avisos}}<li>{{nome}} — falta: {{falta}}</li>{{/each}}</ul>
+  </div>
+  {{/if}}
+
+  {{#if prog.semRequisito.length}}
+  <div class="t13-prog-aviso"><b>Classe de prestígio sem o pré-requisito</b> (confira com o mestre):
+    <ul>{{#each prog.semRequisito}}<li>{{nome}} — falta: {{falta}}</li>{{/each}}</ul>
+  </div>
+  {{/if}}
+
+  {{#if prog.cedoDemais.length}}
+  <div class="t13-prog-aviso"><b>Talentos em uma vaga de nível baixo demais</b> (continuam valendo; troque de vaga ou confira com o mestre):
+    <ul>{{#each prog.cedoDemais}}<li>{{nome}}, no {{nivel}}º nível — faltava: {{falta}}</li>{{/each}}</ul>
   </div>
   {{/if}}
 
@@ -135,6 +147,11 @@
         <ul>{{#each reino.regras}}<li>{{this}}</li>{{/each}}</ul></details>{{/if}}
     </div>
     {{/with}}
+    {{#if prog.devotoMagias}}
+    {{> lugarDeMagia prog.devotoMagias}}
+    <p class="t13-dica">Do talento Devoto: cada uma pode ser lançada até três vezes por dia, como se você fosse um clérigo (CD pela Sabedoria). Elas vão para a aba Magias, com os usos que restam ao lado do nome; o descanso longo devolve todos.
+      {{#if prog.devotoMagias.faltam}}{{#if prog.devotoMagias.anotadas}}Você tinha anotado: {{prog.devotoMagias.anotadas}}.{{/if}}{{/if}}</p>
+    {{/if}}
     {{#each prog.devoto}}{{> vaga}}{{/each}}
     </details>
   </section>
@@ -191,7 +208,18 @@
         {{#each m.prontas}}{{> lugarDeMagia}}{{/each}}
       </details>
       {{/if}}
-      {{#if m.amais}}<p class="t13-prog-aviso">Na ficha, além das conhecidas: {{m.amais}}. Se vier da raça, de talento ou de item, marque "Fora das conhecidas" na magia (aba Magias, Mostrar Descrição).</p>{{/if}}
+      {{#if m.trocas}}
+      <div class="t13-vaga t13-vaga-magias" data-classe="{{m.classe}}">
+        <span class="t13-vaga-rotulo">Substituir magia <i>(opcional)</i></span>
+        <span class="t13-magias-lista">
+          {{#each m.trocas.feitas}}<span class="t13-magia-ficha t13-magia-troca">{{nivel}}º nível: {{saiu}} → {{entrou}}</span>{{/each}}
+          {{#if m.trocas.pode}}<button type="button" class="t13-vaga-abrir" data-action="trocarMagia"><i class="fa-solid fa-right-left"></i> Trocar uma magia</button>
+          {{else if m.trocas.livres}}<i>Nenhuma magia de ciclo menor para trocar agora.</i>{{/if}}
+        </span>
+      </div>
+      <p class="t13-dica">Em cada nível que dá magia nova, você pode trocar uma magia de ciclo menor que já tinha (do 1º ciclo para cima, truques não) por uma nova do maior ciclo que podia conjurar naquele nível. A antiga sai da aba Magias.</p>
+      {{/if}}
+      {{#if m.amais}}<p class="t13-prog-aviso">Na ficha, além das conhecidas: {{m.amais}}. Se vier da raça, de talento ou de item, marque "Fora das conhecidas" na magia (aba Magias, Conhecidas: abra a magia e "Editar magia").</p>{{/if}}
       <p class="t13-dica">{{#if m.nota}}{{m.nota}}. {{/if}}As magias escolhidas vão para a aba Magias. As que já estavam na ficha ocupam os lugares sozinhas.</p>
       </details>
     </div>

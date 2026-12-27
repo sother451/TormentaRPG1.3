@@ -1,0 +1,122 @@
+{{!-- Aba Magias (contexto: module/roll20/aba-magias.mjs). As tabelas de PM, CD, toque e dano entram depois, pelo conversor. --}}
+{{#with aba_magias}}
+<div class="t13-mag-topo">
+  {{#each reservas}}
+  <div class="t13-mag-reserva">
+    <div class="t13-mag-reserva-nome"><b>{{nome}}</b>{{#if titulo}}<span>{{titulo}}</span>{{/if}}</div>
+    <div class="t13-mag-pm{{#if pm.pouco}} pouco{{/if}}">
+      <label title="PM que restam. Lançar uma magia desconta sozinho">PM <input type="number" data-campo="{{pm.campo}}" value="{{pm.atual}}" /> <span>de {{pm.total}}</span></label>
+      <div class="t13-mag-barra"><i style="width:{{pm.parte}}%"></i></div>
+    </div>
+    <div class="t13-mag-numeros">
+      <span title="Dificuldade dos testes de resistência contra as suas magias"><small>CD</small><b>{{cd}}</b></span>
+      {{#if preparadas}}
+      <span title="Magias preparadas hoje e quantas a classe prepara por dia. Truques não contam"{{#if preparadas.passou}} class="passou"{{/if}}><small>Preparadas</small><b>{{preparadas.feitas}} de {{preparadas.limite}}</b></span>
+      <span><small>Conhecidas</small><b>{{feitas}} de {{total}}</b></span>
+      <span><small>Ciclo máximo</small><b>{{ciclo}}º</b></span>
+      {{/if}}
+      {{#if dano}}<span title="{{danoDe}}"><small>{{danoDe}}</small><b>{{dano}}</b></span>{{/if}}
+    </div>
+    {{#if faltam}}<button type="button" class="t13-mag-escolher" data-action="aba" data-aba="progressao">Escolher {{faltam}} {{#if (eq faltam 1)}}magia{{else}}magias{{/if}}</button>{{/if}}
+    {{#if preparadas.passou}}<p class="t13-mag-aviso">Há mais magias preparadas do que {{nome}} prepara por dia.</p>{{/if}}
+  </div>
+  {{else}}
+  <p class="t13-vazio">Nenhuma reserva de PM. As classes conjuradoras criam a delas sozinhas; para criar outra, abra "PM e contas".</p>
+  {{/each}}
+</div>
+
+<div class="t13-mag-abas">
+  <button type="button" data-mag-lista="preparadas" aria-pressed="{{eq lista "preparadas"}}">Preparadas <b>{{preparadas.total}}</b></button>
+  <button type="button" data-mag-lista="conhecidas" aria-pressed="{{eq lista "conhecidas"}}">Conhecidas <b>{{conhecidas.total}}</b></button>
+  <button type="button" data-mag-lista="contas" aria-pressed="{{eq lista "contas"}}">PM e contas</button>
+</div>
+
+<div class="t13-mag-preparadas">
+  {{#if preparadas.total}}
+  <div class="t13-mag-cartoes">
+      {{#each preparadas.magias}}
+      <div class="t13-mag-cartao repitem{{#if semPm}} sem-pm{{/if}}" data-linha="{{id}}">
+        <div class="t13-mag-cartao-topo">
+          <div><b class="t13-mag-nome">{{nome}}</b><small>{{rotuloDoCiclo}}{{#if tipo}} · {{tipo}}{{/if}}</small></div>
+          <button type="button" class="t13-mag-icone" data-action="textoDaMagia" data-secao="{{secao}}" title="Mostrar o texto no chat (não rola nem gasta PM)" aria-label="Mostrar o texto de {{nome}} no chat"><i class="fa-solid fa-book-open"></i></button>
+          <button type="button" class="t13-mag-icone t13-mag-estrela" data-action="prepararMagia" data-secao="{{secao}}" aria-pressed="true" title="Tirar das preparadas" aria-label="Tirar {{nome}} das preparadas"><i class="fa-solid fa-star"></i></button>
+        </div>
+        <dl>{{#each dados}}<div><dt>{{rotulo}}</dt><dd>{{valor}}</dd></div>{{/each}}</dl>
+        <div class="t13-mag-pe">
+          <div class="t13-mag-rolagens">
+            {{#each ataques}}<span><small>{{nome}}</small><b>{{bonus}}</b></span>{{/each}}
+            {{#if dano}}<span class="dano"><small>Dano</small><b>{{dano}}</b></span>{{/if}}
+            {{#if cura}}<span class="cura"><small>Cura</small><b>{{cura}}</b></span>{{/if}}
+            {{#unless (eq cd null)}}<span><small>CD</small><b>{{cd}}</b>{{#if resistencia}} <em>{{resistencia}}</em>{{/if}}</span>{{/unless}}
+          </div>
+          <button type="button" class="t13-mag-lancar" data-action="repRolar" data-secao="{{secao}}" title="{{#if faltaPm}}{{faltaPm}}{{else}}Lançar {{nome}}{{/if}}"{{#if usos.acabou}} disabled{{/if}}>Lançar <b>{{gasto}} PM</b></button>
+        </div>
+        {{#if versoes}}<p class="t13-mag-versoes">Aprimorar: {{#each versoes}}{{#unless @first}}, {{/unless}}{{#if nome}}{{nome}} ({{custo}}){{else}}{{custo}}{{/if}}{{/each}}</p>{{/if}}
+        {{#if usos}}<p class="t13-mag-usos{{#if usos.acabou}} acabou{{/if}}" title="Voltam no descanso longo">Devoto: {{usos.restam}} de {{usos.total}} usos hoje</p>{{/if}}
+        {{#if texto}}<details data-detalhe="preparada-{{id}}"{{#if lendo}} open{{/if}}>
+          <summary>Texto da magia</summary>
+          <div class="t13-texto-magia">{{{texto}}}</div>
+        </details>{{/if}}
+      </div>
+      {{/each}}
+  </div>
+  {{else}}
+  <div class="t13-mag-nenhuma">
+    <p><b>Nenhuma magia preparada.</b></p>
+    <p>Em Conhecidas, clique na estrela das magias que vai usar hoje. Elas aparecem aqui, prontas para lançar.</p>
+    <button type="button" data-mag-lista="conhecidas">Ver magias conhecidas</button>
+  </div>
+  {{/if}}
+</div>
+
+<div class="t13-mag-conhecidas">
+  <div class="t13-mag-busca">
+    <input type="text" data-mag-busca placeholder="Buscar por nome ou texto" aria-label="Buscar magia" />
+    {{#each filtros}}<select data-mag-filtro="{{chave}}" aria-label="{{rotulo}}"><option value="">{{rotulo}}</option>{{#each opcoes}}<option value="{{v}}">{{t}}</option>{{/each}}</select>{{/each}}
+    <button type="button" data-mag-limpar hidden>Limpar</button>
+  </div>
+  <p class="t13-vazio" data-mag-nada hidden>Nenhuma magia com essa busca.</p>
+  {{#each conhecidas.grupos}}
+  <div class="t13-mag-grupo repcontainer" data-secao="{{secao}}">
+    <h4>{{rotulo}} <span>{{magias.length}}</span></h4>
+    {{#each magias}}
+    <details class="t13-mag-linha repitem{{#if preparada}} preparada{{/if}}" data-linha="{{id}}" data-detalhe="magia-{{id}}" data-busca="{{busca}}"{{#each filtros}} data-f-{{@key}}="{{this}}"{{/each}}{{#if aberta}} open{{/if}}>
+      <summary>
+        <button type="button" class="t13-mag-icone t13-mag-estrela" data-action="prepararMagia" aria-pressed="{{preparada}}" title="{{#if preparada}}Tirar das preparadas{{else}}Preparar{{/if}}" aria-label="{{#if preparada}}Tirar {{nome}} das preparadas{{else}}Preparar {{nome}}{{/if}}"><i class="{{#if preparada}}fa-solid{{else}}fa-regular{{/if}} fa-star"></i></button>
+        <span class="t13-mag-nome"><b>{{nome}}</b>{{#if tipo}}<small>{{tipo}}</small>{{/if}}</span>
+        <span class="t13-mag-col extra">{{tempo}}</span>
+        <span class="t13-mag-col extra">{{alcance}}</span>
+        <span class="t13-mag-col forte">{{#if dano}}{{dano}}{{else}}{{#if cura}}Cura {{cura}}{{/if}}{{/if}}</span>
+        <span class="t13-mag-col">{{#unless (eq cd null)}}CD {{cd}}{{/unless}}</span>
+        <button type="button" class="t13-mag-icone" data-action="textoDaMagia" title="Mostrar o texto no chat (não rola nem gasta PM)" aria-label="Mostrar o texto de {{nome}} no chat"><i class="fa-solid fa-book-open"></i></button>
+        <button type="button" class="t13-mag-lancar" data-action="repRolar" title="{{#if faltaPm}}{{faltaPm}}{{else}}Lançar {{nome}}{{/if}}"{{#if usos.acabou}} disabled{{/if}}>{{gasto}} PM</button>
+      </summary>
+      <div class="t13-mag-dentro">
+        {{#if usos}}<label class="t13-mag-usos">Devoto, usos que restam hoje: <input type="number" min="0" max="{{usos.total}}" step="1" name="{{usos.campo}}" value="{{usos.restam}}" /> de {{usos.total}}</label>{{/if}}
+        {{#if texto}}<div class="t13-texto-magia">{{{texto}}}</div>{{/if}}
+        <details data-detalhe="magia-ed-{{id}}"{{#if editando}} open{{/if}}>
+          <summary>Editar magia</summary>
+          <div class="t13-mag-campos">
+            {{#each editar.curtos}}<label{{#if inteiro}} class="inteiro"{{else}}{{#if largo}} class="largo"{{/if}}{{/if}}>{{rotulo}}
+              {{#if menu}}<select name="{{nome}}">{{#each opcoes}}<option value="{{v}}"{{#if sel}} selected{{/if}}>{{t}}</option>{{/each}}</select>
+              {{else}}<input type="{{#if numero}}number{{else}}text{{/if}}" name="{{nome}}" value="{{valor}}" />{{/if}}</label>{{/each}}
+          </div>
+          <div class="t13-mag-caixas">{{#each editar.caixas}}<label title="{{dica}}"><input type="checkbox" name="{{nome}}"{{#if valor}} checked{{/if}} /> {{rotulo}}</label>{{/each}}</div>
+          {{#each editar.textos}}<label class="t13-mag-area">{{rotulo}}<textarea name="{{nome}}">{{valor}}</textarea></label>{{/each}}
+          <button type="button" class="t13-mag-apagar" data-action="repApagar">Apagar magia</button>
+        </details>
+      </div>
+    </details>
+    {{/each}}
+  </div>
+  {{else}}
+  <p class="t13-vazio">Nenhuma magia na ficha. Escolha na aba Progressão, arraste do compêndio ou crie uma própria.</p>
+  {{/each}}
+  <div class="t13-mag-adicionar">
+    <b>Criar magia própria</b>
+    <select data-mag-criar aria-label="Ciclo da magia própria">{{#each ciclos}}<option value="{{secao}}"{{#if (eq n 1)}} selected{{/if}}>{{rotulo}}</option>{{/each}}</select>
+    <button type="button" data-action="repAdicionar" data-secao="magias1">Criar</button>
+    <small>Para magias que não estão no compêndio. Ela nasce vazia, aberta para preencher.</small>
+  </div>
+</div>
+{{/with}}

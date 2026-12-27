@@ -65,14 +65,13 @@
 .tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="nota"] ~ button.tab_button[name="act_nota"],
 .tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="configuracao"] ~button.tab_button[name="act_configuracao"],
 .tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="progressao"] ~ button.tab_button[name="act_progressao"] { color: #14161c; }
-.tormenta13-r20.t13-escuro .charsheet button:not(.tab_button, .repcontrol_del, .t13-vaga-liberar, .xmagia_preparada, .t13-ganho) { border: 1px solid #6b7080; border-radius: 4px; }
+.tormenta13-r20.t13-escuro .charsheet button:not(.tab_button, .repcontrol_del, .t13-vaga-liberar, .xmagia_preparada, .t13-ganho, .t13-mag-abas button, .t13-mag-lancar) { border: 1px solid #6b7080; border-radius: 4px; }
 
 /* Textos de apoio */
 .tormenta13-r20.t13-escuro .charsheet :is(.t13-dica, .t13-vazio, .t13-familia-titulo, .t13-pericias-conta span, .t13-desloc-total .t13-dica, .t13-escolhas label.t13-travada) { color: var(--t13-suave); }
 .tormenta13-r20.t13-escuro .charsheet .t13-familia-titulo { border-bottom-color: var(--t13-borda); }
 .tormenta13-r20.t13-escuro .charsheet :is(.t13-arma-bonus, .t13-escolhas label i, .t13-desloc-total input) { color: var(--t13-verde); -webkit-text-fill-color: currentColor; }
 .tormenta13-r20.t13-escuro .charsheet .t13-magia-ficha { background: var(--t13-campo); border-color: var(--t13-borda); }
-.tormenta13-r20.t13-escuro .charsheet .t13-reserva-classe { background: var(--t13-calculado); color: var(--t13-texto); }
 .t13-escuro .t13-escolha .t13-escolha-aviso { background: #21351f; color: #cfe8c8; }
 .tormenta13-r20.t13-escuro .charsheet .t13-reino-aviso { color: var(--t13-vermelho); }
 .tormenta13-r20.t13-escuro .charsheet .t13-prog-pendentes { color: var(--t13-ambar); }
@@ -110,3 +109,10 @@
 .t13-escuro .t13-escolha .t13-escolha-texto h3 { color: #fff; }
 .t13-escuro .t13-escolha .t13-escolha-texto .confira { color: var(--t13-ambar); }
 .t13-escuro .t13-escolha .t13-escolha-ok:disabled { background: #33353d; border-color: var(--t13-borda); color: var(--t13-suave); }
+
+/* Aba Magias */
+.tormenta13-r20.t13-escuro .charsheet .t13-mag { --m-cartao: #25272e; --m-faixa: #2b2e38; --m-borda: #444854; --m-texto: #e8e5df; --m-suave: #aeb0b8; --m-forte: #a6bcf9; --m-sobre-forte: #14161c;
+  --m-estrela: #f0c765; --m-dano: #ff9c92; --m-cura: #8fd694; --m-aviso: #f0c765; }
+
+/* Outras Estatísticas */
+.tormenta13-r20.t13-escuro .charsheet .t13-est { --e-faixa: #2b2e38; --e-borda: #444854; --e-texto: #e8e5df; --e-suave: #aeb0b8; }

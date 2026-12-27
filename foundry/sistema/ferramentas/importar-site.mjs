@@ -301,7 +301,9 @@ salvar("talentos", talents.map((t) => {
 /* -------------------------------------------------------------------------------------------- */
 
 /** Regras confirmadas pelo mestre que o site ainda não traz (quando o texto do site mudar, a troca não acha nada). */
-const CONFIRMADAS = [["por esta habilidade como uma Ação Livre. A partir do 9º", "por esta habilidade como uma Ação Livre uma vez por rodada. A partir do 9º"]];
+const CONFIRMADAS = [["por esta habilidade como uma Ação Livre. A partir do 9º", "por esta habilidade como uma Ação Livre uma vez por rodada. A partir do 9º"],
+  // Druida: a tabela dá a quinta forma no 19º nível (confirmado pela mesa); o texto dizia 20º
+  ["quatro no 15 ,e para cinco no 20º nível", "quatro no 15º e para cinco no 19º nível"]];
 const manter = (texto) => CONFIRMADAS.reduce((t, [de, para]) => t.replace(de, para), String(texto));
 
 const classesAntes = porSourceId("classes");
@@ -345,6 +347,17 @@ function parecido(a, b) {
 }
 const ID_NO_SITE = { "cavaleiro-nobre-vassalo": "cavaleiro", "mestre-das-bonecas-wip": "mestre-das-bonecas" };
 const progressao = ler("classes-progressao");
+// Habilidade da tabela com outro nome no texto do site
+const TITULO_NO_SITE = { "ativacao-metamagia": "ativacao-matemagica", "controlar-construtos": "controlar-constructo", "fabricar-itens": "fabricar-item",
+  "habilidade-de-companheiro": "companheiros-animais", "habilidade-de-familiar": "familiares" };
+/** Seção "Magias" que não está na tabela da classe: entra como habilidade do 1º nível (antes, em duas classes, o texto vinha dentro de outra). */
+function habilidadeMagias(c, secoes) {
+  const s = secoes.get("magias");
+  if (!s || c.habilidades.some((h) => ["magia", "magias"].includes(h.id))) return;
+  for (const h of c.habilidades) h.descricao = h.descricao.replace(/\n+Magias\n[\s\S]*$/, "");
+  c.habilidades.push({ id: "magias", nome: "Magias", descricao: s.paragraphs.map((p) => `* ${manter(p)}`).join("\n"), talentoDoVigesimo: false });
+  c.tabela[0].habilidades.push("Magias");
+}
 const semPar = [];
 const acrescimos = [];
 let corrigidos = 0;
@@ -394,7 +407,11 @@ for (const c of progressao) {
       || !linhasAgora.some((x, j) => j !== i && semLista(x) === semLista(l))).join("\n");
     if (texto !== antes) { alvo.descricao = texto; corrigidos++; }
   };
-  for (const h of c.habilidades) if (secoes.has(slug(h.nome))) trocar(h, secoes.get(slug(h.nome)).paragraphs);
+  habilidadeMagias(c, secoes);
+  for (const h of c.habilidades) {
+    const secao = secoes.get(slug(h.nome)) ?? secoes.get(TITULO_NO_SITE[slug(h.nome)]);
+    if (secao) trocar(h, secao.paragraphs);
+  }
   for (const t of c.talentos) {
     const igual = talentos.get(slug(t.nome));
     if (!igual) { semPar.push(`${c.id}: ${t.nome}`); continue; }

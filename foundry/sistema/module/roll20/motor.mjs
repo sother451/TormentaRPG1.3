@@ -11,6 +11,9 @@
  */
 import { FICHA } from "./campos.mjs";
 import { bonusDaRaca } from "./racas.mjs";
+import { marcarCampo } from "./conta.mjs";
+import { atributoNaCa, defesaDaFicha, resumoDaDefesa } from "./armadura.mjs";
+import { bonusSemTreino, conhecimentoGeral } from "./sem-treino.mjs";
 import { atributosNulos, temAnticarisma } from "./atributos-nulos.mjs";
 
 export const norm = (nome) => String(nome).toLowerCase().replace(/-/g, "_").replace(/\$/g, "s");
@@ -114,6 +117,9 @@ export class FichaRoll20 {
     // Foundry: atributos nulos (contam como 10) e Anticarisma
     this.nulos = atributosNulos(fonte);
     this.anticarisma = temAnticarisma(fonte);
+    this.defesa = defesaDaFicha(fonte);
+    this.bonusSemTreino = bonusSemTreino(fonte);
+    this.conhecimentoGeral = conhecimentoGeral(fonte);
     this._cache = new Map();
     this.rodarScripts();
   }
@@ -137,8 +143,9 @@ export class FichaRoll20 {
   /**
    * Troca @{nome} pelo valor bruto, recursivamente (como o Roll20 faz ao rolar).
    * Dentro de rolagens [[ ]] (ou com `numerico`), campo vazio ou inexistente vira 0.
+   * `marcar`: põe em volta de cada valor a marca do campo de onde ele veio (conta.mjs).
    */
-  expandir(texto, linha = null, { numerico = false } = {}, profundidade = 0) {
+  expandir(texto, linha = null, { numerico = false, marcar = false } = {}, profundidade = 0) {
     if (profundidade > MAX_PROFUNDIDADE) throw new Error("Referência circular entre campos da ficha");
     const s = String(texto ?? "");
     if (!s.includes("@{")) return s;
@@ -149,7 +156,8 @@ export class FichaRoll20 {
       const dentroDeRolagem = numerico || contar(antes, "[[") > contar(antes, "]]");
       let v = this.bruto(m[1], linha);
       if (v === undefined || v === null || String(v).trim() === "") v = dentroDeRolagem ? "0" : "";
-      v = this.expandir(String(v), linha, { numerico: dentroDeRolagem }, profundidade + 1);
+      v = this.expandir(String(v), linha, { numerico: dentroDeRolagem, marcar }, profundidade + 1);
+      if (marcar) v = marcarCampo(m[1], v);
       saida += s.slice(ultimo, m.index) + v;
       ultimo = m.index + m[0].length;
     }
@@ -196,7 +204,9 @@ export class FichaRoll20 {
       this.scriptModificadores();
     }
     this.scriptAtributos();
-    this.scriptDesMaxima();
+    // Conhecimento sem treino com nível + Inteligência: a fórmula já soma metade do nível, falta a outra
+    this.script.conhecimento_geral = this.conhecimentoGeral ? Math.ceil(inteiro(this.script.nivel) / 2) : 0;
+    this.scriptArmadura();
     this.scriptTamanho();
     this.scriptPeso();
     this.scriptFiltroDeMagias();
@@ -244,6 +254,9 @@ export class FichaRoll20 {
   scriptModificadores() {
     const lista = Object.fromEntries(FICHA.alvosDeModificador.map((k) => [k, 0]));
     const comFonte = [];
+    // De onde veio cada valor de *_outros (origensDe)
+    this.origens = { direto: {}, porValor: {} };
+    const nomeDaLinha = (l) => String(l.salvos.xmod_nome || "Modificador sem nome");
     // PM "por nível nesta classe": só na reserva da classe
     const pmDaClasse = {};
     const comReserva = new Set((this.reps.pms ?? []).map((l) => l.salvos.xpm_classe).filter(Boolean));
@@ -253,7 +266,9 @@ export class FichaRoll20 {
       const extra = decimal(l.salvos.xmod_extra);
       const tipo = String(l.salvos.xmod_tipo ?? "").toLowerCase();
       const habMod = inteiro(this.bruto(hab) ?? 0);
-      let total = habMod + extra;
+      // Teto: "seu modificador ou seu nível nesta classe, o que for menor"; modificador negativo não tira nada
+      const teto = inteiro(l.salvos.xmod_teto);
+      let total = teto ? Math.max(0, Math.min(habMod, teto)) + extra : habMod + extra;
       if (tipo === hab.replace("_mod", "")) total = 0;
       if (tipo === "habilidades" && hab.includes("_mod")) total = 0;
       l.script.xmod_total = total;
@@ -264,8 +279,22 @@ export class FichaRoll20 {
         const classe = tipo === "pm" ? String(l.salvos.xmod_classe ?? "") : "";
         if (comReserva.has(classe)) pmDaClasse[classe] = (pmDaClasse[classe] ?? 0) + total;
         else if (fonte && total) comFonte.push({ linha: l, fonte, alvo, total, grupo: String(l.salvos.xmod_origem || l.id).split("#")[0] });
-        else lista[alvo] = (lista[alvo] ?? 0) + total;
+        else {
+          lista[alvo] = (lista[alvo] ?? 0) + total;
+          (this.origens.direto[alvo] ??= []).push({ nome: `${nomeDaLinha(l)}${fonte ? ` (${fonte})` : ""}`, valor: total });
+        }
       }
+    }
+    // Jack of All Trades e Homem dos Sete Instrumentos: +1 em cada perícia não treinada
+    for (const p of PERICIAS) {
+      const treinada = String(this.salvos[`${p}_treinada`]) === "1";
+      let naLinha = 0;
+      for (const b of this.bonusSemTreino) {
+        if (!treinada) comFonte.push({ linha: { salvos: { xmod_nome: b.nome }, script: {} }, fonte: b.fonte, alvo: `${p}_outros`, total: b.valor, grupo: b.nome });
+        else naLinha += Math.max(0, b.valor - maiorDaFonte(comFonte, b.fonte, `${p}_outros`));
+      }
+      // Perícia treinada, mas não nesta especialidade: a linha soma o bônus (macro da especialidade)
+      this.script[`${p}_sem_treino`] = naLinha;
     }
     const { testes_outros: testes, habilidades_outros: habilidades, ataques_outros: ataques,
       toques_outros: toques, danos_outros: danos, resistencias_outros: resistencias, pericias_outros: pericias } = lista;
@@ -283,18 +312,29 @@ export class FichaRoll20 {
     for (const p of PERICIAS) {
       lista[`${p}_outros`] += pericias + testes;
     }
-    maioresPorFonte(comFonte, lista);
+    maioresPorFonte(comFonte, lista, (valor, item) => (this.origens.porValor[valor] ??= []).push({ nome: `${nomeDaLinha(item.linha)} (${item.fonte})`, valor: item.total }));
     // Anticarisma: Intimidação usa For e Con no lugar do Carisma (a que já estiver escolhida na perícia não conta de novo)
     if (this.anticarisma) {
       const escolhida = String(this.salvos.intimidacao_hab ?? "");
       const usa = escolhida === "@{car_mod}" ? ["for", "con"] : escolhida === "@{for_mod}" ? ["con"] : escolhida === "@{con_mod}" ? ["for"] : [];
-      for (const a of usa) lista.intimidacao_outros += inteiro(this.script[`${a}_mod`]);
+      for (const a of usa) {
+        const valor = inteiro(this.script[`${a}_mod`]);
+        lista.intimidacao_outros += valor;
+        (this.origens.porValor.intimidacao_outros ??= []).push({ nome: `${a === "for" ? "Força" : "Constituição"} (Anticarisma)`, valor });
+      }
     }
     Object.assign(this.script, lista);
     for (const l of this.reps.pms ?? []) l.script.xpm_outros = lista.pm_outros + (pmDaClasse[l.salvos.xpm_classe] ?? 0);
     // Foundry: deslocamento base + Modificadores (aparece em "Com bônus", Outras Estatísticas)
     this.script.deslocamento_total = decimal(this.salvos.deslocamento_valor) + lista.deslocamento_outros;
     this._cache.clear();
+  }
+
+  /** Modificadores que formam um valor "*_outros": [{ nome, valor }], os gerais ("Testes", "Ataques"...) incluídos. */
+  origensDe(campo) {
+    const k = norm(campo);
+    return [...Object.entries(this.origens.direto).filter(([alvo]) => alcanceDoAlvo(alvo).includes(k)).flatMap(([, l]) => l), ...(this.origens.porValor[k] ?? [])]
+      .filter((o) => o.valor);
   }
 
   /** Anticarisma: perícias que falham sozinhas (usam Carisma, menos Intimidação). */
@@ -318,12 +358,12 @@ export class FichaRoll20 {
     return soma;
   }
 
-  /** on("change:armadura_max_des ..."): Des na CA limitada pela armadura equipada. */
-  scriptDesMaxima() {
-    const armadura = inteiro(this.salvos.armadura_max_des);
-    const des = inteiro(this.script.des_mod);
-    const equip = inteiro(this.salvos.armadura_equipado);
-    this.script.ca_des = des >= armadura && equip === 1 ? armadura : des;
+  /** on("change:armadura_max_des ..."): armadura, escudo, Des na CA e penalidade, com os talentos (armadura.mjs). */
+  scriptArmadura() {
+    const mods = { des: inteiro(this.script.des_mod), con: inteiro(this.script.con_mod) };
+    Object.assign(this.script, { ca_des: atributoNaCa(this.defesa, mods), ca_armadura: this.defesa.ca, ca_escudo: this.defesa.escudo,
+      armadura_penalidade_total: this.defesa.penalidadePericias, ca_com_con: this.defesa.casca && !this.defesa.armadura ? "1" : "",
+      armadura_resumo: resumoDaDefesa(this.defesa, mods) });
   }
 
   /** on("change:tamanho"): modificador de tamanho em Furtividade. */
@@ -416,11 +456,18 @@ function alcanceDoAlvo(alvo) {
   return [alvo, ...especificos.map((e) => `${e}_outros`)];
 }
 
+/** Maior bônus de uma fonte num valor da ficha (as linhas de um mesmo talento contam juntas). */
+function maiorDaFonte(itens, fonte, valor) {
+  const grupos = {};
+  for (const i of itens) if (i.fonte === fonte && alcanceDoAlvo(i.alvo).includes(valor)) grupos[i.grupo] = (grupos[i.grupo] ?? 0) + i.total;
+  return Math.max(0, ...Object.values(grupos));
+}
+
 /**
  * Soma em `lista` o maior bônus e a pior penalidade de cada fonte, valor por valor da ficha. A linha que não conta
  * em nenhum valor guarda em xmod_coberto o nome da que vale no lugar dela.
  */
-function maioresPorFonte(itens, lista) {
+function maioresPorFonte(itens, lista, anotar = () => {}) {
   const porValor = new Map();
   for (const item of itens) {
     for (const valor of alcanceDoAlvo(item.alvo)) {
@@ -442,7 +489,7 @@ function maioresPorFonte(itens, lista) {
     for (const vale of [bonus, penalidade]) {
       if (!vale) continue;
       lista[valor] = (lista[valor] ?? 0) + vale.total;
-      for (const i of vale.itens) contam.add(i);
+      for (const i of vale.itens) { contam.add(i); anotar(valor, i); }
       for (const g of todos) if (g !== vale && g.total * vale.total > 0) for (const i of g.itens) melhor.set(i, vale.itens[0]);
     }
   }

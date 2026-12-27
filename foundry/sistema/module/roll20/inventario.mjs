@@ -12,7 +12,7 @@ export const TIPOS_DE_INVENTARIO = ["arma", "armadura", "equipamento", "itemMagi
 const VAGAS_MAGICAS = ["item1", "item2", "item3", "item4"];
 
 const ARMADURA_VAZIA = { armadura: "", armadura_ca: 0, armadura_max_des: 0, armadura_penalidade: 0, armadura_type: "None", armadura_equipado: false };
-const ESCUDO_VAZIO = { escudo: "", escudo_ca: 0, escudo_equip: false };
+const ESCUDO_VAZIO = { escudo: "", escudo_ca: 0, escudo_penalidade: 0, escudo_equip: false };
 
 /** Item do compêndio → linha do inventário (com os dados para equipar depois). */
 export function linhaDeInventario(item) {

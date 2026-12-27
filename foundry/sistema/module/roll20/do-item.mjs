@@ -156,7 +156,7 @@ export function linhaDeItem(item) {
       return { campos: { raca: item.name } };
     case "armadura":
       return s.escudo
-        ? { campos: { escudo: item.name, escudo_ca: Number(s.ca) || 0, escudo_equip: true } }
+        ? { campos: { escudo: item.name, escudo_ca: Number(s.ca) || 0, escudo_penalidade: Number(s.penalidade) || 0, escudo_equip: true } }
         : { campos: { armadura: item.name, armadura_ca: Number(s.ca) || 0, armadura_max_des: s.maxDex ?? 0,
           armadura_penalidade: Number(s.penalidade) || 0, armadura_equipado: true,
           armadura_type: /leve/i.test(s.categoria) ? "Leve" : /m[eé]dia/i.test(s.categoria) ? "Média"

@@ -15,7 +15,10 @@ import { contextoDaFicha, conferirPrerequisitos } from "../roll20/prerequisitos.
 import { carregarCatalogo, carregarIndiceDeRacas } from "../roll20/catalogo.mjs";
 import { contextoDaProgressao } from "../roll20/contexto.mjs";
 import { htmlDaEscolha, itensDaVaga, ligarEscolha, textoCorrido, vagasDaProgressao } from "../roll20/janela-escolha.mjs";
-import { itensDeMagia, magiasConhecidas, modsPermanentes } from "../roll20/conjuracao.mjs";
+import { itensDeMagia, itensDeTroca, trocaPeloId, magiasConhecidas, todosOsLugares, modsPermanentes } from "../roll20/conjuracao.mjs";
+import { abaDeMagias, ligarAbaDeMagias } from "../roll20/aba-magias.mjs";
+import { outrasEstatisticas } from "../roll20/estatisticas.mjs";
+import { itensDePrestigio } from "../roll20/prestigio.mjs";
 import { marcarModificadoresIguais } from "../roll20/bonus-talentos.mjs";
 import { faixaDeCondicoes } from "../roll20/condicoes.mjs";
 import { aplicarTema, mudarTema, temaEscuro } from "../tema.mjs";
@@ -31,7 +34,7 @@ export function marcarModificadores(reps) {
 
 export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** Estado só da interface (no Roll20 eram atributos escondidos). */
-  ui = { aba: "personagem", tab_magias: 1, tab_filtro: 0, filtro_cor: 0, abertos: {}, detalhes: {} };
+  ui = { aba: "personagem", abertos: {}, detalhes: {}, magias: {} };
 
   static DEFAULT_OPTIONS = {
     classes: ["tormenta13-r20"],
@@ -53,9 +56,7 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       textoDaMagia: FichaRoll20Sheet.#textoDaMagia,
       repAdicionar: FichaRoll20Sheet.#repAdicionar,
       repApagar: FichaRoll20Sheet.#repApagar,
-      abrir_grimorio: FichaRoll20Sheet.#abrirGrimorio,
-      abrir_filtro: FichaRoll20Sheet.#abrirFiltro,
-      filtrar: FichaRoll20Sheet.#filtrar,
+      prepararMagia: FichaRoll20Sheet.#prepararMagia,
       equipar: FichaRoll20Sheet.#equipar,
       preencherVaga: FichaRoll20Sheet.#preencherVaga,
       liberarVaga: FichaRoll20Sheet.#liberarVaga,
@@ -65,6 +66,8 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       recolherTodos: FichaRoll20Sheet.#recolherTodos,
       abrirBlocos: FichaRoll20Sheet.#abrirBlocos,
       escolherMagia: FichaRoll20Sheet.#escolherMagia,
+      trocarMagia: FichaRoll20Sheet.#trocarMagia,
+      entrarEmPrestigio: FichaRoll20Sheet.#entrarEmPrestigio,
       tirarMagia: FichaRoll20Sheet.#tirarMagia,
       importarRoll20: FichaRoll20Sheet.#importarRoll20,
       trocarTema: FichaRoll20Sheet.#trocarTema,
@@ -82,7 +85,7 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   async _prepareContext(options) {
     const contexto = await super._prepareContext(options);
     const fonte = this.actor.system.toObject(false);
-    const ficha = new FichaRoll20(fonte, { nome: this.actor.name, filtrando: this.ui.filtro_cor === 1 });
+    const ficha = new FichaRoll20(fonte, { nome: this.actor.name });
     const { v, b, reps } = ficha.paraTemplate(fonte);
     let racas = {};
     let catalogo = null;
@@ -100,6 +103,8 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     this._prog = progressao.prog;
     return Object.assign(contexto, {
       actor: this.actor, v, b, ...progressao,
+      estatisticas: outrasEstatisticas(fonte, ficha, catalogo),
+      aba_magias: abaDeMagias(fonte, ficha, { catalogo, ui: this.ui.magias, detalhes: this.ui.detalhes }),
       reps: marcarModificadores(reps), condicoes: [...progressao.faixa_atributos, ...faixaDeCondicoes(this.actor.condicoesAtivas())],
       ui: this.ui, editavel: this.isEditable
     });
@@ -117,11 +122,12 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   /**
    * Campos que aparecem mais de uma vez na ficha do Roll20 (ex.: a caixa "treinada" escondida que o CSS
-   * consulta, as magias no grimório e nas preparadas): só uma cópia vai no formulário; as outras
+   * consulta, os PM no topo da aba Magias e na tabela): só uma cópia vai no formulário; as outras
    * ("espelhos", com data-campo) salvam por conta própria.
    */
   _onRender(context, options) {
     super._onRender(context, options);
+    ligarAbaDeMagias(this.element, this.ui.magias);
     // Tema claro/escuro (de cada jogador; não é um campo do personagem)
     aplicarTema(this.element);
     for (const campo of this.element.querySelectorAll("select[data-tema]")) {
@@ -252,6 +258,8 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   static #repAdicionar(event, alvo) {
     if (!this.isEditable) return;
+    // Magia nova à mão: a busca não pode esconder a linha que acabou de nascer
+    if (/^magias\d$/.test(alvo.dataset.secao)) Object.assign(this.ui.magias, { busca: "", filtros: {} });
     return this.actor.adicionarLinha(alvo.dataset.secao);
   }
 
@@ -286,7 +294,7 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   /** Janela de escolha (busca, filtros e texto). `escolher(id, janela)` pode devolver { aviso } para continuar aberta. */
-  async #abrirEscolha(titulo, itens, escolher) {
+  async #abrirEscolha(titulo, itens, escolher, opcoes = {}) {
     await foundry.applications.instances.get(`t13-escolha-${this.actor.id}`)?.close();
     const janela = new DialogV2({
       id: `t13-escolha-${this.actor.id}`,
@@ -298,7 +306,7 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     });
     await janela.render({ force: true });
     const alvoDaLista = janela.element.querySelector(".t13-escolha-alvo");
-    alvoDaLista.innerHTML = htmlDaEscolha(itens);
+    alvoDaLista.innerHTML = htmlDaEscolha(itens, opcoes);
     ligarEscolha(alvoDaLista.firstElementChild, itens, (opcao) => escolher(opcao, janela));
     janela.setPosition({ height: "auto" });
   }
@@ -308,8 +316,8 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (!this.isEditable) return;
     const id = alvo.closest("[data-lugar]")?.dataset.lugar;
     const catalogo = await carregarCatalogo();
-    const lugar = () => magiasConhecidas(this.actor.system._source, catalogo, modsPermanentes(this.actor.system._source, this.actor.system.ficha))
-      .classes.flatMap((c) => c.grupos).find((g) => g.id === id);
+    const lugar = () => todosOsLugares(magiasConhecidas(this.actor.system._source, catalogo, modsPermanentes(this.actor.system._source, this.actor.system.ficha)))
+      .find((g) => g.id === id);
     const agora = lugar();
     if (!agora?.faltam) return;
     const compendio = await game.packs.get("tormenta13.magias").getDocuments();
@@ -322,6 +330,44 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       const faltam = lugar()?.faltam ?? 0;
       if (!faltam) { await janela.close(); return null; }
       return { aviso: `${magia.name} foi para a aba Magias. Falta${faltam > 1 ? "m" : ""} ${faltam}.` };
+    });
+  }
+
+  /** Aba Progressão: entrar numa classe de prestígio (só as que o personagem pode; as outras, marcando a caixa). */
+  static async #entrarEmPrestigio() {
+    if (!this.isEditable) return;
+    const catalogo = await carregarCatalogo();
+    const itens = itensDePrestigio(this.actor.system._source, this.actor.system.ficha, catalogo, await carregarIndiceDeRacas(), { mestre: game.user.isGM });
+    if (!itens.length) return;
+    await this.#abrirEscolha("Classe de prestígio", itens, async (id, janela) => {
+      await janela.close();
+      const { nome } = itens.find((i) => i.id === id);
+      const item = (await game.packs.get("tormenta13.classes").getDocuments()).find((c) => c.name === nome);
+      if (!item) return ui.notifications.warn(`${nome} não está no compêndio de classes.`);
+      if (await this.actor.entrarNaClasse(item)) ui.notifications.info(`${this.actor.name} entrou em ${nome}, no 1º nível da classe.`);
+    }, { semLivres: "Ainda não há classe de prestígio com os pré-requisitos cumpridos. Marque a caixa acima para ver o que falta em cada uma." });
+  }
+
+  /** Aba Progressão, Substituir Magias: primeiro a que sai, depois a que entra. Nada muda até escolher a segunda. */
+  static async #trocarMagia(event, alvo) {
+    if (!this.isEditable) return;
+    const id = alvo.closest("[data-classe]")?.dataset.classe;
+    const catalogo = await carregarCatalogo();
+    const classe = () => magiasConhecidas(this.actor.system._source, catalogo, modsPermanentes(this.actor.system._source, this.actor.system.ficha)).classes.find((c) => c.id === id);
+    const agora = classe();
+    if (!agora?.trocas.opcoes.length) return;
+    const compendio = await game.packs.get("tormenta13.magias").getDocuments();
+    await this.#abrirEscolha("Substituir magia: qual sai?", itensDeTroca(agora, compendio, { texto: textoCorrido }), async (qual, janela) => {
+      await janela.close();
+      const troca = trocaPeloId(classe(), qual);
+      if (!troca) return;
+      const novas = itensDeMagia(troca.lugar, compendio, this.actor.system._source, catalogo, { mestre: game.user.isGM, texto: textoCorrido });
+      await this.#abrirEscolha(troca.lugar.rotulo, novas, async (opcao, segunda) => {
+        await segunda.close();
+        // Confere de novo: a ficha pode ter mudado com a janela aberta
+        const valida = trocaPeloId(classe(), qual);
+        if (valida) await this.actor.trocarMagia(valida, compendio.find((m) => m.id === opcao));
+      });
     });
   }
 
@@ -356,19 +402,12 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }
   }
 
-  static #abrirGrimorio() {
-    this.ui.tab_magias = this.ui.tab_magias === 1 ? 0 : 1;
-    this.render();
-  }
-
-  static #abrirFiltro() {
-    this.ui.tab_filtro = this.ui.tab_filtro === 1 ? 0 : 1;
-    this.render();
-  }
-
-  static #filtrar() {
-    this.ui.filtro_cor = this.ui.filtro_cor === 1 ? 0 : 1;
-    this.render();
+  /** Aba Magias: estrela que põe ou tira das preparadas. */
+  static #prepararMagia(event, alvo) {
+    if (!this.isEditable) return;
+    const { secao, id } = FichaRoll20Sheet.#linhaDe(alvo);
+    const linha = this.actor.system[`rep_${secao}`]?.[id];
+    if (linha) return this.actor.update({ [`system.rep_${secao}.${id}.xmagias_info`]: !linha.xmagias_info });
   }
 
   /** Arrastar do compêndio: o item vira uma linha da ficha (não um item embutido). */
@@ -389,6 +428,19 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
           return null;
         }
         ui.notifications.warn(`${item.name} adicionado pelo mestre sem o pré-requisito (${pode.motivo}).`);
+      } else if (pode.confira.length) {
+        ui.notifications.info(`${item.name}: confira com o mestre — ${pode.confira.join(", ")}.`);
+      }
+    }
+    // Classe de prestígio: só com o pré-requisito. O mestre pode passar por cima (com aviso).
+    if (item.type === "classe") {
+      const pode = await this.actor.podeEntrarNaClasse(item.name);
+      if (pode.ok === false) {
+        if (!game.user.isGM) {
+          ui.notifications.warn(`${item.name}: falta ${pode.falta.join(", ")}. Só o mestre pode adicionar mesmo assim.`);
+          return null;
+        }
+        ui.notifications.warn(`${item.name} adicionada pelo mestre sem o pré-requisito (falta ${pode.falta.join(", ")}).`);
       } else if (pode.confira.length) {
         ui.notifications.info(`${item.name}: confira com o mestre — ${pode.confira.join(", ")}.`);
       }

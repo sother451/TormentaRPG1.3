@@ -111,7 +111,7 @@
 .tormenta13-chat .t13-template td { padding: 3px 6px; color: #111; }
 .tormenta13-chat .t13-rolagem {
   display: inline-block; min-width: 1.6em; padding: 0 4px; text-align: center; font-weight: bold;
-  background: #fef6c5; border: 1px solid #e2c84f; border-radius: 3px; cursor: help;
+  background: #fef6c5; border: 1px solid #e2c84f; border-radius: 3px; cursor: pointer;
 }
 .tormenta13-chat .t13-rolagem.critico { background: #d7f5d0; border-color: #3fb315; color: #1d6b07; }
 .tormenta13-chat .t13-rolagem.falha { background: #fbd9d9; border-color: #b31515; color: #8a0b0b; }
@@ -119,6 +119,14 @@
 .tormenta13-chat details.t13-texto-magia { margin-top: 4px; border: 1px solid #222; border-radius: 4px; }
 .tormenta13-chat .t13-texto-magia summary { cursor: pointer; font-weight: bold; }
 .tormenta13-chat .t13-texto-magia p { margin: 4px 0; }
+.tormenta13-chat details.t13-conta { margin-top: 4px; border: 1px solid #222; border-radius: 4px; background: #fff; color: #111; padding: 4px 6px; }
+.tormenta13-chat .t13-conta summary { cursor: pointer; font-weight: bold; }
+.tormenta13-chat .t13-conta table { width: 100%; margin: 4px 0 0; border: 0; border-collapse: collapse; background: transparent; color: #111; font-style: normal; }
+.tormenta13-chat .t13-conta tr { background: transparent; }
+.tormenta13-chat .t13-conta th { text-align: left; padding: 3px 4px; background: #e6e6e6; color: #111; }
+.tormenta13-chat .t13-conta td { padding: 1px 4px; color: #111; }
+.tormenta13-chat .t13-conta td:last-child { text-align: right; white-space: nowrap; }
+.tormenta13-chat .t13-conta .t13-conta-total td { border-top: 1px solid #999; font-weight: bold; padding-bottom: 4px; }
 .tormenta13-chat .t13-emote { font-style: italic; }
 
 /* ------------------------------------------------------------------ */

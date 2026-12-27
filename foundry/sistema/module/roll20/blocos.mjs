@@ -23,7 +23,8 @@ export function marcarBlocos(prog, pericias = null, detalhes = {}) {
     return { chave, faltam, padrao: faltam > 0, aberto: detalhes[chave] ?? faltam > 0, resumo };
   };
   if (prog.raca) prog.raca.bloco = bloco("raca", (prog.raca.pendentes ?? 0) + faltamNasVagas(prog.racial), resumoDaRaca(prog.raca, prog.racial));
-  prog.blocoDevoto = bloco("devoto", faltamNasVagas(prog.devoto) + (prog.reino?.pendente ? 1 : 0), juntar([prog.reino?.escolhido, ...nomesDasVagas(prog.devoto)]));
+  prog.blocoDevoto = bloco("devoto", faltamNasVagas(prog.devoto) + (prog.reino?.pendente ? 1 : 0) + (prog.devotoMagias?.faltam ?? 0),
+    juntar([prog.reino?.escolhido, ...(prog.devotoMagias?.escolhidas ?? []).map((m) => m.nome), ...nomesDasVagas(prog.devoto)]));
   if (pericias) {
     pericias.bloco = bloco("pericias", pericias.excedeu ? 1 : pericias.sobra, "tudo escolhido");
     pericias.bloco.aviso = pericias.excedeu ? "passou do limite" : "";
