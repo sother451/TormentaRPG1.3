@@ -275,6 +275,16 @@ export const combat: Record<RuleKey, CombatRule[]> & {
       ]
     },
     {
+      "id": "pv-temporarios",
+      "title": "PV temporários",
+      "paragraphs": [
+        "PV temporários são os primeiros a serem perdidos quando você sofre dano, e desaparecem quando o efeito que os concedeu termina.",
+        "PV temporários se acumulam, mas o total nunca passa da metade dos seus PV máximos.",
+        "Por exemplo, um personagem com 40 PV máximos pode ter até 20 PV temporários. Se já tem 15 e recebe mais 10, fica com 20. Se então sofrer 25 pontos de dano, perde os 20 temporários e 5 dos seus PV.",
+        "A perda de eficiência das magias de cura sucessivas na mesma rodada não se aplica a PV temporários."
+      ]
+    },
+    {
       "id": "morte",
       "title": "Morte",
       "paragraphs": [

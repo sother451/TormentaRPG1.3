@@ -29000,7 +29000,7 @@
         "Duração": "1 minuto",
         "Teste de Resistência": "Nenhum"
       },
-      "description": "O alvo ganha 1 PV temporário. PV temporários não são cumulativos.",
+      "description": "O alvo ganha 1 PV temporário.",
       "source": "Manual Básico.211",
       "subtitle": "Transmutação de Nível 0",
       "levels": [
