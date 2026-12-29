@@ -280,7 +280,7 @@ export const classDetail = {
       "level": 4,
       "paragraphs": [
         "Custo: 1 de Energia",
-        "Seu próximo ataque com uma arma de esmagamento. Se você acertar, causa um dano extra no dano da arma."
+        "Seu próximo ataque com uma arma de esmagamento. Se você acertar, causa um dado de dano adicional da arma, do mesmo tipo. Esse dado é multiplicado no acerto crítico."
       ],
       "tables": []
     },
@@ -561,7 +561,7 @@ export const classDetail = {
       "title": "Escola de Escudos:",
       "level": 4,
       "paragraphs": [
-        "Pré-Requisitos: Especialização em Escudo, Ataque com Escudo Aprimorado, Golpe Sobrepujar, Golpe Racha Crânio, Postura Fôlego de Tauron.",
+        "Pré-Requisitos: Especialização em Escudo, Ataque com Escudo, Golpe Sobrepujar, Golpe Racha Crânio, Postura Fôlego de Tauron.",
         "Enquanto estiver na postura Fôlego de Tauron, A primeira vez que realizar uma jogada de ataque com escudo na rodada, você pode fazer um ataque adicional com sua arma na mão principal."
       ],
       "tables": []
@@ -593,7 +593,7 @@ export const classDetail = {
       "prerequisite": "4º Nível de Guerreiro",
       "prerequisiteLevel": 4,
       "paragraphs": [
-        "Usando um escudo normal você recebe Metade da CA fornecida por ele como RD, caso seja um escudo mágico que possua uma aura média, você passa a receber toda a CA de seu escudo como RD. No 16º Nível Aumenta o bônus de CA de seu escudo em +2."
+        "Usando um escudo você recebe metade da CA fornecida por ele como RD (arredondada para baixo). Caso seja um escudo mágico de aura média (bônus +3 ou maior), você passa a receber toda a CA de seu escudo como RD. No 16º Nível aumenta o bônus de CA de seu escudo em +2."
       ]
     },
     {
@@ -612,7 +612,7 @@ export const classDetail = {
       "prerequisite": "8º Nível de Guerreiro",
       "prerequisiteLevel": 8,
       "paragraphs": [
-        "Sempre que ataca com uma arma com a qual possua Especialização em Arma, você causa um dado a mais de dano do mesmo tipo. Por exemplo, com uma Alabarda, causará 2d10 pontos de dano."
+        "Sempre que ataca com uma arma com a qual possua Especialização em Arma, você causa um dado a mais de dano do mesmo tipo. Por exemplo, com uma Alabarda, causará 2d10 pontos de dano. Armas que rolam mais de um dado recebem apenas um dado adicional (uma arma de 2d6 causa 3d6)."
       ]
     },
     {
