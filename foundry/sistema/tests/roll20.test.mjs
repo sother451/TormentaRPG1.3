@@ -89,10 +89,9 @@ const fArma = new FichaRoll20({ ...fonte, rep_arma: { e: arma } });
 const linha = fArma.linha("arma", "e");
 const macro = macroDeArma(FICHA.repetiveis.arma.salvos.macro_texto.inicial, arma.xarma_tipo);
 
-const critico = await executarMacro(macro, fArma, linha, roladorFixo([19, 5, 3]));
+const critico = await executarMacro(macro, fArma, linha, roladorFixo([19, 5]));
 assert.equal(critico.rolagens[0].total, 29, "ataque: 19 + 9 + 1");
-assert.equal(critico.rolagens[5].total, 18, "crítico x2: 2d8 (5 + 3) + 2 × (½ nível 1 + For 4)");
-assert.match(critico.rolagens[5].formula, /2d8/);
+assert.equal(critico.rolagens[5].total, 20, "crítico x2: 2 × (5 + ½ nível 1 + For 4)");
 assert.match(critico.html, /Espada Longa/);
 assert.match(critico.html, /class="t13-rolagem critico"[^>]*>29</);
 

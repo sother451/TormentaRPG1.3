@@ -40,7 +40,7 @@ const equipar = (s, id, sim = true) => sincronizar(aplicar(s, atualizacaoDeEquip
 const novo = (rep_itens, mais = {}) => ({ for_valor: 10, des_valor: 10, con_valor: 10, int_valor: 10, sab_valor: 10, car_valor: 10, rep_itens, ...mais });
 const com = (nome, mais = {}, naLinha = {}) => equipar(novo({ x: linha(nome, naLinha) }, mais), "x");
 const armas = (s) => Object.values(s.rep_arma ?? {});
-const arma = (s) => { const [a] = armas(s); const r = bonusDeArma(s, a); return [r.ataque, r.dano + r.fora, a.xarma_dano, a.xarma_critico, a.xarma_multiplicador, r.extras.map(([, v]) => v).join("+")]; };
+const arma = (s) => { const [a] = armas(s); const r = bonusDeArma(s, a); return [r.ataque, r.dano, a.xarma_dano, a.xarma_critico, a.xarma_multiplicador, r.extras.map(([, v]) => v).join("+")]; };
 const armadura = (s) => [s.armadura_ca, s.armadura_max_des, s.armadura_penalidade, s.armadura_type];
 const devoto = (reino, nivel) => ({ divindade: reino, rep_class: { a: { xclass_nome: "Guerreiro", xclasse_nivel: nivel } }, rep_talento: { d: { nome: "Devoto" } } });
 const igual = assert.deepEqual;
@@ -218,11 +218,11 @@ igual(arma(com("Adaga Sorrateira (Hyninn)", devoto("Trapaça", 5))), [3, 3, "1d4
   assert.equal(armas(s).length, 0);
   assert.ok(pecas.basesPossiveis("distancia").every((b) => /arco|besta|funda|pistola|mosquet|arcabuz|catapulta|fukiya|lança-foguete|granada|balestra|bazuca|canh|fecho|trabuco/i.test(b)));
 }
-/* Na rolagem: o bônus fica fora da multiplicação do crítico e os dados extras vão para Extra */
+/* Na rolagem: o bônus entra no golpe e os dados extras vão para Extra */
 {
   const s = com("Língua flamejante"), [a] = armas(s);
   const texto = semMarcas(macroDeArma(FICHA.repetiveis.arma.salvos.macro_texto.inicial, a.xarma_tipo, { ...bonusDeArma(s, a), critico: a.xarma_critico }));
-  assert.match(texto, /@\{dano_cac_outros\}\+1 \]\]/); assert.match(texto, /\[\[@\{xarma_extra\}\+1d6\]\]/);
+  assert.match(texto, /@\{dano_cac_outros\}\+1 \+ @\{meio_nivel\}/); assert.match(texto, /\[\[@\{xarma_extra\}\+1d6\]\]/);
   assert.equal(resumoDeArma(bonusDeArma(s, a)), "+1 ataque, +1 dano, 1d6 de Fogo");
 }
 /* Tudo do compêndio equipa, desequipa e não deixa resto */

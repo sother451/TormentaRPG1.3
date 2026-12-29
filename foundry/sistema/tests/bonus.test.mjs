@@ -126,9 +126,9 @@ function rolador(resultados) {
     return { total: avaliarAritmetica(f2), formula, naturais };
   };
 }
-const r = await executarMacro(macro, f, f.linha("arma", "e"), rolador([17, 5, 6]));
+const r = await executarMacro(macro, f, f.linha("arma", "e"), rolador([17, 5]));
 assert.equal(r.rolagens[0].total, 17 + 4 + 8 + 3 + 1, "ataque: 17 + ½ nível 4 + BBA 8 + For 3 + Especialização 1");
-assert.equal(r.rolagens[5].total, (5 + 6) + 2 * (4 + 3) + 2, "crítico com 17: 2d8 (5 + 6) + 2 × (½ nível 4 + For 3) + 2 do talento, que não multiplica");
+assert.equal(r.rolagens[5].total, 2 * (5 + 4 + 3 + 2), "crítico com 17: 2 × (5 + ½ nível 4 + For 3 + 2)");
 
 /* Da mesma fonte só vale o maior; fontes diferentes somam (motor.mjs) */
 const linhaMod = (xmod_tipo, xmod_extra, xmod_fonte, xmod_nome, outros = {}) => ({ xmod_equip: true, xmod_habilidade: "0", xmod_tipo, xmod_extra, xmod_fonte, xmod_nome, ...outros });

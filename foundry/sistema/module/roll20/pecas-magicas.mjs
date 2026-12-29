@@ -3,7 +3,7 @@
  * - Armadura e escudo: preenchem "Armadura e escudo" (CA, Máx DES, penalidade, tipo). O bônus mágico entra na CA e reduz a penalidade.
  * - Arma: cria a linha em Ataques com dado, crítico e margem; o bônus mágico e os dados extras entram na rolagem (bonusDeArma).
  * - Site: todo item mágico é obra-prima (+1 no ataque, ou penalidade 1 menor), que não soma com o bônus mágico; no crítico, bônus e dados de
- *   encantamento não multiplicam; armadura mágica dá RD igual à metade do seu bônus na CA.
+ *   encantamento (campo Extra) não multiplicam; armadura mágica dá RD igual à metade do seu bônus na CA.
  * - O que muda com o usuário (devoto, nível, raça, tendência) é conferido sozinho; o que muda com o alvo ou a hora é escolha na linha da arma:
  *   "formas" trocam a arma, "situacoes" somam nela.
  * - A ficha guarda o que ela mesma preencheu (xitem_aplicado, xarma_aplicado): só atualiza o campo que o jogador não mudou.

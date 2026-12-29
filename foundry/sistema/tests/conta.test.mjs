@@ -63,14 +63,14 @@ const rolar = async (s, macro, dados, linha = null) => { const f = new FichaRoll
   const l = ler((await rolar(s, FICHA.macros["conhecimento:xconhecimento_teste"], [10], ["conhecimento", "x"])).conta);
   assert.deepEqual(l.slice(4, 7), [["Perícia treinada", "+6"], ["Bônus da especialidade", "+2"], ["Sem treino nesta especialidade", "−6"]]);
 }
-{ // Arma: bônus de talento com nome, Acuidade troca Força por Destreza; no crítico, mais dados, nível e Força (talentos e modificadores não)
+{ // Arma: bônus de talento com nome, Acuidade troca Força por Destreza; crítico multiplica o golpe inteiro
   const macro = FICHA.repetiveis.arma.salvos.macro_texto.inicial;
   const arma = { ordem: 1, xarma_nome: "Espada Longa", xarma_dano: "1d8+1", xarma_ataque: 1, xarma_critico: 19, xarma_multiplicador: "2", xarma_tipo: "@{ataque_cac}", xarma_habilidade: "@{for_mod}", xarma_especializada: true };
   const s = { ...base, rep_arma: { e: arma }, rep_talento: { t: { ordem: 1, nome: "Especialização em Arma" } }, rep_mods: { m: mod("Fúria", "Danos", 2) } };
   const ajuste = { ...bonusDeArma(s, arma), critico: 19 };
-  const critico = ler((await rolar(s, macroDeArma(macro, arma.xarma_tipo, ajuste), [19, 5, 4], ["arma", "e"])).conta);
+  const critico = ler((await rolar(s, macroDeArma(macro, arma.xarma_tipo, ajuste), [19, 5], ["arma", "e"])).conta);
   assert.deepEqual(critico, [["# Resultado do Ataque"], ["1d20", "19"], ["Metade do nível", "+3"], ["BBA", "+6"], ["Força", "+3"], ["Ataque da arma", "+1"], ["Especialização em Arma", "+1"], ["Total", "33"],
-    ["# Dano do Golpe"], ["Metade do nível × 2", "+6"], ["Força × 2", "+6"], ["2d8 (5, 4)", "9"], ["Dano da arma", "+1"], ["Fúria", "+2"], ["Especialização em Arma", "+2"], ["Total", "26"]]);
+    ["# Dano do Golpe"], ["1d8", "5"], ["Dano da arma", "+1"], ["Fúria", "+2"], ["Especialização em Arma", "+2"], ["Metade do nível", "+3"], ["Força", "+3"], ["× 2 (acerto crítico)", ""], ["Total", "32"]]);
   const normal = ler((await rolar(s, macroDeArma(macro, arma.xarma_tipo, { ...ajuste, comDestreza: true }), [10, 5], ["arma", "e"])).conta);
   assert.ok(normal.some(([n]) => n === "Destreza") && !normal.slice(0, 8).some(([n]) => n === "Força") && !normal.some(([n]) => n.includes("×")));
 }
@@ -89,16 +89,16 @@ const rolar = async (s, macro, dados, linha = null) => { const f = new FichaRoll
   assert.equal(htmlDaConta([{ rotulo: "", ...contaDaRolagem("5", { total: 5, formula: "5" }) }]), "", "número solto não tem conta");
   assert.match(htmlDaConta([{ rotulo: "<b>", ...contaDaRolagem("1d6", { total: 3, formula: "1d6", naturais: [3] }) }]), /&lt;b&gt;/);
 }
-{ // Arma mágica: no crítico, dado, nível e Força multiplicam; o bônus mágico e o 1d6 de fogo não
+{ // Arma mágica: no crítico o golpe inteiro multiplica, com o bônus mágico; o 1d6 de fogo (Extra) não
   const macro = FICHA.repetiveis.arma.salvos.macro_texto.inicial;
   const arma = { ordem: 1, xarma_nome: "Língua flamejante", xarma_dano: "1d8", xarma_ataque: 0, xarma_critico: 19, xarma_multiplicador: 2, xarma_tipo: "@{ataque_cac}", xarma_habilidade: "@{for_mod}", xarma_extra: "0", xarma_origem: "x" };
   const s = { ...base, rep_arma: { e: arma }, rep_itens: { x: { xitem_tipo: "itemMagico", xitem_equipado: true, xitem_nome: "Língua flamejante" } } };
-  const r = await rolar(s, macroDeArma(macro, arma.xarma_tipo, { ...bonusDeArma(s, arma), critico: 19 }), [19, 5, 2, 4], ["arma", "e"]);
+  const r = await rolar(s, macroDeArma(macro, arma.xarma_tipo, { ...bonusDeArma(s, arma), critico: 19 }), [19, 5, 4], ["arma", "e"]);
   const linhas = [...r.html.matchAll(/<tr><th>(.*?)<\/th><td>(.*?)<\/td><\/tr>/g)].map(([, a, b]) => [a.replace(/<[^>]+>/g, "").trim(), b.replace(/<[^>]+>/g, "").trim()]);
-  // Ataque 19 + 3 (nível) + 6 (BBA) + 3 (Força) + 1; dano 2d8 (5 + 2) + 2 x (3 + 3) + 1
-  assert.deepEqual(linhas, [["Resultado do Ataque", "32"], ["Dano do Golpe", "20"], ["Extra", "4"]]);
+  // Ataque 19 + 3 (nível) + 6 (BBA) + 3 (Força) + 1; dano 2 x (5 + 1 + 3 + 3)
+  assert.deepEqual(linhas, [["Resultado do Ataque", "32"], ["Dano do Golpe", "24"], ["Extra", "4"]]);
   const l = ler(r.conta);
-  assert.deepEqual(l.slice(7), [["# Dano do Golpe"], ["Metade do nível × 2", "+6"], ["Força × 2", "+6"], ["2d8 (5, 2)", "7"], ["Língua flamejante +1", "+1"], ["Total", "20"],
+  assert.deepEqual(l.slice(7), [["# Dano do Golpe"], ["1d8", "5"], ["Língua flamejante +1", "+1"], ["Metade do nível", "+3"], ["Força", "+3"], ["× 2 (acerto crítico)", ""], ["Total", "24"],
     ["# Extra"], ["Fogo 1d6", "4"], ["Total", "4"]]);
 }
 console.log("conta: ok");

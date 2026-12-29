@@ -15,8 +15,8 @@ Da versão mais nova para a mais antiga. Cada versão traz o que mudou para quem
 - O que depende de situação (Manto Élfico com o capuz, Robe das Estrelas à noite) entra desligado em Modificadores, para marcar na hora.
 - Limite de quatro itens mágicos, entre armaduras e acessórios: o quinto fica sem efeito, com aviso, até liberar uma vaga. O Artífice
   usa cinco, seis e sete (3º, 9º e 15º nível). Armas, escudos e cajados não ocupam mais vaga, e consumíveis não se equipam.
-- **Mudou o acerto crítico das armas**, agora como no site: rola mais dados da arma e multiplica a metade do nível e o atributo. Bônus de talento,
-  classe, modificadores e encantamentos não multiplicam mais. Macro de arma que o jogador reescreveu continua com a conta dela.
+- **Acerto crítico das armas**, como na ficha do Roll20: rola o dano uma vez e multiplica o golpe inteiro, com metade do nível, atributo,
+  talentos, Modificadores e o bônus da arma mágica. Só o campo Extra fica de fora (fogo, sagrado, adamante, ataque furtivo).
 - **Toda RD virou RD/Mágica**, numa linha só em Outras Estatísticas (Pele de Aço, Sangue de Ferro, Qareen da terra e as adicionadas à mão
   também). Saíram a escolha do tipo e a linha "Golpe comum". Quanto cada arma passa aparece ao parar o mouse no nome.
   Os textos de classes, raças, talentos, magias, itens e materiais vieram do site já com a regra nova.
@@ -249,8 +249,8 @@ Ajustes do primeiro teste em mesa.
 ## Regras decididas pela mesa
 
 **Rolagens e bônus**
-- Acerto crítico: rola mais dados da arma (2d8 em vez de 1d8 no x2) e multiplica a metade do nível e o atributo. Talentos, classe,
-  modificadores, encantamentos e o número fixo escrito no dano da arma somam uma vez só. O Flagelo Encadeado não multiplica: ele prende.
+- Acerto crítico, como na ficha do Roll20: multiplica o golpe inteiro (dado, número escrito no Dano, metade do nível, atributo, talentos,
+  Modificadores e bônus da arma mágica). O que está em Extra não multiplica. O Flagelo Encadeado não multiplica: ele prende.
 - Toda RD dos personagens é RD/Mágica. Arma mágica menor (e madeira Tollon, que é a Madeira Negra) ou média (e adamante) passa
   metade; maior (e aço rubi) passa toda.
 - CA de armadura mágica soma com a de anel. Braçadeiras da Armadura e armadura não somam: vale a maior.

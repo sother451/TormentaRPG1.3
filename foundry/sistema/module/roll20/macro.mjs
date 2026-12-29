@@ -15,16 +15,6 @@
 
 import { comNome, contaDaRolagem, htmlDaConta, semMarcas } from "./conta.mjs";
 
-/** O dano na macro padrão da ficha, que no Roll20 multiplica inteiro. */
-const DANO_PADRAO = "(@{xarma_dano} + @{meio_nivel}+ @{xarma_habilidade})";
-/** Em volta do dano da arma: os dados daqui são rolados mais vezes no crítico. */
-const CRITICO_INICIO = "\u0005", CRITICO_FIM = "\u0006";
-/** "[[2]] * (...) + 1d8" vira "... + 2d8": o multiplicador é a rolagem que abre a fórmula. */
-const comMaisDados = (formula, rolagens) => formula.replace(/\u0005([^\u0006]*)\u0006/g, (_, dano) => {
-  const vezes = rolagens[Number(/\u0000(\d+)\u0000/.exec(formula)?.[1])]?.total ?? 1;
-  return vezes === 1 ? dano : dano.replace(/(\d*)d(?=\d)/gi, (__, q) => `${(q === "" ? 1 : Number(q)) * vezes}d`);
-});
-
 const INTERNA = /\[\[((?:(?!\[\[|\]\]).)*)\]\]/s;
 const MARCADOR = (n) => `\u0000${n}\u0000`;
 const MARCADORES = /\u0000(\d+)\u0000/g;
@@ -74,11 +64,10 @@ export async function executarMacro(texto, ficha, linha, rolar) {
   const totalDe = (t) => t.replace(MARCADORES, (_, n) => String(rolagens[Number(n)].total));
 
   for (let m = INTERNA.exec(s); m; m = INTERNA.exec(s)) {
-    const formulaDaRolagem = comMaisDados(m[1], rolagens);
-    const { formula, critico } = paraFoundry(totalDe(semMarcas(formulaDaRolagem)));
+    const { formula, critico } = paraFoundry(totalDe(semMarcas(m[1])));
     const r = await rolar(formula);
-    rolagens.push({ ...r, critico, original: semMarcas(formulaDaRolagem).trim(),
-      conta: contaDaRolagem(formulaDaRolagem, r, { anteriores: rolagens, origens: (campo) => ficha.origensDe?.(campo) ?? [], arma: linha?.secao === "arma" }) });
+    rolagens.push({ ...r, critico, original: semMarcas(m[1]).trim(),
+      conta: contaDaRolagem(m[1], r, { anteriores: rolagens, origens: (campo) => ficha.origensDe?.(campo) ?? [], arma: linha?.secao === "arma" }) });
     s = s.slice(0, m.index) + MARCADOR(rolagens.length - 1) + s.slice(m.index + m[0].length);
   }
 
@@ -148,12 +137,8 @@ export async function executarMacro(texto, ficha, linha, rolar) {
 export function macroDeArma(macro, tipo, ajuste = null) {
   const outros = tipo === "@{ataque_dis}" ? "@{dano_dis_outros}" : tipo === "@{ataque_cac}" ? "@{dano_cac_outros}" : "@{danos_outros}";
   const soma = (campo) => (ajuste?.partes ? ajuste.partes.filter((p) => p[campo]).map((p) => comNome(p.nome, p[campo])).join("+") : ajuste?.[campo]);
-  const bonus = ["dano", "fora"].filter((c) => ajuste?.[c]).map((c) => `+${soma(c)}`).join("");
-  // Crítico (site): multiplicam os dados da arma (rola mais dados), o nível e o atributo; talentos, classe, modificadores e encantamentos
-  // somam depois. Macro mudada pelo jogador: a conta fica como ele escreveu, com os bônus junto do dano.
-  let texto = macro.includes(DANO_PADRAO)
-    ? macro.replace(DANO_PADRAO, `(@{meio_nivel}+ @{xarma_habilidade}) +${CRITICO_INICIO}@{xarma_dano}${CRITICO_FIM}+${outros}${bonus}`)
-    : macro.replace("@{xarma_dano}", `@{xarma_dano}+${outros}${bonus}`);
+  // Crítico como no Roll20 (usuário, 29/12/2026): a macro multiplica o golpe inteiro, com os bônus; só o campo Extra fica de fora
+  let texto = macro.replace("@{xarma_dano}", `@{xarma_dano}+${outros}${ajuste?.dano ? `+${soma("dano")}` : ""}`);
   // Acuidade: esta arma ataca com Destreza no lugar da habilidade da tabela Ataques.
   const destreza = ajuste?.comDestreza ? "+@{des_mod}-(@{ataque_cac_mod})" : "";
   if (ajuste?.ataque || destreza) texto = texto.replaceAll("@{xarma_ataque}", `(@{xarma_ataque}+${ajuste.ataque ? soma("ataque") : 0}${destreza})`);

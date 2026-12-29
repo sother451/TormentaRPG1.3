@@ -687,10 +687,10 @@ export function maiorAtivo(system, fonte, tipos, menos = null) {
  * - Treinamento de Armas: habilidade de classe.
  * Da mesma fonte só vale o maior: cada bônus acima entra só no que passa do que Modificadores já soma nessa fonte.
  * - Arma de Valkaria (já somada em Modificadores) não acumula com a Especialização: sai nas armas especializadas.
- * - Arma mágica (pecas-magicas.mjs): bônus da fonte Item (entre itens vale o maior). No crítico ele não multiplica: vai em `fora`, e os dados
+ * - Arma mágica (pecas-magicas.mjs): bônus da fonte Item (entre itens vale o maior). No crítico multiplica com o golpe, como no Roll20. Os dados
  *   de material e encantamento, em `extras`.
  * @param {(hab: string) => number} [mod]  modificador de habilidade da ficha ("car")
- * @returns {{ataque, dano, fora, margem, partes: {nome, ataque, dano, fora}[], extras: [string, string][], magica, fontes: string[], disponiveis: {xarma_especializada, xarma_mestre, xarma_racial}}}
+ * @returns {{ataque, dano, margem, partes: {nome, ataque, dano}[], extras: [string, string][], magica, fontes: string[], disponiveis: {xarma_especializada, xarma_mestre, xarma_racial}}}
  */
 export function bonusDeArma(system, arma = {}, mod = undefined) {
   const linhas = Object.values(system.rep_talento ?? {});
@@ -728,16 +728,15 @@ export function bonusDeArma(system, arma = {}, mod = undefined) {
   if (especializada && tem.has("acerto-critico-aprimorado")) { margem += 2; fontes.push("Acerto Crítico Aprimorado"); }
   if (arma.xarma_racial && tem.has("especializacao-em-arma-racial")) somar("Talento Racial", 1, 2, "Especialização em Arma Racial");
   const magica = ataqueMagico(system, arma, mod);
-  let fora = 0;
   if (magica) {
     const ja = ativo("Item");
     // Bônus negativo (golpe e tiro juntos) entra inteiro
     const mais = (n, tem) => (n < 0 ? n : Math.max(0, n - tem));
-    const parte = { nome: magica.nome, ataque: mais(magica.ataque, ja.ataque), dano: 0, fora: mais(magica.dano, ja.dano) };
-    ataque += parte.ataque; fora += parte.fora; margem += magica.margem;
+    const parte = { nome: magica.nome, ataque: mais(magica.ataque, ja.ataque), dano: mais(magica.dano, ja.dano) };
+    ataque += parte.ataque; dano += parte.dano; margem += magica.margem;
     partes.push(parte);
-    fontes.push(parte.ataque < magica.ataque || parte.fora < magica.dano ? `${magica.nome} (entre itens vale o maior)` : magica.nome);
-    for (const [nome, valor] of magica.mods) { fora += valor; partes.push({ nome, ataque: 0, dano: 0, fora: valor }); fontes.push(nome); }
+    fontes.push(parte.ataque < magica.ataque || parte.dano < magica.dano ? `${magica.nome} (entre itens vale o maior)` : magica.nome);
+    for (const [nome, valor] of magica.mods) { dano += valor; partes.push({ nome, ataque: 0, dano: valor }); fontes.push(nome); }
   }
   const nomeDaArma = magica?.base ? `${arma.xarma_nome} ${magica.base}` : arma.xarma_nome;
   const daRaca = armasDaRaca(system).find((n) => contem(nomeDaArma, n === "Arco Composto" ? "composto" : n));
@@ -752,12 +751,11 @@ export function bonusDeArma(system, arma = {}, mod = undefined) {
       fontes.push("sem Arma de Valkaria (não acumula)");
     }
   }
-  return { ataque, dano, fora, margem, partes, extras: magica?.extras ?? [], magica, fontes, disponiveis };
+  return { ataque, dano, margem, partes, extras: magica?.extras ?? [], magica, fontes, disponiveis };
 }
 
 /** Texto curto para a linha da arma: "+1 ataque, +2 dano, margem +2". */
-export function resumoDeArma({ ataque, dano: multiplica, fora = 0, margem, extras = [] }) {
-  const dano = multiplica + fora;
+export function resumoDeArma({ ataque, dano, margem, extras = [] }) {
   const sinal = (n) => (n >= 0 ? `+${n}` : String(n));
   const partes = [];
   if (ataque) partes.push(`${sinal(ataque)} ataque`);
