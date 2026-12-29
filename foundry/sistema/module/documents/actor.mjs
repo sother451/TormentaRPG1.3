@@ -2,7 +2,7 @@ import { FICHA } from "../roll20/campos.mjs";
 import { executarMacro, macroDeArma, macroDeItem } from "../roll20/macro.mjs";
 import { contaDaRolagem, htmlDaConta } from "../roll20/conta.mjs";
 import { inteiro } from "../roll20/motor.mjs";
-import { atualizacaoDeEquipar } from "../roll20/inventario.mjs";
+import { atualizacaoDeEquipar, sincronizacaoDasDescricoes } from "../roll20/inventario.mjs";
 import { atualizacaoDePostura, recuperacao, RESERVAS, usoDaOpcao } from "../roll20/opcoes-de-classe.mjs";
 import { NIVEL_MAXIMO, podeEntrarNaClasse } from "../roll20/prestigio.mjs";
 import { linhaDeTalento, montarProgressao, regraDaLinha, sincronizacaoDeHabilidades, talentoPorId, vagaParaTalento } from "../roll20/progressao.mjs";
@@ -34,6 +34,9 @@ async function rolarNoFoundry(formula) {
 }
 
 const escapar = (t) => foundry.utils.escapeHTML?.(String(t)) ?? String(t);
+
+/** Descrições dos compêndios de itens, lidas uma vez por sessão. */
+let descricoesDosItens = null;
 
 /** Remove uma chave de um objeto num update (operador _del da v14; "-=chave" nas anteriores). */
 export function apagar(caminho, chave) {
@@ -162,7 +165,7 @@ export class TormentaActor extends foundry.documents.Actor {
     const linha = this.system._source.rep_itens?.[id];
     if (!linha) return null;
     const { resumo = "", nota = "" } = itensDoInventario(this.system._source)[id] ?? {};
-    return this.#mensagem(linha.xitem_nome || "Item", [resumo, String(linha.xitem_descricao ?? "").trim(), nota].filter(Boolean).map(escapar));
+    return this.#mensagem(linha.xitem_nome || "Item", [resumo, String(linha.xitem_descricao ?? "").trim(), nota].filter(Boolean).map((t) => escapar(t).replace(/\n/g, "<br>")));
   }
 
   /** Equipa ou desequipa um item do inventário (ver module/roll20/inventario.mjs). */
@@ -465,6 +468,20 @@ export class TormentaActor extends foundry.documents.Actor {
     }
   }
 
+  /** Fichas antigas: a descrição dos itens do compêndio, que entrava cortada, volta inteira (module/roll20/inventario.mjs). */
+  async sincronizarDescricoes() {
+    if (!this.isOwner || !Object.keys(this.system._source.rep_itens ?? {}).length) return;
+    try {
+      descricoesDosItens ??= Promise.all(["armas", "armaduras", "equipamentos", "itens-magicos"].map((p) => game.packs.get(`tormenta13.${p}`)?.getIndex({ fields: ["system.descricao"] }) ?? []))
+        .then((indices) => indices.flatMap((i) => Array.from(i)));
+      const update = sincronizacaoDasDescricoes(this.system._source, await descricoesDosItens);
+      if (Object.keys(update).length) await this.update(update, { tormenta13Sincronizacao: true });
+    } catch (erro) {
+      descricoesDosItens = null;
+      console.error("tormenta13 | descrição dos itens", erro);
+    }
+  }
+
   /** Efeitos de status ativos (condições do token), lidos direto dos efeitos para não depender do prepareData. */
   condicoesAtivas() {
     const ids = new Set();
@@ -727,7 +744,11 @@ export class TormentaActor extends foundry.documents.Actor {
       let atual = inteiro(dados.xitem_qtd);
       if (atual !== 0) atual--;
       await this.update({ [`${caminho}.xitem_qtd`]: atual });
-      return this.executarMacro(macroDeItem(FICHA.calculados.xitem_macro_texto, atual), this.linha(secao, id));
+      // Descrição longa vai recolhida, como o texto das magias
+      const texto = String(dados.xitem_descricao ?? "").trim(), longa = texto.length > 250 || texto.includes("\n");
+      const macro = macroDeItem(FICHA.calculados.xitem_macro_texto, atual);
+      return this.executarMacro(longa ? macro.replace("{{@{xitem_descricao}}}", "") : macro, this.linha(secao, id),
+        longa ? `<details class="t13-texto-magia"><summary>Descrição</summary>${escapar(texto).replace(/\n/g, "<br>")}</details>` : "");
     }
     return null;
   }

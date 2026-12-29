@@ -53,7 +53,7 @@
         {{#if resumo}}<p>{{resumo}}</p>{{/if}}
         {{> t13InvUso}}
         {{#if nota}}<p class="t13-inv-nota">{{nota}}</p>{{/if}}
-        {{#if usavel}}{{#if texto}}<p class="t13-inv-nota">{{texto}}</p>{{/if}}{{/if}}
+        {{#if usavel}}{{#if texto}}<details data-detalhe="inv-mao-{{id}}"{{#if lendo}} open{{/if}}><summary class="t13-hab-resumo" title="Clique para abrir ou fechar o texto">{{texto}}</summary></details>{{/if}}{{/if}}
       </div>
       {{/each}}
     </div>

@@ -25,11 +25,29 @@ export function linhaDeInventario(item) {
     xitem_nome: item.name,
     xitem_qtd: Number(s.quantidade) || 1,
     xitem_peso: Number(s.peso) || 0,
-    xitem_descricao: textoDeHtml(s.descricao).split("\n")[0].slice(0, 250),
+    xitem_descricao: textoDeHtml(s.descricao),
     xitem_tipo: tipo,
     xitem_dados: JSON.stringify(destino?.dados ?? destino?.campos ?? {}),
     xitem_equipado: false
   };
+}
+
+/**
+ * Fichas até a 0.8.7 guardavam só a primeira linha da descrição, cortada em 250 letras: volta o texto inteiro do compêndio.
+ * Só mexe em item com o nome do compêndio e o texto cortado intacto; o que o jogador escreveu fica.
+ * @param {{name: string, system: {descricao: string}}[]} itens  itens dos compêndios
+ */
+export function sincronizacaoDasDescricoes(system, itens) {
+  const update = {}, inteiros = new Map();
+  for (const i of itens) {
+    const texto = textoDeHtml(i.system?.descricao), corte = texto.split("\n")[0].slice(0, 250).trim();
+    if (corte && corte !== texto) inteiros.set(`${i.name}\n${corte}`, texto);
+  }
+  for (const [id, linha] of Object.entries(system.rep_itens ?? {})) {
+    const texto = inteiros.get(`${linha.xitem_nome}\n${String(linha.xitem_descricao ?? "").trim()}`);
+    if (texto) update[`system.rep_itens.${id}.xitem_descricao`] = texto;
+  }
+  return update;
 }
 
 /** "armadura" ou "escudo", comum ou mágico; "" para o resto. */

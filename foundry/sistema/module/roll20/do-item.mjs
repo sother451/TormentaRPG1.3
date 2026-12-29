@@ -143,7 +143,7 @@ export function linhaDeItem(item) {
     }
     case "equipamento":
     case "itemMagico":
-      return { secao: "itens", dados: { xitem_nome: item.name, xitem_qtd: Number(s.quantidade) || 1, xitem_peso: Number(s.peso) || 0, xitem_descricao: descricao.split("\n")[0].slice(0, 250) } };
+      return { secao: "itens", dados: { xitem_nome: item.name, xitem_qtd: Number(s.quantidade) || 1, xitem_peso: Number(s.peso) || 0, xitem_descricao: descricao } };
     case "classe":
       return {
         secao: "class",

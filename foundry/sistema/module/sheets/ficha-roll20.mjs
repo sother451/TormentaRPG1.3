@@ -133,6 +133,7 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       this.actor.sincronizarHabilidadesDeClasse();
       this.actor.sincronizarBonusDeTalentos();
       this.actor.sincronizarMagias();
+      this.actor.sincronizarDescricoes();
     }
   }
 

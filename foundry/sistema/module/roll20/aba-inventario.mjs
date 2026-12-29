@@ -93,7 +93,7 @@ export function abaDeInventario(fonte, ficha, { ui = {}, detalhes = {} } = {}) {
       texto: String(linha.xitem_descricao ?? "").trim(),
       editar: [{ campo: campo("xitem_nome"), rotulo: "Nome", valor: linha.xitem_nome ?? "", largo: true }, { campo: campo("xitem_qtd"), rotulo: "Quantidade", valor: qtd, numero: true }, { campo: campo("xitem_peso"), rotulo: "Peso de cada um (kg)", valor: peso, numero: true }],
       campoTexto: campo("xitem_descricao"),
-      aberta: Boolean(detalhes[`inv-${id}`] ?? !nome), editando: Boolean(detalhes[`inv-ed-${id}`] ?? !nome),
+      lendo: Boolean(detalhes[`inv-mao-${id}`]), aberta: Boolean(detalhes[`inv-${id}`] ?? !nome), editando: Boolean(detalhes[`inv-ed-${id}`] ?? !nome),
       busca: semAcento([nome, GRUPOS[grupo], resumo, linha.xitem_descricao, ...(info.magias ?? []).map((m) => m.texto)].join(" ")),
       filtros: { tipo: GRUPOS[grupo], estado }
     };

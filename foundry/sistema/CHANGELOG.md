@@ -3,6 +3,11 @@
 Da versão mais nova para a mais antiga. Cada versão traz o que mudou para quem joga; no fim ficam as
 [regras decididas pela mesa](#regras-decididas-pela-mesa) e o que [ainda está na mão ou em aberto](#ainda-na-mão-ou-em-aberto).
 
+## 0.8.8 — 29/12/2026
+- **Descrição dos itens inteira no Inventário.** Antes entrava só a primeira linha, cortada em 250 letras. Armas e armaduras agora trazem também propriedades, tipo de dano e preço.
+  - Itens que já estão na ficha são corrigidos ao abri-la. Descrição que você escreveu ou mudou fica como está.
+  - Em "À mão" o texto aparece resumido: clique para ler tudo. Ao usar um item com texto longo, ele vai recolhido para o chat.
+
 ## 0.8.7 — 29/12/2026
 - **Aba Ataques refeita.** No topo ficam corpo a corpo, à distância, toque e toque à distância: clique para rolar. "Contas, atributos e bônus temporários" abre o que entrou em cada um.
   - Quem tem magia de toque vê também o bônus dela no quadro ("magias +13"), que usa o atributo do conjurador. Pare o mouse para ver magia por magia.

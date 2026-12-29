@@ -5,7 +5,8 @@ import Handlebars from "handlebars";
 import { abaDeInventario } from "../module/roll20/aba-inventario.mjs";
 import { FICHA } from "../module/roll20/campos.mjs";
 import { achadaNaForja, linhaForjada, receitaVazia } from "../module/roll20/forja.mjs";
-import { atualizacaoDeEquipar, linhaDeInventario } from "../module/roll20/inventario.mjs";
+import { textoDeHtml } from "../module/roll20/do-item.mjs";
+import { atualizacaoDeEquipar, linhaDeInventario, sincronizacaoDasDescricoes } from "../module/roll20/inventario.mjs";
 import { sincronizacaoDasPecas } from "../module/roll20/itens-magicos.mjs";
 import { FichaRoll20 } from "../module/roll20/motor.mjs";
 
@@ -79,4 +80,17 @@ for (const a of ["atacarDoItem", "mostrarItem", "mexerQuantidade", "equipar", "l
 assert.match(desenhar(aba({})), /Nada à mão ainda.*Inventário vazio/s);
 assert.ok(fs.readFileSync(new URL("templates/actor/ficha-roll20.hbs", raiz), "utf8").includes("actor/inventario.hbs"));
 assert.ok(fs.readFileSync(new URL("module/tormenta13.mjs", raiz), "utf8").includes('"inventario"'));
+/* Descrição inteira do compêndio; fichas antigas são corrigidas, texto do jogador não */
+{
+  const doPack = ["armas", "armaduras", "equipamentos", "itens-magicos"].flatMap((a) => JSON.parse(fs.readFileSync(new URL(`../data/${a}.json`, import.meta.url), "utf8")));
+  const rep_itens = Object.fromEntries(doPack.map((i, n) => [`i${n}`, linhaDeInventario(i)])), novas = { rep_itens };
+  for (const [n, i] of doPack.entries()) assert.equal(rep_itens[`i${n}`].xitem_descricao, textoDeHtml(i.system.descricao), i.name);
+  const cortar = (t) => t.split("\n")[0].slice(0, 250);
+  const velhas = { rep_itens: Object.fromEntries(Object.entries(rep_itens).map(([k, l]) => [k, { ...l, xitem_descricao: cortar(l.xitem_descricao) }])) };
+  const update = sincronizacaoDasDescricoes(velhas, doPack);
+  for (const [k, l] of Object.entries(rep_itens)) assert.equal(update[`system.rep_itens.${k}.xitem_descricao`] ?? velhas.rep_itens[k].xitem_descricao, l.xitem_descricao, l.xitem_nome);
+  assert.deepEqual(sincronizacaoDasDescricoes(novas, doPack), {}, "já inteira: nada a gravar");
+  const nota = velhas.rep_itens[`i${doPack.findIndex((i) => i.name.startsWith("Nota Promissória"))}`];
+  assert.deepEqual(sincronizacaoDasDescricoes({ rep_itens: { a: { ...nota, xitem_descricao: "Do meu tio" }, b: { ...nota, xitem_nome: "Contrato" } } }, doPack), {}, "texto ou nome do jogador");
+}
 console.log("aba-inventario: ok");
