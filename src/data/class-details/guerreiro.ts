@@ -128,7 +128,7 @@ export const classDetail = {
       "title": "Conhecimento de Golpes",
       "level": 3,
       "paragraphs": [
-        "A partir do 1º nível e a cada 4 níveis, você recebe dois golpes da lista a partir da sessão Golpes Marciais, e 3 pontos de energia. Você pode utilizar a maioria de seus golpes como uma ação livre no lugar de ataques normais, investidas, etc, mas nunca mais de uma vez por rodada. Você pode recuperar 3 pontos de Energia utilizando uma ação completa."
+        "A partir do 1º nível e a cada 4 níveis, você recebe dois golpes da lista a partir da sessão Golpes Marciais, e 3 pontos de energia. Você pode utilizar a maioria de seus golpes como uma ação livre no lugar de ataques normais, investidas, etc. Você pode combinar quantos golpes diferentes quiser no mesmo ataque, desde que a arma usada sirva para cada um deles e você tenha energia para pagar todos. Cada golpe só pode ser usado uma vez por turno. Você pode recuperar 3 pontos de Energia utilizando uma ação completa."
       ],
       "tables": []
     },
@@ -334,7 +334,7 @@ export const classDetail = {
       "level": 4,
       "paragraphs": [
         "Custo: 2 de Energia",
-        "Seu próximo ataque com uma arma de duas mãos. Se você acertar, causa dano igual ao de uma adaga para seu tamanho (1d4 para um personagem Médio), além disso o oponente deve ser bem-sucedido num teste de Fortitude (CD 10+MdN+Mod For) ou será derrubado. O dano pode ser não-letal."
+        "Seu próximo ataque corpo a corpo com uma arma de duas mãos. Se você acertar, causa dano igual ao de uma adaga para seu tamanho (1d4 para um personagem Médio), além disso o oponente deve ser bem-sucedido num teste de Fortitude (CD 10+MdN+Mod For) ou será derrubado. O dano pode ser não-letal."
       ],
       "tables": []
     },
@@ -343,7 +343,7 @@ export const classDetail = {
       "level": 4,
       "paragraphs": [
         "Custo: 2 de Energia",
-        "Seu próximo ataque com uma arma de duas mãos.  Se você acertar, além de causar dano normal, o oponente deve ser bem-sucedido num teste de Fortitude (CD 10+MdN+Mod For) ou será empurrado 4,5m em uma direção à sua escolha."
+        "Seu próximo ataque corpo a corpo com uma arma de duas mãos.  Se você acertar, além de causar dano normal, o oponente deve ser bem-sucedido num teste de Fortitude (CD 10+MdN+Mod For) ou será empurrado 4,5m em uma direção à sua escolha."
       ],
       "tables": []
     },
