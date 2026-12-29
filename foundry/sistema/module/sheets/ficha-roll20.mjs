@@ -17,7 +17,11 @@ import { contextoDaProgressao } from "../roll20/contexto.mjs";
 import { htmlDaEscolha, itensDaVaga, ligarEscolha, textoCorrido, vagasDaProgressao } from "../roll20/janela-escolha.mjs";
 import { itensDeMagia, itensDeTroca, trocaPeloId, magiasConhecidas, todosOsLugares, modsPermanentes } from "../roll20/conjuracao.mjs";
 import { abaDeMagias, ligarAbaDeMagias } from "../roll20/aba-magias.mjs";
+import { abaDeHabilidades } from "../roll20/aba-habilidades.mjs";
 import { outrasEstatisticas } from "../roll20/estatisticas.mjs";
+import { receitaDaLinha } from "../roll20/forja.mjs";
+import { ligarForja } from "../roll20/janela-forja.mjs";
+import { contexto as contextoDaPeca } from "../roll20/pecas-magicas.mjs";
 import { itensDoInventario } from "../roll20/itens-magicos.mjs";
 import { itensDePrestigio } from "../roll20/prestigio.mjs";
 import { marcarModificadoresIguais } from "../roll20/bonus-talentos.mjs";
@@ -35,7 +39,7 @@ export function marcarModificadores(reps) {
 
 export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** Estado só da interface (no Roll20 eram atributos escondidos). */
-  ui = { aba: "personagem", abertos: {}, detalhes: {}, magias: {} };
+  ui = { aba: "personagem", detalhes: {}, magias: {}, habilidades: {} };
 
   static DEFAULT_OPTIONS = {
     classes: ["tormenta13-r20"],
@@ -59,12 +63,13 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       repApagar: FichaRoll20Sheet.#repApagar,
       prepararMagia: FichaRoll20Sheet.#prepararMagia,
       equipar: FichaRoll20Sheet.#equipar,
+      forjarItem: FichaRoll20Sheet.#forjarItem,
+      editarForja: FichaRoll20Sheet.#forjarItem,
       preencherVaga: FichaRoll20Sheet.#preencherVaga,
       liberarVaga: FichaRoll20Sheet.#liberarVaga,
       usarOpcao: FichaRoll20Sheet.#repRolar,
       mexerReserva: FichaRoll20Sheet.#mexerReserva,
-      recolher: FichaRoll20Sheet.#recolher,
-      recolherTodos: FichaRoll20Sheet.#recolherTodos,
+      porEmJogo: FichaRoll20Sheet.#porEmJogo,
       abrirBlocos: FichaRoll20Sheet.#abrirBlocos,
       escolherMagia: FichaRoll20Sheet.#escolherMagia,
       trocarMagia: FichaRoll20Sheet.#trocarMagia,
@@ -106,6 +111,7 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       actor: this.actor, v, b, ...progressao,
       estatisticas: outrasEstatisticas(fonte, ficha, catalogo),
       itens_magicos: itensDoInventario(fonte),
+      aba_habilidades: abaDeHabilidades(fonte, ficha, progressao.grupos_talento, { catalogo, ui: this.ui.habilidades, detalhes: this.ui.detalhes }),
       aba_magias: abaDeMagias(fonte, ficha, { catalogo, ui: this.ui.magias, detalhes: this.ui.detalhes }),
       reps: marcarModificadores(reps), condicoes: [...progressao.faixa_atributos, ...faixaDeCondicoes(this.actor.condicoesAtivas())],
       ui: this.ui, editavel: this.isEditable
@@ -130,6 +136,7 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   _onRender(context, options) {
     super._onRender(context, options);
     ligarAbaDeMagias(this.element, this.ui.magias);
+    ligarAbaDeMagias(this.element, this.ui.habilidades, ".t13-hab");
     // Tema claro/escuro (de cada jogador; não é um campo do personagem)
     aplicarTema(this.element);
     for (const campo of this.element.querySelectorAll("select[data-tema]")) {
@@ -236,6 +243,12 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     this.ui.aba = alvo.dataset.aba;
     // As abas são o "truque" de CSS do Roll20: basta trocar o valor dos campos escondidos.
     for (const campo of this.element.querySelectorAll(".sheet-tabstoggle")) campo.setAttribute("value", this.ui.aba);
+    // Aviso "falta escolher" do topo: abre a lista Todas já nas linhas com escolha pendente
+    if (this.ui.aba === "habilidade" && alvo.classList.contains("t13-ganho")) {
+      Object.assign(this.ui.habilidades, { lista: "conhecidas", busca: "", filtros: { aviso: "Falta escolher" } });
+      for (const linha of this.element.querySelectorAll('.t13-hab [data-f-aviso="Falta escolher"]')) this.ui.detalhes[linha.dataset.detalhe] = true;
+      this.render();
+    }
   }
 
   static #rolar(event, alvo) {
@@ -262,7 +275,9 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (!this.isEditable) return;
     // Magia nova à mão: a busca não pode esconder a linha que acabou de nascer
     if (/^magias\d$/.test(alvo.dataset.secao)) Object.assign(this.ui.magias, { busca: "", filtros: {} });
-    return this.actor.adicionarLinha(alvo.dataset.secao);
+    const { secao } = FichaRoll20Sheet.#linhaDe(alvo);
+    if (secao === "talento") Object.assign(this.ui.habilidades, { lista: "conhecidas", busca: "", filtros: {} });
+    return this.actor.adicionarLinha(alvo.dataset.secao ?? secao);
   }
 
   static async #repApagar(event, alvo) {
@@ -280,6 +295,35 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const { id } = FichaRoll20Sheet.#linhaDe(alvo);
     const equipado = Boolean(this.actor.system.rep_itens?.[id]?.xitem_equipado);
     return this.actor.equiparItem(id, !equipado);
+  }
+
+  /** Inventário: abre a Forja, vazia ou com a receita do item da linha. */
+  static async #forjarItem(event, alvo) {
+    if (!this.isEditable) return;
+    const id = alvo.dataset.action === "editarForja" ? FichaRoll20Sheet.#linhaDe(alvo).id : null;
+    const receita = id ? receitaDaLinha(this.actor.system._source.rep_itens?.[id]) : null;
+    if (id && !receita) return ui.notifications.warn("A receita deste item não pôde ser lida.");
+    // O nome que vale é o do inventário
+    if (receita) receita.nome = this.actor.system._source.rep_itens[id].xitem_nome;
+    await foundry.applications.instances.get(`t13-forja-${this.actor.id}`)?.close();
+    const janela = new DialogV2({
+      id: `t13-forja-${this.actor.id}`,
+      window: { title: `${this.actor.name}: ${receita ? `receita de ${receita.nome}` : "forjar item"}`, resizable: true },
+      classes: ["t13-janela-escolha", "t13-janela-forja", ...(temaEscuro() ? ["t13-escuro"] : [])],
+      position: { width: 960 },
+      content: '<div class="t13-forja-alvo"></div>',
+      buttons: [{ action: "fechar", label: "Fechar" }]
+    });
+    await janela.render({ force: true });
+    ligarForja(janela.element.querySelector(".t13-forja-alvo"), {
+      receita, contexto: contextoDaPeca(this.actor.system._source, null, (h) => this.actor.system.ficha?.numero(`${h}_mod`) ?? 0),
+      salvar: async (nova) => {
+        await this.actor.forjarItem(nova, id);
+        await janela.close();
+        ui.notifications.info(id ? "Receita salva." : "Item forjado: está no Inventário. Marque Equipar para usar.");
+      }
+    });
+    janela.setPosition({ height: "auto" });
   }
 
   /** Aba Progressão: abre a janela de escolha da vaga (busca, filtros e texto). */
@@ -386,22 +430,11 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return this.actor.apagarLinha("talento", alvo.dataset.linha);
   }
 
-  /** Aba Habilidades: mostra/esconde os detalhes de uma linha (só na interface, sem salvar). */
-  static #recolher(event, alvo) {
-    const linha = alvo.closest(".repitem");
-    const abrir = linha.dataset.recolhido === "sim";
-    linha.dataset.recolhido = abrir ? "nao" : "sim";
-    if (abrir) this.ui.abertos[linha.dataset.linha] = true;
-    else delete this.ui.abertos[linha.dataset.linha];
-  }
-
-  static #recolherTodos(event, alvo) {
-    const abrir = alvo.dataset.abrir === "1";
-    for (const linha of this.element.querySelectorAll(".repitem[data-recolhido]")) {
-      linha.dataset.recolhido = abrir ? "nao" : "sim";
-      if (abrir) this.ui.abertos[linha.dataset.linha] = true;
-      else delete this.ui.abertos[linha.dataset.linha];
-    }
+  /** Aba Habilidades: estrela que põe ou tira de "Em jogo". */
+  static #porEmJogo(event, alvo) {
+    if (!this.isEditable) return;
+    const { id } = FichaRoll20Sheet.#linhaDe(alvo);
+    return this.actor.update({ [`system.rep_talento.${id}.xtal_jogo`]: alvo.dataset.valor });
   }
 
   /** Aba Magias: estrela que põe ou tira das preparadas. */

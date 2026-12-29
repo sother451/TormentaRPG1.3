@@ -480,6 +480,8 @@ CAMPOS_EXTRAS = {
         # Arma ou armadura mágica (module/roll20/pecas-magicas.mjs): peça base escolhida e o que a ficha preencheu (JSON)
         "xitem_base": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
         "xitem_aplicado": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
+        # Item criado na Forja (module/roll20/forja.mjs): a receita (JSON)
+        "xitem_forja": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
     },
     "arma": {
         "xarma_origem": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
@@ -496,6 +498,7 @@ CAMPOS_EXTRAS = {
         "xarma_aplicado": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
         "xarma_forma": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
         "xarma_sit1": {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"},
+        "xarma_sit2": {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"},
     },
     # Linha de Modificadores criada por um talento ("<linha do talento>#<n>")
     # e a fonte do bônus: da mesma fonte só vale o maior ("" = soma sempre)
@@ -517,6 +520,8 @@ CAMPOS_EXTRAS = {
         "xtal_opcao": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
         "xtal_custo": {"original": "(foundry)", "tipo": "numero", "inicial": 0},
         "xtal_ativa": {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"},
+        # Estrela da aba Habilidades: "sim" ou "nao" em "Em jogo"; "" = a ficha decide
+        "xtal_jogo": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
         # Energia, rodadas de fúria e usos por dia que a regra dá (fórmula): soma no máximo de usos
         "xtal_reserva": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
     },
@@ -585,17 +590,6 @@ def fim_do_div(template, inicio):
             nivel, i = nivel - 1, fecha + 6
             if nivel == 0:
                 return i
-
-
-GRUPOS_DE_TALENTO = [
-    # (lista no contexto, título, mostra "+ Adicionar")
-    ("raca", "Traços da Raça (entram sozinhos com a raça)", False),
-    ("bonus", "Talentos Bônus da Classe (entram sozinhos com a primeira classe; na multiclasse, o escolhido)", False),
-    ("habilidades", "Habilidades de Classe (entram sozinhas conforme o nível da classe)", False),
-    ("opcoes", "Golpes, Gritos e Outras Escolhas da Classe (escolha na aba Progressão)", False),
-    ("classe", "Talentos de Classe", False),
-    ("gerais", "Talentos", True),
-]
 
 
 def pericias_treinadas(macros, template):
@@ -850,75 +844,12 @@ def atributos_nulos(template):
     return template
 
 
-def grupos_de_talento(template):
-    """Aba Habilidades: a lista única do Roll20 vira grupos, e cada linha pode ser recolhida
-    (fica só a primeira linha: rolar, tipo, nome e usos)."""
-    inicio = template.index('<div class="repcontainer" data-secao="talento">')
+def aba_de_habilidades(template):
+    """Aba Habilidades: vem inteira de habilidades.hbs (module/roll20/aba-habilidades.mjs monta o contexto)."""
+    inicio = template.index('<div class="sheet-habilidade">')
     fim = fim_do_div(template, inicio)
-    controle = template.index('<div class="repcontrol">', fim)
-    fim_controle = fim_do_div(template, controle)
-    bloco = template[inicio:fim]
-    adicionar = template[controle:fim_controle]
-
-    # Linha recolhível: estado só da interface (ui.abertos), recolhida por padrão.
-    linha = '<div class="repitem" data-linha="{{id}}">'
-    assert bloco.count(linha) == 1
-    # Família do talento (subtítulo no grupo "Talentos") e talento sem o pré-requisito (borda vermelha + dica).
-    bloco = bloco.replace(linha, '{{#if cabecalho}}<div class="t13-familia-titulo">{{cabecalho}}</div>{{/if}}'
-                                 '<div class="repitem{{#if aviso}} t13-sem-prereq{{/if}}" data-linha="{{id}}" data-recolhido='
-                                 '"{{#if (lookup @root.ui.abertos id)}}nao{{else}}sim{{/if}}"'
-                                 '{{#if aviso}} title="Sem o pré-requisito: {{aviso}}"{{/if}}>')
-    detalhes = '\n\t\t\t<div>\n\t\t\t\t<b>Mostrar Detalhes?</b>'
-    assert bloco.count(detalhes) == 1, "detalhes do talento não encontrados"
-    # Golpe, grito, técnica...: usar (desconta o custo) ou "Em uso"; reserva: recuperar energia, fúria
-    travado = '{{#unless @root.editavel}}disabled{{/unless}}'
-    uso = ('\n\t\t\t{{#with uso}}<div class="t13-escolhas t13-uso">'
-           '{{#if postura}}<label><input type="checkbox" data-postura {{#if ativa}}checked{{/if}} ' + travado + ' /> Em uso (uma postura por vez)</label>{{/if}}'
-           '{{#if usavel}}<button type="button" data-action="usarOpcao" title="Desconta o custo e manda o texto ao chat">Usar</button>'
-           '<label>custo <input type="number" min="0" class="t13-custo" name="system.rep_talento.{{../id}}.xtal_custo" value="{{custoBase}}" /></label>'
-           '{{#unless (eq custo custoBase)}}<i>agora custa {{custo}}</i>{{/unless}}'
-           '{{#if reserva}}<span>{{reserva.nome}}: <b>{{reserva.atual}}</b></span>{{/if}}{{/if}}</div>{{/with}}'
-           '{{#with reserva}}<div class="t13-escolhas t13-uso"><b>{{nome}}</b>'
-           '{{#if recupera}}<button type="button" data-action="mexerReserva" data-acao="recuperar" title="Ação completa">Recuperar {{recupera}} (ação completa)</button>{{/if}}'
-           '{{#if furia}}<button type="button" data-action="mexerReserva" data-acao="encher">Entrar em fúria</button>'
-           '<button type="button" data-action="mexerReserva" data-acao="rodada">Passou 1 rodada</button>{{/if}}</div>{{/with}}'
-           '{{#with lamina}}<div class="t13-escolhas t13-uso"><label><input type="checkbox" data-postura {{#if ativa}}checked{{/if}} ' + travado + ' /> Em uso (golpes custam menos)</label></div>{{/with}}')
-    menus = ('{{#each campos}}{{#if ../texto}}<input type="text" data-escolha-indice="{{indice}}" value="{{valor}}" list="t13-{{../chave}}" ' + travado + ' />'
-             '{{else}}<select data-escolha-indice="{{indice}}" ' + travado + '><option value="">— escolher —</option>'
-             '{{#each opcoes}}<option value="{{nome}}" {{#if escolhida}}selected{{/if}}>{{nome}}</option>{{/each}}</select>{{/if}}{{/each}}'
-             '{{#if sugestoes}}<datalist id="t13-{{chave}}">{{#each sugestoes}}<option value="{{this}}"></option>{{/each}}</datalist>{{/if}}')
-    escolhas = (uso + '\n\t\t\t{{#each escolhas}}<div class="t13-escolhas{{#if pendentes}} pendente{{/if}}" data-max="{{max}}">'
-                '{{#if fechado}}<details class="t13-regras" data-detalhe="{{chave}}" {{#if (lookup @root.ui.detalhes chave)}}open{{/if}}>'
-                '<summary><b>{{rotulo}} ({{feitas}} de {{max}})</b>{{#if resumo}}: {{resumo}}{{/if}}</summary><div class="t13-escolhas-lista">'
-                '{{else}}<span class="t13-escolhas-rotulo">{{rotulo}} ({{feitas}} de {{max}}):</span>{{/if}}' + menus +
-                '{{#each opcoes}}<label title="{{texto}}{{#if falta}} | Falta: {{falta}}{{/if}}"{{#if travada}} class="t13-travada"{{/if}}><input type="checkbox" data-escolha="{{nome}}" {{#if travada}}disabled{{/if}} '
-                '{{#if marcada}}checked{{/if}} {{#unless @root.editavel}}disabled{{/unless}} /> {{nome}}'
-                '{{#if efeito}} <i>({{efeito}})</i>{{else if ../caixa}} <i>{{texto}}</i>{{/if}}</label>{{/each}}'
-                '{{#if fechado}}</div>{{#if textos.length}}<ul>{{#each textos}}<li><b>{{nome}}:</b> {{texto}}</li>{{/each}}</ul>{{/if}}</details>{{/if}}'
-                '{{#if regras.length}}<details class="t13-regras"><summary>Obrigações e restrições</summary><ul>'
-                '{{#each regras}}<li>{{this}}</li>{{/each}}</ul></details>{{/if}}</div>{{/each}}')
-    bloco = bloco.replace(detalhes, escolhas + detalhes)
-    # Um controle só: o botão "Detalhes" já abre a descrição (sai a caixa "Mostrar Detalhes?" do Roll20).
-    bloco, n = re.subn(r'<b>Mostrar Detalhes\?</b>\s*<input type="checkbox" class="sheet-section-show"[^>]*?/><span></span>\s*<div class="sheet-section">',
-                       '<div class="t13-detalhes">', re.sub(r'\{\{#if v\.descricao_show\}\}checked\{\{/if\}\}', "", bloco))
-    assert n == 1, "caixa Mostrar Detalhes não encontrada"
-    altura = '<textarea style="height:50px;" title="repetindo_talento_X_descricao"'
-    assert bloco.count(altura) == 1, "descrição do talento não encontrada"
-    bloco = bloco.replace(altura, '<textarea class="t13-descricao-talento" title="repetindo_talento_X_descricao"')
-    apagar = '<div class="itemcontrol">'
-    bloco = bloco.replace(apagar, apagar + '<button type="button" class="t13-recolher" data-action="recolher" '
-                                           'title="Mostrar/esconder detalhes"></button>', 1)
-
-    partes = ['<div class="t13-recolher-todos"><button type="button" data-action="recolherTodos" data-abrir="1">'
-              'Expandir tudo</button><button type="button" data-action="recolherTodos" data-abrir="0">'
-              'Recolher tudo</button></div>']
-    for chave_grupo, titulo, com_adicionar in GRUPOS_DE_TALENTO:
-        lista = bloco.replace("{{#each @root.reps.talento}}", f"{{{{#each @root.grupos_talento.{chave_grupo}}}}}", 1)
-        partes.append(f'<div class="t13-grupo-talento" data-grupo="{chave_grupo}">'
-                      f'<div class="sheet-table"><span class="sheet-table-nome t13-subtitulo">{titulo}</span></div>'
-                      f'{{{{#unless @root.grupos_talento.{chave_grupo}.length}}}}<p class="t13-vazio">Nenhum.</p>{{{{/unless}}}}'
-                      f'{lista}{adicionar if com_adicionar else ""}</div>')
-    return template[:inicio] + "".join(partes) + template[fim_controle:]
+    assert 'data-secao="talento"' in template[inicio:fim]
+    return template[:inicio] + ('<div class="sheet-habilidade">{{> "systems/tormenta13/templates/actor/habilidades.hbs"}}</div>') + template[fim:]
 
 
 def abas_do_foundry(abas, template):
@@ -957,10 +888,15 @@ def coluna_equipar(template):
                 '{{#each ' + lista + '}}<option value="{{valor}}"{{#if marcada}} selected{{/if}}>{{texto}}</option>{{/each}}</select>{{/if}}')
     efeito = ('{{#with (lookup @root.itens_magicos id)}}<div class="t13-item-efeito">'
               + menu("xitem_base", "bases", "Peça base") + menu("xitem_valor", "valores", "Valor") + menu("xitem_atributo", "atributos", "Atributo")
-              + '{{#if aviso}}<strong>{{aviso}}</strong> {{/if}}{{#if resumo}}<span>{{resumo}}</span>{{/if}}{{#if nota}} <small>{{nota}}</small>{{/if}}</div>{{/with}}')
+              + '{{#if aviso}}<strong>{{aviso}}</strong> {{/if}}{{#if resumo}}<span>{{resumo}}</span>{{/if}}{{#if nota}} <small>{{nota}}</small>{{/if}}'
+              '{{#if forjado}}<button type="button" class="t13-forja-editar" data-action="editarForja" title="Abrir a receita deste item na Forja"><i class="fa-solid fa-hammer"></i> Receita</button>{{/if}}</div>{{/with}}')
     k = trecho.rindex("</div>")
     trecho = trecho[:k] + efeito + trecho[k:]
-    return template[:i] + trecho + template[j:]
+    template = template[:i] + trecho + template[j:]
+    adicionar = '<button type="button" class="repcontrol_add" data-action="repAdicionar" data-secao="itens">+ Adicionar</button>'
+    assert template.count(adicionar) == 1, "botão de adicionar do inventário não encontrado"
+    return template.replace(adicionar, adicionar + '<button type="button" class="repcontrol_add t13-forjar" data-action="forjarItem" title="Criar arma, armadura ou escudo">'
+                            '<i class="fa-solid fa-hammer"></i> Forjar item</button>')
 
 
 def separar_abas(template):
@@ -1066,7 +1002,7 @@ def main():
     template = coluna_equipar(template)
     abas, template = separar_abas(template)
     abas, template = abas_do_foundry(abas, template)
-    template = grupos_de_talento(template)
+    template = aba_de_habilidades(template)
     template = talentos_nas_armas(template)
     abas, template = condicoes_e_descanso(abas, template)
     template = deslocamento(template)

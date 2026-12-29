@@ -1487,6 +1487,12 @@ export const FICHA = {
      "tipo": "marcado",
      "inicial": false,
      "valorMarcado": "1"
+    },
+    "xarma_sit2": {
+     "original": "(foundry)",
+     "tipo": "marcado",
+     "inicial": false,
+     "valorMarcado": "1"
     }
    },
    "calculados": {}
@@ -1674,6 +1680,11 @@ export const FICHA = {
      "inicial": ""
     },
     "xitem_aplicado": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
+    },
+    "xitem_forja": {
      "original": "(foundry)",
      "tipo": "texto",
      "inicial": ""
@@ -4102,6 +4113,11 @@ export const FICHA = {
      "tipo": "marcado",
      "inicial": false,
      "valorMarcado": "1"
+    },
+    "xtal_jogo": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
     },
     "xtal_reserva": {
      "original": "(foundry)",

@@ -193,6 +193,12 @@ igual(arma(com("Adaga Sorrateira (Hyninn)", devoto("Trapaça", 5))), [3, 3, "1d4
   const k = com("Kailash"); igual(arma(k), [3, 3, "1d6", 19, 2, "1d6"]);
   armas(k)[0].xarma_forma = "maca"; sincronizar(k); igual(arma(k), [3, 3, "1d8", 20, 2, ""]);
 }
+/* Afiado das armas prontas não soma com Acerto Crítico Aprimorado */
+{
+  const s = com("Espada Vorpal", { rep_talento: { a: { nome: "Acerto Crítico Aprimorado" }, b: { nome: "Especialização em Arma" } } }), [a] = armas(s);
+  a.xarma_especializada = true;
+  igual([a.xarma_critico, bonusDeArma(s, a).margem], [17, 0]);
+}
 /* Entre itens vale o maior; com talentos soma */
 {
   const s = novo({ x: linha("Lâmina Élfica"), k: linha("Manto de Keenn"), v: linha("Espada Vorpal") });

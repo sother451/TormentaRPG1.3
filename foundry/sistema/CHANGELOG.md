@@ -3,6 +3,29 @@
 Da versão mais nova para a mais antiga. Cada versão traz o que mudou para quem joga; no fim ficam as
 [regras decididas pela mesa](#regras-decididas-pela-mesa) e o que [ainda está na mão ou em aberto](#ainda-na-mão-ou-em-aberto).
 
+## 0.8.5 — 29/12/2026
+- **Forja**: o botão "Forjar item", no Inventário, cria armas, armaduras e escudos com as regras e os textos da Forja do site.
+  - Escolha a peça base, o material, os aprimoramentos, o bônus mágico e os encantamentos. O resultado, os slots e o preço aparecem ao lado
+    na hora, e a ficha não deixa forjar o que passa da regra. O preço só informa: o dinheiro da ficha não muda.
+  - Ao marcar Equipar, o item preenche Ataques ou "Armadura e escudo", com margem, multiplicador, dados extras, RD, RE e bônus em perícias.
+  - Cada efeito traz uma etiqueta: automático, marcar na hora (como o bônus contra um tipo de criatura) ou lembrete.
+  - O botão Receita, embaixo do item, abre a Forja de novo para melhorar ou corrigir o item.
+  - Escudo forjado cria também o ataque com o escudo. O bônus mágico que sobra vale na CA e, nesse ataque, em
+    acerto e dano.
+  - Armadura forjada sem bônus mágico não ocupa vaga de item mágico.
+- **Acerto Crítico Aprimorado** (+2 na margem) não soma com o encantamento Afiado: vale o maior. Vale também para a Espada Vorpal, a
+  Ruína da Civilização e o machado do Desbravador. Com mitral, Precisa e Mestre em Arma, soma.
+- **Aba Habilidades refeita**, no mesmo estilo da aba Magias, com duas listas:
+  - **Em jogo**: o que se usa na mesa, em cartões com o começo do texto, o botão Usar com o custo, os usos que restam e a caixa "Em uso"
+    das posturas. Golpes, gritos, músicas, técnicas e tudo o que tem usos ou custo em PM entram sozinhos.
+  - **Todas**: a lista inteira em duas colunas, uma linha por habilidade. Clicar no nome abre o texto, as escolhas e o Editar.
+- A estrela de cada habilidade põe ou tira ela de Em jogo.
+- Energia, rodadas de fúria e usos por dia da classe ficam no topo da aba, com os botões de recuperar, entrar em fúria e passar a rodada.
+- Busca por nome ou texto e filtros por origem, por uso e por aviso (falta escolher, sem o pré-requisito).
+- As escolhas já feitas aparecem ao lado do nome. O que falta escolher e o talento sem o pré-requisito ficam marcados na própria linha.
+- Clicar no aviso "falta escolher" do topo da ficha abre a lista já nas habilidades com escolha pendente.
+- Nome, tipo, custo, conta de usos, texto, macro e apagar ficam em Editar, dentro de cada habilidade.
+
 ## 0.8.4 — 29/12/2026
 - Os acessórios mágicos agora valem na ficha: ao marcar Equipar no Inventário o bônus entra, e ao desmarcar ele sai. São 37
   acessórios, entre eles Anel de Proteção, Manto da Resistência, Itens de Atributo, Botas de Caminhar e Saltar, Capa de Thyatis e as
@@ -298,8 +321,10 @@ Ajustes do primeiro teste em mesa.
 - **Só no texto, a mesa aplica:** Equações Taumatológicas, Truque das Equações, Autofagia, Peste Sanguínea, Luz e Trevas,
   Transfusão Mágica, os metamágicos grátis de Contos da Floresta e da Escola do Grifo, os PV do Lich e os custos de Zauber e
   Essência.
-- **Armadura à mão:** Armadura Sagrada do Cruzado e, nas armaduras comuns, obra-prima, mitral e outras melhorias mudam os números na própria linha da armadura.
-- **Itens mágicos criados pela mesa:** só os prontos do compêndio são automáticos; a criação de itens ainda vai ser combinada.
+- **Armadura à mão:** Armadura Sagrada do Cruzado e as melhorias das armaduras comuns do compêndio mudam os números na própria linha da armadura. As
+  armaduras da Forja (obra-prima, mitral e as outras) são automáticas.
+- **Itens mágicos criados pela mesa:** a Forja faz armas, armaduras e escudos. Varinhas, cajados e outros itens de poder ficam para depois.
+- **Escudos mágicos prontos do compêndio:** dão a CA, mas não criam o ataque com o escudo; os da Forja criam.
 - **Poderes ativados dos itens** (voo uma vez por dia, medo, desintegrar): a ficha mostra o lembrete, mas não conta os usos nem rola o efeito.
 - **Metamágicos de lembrete:** área, alcance e duração não são reescritos na magia, e Germinar rola o dano uma vez só.
-- **Para depois:** ficha simples de NPC; fichas de companheiro animal, autômato e montaria; peso e preço de itens.
+- **Para depois:** ficha simples de NPC; fichas de companheiro animal, autômato e montaria; peso e preço dos itens do compêndio.

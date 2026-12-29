@@ -9,6 +9,7 @@
  * Puro (testável em Node).
  */
 import { defesaDaFicha } from "./armadura.mjs";
+import { receitaDaLinha } from "./forja.mjs";
 import { ataqueAMao, ataquesDaPeca, basesPossiveis, defesaDaPeca, faltaBase, pecaMagica, protecaoAMao, resumoDaPeca, sincronizacaoDePecas } from "./pecas-magicas.mjs";
 import { slug } from "./texto.mjs";
 
@@ -100,12 +101,13 @@ const chaveDoItem = (linha) => slug(linha?.xitem_nome);
 
 /** "acessorio" (também o que não está no compêndio), "arma", "armadura", "escudo", "consumivel" ou "cajado" (cajados e varinhas). */
 export function categoriaDoItem(linha) {
-  const chave = chaveDoItem(linha);
+  const chave = chaveDoItem(linha), forjado = receitaDaLinha(linha);
+  if (forjado) return forjado.tipo;
   for (const [nome, chaves] of Object.entries(CATEGORIAS)) if (chaves.has(chave)) return nome;
   return /^(cajado|varinha)-|^o-olho-de-sszzaas$/.test(chave) ? "cajado" : "acessorio";
 }
 /** Só armaduras e acessórios contam no limite e ocupam vaga. */
-export const ocupaVaga = (linha) => ["acessorio", "armadura"].includes(categoriaDoItem(linha));
+export const ocupaVaga = (linha) => ["acessorio", "armadura"].includes(categoriaDoItem(linha)) && receitaDaLinha(linha)?.bonus !== 0;
 
 /** Quantos itens mágicos o personagem usa ("Árvore de Natal", do Artífice). */
 export function limiteDeItens(system) {
@@ -119,7 +121,7 @@ const faltaEscolher = (linha, regra) => Boolean((regra?.valores && !escolhido(li
 
 /** Nome que vai para a vaga: "Anel de proteção +3", "Item de Atributo: Força +4". */
 export function rotuloDoItem(linha) {
-  const regra = EFEITOS_DE_ITENS[chaveDoItem(linha)];
+  const regra = linha.xitem_forja ? null : EFEITOS_DE_ITENS[chaveDoItem(linha)];
   const nome = String(linha.xitem_nome ?? "").trim();
   if (!regra?.valores || faltaEscolher(linha, regra)) return nome;
   return `${regra.rotulo ?? nome}${regra.atributo ? `: ${ATRIBUTOS[linha.xitem_atributo]}` : ""} +${escolhido(linha, regra)}`;
@@ -236,7 +238,8 @@ function itensAtivos(system) {
 }
 
 function numeros(system, linha, regra) {
-  const c = { valor: escolhido(linha, regra), qtd: Math.max(1, inteiro(linha.xitem_qtd)), armadura: defesaDaFicha(system).ca };
+  const defesa = defesaDaFicha(system);
+  const c = { valor: escolhido(linha, regra), qtd: Math.max(1, inteiro(linha.xitem_qtd)), armadura: defesa.ca, escudo: defesa.escudo };
   const reserva = Object.values(system.rep_pms ?? {}).find((p) => p.xpm_tradicao === "Arcana");
   const bonus = (regra.bonus ?? []).map((e) => ({ ...e, alvo: e.alvo === "atributo" ? linha.xitem_atributo : e.alvo, valor: typeof e.valor === "function" ? e.valor(c) : e.valor,
     fonte: e.fonte ?? "Item", classe: e.arcano ? reserva?.xpm_classe ?? "" : "" })).filter((e) => e.valor && (!e.arcano || reserva));
@@ -266,7 +269,7 @@ export const defesasDosItens = (system) => itensAtivos(system).filter((i) => i.d
 /** Itens que dão deslocamento de escalada igual ao de terra. */
 export const itensDeEscalada = (system) => itensAtivos(system).filter((i) => i.regra.escalada).map((i) => i.nome);
 
-const NOME_DO_ALVO = { Resistencias: "Resistências", "Percepçao": "Percepção", "Intimidaçao": "Intimidação", "Intuiçao": "Intuição", "Atuaçao": "Atuação", "Ataque Dis": "Ataque à distância",
+export const NOME_DO_ALVO = { Resistencias: "Resistências", "Percepçao": "Percepção", "Intimidaçao": "Intimidação", "Intuiçao": "Intuição", "Atuaçao": "Atuação", "Ataque Dis": "Ataque à distância",
   "Ataque CaC": "Ataque corpo a corpo", "Dano CaC": "Dano corpo a corpo", Danos: "Dano", "Magia CD": "CD das magias", Deslocamento: "Deslocamento", ...ATRIBUTOS };
 const AVISO_DA_CATEGORIA = { cajado: "Não ocupa vaga.", consumivel: "Consumível: não se equipa." };
 
@@ -277,7 +280,7 @@ export function itensDoInventario(system) {
     if (linha.xitem_tipo !== "itemMagico") continue;
     const categoria = categoriaDoItem(linha);
     const regra = regraDoItem(system, linha), peca = regra?.peca;
-    const info = { semEquipar: categoria === "consumivel", nota: AVISO_DA_CATEGORIA[categoria] ?? "", aviso: "", resumo: "" };
+    const info = { semEquipar: categoria === "consumivel", nota: AVISO_DA_CATEGORIA[categoria] ?? "", aviso: "", resumo: "", forjado: Boolean(receitaDaLinha(linha)) };
     if (regra) {
       const pendente = falta(linha, regra);
       if (peca?.escolhe) info.bases = basesPossiveis(peca.escolhe).map((n) => ({ valor: n, texto: n, marcada: n === peca.base }));

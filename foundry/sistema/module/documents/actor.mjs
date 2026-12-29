@@ -13,6 +13,7 @@ import { sincronizacaoDaRaca } from "../roll20/tracos-raciais.mjs";
 import { reinoDe } from "../roll20/reinos.mjs";
 import { atualizacaoDeMagias, conteudoDoLancamento, curaAcelerada, custoDoLancamento, macroDeMagia, magiaDoIndice, maiorNivelDeMagia, dadosDoNivelZero, reservaDaMagia, semDano, temTextoAntigo,
   versoesDaMagia } from "../roll20/magias.mjs";
+import { linhaForjada } from "../roll20/forja.mjs";
 import { itensDoInventario, sincronizacaoDasPecas, sincronizacaoDeVagas } from "../roll20/itens-magicos.mjs";
 import { acuidadeDaArma, atualizacaoDeEscolha, atualizacaoDeTexto, bonusDeArma, sincronizacaoDeModificadores } from "../roll20/bonus-talentos.mjs";
 import { NOMES as NOMES_DAS_PERICIAS, sincronizacaoDePericias } from "../roll20/pericias.mjs";
@@ -72,6 +73,15 @@ export class TormentaActor extends foundry.documents.Actor {
     // Item equipado que sai do inventário é desequipado antes (some de Ataques, Armadura etc.).
     if (secao === "itens" && this.system.rep_itens?.[id]?.xitem_equipado) await this.equiparItem(id, false);
     return this.update(apagar(`system.rep_${secao}`, id));
+  }
+
+  /** Forja (module/roll20/forja.mjs): item novo no Inventário, ou a receita nova do item `id`. */
+  async forjarItem(receita, id = null) {
+    if (!id) return this.adicionarLinha("itens", linhaForjada(receita));
+    const linha = this.system._source.rep_itens?.[id];
+    if (!linha) return null;
+    await this.update(Object.fromEntries(Object.entries(linhaForjada(receita, linha)).map(([k, v]) => [`system.rep_itens.${id}.${k}`, v])));
+    return id;
   }
 
   /** Equipa ou desequipa um item do inventário (ver module/roll20/inventario.mjs). */
@@ -432,7 +442,7 @@ export class TormentaActor extends foundry.documents.Actor {
     // Atributos, perícias, raça, tendência... mudam pré-requisitos: confere de novo (só o que o jogador mudou).
     const mudouPre = !options.tormenta13Sincronizacao && chaves.some((k) => /^(raca|tamanho|tendencia|divindade)$|^(armadura|escudo)|_hab$|_valor$|_temp$|_nulo$|_treinada$|^rep_(mods|pms|magias|atuacao|oficio|conhecimento)|^xprog_/.test(k));
     const mudouPericia = chaves.some((k) => /_treinada$/.test(k)); // também as marcadas pela classe
-    const mudouItem = chaves.some((k) => /^rep_itens\.(.*xitem_(equipado|valor|atributo|base|nome|vaga|qtd|aplicado)$|.*-=)|^rep_itens\.[^.]+$|^rep_arma\..*xarma_forma$/.test(k));
+    const mudouItem = chaves.some((k) => /^rep_itens\.(.*xitem_(equipado|valor|atributo|base|nome|vaga|qtd|aplicado|forja)$|.*-=)|^rep_itens\.[^.]+$|^rep_arma\..*xarma_forma$/.test(k));
     if (mudouClasse || mudouTalento || mudouPre || mudouPericia || mudouItem) this.sincronizarBonusDeTalentos();
     if (options.tormenta13Sincronizacao) return;
     // Talentos que mudam a energia, os usos ou as formas da classe (União do Corpo e Espada, Deus Grego...)

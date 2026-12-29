@@ -681,7 +681,8 @@ export function maiorAtivo(system, fonte, tipos, menos = null) {
 
 /**
  * Bônus dos talentos de arma numa linha de arma (entra na rolagem).
- * - Especialização em Arma: +1 ataque/+2 dano (Aprimorada: +2/+4); Acerto Crítico Aprimorado: margem +2.
+ * - Especialização em Arma: +1 ataque/+2 dano (Aprimorada: +2/+4); Acerto Crítico Aprimorado: margem +2;
+ *   com Afiado não soma, vale o maior (site; confirmado pelo usuário em 29/12/2026).
  * - Mestre em Arma: +1 ataque/+1 dano e margem +1 (cumulativo com a Especialização).
  * - Especialização em Arma Racial: +1/+2 (talento racial: soma com a Especialização em Arma, que é de combate).
  * - Treinamento de Armas: habilidade de classe.
@@ -725,9 +726,12 @@ export function bonusDeArma(system, arma = {}, mod = undefined) {
   const temEspecializacao = espDano > 0;
   if (arma.xarma_mestre && tem.has("mestre-em-arma")) { espAtaque += 1; espDano += 1; margem += 1; nomes.push("Mestre em Arma"); }
   if (nomes.length) somar("Talento de Combate", espAtaque, espDano, nomes.join(", "));
-  if (especializada && tem.has("acerto-critico-aprimorado")) { margem += 2; fontes.push("Acerto Crítico Aprimorado"); }
   if (arma.xarma_racial && tem.has("especializacao-em-arma-racial")) somar("Talento Racial", 1, 2, "Especialização em Arma Racial");
   const magica = ataqueMagico(system, arma, mod);
+  if (especializada && tem.has("acerto-critico-aprimorado")) {
+    margem += Math.max(0, 2 - (magica?.afiado ?? 0));
+    fontes.push(magica?.afiado ? "Acerto Crítico Aprimorado e Afiado (não somam: vale o maior)" : "Acerto Crítico Aprimorado");
+  }
   if (magica) {
     const ja = ativo("Item");
     // Bônus negativo (golpe e tiro juntos) entra inteiro

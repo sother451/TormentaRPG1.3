@@ -69,6 +69,7 @@ const { weapons, technologicalWeapons, ammunition } = await doSite("equipamentos
 const { armors, specialMaterials } = await doSite("equipamentos/armaduras");
 const { armorNotes, weaponNotes, technologicalNotes } = await doSite("equipamentos/notas");
 const { magicItemsCatalog } = await doSite("equipamentos/cardapio-itens-magicos");
+const forja = { ...await doSite("equipamentos/forja"), ...await doSite("equipamentos/itens-magicos") };
 fs.rmSync(temporaria, { recursive: true, force: true });
 
 /* -------------------------------------------------------------------------------------------- */
@@ -522,6 +523,30 @@ salvar("itens-magicos", magicItemsCatalog.map((i) => {
     pasta: aura, flags: flagsDe(`cardapio:${i.id}`, { aura })
   };
 }));
+
+/* -------------------------------------------------------------------------------------------- */
+/*  Forja (module/roll20/forja.mjs): materiais, aprimoramentos, encantamentos e preços            */
+/* -------------------------------------------------------------------------------------------- */
+
+{
+  const preco = (t) => Number(/\d[\d.]*/.exec(t ?? "")?.[0].replace(/\./g, "")) || null;
+  const melhoria = (m) => ({ id: m.id, nome: m.name, efeito: m.effect, preco: m.price, para: { weapon: "arma", armor: "armadura", shield: "escudo", protection: "protecao" }[m.appliesTo] });
+  const dados = {
+    materiais: specialMaterials.map((m) => {
+      const [nome, ...resto] = m.description.split("."), c = m.costs;
+      return { id: slug(nome), nome: nome.trim(), efeito: resto.join(".").trim(), precos: { arma: preco(c.weapon), leve: preco(c.lightArmor), media: preco(c.mediumArmor), pesada: preco(c.heavyArmor),
+        escudoLeve: preco(c.lightShield), escudoPesado: preco(c.heavyShield), escudoCorpo: preco(c.bodyShield) } };
+    }),
+    melhorias: [...forja.weaponForgeImprovements, ...forja.armorForgeImprovements].map(melhoria),
+    encantos: forja.progressiveEnchantments.filter((e) => e.appliesTo === "Arma").map((e) => ({ id: e.id, nome: e.name, intro: e.intro ?? "", niveis: e.levels.map((n) => n.effect) })),
+    poderes: forja.fixedMagicPowers.filter((e) => e.appliesTo !== "Item de Poder").map((e) => ({ id: e.id, nome: e.name, custo: e.cost, para: { Armadura: "armadura", Escudo: "escudo" }[e.appliesTo] ?? "protecao",
+      efeito: e.effect, medio: e.mediumEffect ?? "", maior: e.majorEffect ?? "" })),
+    regra: { slots: forja.enchantmentSlotRule.maxSlots, bonus: forja.enchantmentSlotRule.maxBonus, direto: forja.enchantmentSlotRule.maxDirect },
+    precoArma: [...forja.weaponMagicBonusPrices], precoProtecao: [...forja.armorMagicBonusPrices]
+  };
+  fs.writeFileSync(path.join(RAIZ, "module", "roll20", "forja-dados.mjs"),
+    `/** Gerado por ferramentas/importar-site.mjs a partir da Forja do site. Não editar à mão. */\nexport const FORJA = ${JSON.stringify(dados, null, 1)};\n`, "utf8");
+}
 
 console.log(`Site ${ref} (${versao})`);
 for (const linha of resumo) console.log(`- ${linha}`);

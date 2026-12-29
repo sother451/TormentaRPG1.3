@@ -6,10 +6,12 @@
  *   encantamento (campo Extra) não multiplicam; armadura mágica dá RD igual à metade do seu bônus na CA.
  * - O que muda com o usuário (devoto, nível, raça, tendência) é conferido sozinho; o que muda com o alvo ou a hora é escolha na linha da arma:
  *   "formas" trocam a arma, "situacoes" somam nela.
+ * - Itens criados na Forja (forja.mjs) viram uma peça no mesmo formato e passam por aqui do mesmo jeito.
  * - A ficha guarda o que ela mesma preencheu (xitem_aplicado, xarma_aplicado): só atualiza o campo que o jogador não mudou.
  * Puro (testável em Node).
  */
 import { linhaDeItem } from "./do-item.mjs";
+import { pecaForjada, receitaDaLinha } from "./forja.mjs";
 import { ARMADURAS_BASE, ARMAS_BASE } from "./pecas-base.mjs";
 import { reinoDe } from "./reinos.mjs";
 import { slug } from "./texto.mjs";
@@ -116,7 +118,7 @@ export const ARMAS_MAGICAS = {
     : { base: LONGA, bonus: 2, nota: "o poder completo é só para paladinos" }),
   "lamina-da-sorte": { base: "Espada Curta", bonus: 2, itens: [b("Resistencias", 2)], nota: "uma vez por dia, rola de novo; três desejos" },
   "bordao-do-tempo": { base: BORDAO, bonus: 4 },
-  "espada-vorpal": { base: LONGA, bonus: 5, margem: 2, nota: "ignora 10 de RD no crítico; 1 de dano de Constituição por acerto; 20 natural decapita" },
+  "espada-vorpal": { base: LONGA, bonus: 5, margem: 2, afiado: 2, nota: "ignora 10 de RD no crítico; 1 de dano de Constituição por acerto; 20 natural decapita" },
   "a-adaga-da-coragem-de-vallen": { base: "Adaga", bonus: 3, nota: "trocar CA por +1d6, margem ou multiplicador: à mão" },
   "sabre-vampirico": { base: "Florete", bonus: 3, extras: [["Matéria Vermelha", "1d6"]], nota: "agarra ao acertar e drena Constituição; você sofre 1 de dano por acerto (menos Lefou); os 1d6 não valem contra aberrantes" },
   "wakizashi-da-morte": { base: "Wakizashi", itens: ["CA", "Resistencias"].flatMap((a) => [sit(a, 2, "viu a própria morte"), sit(a, -4, "encontro da própria morte")]) },
@@ -125,7 +127,7 @@ export const ARMAS_MAGICAS = {
     armas: { pistola: { nome: "Rhumnam (pistola)", base: "Pistola", bonus: c.bondoso ? 5 : 1, situacoes: [{ rotulo: "golpe e tiro juntos", ataque: -2 }] } },
     nota: c.bondoso ? "destrói Malignos; imune a magias arcanas; pistola com os números da comum" : "+5 só para portador Bondoso" }),
   "o-desbravador": { base: "Mangual", bonus: 6, situacoes: [contra("todos, menos humanos e devotos da Ambição")],
-    formas: { espada: { rotulo: LONGA, base: LONGA, extras: [FOGO] }, machado: { rotulo: "Machado de Batalha", base: "Machado de Batalha", margem: 1 },
+    formas: { espada: { rotulo: LONGA, base: LONGA, extras: [FOGO] }, machado: { rotulo: "Machado de Batalha", base: "Machado de Batalha", margem: 1, afiado: 1 },
       martelo: { rotulo: "Martelo de Guerra", base: "Martelo de Guerra", extras: [FRIO] }, lanca: { rotulo: "Lança", base: "Lança" } },
     nota: "trocar de forma é ação de movimento; a lança dá CA +2 sem escudo, à mão" },
   "holy-avenger": { base: "Espada Bastarda", bonus: 10, extras: [["Holy Avenger", "4d6"]], itens: [sit("Resistencias", 8, "contra magia")], nota: "destruição total três vezes por dia" },
@@ -136,7 +138,7 @@ export const ARMAS_MAGICAS = {
   "espada-das-estrelas": { proprio: { dano: "2d12", critico: "19-20" }, nota: "exige FOR 30; ataque de toque que ignora RD" },
   "ledd-a-lanca-rubra": { base: "Lança", bonus: 3, situacoes: [contra("monstros")], nota: "aço rubi: contra RD, conta como arma mágica maior (passa toda a RD); errar um golpe tira todos os poderes" },
   "masakkoulev-espada-de-maddox": { proprio: { dano: "6d6+1d4+1", critico: "19-20/x3" }, ataque: 2, dano: 0, itens: [b("Intimidaçao", 2)], nota: "agarrar como ação livre ao acertar" },
-  "ruina-da-civilizacao": { base: "Foice", bonus: 4, margem: 1, situacoes: [contra("seres racionais")], nota: "arma Enorme: o dado é o da foice comum, ajuste na linha" },
+  "ruina-da-civilizacao": { base: "Foice", bonus: 4, margem: 1, afiado: 1, situacoes: [contra("seres racionais")], nota: "arma Enorme: o dado é o da foice comum, ajuste na linha" },
   "cimitarra-solar-azgher": (c) => ({ base: "Cimitarra", bonus: doReino(c, "Sol", 1, 3), extras: c.devoto("Sol") ? [FOGO] : [],
     situacoes: c.devoto("Sol") ? [{ rotulo: "mês da doação de 1.000 TO", ataque: 1, dano: 1 }] : [] }),
   "adaga-sorrateira-hyninn": (c) => ({ base: "Adaga", bonus: doReino(c, "Trapaça", 3, 5), critico: c.devoto("Trapaça") ? (c.nivel >= 11 ? 17 : 18) : undefined }),
@@ -171,7 +173,7 @@ export const ARMAS_MAGICAS = {
 /** Modificador só com o valor da ficha (quando a chamada não traz o motor). */
 const modSimples = (system) => (h) => Math.floor((inteiro(system[`${h}_valor`]) - 10) / 2);
 
-function contexto(system, linha, mod) {
+export function contexto(system, linha, mod) {
   const classes = Object.values(system.rep_class ?? {});
   const temDevoto = Object.values(system.rep_talento ?? {}).some((t) => !String(t.xtal_semprereq ?? "").trim()
     && (/:devoto$/.test(String(t.xtal_concedido ?? "")) || (!t.xtal_opcao && slug(String(t.nome ?? "").replace(/\([^)]*\)/g, " ")) === "devoto")));
@@ -181,10 +183,12 @@ function contexto(system, linha, mod) {
 }
 
 const chaveDe = (linha) => slug(linha?.xitem_nome);
-export const ehPeca = (linha) => { const k = chaveDe(linha); return Boolean(ARMAS_MAGICAS[k] || PROTECOES_MAGICAS[k]); };
+export const ehPeca = (linha) => { const k = chaveDe(linha); return Boolean(linha?.xitem_forja || ARMAS_MAGICAS[k] || PROTECOES_MAGICAS[k]); };
 
 /** Regra da peça para este personagem: { tipo: "arma"|"armadura"|"escudo", ...def } ou null. */
 export function pecaMagica(system, linha, mod) {
+  const receita = receitaDaLinha(linha);
+  if (receita) return pecaForjada(receita, contexto(system, linha, mod));
   const k = chaveDe(linha);
   const def = ARMAS_MAGICAS[k] ?? PROTECOES_MAGICAS[k];
   if (!def) return null;
@@ -213,15 +217,17 @@ export const MAX_DES_LIVRE = 20;
 export function camposDaProtecao(linha, peca, ativo = true) {
   const base = ARMADURAS_BASE[peca.base], bonus = ativo ? peca.bonus ?? 0 : 0;
   const mitral = peca.material === "mitral" ? 2 : 0;
-  const penalidade = semSinal(Math.min(0, (base.penalidade || 0) + mitral + Math.max(bonus, 1)));
+  // refino: 1 = obra-prima (toda peça mágica), 2 = Sob Medida, 0 = peça comum da Forja
+  const penalidade = semSinal(Math.min(0, (base.penalidade || 0) + mitral + (peca.penMais ?? 0) + Math.max(bonus, peca.refino ?? 1)));
+  const ca = base.ca + bonus + (peca.caMais ?? 0);
   const nome = String(linha.xitem_nome ?? "").trim();
   if (base.escudo) {
     const tipo = /leve|pesado|corpo/.exec(slug(peca.base))?.[0] ?? "";
-    return { escudo: `${nome} (${tipo})`, escudo_ca: base.ca + bonus, escudo_penalidade: penalidade, escudo_equip: true };
+    return { escudo: `${nome} (${tipo})`, escudo_ca: ca, escudo_penalidade: penalidade, escudo_equip: true };
   }
   const tipo = TIPOS.findIndex((t) => base.categoria.startsWith(`Armaduras ${t}`));
-  return { armadura: nome, armadura_ca: base.ca + bonus, armadura_max_des: (base.maxDex ?? 0) + mitral, armadura_penalidade: penalidade,
-    armadura_type: TIPOS[Math.max(0, tipo - (mitral ? 1 : 0))], armadura_equipado: true, ...(ativo ? peca.fixo : {}),
+  return { armadura: nome, armadura_ca: ca, armadura_max_des: (base.maxDex ?? 0) + mitral + (peca.desMais ?? 0) + (ativo ? peca.desMagico ?? 0 : 0), armadura_penalidade: penalidade,
+    armadura_type: TIPOS[Math.max(0, tipo - (mitral ? 1 : 0) - (ativo ? peca.degraus ?? 0 : 0))], armadura_equipado: true, ...(ativo ? peca.fixo : {}),
     ...(ativo && peca.livre ? { armadura_max_des: MAX_DES_LIVRE, armadura_penalidade: 0 } : {}) };
 }
 
@@ -231,7 +237,7 @@ export function defesaDaPeca(linha, peca) {
   const lista = [...(peca.defesa ?? [])];
   if (peca.tipo === "armadura") {
     const campos = camposDaProtecao(linha, peca);
-    lista.push({ grupo: "rd", valor: Math.floor(campos.armadura_ca / 2), tipo: "mágica" });
+    if (peca.magico !== false) lista.push({ grupo: "rd", valor: Math.floor(campos.armadura_ca / 2), tipo: "mágica" });
     if (peca.material === "adamante") lista.push({ grupo: "rd", valor: 1 + TIPOS.indexOf(campos.armadura_type), tipo: "mágica" });
   }
   // Tudo da mesma peça: de cada tipo fica a maior
@@ -251,7 +257,7 @@ export function camposDoAtaque(linha, regra, forma = "") {
   const base = regra.formas?.[forma]?.base || !r.proprio ? ARMAS_BASE[r.base] : { tipoAtaque: "corpo", propriedades: "", ...r.proprio };
   const { dados } = linhaDeItem({ type: "arma", name: r.base ?? "", system: { ...base, municao: null } });
   const item = String(linha.xitem_nome ?? "").trim();
-  return { ...dados, xarma_nome: regra.nome ?? (regra.escolhe ? `${item} (${r.base})` : item), xarma_dano: r.dado ?? dados.xarma_dano,
+  return { ...dados, xarma_nome: regra.nome ?? (regra.sufixo ? `${item} (${regra.sufixo})` : regra.escolhe ? `${item} (${r.base})` : item), xarma_dano: r.dado ?? dados.xarma_dano,
     xarma_critico: (r.critico ?? dados.xarma_critico) - (r.margem ?? 0), xarma_multiplicador: r.mult ?? dados.xarma_multiplicador,
     ...(r.semHabilidade ? { xarma_habilidade: "0" } : {}) };
 }
@@ -272,20 +278,22 @@ export function ataqueMagico(system, arma, mod) {
   // Situação com `bonus`: toma o lugar do bônus da arma (Espada da Sutileza: o +1 vira +4)
   const bonus = r.situacoes?.find((s, i) => s.bonus && arma[`xarma_sit${i + 1}`])?.bonus ?? r.bonus ?? 0;
   let ataque = r.ataque ?? Math.max(bonus, 1), dano = r.dano ?? bonus, margem = 0;
-  const extras = [...(r.extras ?? [])];
-  const nomes = [`${regra.nome ?? linha.xitem_nome}${bonus ? ` ${sinal(bonus)}` : ataque ? " (obra-prima)" : ""}`];
+  let extras = [...(r.extras ?? [])];
+  const nomes = [`${regra.nome ?? linha.xitem_nome}${bonus ? ` ${sinal(bonus)}` : ataque ? (ataque > 1 && r.refino === 2 ? " (magistral)" : " (obra-prima)") : ""}`];
   const situacoes = (r.situacoes ?? []).map((s, i) => {
     const marcada = Boolean(arma[`xarma_sit${i + 1}`]);
     if (marcada) {
       ataque += s.ataque ?? 0; dano += s.dano ?? 0; margem += s.margem ?? 0;
       extras.push(...(s.extras ?? [])); nomes.push(s.rotulo);
+      if (s.troca) extras = extras.map(([nome, v]) => [s.troca[nome] ?? nome, v]);
     }
     return { campo: `xarma_sit${i + 1}`, rotulo: s.rotulo, marcada };
   });
   const m = mod ?? modSimples(system);
   const NOME = { for: "Força", car: "Carisma" };
   const valorDoMod = r.danoMod === "for" ? Math.max(0, m("for")) : r.danoMod ? m(r.danoMod) : 0;
-  return { nome: nomes.join(", "), base: r.base ?? "", ataque, dano, margem, extras, mods: valorDoMod ? [[`${NOME[r.danoMod]} (${linha.xitem_nome})`, valorDoMod]] : [],
+  return { nome: nomes.join(", "), base: r.base ?? "", ataque, dano, margem, extras, afiado: r.afiado ?? 0,
+    mods: [...(valorDoMod ? [[`${NOME[r.danoMod]} (${linha.xitem_nome})`, valorDoMod]] : []), ...(r.mods ?? [])],
     formas: regra.formas ? [["", regra.base && Object.values(regra.formas).some((f) => f.base) ? regra.base : "Normal"], ...Object.entries(regra.formas).map(([k, f]) => [k, f.rotulo])]
       .map(([valor, texto]) => ({ valor, texto, marcada: valor === forma })) : null, situacoes, nota: r.nota ?? "" };
 }
@@ -295,12 +303,17 @@ export function resumoDaPeca(linha, peca) {
   if (faltaBase(peca)) return "";
   if (peca.tipo !== "arma") {
     const c = camposDaProtecao(linha, peca);
+    if (peca.armas?.golpe) return `${peca.base}: CA ${sinal(c.escudo_ca)}; ataque com o escudo: ${resumoDoGolpe(linha, peca.armas.golpe)}`;
     return peca.tipo === "escudo" ? `${peca.base}: CA ${sinal(c.escudo_ca)}`
       : `${peca.base}: CA ${sinal(c.armadura_ca)}, ${peca.livre ? "conta como sem armadura" : `Máx DES ${sinal(c.armadura_max_des)}, penalidade ${c.armadura_penalidade ? sinal(c.armadura_penalidade) : 0}, ${c.armadura_type.toLowerCase()}`}`;
   }
+  return `${peca.base ? `${peca.base}: ` : ""}${resumoDoGolpe(linha, peca)}`;
+}
+function resumoDoGolpe(linha, peca) {
   const c = camposDoAtaque(linha, peca), bonus = peca.bonus ?? 0, ataque = peca.ataque ?? Math.max(bonus, 1), dano = peca.dano ?? bonus;
-  return [`${peca.base ? `${peca.base}: ` : ""}${c.xarma_dano}, crítico ${c.xarma_critico < 20 ? `${c.xarma_critico}-20` : "20"}/x${c.xarma_multiplicador}`, `ataque ${sinal(ataque)}`, ...(dano ? [`dano ${sinal(dano)}`] : []),
-    ...(peca.danoMod ? [`${peca.danoMod === "for" ? "Força" : "Carisma"} no dano`] : []), ...(peca.extras ?? []).map(([nome, v]) => `mais ${v} (${nome})`)].join(", ");
+  return [`${c.xarma_dano}, crítico ${c.xarma_critico < 20 ? `${c.xarma_critico}-20` : "20"}/x${c.xarma_multiplicador}`, `ataque ${sinal(ataque)}`, ...(dano ? [`dano ${sinal(dano)}`] : []),
+    ...(peca.danoMod ? [`${peca.danoMod === "for" ? "Força" : "Carisma"} no dano`] : []), ...(peca.mods ?? []).map(([nome, v]) => `${sinal(v)} (${nome})`), ...(peca.extras ?? []).map(([nome, v]) => `mais ${v} (${nome})`),
+    ...(peca.forjada || peca.sufixo ? (peca.situacoes ?? []).filter((s) => s.ataque).map((s) => `${s.rotulo}: ataque ${sinal(s.ataque)}, mais ${s.extras.map(([, v]) => v).join(" e ")}`) : [])].join(", ");
 }
 
 /* -------------------------------------------------------------------------------------------- */

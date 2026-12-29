@@ -1,0 +1,114 @@
+{{!-- Aba Habilidades (contexto: module/roll20/aba-habilidades.mjs). Usa o visual e os filtros da aba Magias (classes t13-mag). --}}
+{{#with aba_habilidades}}
+<div class="t13-mag t13-hab repcontainer" data-secao="talento" data-lista="{{lista}}">
+{{#if reservas}}
+<div class="t13-mag-topo">
+  {{#each reservas}}
+  <div class="t13-mag-reserva repitem" data-linha="{{id}}">
+    <div class="t13-mag-reserva-nome"><b>{{nome}}</b><span>{{de}}</span></div>
+    <div class="t13-mag-pm{{#if pouco}} pouco{{/if}}">
+      <label title="Quanto resta. Usar uma opção desconta sozinho"><input type="number" min="0" step="1" data-campo="{{campo}}" value="{{atual}}" aria-label="{{nome}}: quanto resta" /> <span>de {{maximo}}</span></label>
+      <div class="t13-mag-barra"><i style="width:{{parte}}%"></i></div>
+    </div>
+    <div class="t13-hab-botoes">
+      {{#if recupera}}<button type="button" data-action="mexerReserva" data-acao="recuperar" title="Ação completa">Recuperar {{recupera}} <small>(ação completa)</small></button>{{/if}}
+      {{#if furia}}<button type="button" data-action="mexerReserva" data-acao="encher">Entrar em fúria</button>
+      <button type="button" data-action="mexerReserva" data-acao="rodada">Passou 1 rodada</button>{{/if}}
+    </div>
+  </div>
+  {{/each}}
+</div>
+{{/if}}
+
+<div class="t13-mag-abas">
+  <button type="button" data-mag-lista="preparadas" aria-pressed="{{eq lista "preparadas"}}">Em jogo <b>{{emJogo.total}}</b></button>
+  <button type="button" data-mag-lista="conhecidas" aria-pressed="{{eq lista "conhecidas"}}">Todas <b>{{todas.total}}</b></button>
+</div>
+
+<div class="t13-mag-preparadas">
+  {{#each emJogo.grupos}}
+  <div class="t13-mag-grupo">
+    <h4>{{rotulo}} <span>{{linhas.length}}</span></h4>
+    <div class="t13-mag-cartoes">
+      {{#each linhas}}
+      <div class="t13-mag-cartao repitem{{#if falta}} sem-pre{{/if}}{{#if ativa}} em-uso{{/if}}" data-linha="{{id}}">
+        <div class="t13-mag-cartao-topo">
+          <div><b class="t13-mag-nome">{{nome}}</b>{{#if detalhe}}<small>{{detalhe}}</small>{{/if}}</div>
+          {{#if usavel}}<button type="button" class="t13-mag-lancar{{#if semReserva}} falta{{/if}}" data-action="repRolar" title="{{dicaDoBotao}}">{{botao}}{{#if custo}} <b>{{custo}}</b>{{/if}}</button>
+          {{else}}<button type="button" class="t13-mag-icone" data-action="repRolar" title="Mostrar no chat" aria-label="Mostrar {{nome}} no chat"><i class="fa-solid fa-comment"></i></button>{{/if}}
+          <button type="button" class="t13-mag-icone t13-mag-estrela" data-action="porEmJogo" data-valor="nao" aria-pressed="true" title="Tirar de Em jogo" aria-label="Tirar {{nome}} de Em jogo"><i class="fa-solid fa-star"></i></button>
+        </div>
+        {{#if falta}}<p class="t13-hab-falta">Sem o pré-requisito: {{falta}}</p>{{/if}}
+        {{#if contador}}<label class="t13-hab-usos{{#if acabou}} acabou{{/if}}">Usos <input type="number" min="0" step="1" data-campo="{{contador.campo}}" value="{{contador.atual}}" /> de {{contador.maximo}}</label>{{/if}}
+        {{#if chave}}<label class="t13-hab-chave" title="{{chave}}"><input type="checkbox" data-postura{{#if ativa}} checked{{/if}}{{#unless @root.editavel}} disabled{{/unless}} /> Em uso</label>{{/if}}
+        {{#if resumo}}<details data-detalhe="hab-jogo-{{id}}"{{#if lendo}} open{{/if}}><summary class="t13-hab-resumo" title="Clique para abrir ou fechar o texto">{{resumo}}</summary></details>{{/if}}
+      </div>
+      {{/each}}
+    </div>
+  </div>
+  {{else}}
+  <div class="t13-mag-nenhuma">
+    <p><b>Nada em jogo ainda.</b></p>
+    <p>O que tem usos, custo ou postura aparece aqui sozinho. Em Todas, a estrela põe aqui qualquer outra habilidade.</p>
+    <button type="button" data-mag-lista="conhecidas">Ver todas</button>
+  </div>
+  {{/each}}
+  {{#if emJogo.total}}<p class="t13-dica">Para pôr outra habilidade aqui, clique na estrela dela em Todas.</p>{{/if}}
+</div>
+
+<div class="t13-mag-conhecidas">
+  <div class="t13-mag-busca">
+    <input type="text" data-mag-busca placeholder="Buscar por nome ou texto" aria-label="Buscar habilidade" />
+    {{#each filtros}}<select data-mag-filtro="{{chave}}" aria-label="{{rotulo}}"><option value="">{{rotulo}}</option>{{#each opcoes}}<option value="{{v}}">{{t}}</option>{{/each}}</select>{{/each}}
+    <button type="button" data-mag-limpar hidden>Limpar</button>
+    <button type="button" data-action="repAdicionar" title="Para o que não está no compêndio. Nasce vazia, aberta para preencher">+ Adicionar</button>
+  </div>
+  <p class="t13-vazio" data-mag-nada hidden>Nenhuma habilidade com essa busca.</p>
+  {{#each todas.grupos}}
+  <div class="t13-mag-grupo">
+    <h4>{{rotulo}} <span>{{linhas.length}}</span></h4>
+    <div class="t13-hab-linhas">
+    {{#each linhas}}
+    <details class="t13-mag-linha repitem{{#if falta}} sem-pre{{/if}}" data-linha="{{id}}" data-detalhe="hab-{{id}}" data-busca="{{busca}}"{{#each filtros}} data-f-{{@key}}="{{this}}"{{/each}}{{#if aberta}} open{{/if}}>
+      <summary>
+        <button type="button" class="t13-mag-icone t13-mag-estrela" data-action="porEmJogo" data-valor="{{#if emJogo}}nao{{else}}sim{{/if}}" aria-pressed="{{emJogo}}" title="{{#if emJogo}}Tirar de Em jogo{{else}}Pôr em Em jogo{{/if}}" aria-label="{{#if emJogo}}Tirar {{nome}} de Em jogo{{else}}Pôr {{nome}} em Em jogo{{/if}}"><i class="{{#if emJogo}}fa-solid{{else}}fa-regular{{/if}} fa-star"></i></button>
+        <span class="t13-mag-nome"><b>{{nome}}</b>{{#if detalhe}} <small>{{detalhe}}</small>{{/if}}
+          {{#if pendentes}}<em class="t13-hab-aviso">Falta escolher {{pendentes}}</em>{{/if}}{{#if falta}}<em class="t13-hab-aviso grave" title="Falta: {{falta}}">Sem o pré-requisito</em>{{/if}}{{#if ativa}}<em class="t13-hab-aviso ativa">Em uso</em>{{/if}}</span>
+        {{#if contador}}<span class="t13-mag-col{{#if acabou}} acabou{{/if}}" title="Usos que restam">{{contador.atual}} de {{contador.maximo}}</span>{{/if}}
+        {{#if usavel}}<button type="button" class="t13-mag-lancar{{#if semReserva}} falta{{/if}}" data-action="repRolar" title="{{dicaDoBotao}}">{{botao}}{{#if custo}} <b>{{custo}}</b>{{/if}}</button>
+        {{else}}<button type="button" class="t13-mag-icone" data-action="repRolar" title="Mostrar no chat" aria-label="Mostrar {{nome}} no chat"><i class="fa-solid fa-comment"></i></button>{{/if}}
+      </summary>
+      <div class="t13-mag-dentro">
+        {{#if falta}}<p class="t13-hab-falta">Sem o pré-requisito: {{falta}}. Os bônus dela ficam desligados.</p>{{/if}}
+        {{#if chave}}<label class="t13-hab-chave"><input type="checkbox" data-postura{{#if ativa}} checked{{/if}}{{#unless @root.editavel}} disabled{{/unless}} /> Em uso <small>({{chave}})</small></label>{{/if}}
+        {{#each escolhas}}<div class="t13-escolhas{{#if pendentes}} pendente{{/if}}" data-max="{{max}}">
+          {{#if fechado}}<details class="t13-regras" data-detalhe="{{chave}}"{{#if (lookup @root.ui.detalhes chave)}} open{{/if}}><summary><b>{{rotulo}} ({{feitas}} de {{max}})</b>{{#if resumo}}: {{resumo}}{{/if}}</summary><div class="t13-escolhas-lista">
+          {{else}}<span class="t13-escolhas-rotulo">{{rotulo}} ({{feitas}} de {{max}}):</span>{{/if}}
+          {{#each campos}}{{#if ../texto}}<input type="text" data-escolha-indice="{{indice}}" value="{{valor}}" list="t13-{{../chave}}"{{#unless @root.editavel}} disabled{{/unless}} />{{else}}<select data-escolha-indice="{{indice}}"{{#unless @root.editavel}} disabled{{/unless}}><option value="">— escolher —</option>{{#each opcoes}}<option value="{{nome}}"{{#if escolhida}} selected{{/if}}>{{nome}}</option>{{/each}}</select>{{/if}}{{/each}}
+          {{#if sugestoes}}<datalist id="t13-{{chave}}">{{#each sugestoes}}<option value="{{this}}"></option>{{/each}}</datalist>{{/if}}
+          {{#each opcoes}}<label title="{{texto}}{{#if falta}} | Falta: {{falta}}{{/if}}"{{#if travada}} class="t13-travada"{{/if}}><input type="checkbox" data-escolha="{{nome}}"{{#if travada}} disabled{{/if}}{{#if marcada}} checked{{/if}}{{#unless @root.editavel}} disabled{{/unless}} /> {{nome}}{{#if efeito}} <i>({{efeito}})</i>{{else if ../caixa}} <i>{{texto}}</i>{{/if}}</label>{{/each}}
+          {{#if fechado}}</div>{{#if textos.length}}<ul>{{#each textos}}<li><b>{{nome}}:</b> {{texto}}</li>{{/each}}</ul>{{/if}}</details>{{/if}}
+          {{#if regras.length}}<details class="t13-regras" data-detalhe="regras-{{chave}}"><summary>Obrigações e restrições</summary><ul>{{#each regras}}<li>{{this}}</li>{{/each}}</ul></details>{{/if}}</div>{{/each}}
+        {{#if texto}}<div class="t13-hab-texto">{{texto}}</div>{{/if}}
+        <details class="t13-hab-editar" data-detalhe="hab-ed-{{id}}"{{#if editando}} open{{/if}}>
+          <summary>Editar</summary>
+          <div class="t13-mag-campos">
+            {{#each editar.curtos}}<label{{#if largo}} class="largo"{{/if}}{{#if dica}} title="{{dica}}"{{/if}}>{{rotulo}}
+              {{#if menu}}<select name="{{nome}}">{{#each opcoes}}<option value="{{v}}"{{#if sel}} selected{{/if}}>{{t}}</option>{{/each}}</select>
+              {{else}}<input type="{{#if numero}}number{{else}}text{{/if}}" name="{{nome}}" value="{{valor}}" />{{/if}}</label>{{/each}}
+          </div>
+          <p class="t13-dica">Máximo de usos: {{maximo}} (nível + atributo + fixo{{#if daRegra}} + o que a regra já dá{{/if}}).</p>
+          {{#each editar.textos}}<label class="t13-mag-area">{{rotulo}}<textarea name="{{nome}}">{{valor}}</textarea></label>{{/each}}
+          <button type="button" class="t13-mag-apagar" data-action="repApagar">Apagar</button>
+        </details>
+      </div>
+    </details>
+    {{/each}}
+    </div>
+  </div>
+  {{else}}
+  <p class="t13-vazio">Nenhuma habilidade na ficha. As da raça e da classe entram sozinhas; talentos se escolhem na aba Progressão.</p>
+  {{/each}}
+</div>
+</div>
+{{/with}}

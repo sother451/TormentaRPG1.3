@@ -189,11 +189,12 @@ export function abaDeMagias(fonte, ficha, { catalogo = null, ui = {}, detalhes =
 
 /**
  * Botões das listas, busca e filtros: só mostram e escondem, sem salvar nada. Usada também na prévia (sem imports).
+ * A aba Habilidades usa a mesma função, com o seletor dela.
  * @param {HTMLElement} raiz  elemento da ficha
  * @param {{lista?: string, busca?: string, filtros?: object}} ui  estado que sobrevive ao redesenho
  */
-export function ligarAbaDeMagias(raiz, ui) {
-  const aba = raiz.querySelector(".t13-mag");
+export function ligarAbaDeMagias(raiz, ui, seletor = ".t13-mag:not(.t13-hab)") {
+  const aba = raiz.querySelector(seletor);
   if (!aba) return;
   ui.filtros ??= {};
   const busca = aba.querySelector("[data-mag-busca]");

@@ -76,7 +76,7 @@ assert.deepEqual([v.nome, v.aberta, v.editando], ["Magia sem nome", true, true])
 // Template: cada campo salvo aparece uma vez só no formulário, com todos os da linha de magia editáveis
 Handlebars.registerHelper("eq", (x, y) => x === y);
 Handlebars.registerHelper("or", (...x) => x.slice(0, -1).some(Boolean));
-for (const n of ["progressao", "magias", "estatisticas"]) Handlebars.registerPartial(`systems/tormenta13/templates/actor/${n}.hbs`, n === "magias" ? fs.readFileSync(path.join(raiz, "templates/actor/magias.hbs"), "utf8") : "");
+for (const n of ["progressao", "magias", "estatisticas", "habilidades"]) Handlebars.registerPartial(`systems/tormenta13/templates/actor/${n}.hbs`, n === "magias" ? fs.readFileSync(path.join(raiz, "templates/actor/magias.hbs"), "utf8") : "");
 const hbs = fs.readFileSync(path.join(raiz, "templates/actor/ficha-roll20.hbs"), "utf8");
 const i = hbs.indexOf('<div class="sheet-magia">');
 assert.ok(i > 0);
