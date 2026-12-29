@@ -231,9 +231,9 @@ export const combat: Record<RuleKey, CombatRule[]> & {
       "title": "Acerto crítico",
       "paragraphs": [
         "Consulte a página de Equipamentos. Você verá, na tabela de armas, uma coluna onde diz \"Crítico\". Cada arma tem uma margem de ameaça (que pode ser 20, 19-20, ou 18-20) e um multiplicador (que pode ser x2, x3 ou x4).",
-        "Ao fazer sua jogada de ataque, quando você rola um valor dentro da margem de ameaça da arma e o ataque acerta, é um acerto crítico. Um acerto crítico aumenta o dano por 2, 3 ou 4 dados, conforme o multiplicador da arma.",
+        "Ao fazer sua jogada de ataque, quando você rola um valor dentro da margem de ameaça da arma e o ataque acerta, é um acerto crítico. Um acerto crítico multiplica o dano do golpe por 2, 3 ou 4, conforme o multiplicador da arma.",
         "Então se você ataca com uma espada longa (1d8, margem 19-20, multiplicador x2), rola 19 ou 20 do dado da jogada de ataque e acerta, causa dano crítico.",
-        "Você rola dados de dano adicionais iguais aos dados da arma. Por exemplo, 1d8 para uma espada longa mais os bônus de dano (bônus por nível e modificador de Força). Porém valores extras sejam por talentos, habilidades de classe ou encantamentos (Como os do talento Especialização em Arma, os da habilidade ataque furtivo, encantamento elemental, etc), entretanto, não são adicionados."
+        "Role o dano normalmente, uma única vez, some todos os bônus e multiplique o total. Entram na multiplicação o dado da arma, a metade do nível, o modificador de habilidade e os bônus fixos de talentos, habilidades de classe e do bônus mágico da arma. Por exemplo, um personagem de 10º nível com Força +4, Especialização em Arma (+2 de dano) e uma espada longa +1 que tira 6 no dado causa (6 + 5 + 4 + 2 + 1) x 2 = 36 pontos de dano. Dados de dano extra, como os do ataque furtivo, de encantamentos elementais e de materiais especiais, não são multiplicados: some-os depois."
       ]
     },
     {

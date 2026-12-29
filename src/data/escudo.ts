@@ -54,7 +54,7 @@ const hints: Record<string, string> = {
   'descanso-longo': '8 horas: todos os PV e PM',
   'limite-de-cura': 'Nunca passa do total',
   'dano-nao-letal': '-4 para trocar o tipo de dano',
-  'acerto-critico': 'Multiplica dados, nível e atributo',
+  'acerto-critico': 'Multiplica o golpe todo, menos os dados extras',
   'reducao-de-dano': 'Só corte, perfuração e esmagamento',
   'rd-magica': 'Item menor e médio passa metade; maior passa tudo',
   'resistencia-a-energia': 'Desconta do dano daquela energia',

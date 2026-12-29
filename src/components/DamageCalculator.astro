@@ -1,5 +1,5 @@
 ---
-/** Dano mínimo, médio e máximo, com crítico. No 1.3 o crítico multiplica dados, nível e atributo; o resto soma uma vez só. */
+/** Dano mínimo, médio e máximo, com crítico. O crítico multiplica o golpe inteiro; só os dados extras ficam de fora. */
 const dice = [4, 6, 8, 10, 12, 20, 100];
 ---
 <div class="tool-panel" id="damage-tool">
@@ -16,7 +16,7 @@ const dice = [4, 6, 8, 10, 12, 20, 100];
       <thead><tr><th></th><th>Mínimo</th><th>Médio</th><th>Máximo</th></tr></thead>
       <tbody><tr data-dmg="normal"><th scope="row">Normal</th><td></td><td></td><td></td></tr><tr data-dmg="critical"><th scope="row">Crítico</th><td></td><td></td><td></td></tr></tbody>
     </table>
-    <p>O crítico multiplica os dados da arma, o nível e o atributo. Talentos, habilidades de classe e encantamentos entram uma vez só, em “Outros bônus”.</p>
+    <p>O crítico multiplica o golpe inteiro: dado da arma, nível, atributo e outros bônus. Dados extras, como ataque furtivo e fogo, não multiplicam: some à parte.</p>
   </div>
 </div>
 
@@ -34,7 +34,7 @@ const dice = [4, 6, 8, 10, 12, 20, 100];
       const [count, faces, base, extra] = ['count', 'faces', 'base', 'extra'].map(read);
       const fill = (row, times) => {
         // Um acerto causa pelo menos 1 de dano.
-        const values = [count, count * (faces + 1) / 2, count * faces].map((roll) => Math.max(1, (roll + base) * times + extra));
+        const values = [count, count * (faces + 1) / 2, count * faces].map((roll) => Math.max(1, (roll + base + extra) * times));
         [...get(row).querySelectorAll('td')].forEach((cell, index) => { cell.textContent = format(values[index]); });
       };
       fill('normal', 1);
