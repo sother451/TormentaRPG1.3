@@ -9,7 +9,8 @@
  * Puro (testável em Node).
  */
 import { defesaDaFicha } from "./armadura.mjs";
-import { receitaDaLinha } from "./forja.mjs";
+import { pecaForjada, receitaDaLinha } from "./forja.mjs";
+import { fontesDeRecarga, magiasDoItem, PM_DO_ITEM, pmDoItem, tipoDeCarga } from "./itens-de-poder.mjs";
 import { ataqueAMao, ataquesDaPeca, basesPossiveis, defesaDaPeca, faltaBase, pecaMagica, protecaoAMao, resumoDaPeca, sincronizacaoDePecas } from "./pecas-magicas.mjs";
 import { slug } from "./texto.mjs";
 
@@ -66,6 +67,7 @@ export const EFEITOS_DE_ITENS = {
   "flauta-negra": { bonus: [sit("Atuaçao", 4, "tocando a flauta negra")] },
   "mascara-de-prata": { defesa: imune("magias de encantamento", "efeitos da Tormenta") },
   "manto-do-imperador": { bonus: [b("CA", 4), b("Resistencias", 4), b("Intuiçao", 10)] },
+  "varinha-da-generosidade-wynna": { defesa: [{ grupo: "rd", valor: 2, tipo: "" }], nota: "nas mãos de um devoto, também é um florete" },
   "instrumento-da-alegria-marah": { bonus: [sit("Atuaçao", 2, "tocando o instrumento, com Música de Bardo")] }
 };
 
@@ -129,6 +131,9 @@ export function rotuloDoItem(linha) {
 
 /** Efeitos do item: acessório (tabela acima) ou peça mágica. */
 function regraDoItem(system, linha) {
+  const receita = receitaDaLinha(linha);
+  if (receita?.tipo === "varinha" && !receita.bonus) return null;
+  if (["poder", "varinha"].includes(receita?.tipo)) { const { itens, nota, poder } = pecaForjada(receita); return { bonus: itens, nota, poder }; }
   const peca = pecaMagica(system, linha);
   if (!peca) return EFEITOS_DE_ITENS[chaveDoItem(linha)];
   return { peca, bonus: peca.itens ?? [], defesa: defesaDaPeca(linha, peca), nota: peca.nota ?? "", ...(peca.valores ? { valores: peca.valores } : {}) };
@@ -270,8 +275,11 @@ export const defesasDosItens = (system) => itensAtivos(system).filter((i) => i.d
 export const itensDeEscalada = (system) => itensAtivos(system).filter((i) => i.regra.escalada).map((i) => i.nome);
 
 export const NOME_DO_ALVO = { Resistencias: "Resistências", "Percepçao": "Percepção", "Intimidaçao": "Intimidação", "Intuiçao": "Intuição", "Atuaçao": "Atuação", "Ataque Dis": "Ataque à distância",
-  "Ataque CaC": "Ataque corpo a corpo", "Dano CaC": "Dano corpo a corpo", Danos: "Dano", "Magia CD": "CD das magias", Deslocamento: "Deslocamento", ...ATRIBUTOS };
-const AVISO_DA_CATEGORIA = { cajado: "Não ocupa vaga.", consumivel: "Consumível: não se equipa." };
+  "Ataque CaC": "Ataque corpo a corpo", "Dano CaC": "Dano corpo a corpo", Danos: "Dano", "Magia CD": "CD das magias", "Dano Magia": "Dano das magias", Deslocamento: "Deslocamento", ...ATRIBUTOS };
+const AVISO_DA_CATEGORIA = { cajado: "Não ocupa vaga.", varinha: "Não ocupa vaga. Lançar é ação padrão.", consumivel: "Consumível: não se equipa." };
+
+const resumoDoPoder = ({ ataque, arcano, focal }) => [`ataque de magias ${sinal(ataque)}`, ...(arcano ? [`${arcano.escola}: ataque e dano ${sinal(arcano.valor)}`] : []),
+  ...(focal ? [`${focal.escola}: ${focal.reduz} PM a menos`] : [])];
 
 /** O que a linha do inventário mostra embaixo de cada item mágico: { [id]: { semEquipar, valores, atributos, bases, resumo, nota, aviso } }. */
 export function itensDoInventario(system) {
@@ -281,6 +289,11 @@ export function itensDoInventario(system) {
     const categoria = categoriaDoItem(linha);
     const regra = regraDoItem(system, linha), peca = regra?.peca;
     const info = { semEquipar: categoria === "consumivel", nota: AVISO_DA_CATEGORIA[categoria] ?? "", aviso: "", resumo: "", forjado: Boolean(receitaDaLinha(linha)) };
+    if (tipoDeCarga(linha)) info.cargas = { pm: pmDoItem(linha), max: PM_DO_ITEM, recarrega: fontesDeRecarga(system, id).length > 0 };
+    const magias = magiasDoItem(linha);
+    if (magias.length) info.magias = magias.map((m) => ({ id: m.id, nome: m.nome, custo: m.diaria ? `${m.restam} de 3 hoje` : `${m.pm} PM`, texto: m.diaria ? `${m.nome}: ${m.restam} de 3 hoje` : `${m.nome}: ${m.pm} PM`, falta: m.diaria ? !linha.xitem_equipado || !m.restam : m.pm > pmDoItem(linha),
+      dica: m.diaria ? "Ação de movimento; precisa estar equipado" : "Lançar com os PM do item" }));
+    if (categoria === "varinha") info.semEquipar = !regra;
     if (regra) {
       const pendente = falta(linha, regra);
       if (peca?.escolhe) info.bases = basesPossiveis(peca.escolhe).map((n) => ({ valor: n, texto: n, marcada: n === peca.base }));
@@ -289,12 +302,12 @@ export function itensDoInventario(system) {
       if (!pendente) {
         const { bonus, defesa } = numeros(system, linha, regra);
         const nome = (alvo) => NOME_DO_ALVO[alvo] ?? alvo;
-        info.resumo = [...(peca ? [resumoDaPeca(linha, peca)] : []), ...bonus.map((e) => `${nome(e.alvo)} ${e.alvo === "Deslocamento" ? `+${e.valor}m` : sinal(e.valor)}${e.situacional ? ` (${e.nota})` : ""}`),
+        info.resumo = [...(peca ? [resumoDaPeca(linha, peca)] : []), ...(regra.poder ? resumoDoPoder(regra.poder) : []), ...bonus.map((e) => `${nome(e.alvo)} ${e.alvo === "Deslocamento" ? `+${e.valor}m` : sinal(e.valor)}${e.situacional ? ` (${e.nota})` : ""}`),
           ...defesa.map((d) => (d.grupo === "imune" ? `imune a ${d.tipo}` : d.grupo === "rd" ? `RD/Mágica ${d.valor}` : `RE ${d.valor} ${d.tipo === "todas" ? "a todas as energias" : d.tipo}`)),
           ...(regra.escalada ? ["escalada igual ao deslocamento de terra, com o cinturão ativado"] : [])].join("; ");
         if ((regra.bonus ?? []).some((e) => e.arcano) && !bonus.length) info.aviso = "Sem efeito: precisa de uma reserva de PM arcana.";
       }
-      info.nota = regra.nota ?? "";
+      info.nota = categoria === "varinha" ? [AVISO_DA_CATEGORIA.varinha, regra.nota].filter(Boolean).join(" ") : regra.nota ?? "";
       if (linha.xitem_equipado && regra.bonus && jaEstaAMao(system, linha)) info.aviso = "Já está à mão em Modificadores (aba Parâmetros): apague aquela linha para valer esta.";
       if (peca && linha.xitem_equipado) {
         if (protecaoAMao(linha)) info.aviso = "Os números na ficha estão à mão: desmarque e marque Equipar para usar os do item.";
@@ -302,6 +315,7 @@ export function itensDoInventario(system) {
         if (repetido) info.aviso = `Já existe um ataque "${repetido}" à mão: apague-o, desmarque e marque Equipar para usar o do item.`;
       }
       if (pendente) info.aviso = peca ? (peca.escolhe === "armadura" ? "Escolha a armadura base." : "Escolha a arma base.") : regra.atributo ? "Escolha o valor e o atributo." : "Escolha o valor.";
+      if (categoria === "cajado" && info.magias && !peca) info.nota = AVISO_DA_CATEGORIA.cajado;
     } else if (categoria === "acessorio") info.nota = A_MAO[chaveDoItem(linha)] ?? "Sem bônus fixo: use pela descrição.";
     if (linha.xitem_equipado && ocupaVaga(linha) && !dentroDoLimite(system, id)) info.aviso = `Sem efeito: já usa ${limiteDeItens(system)} itens mágicos.`;
     saida[id] = info;

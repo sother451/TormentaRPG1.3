@@ -9,6 +9,8 @@
  */
 import { escolhasDaLinhaEmSlug, identificarTalento, maiorAtivo } from "./bonus-talentos.mjs";
 import { classeDaMagia } from "./conjuracao.mjs";
+import { escolasDaLinha } from "./forja.mjs";
+import { itensDePoderEmUso } from "./itens-de-poder.mjs";
 import { reservaDaMagia } from "./magias.mjs";
 import { classesDoPersonagem } from "./progressao.mjs";
 import { slug } from "./texto.mjs";
@@ -78,6 +80,34 @@ export function modNoDano(system, classe) {
   return dragoes ? { nome: dragoes.nome, cura: true } : null;
 }
 
+/** Itens de poder equipados (Forja). CD e dano do bônus já estão em Modificadores; entre itens vale o maior. */
+function ajustesDosItensDePoder(system, linha, m, itens = itensDePoderEmUso(system)) {
+  const escolas = escolasDaLinha(linha), saida = [];
+  if (!itens.length) return saida;
+  const maior = (lista, valor) => lista.reduce((a, x) => (valor(x) > (a ? valor(a) : 0) ? x : a), null);
+  const ataque = maior(itens, (i) => i.ataque), ja = maiorAtivo(system, "Item", ["Ataques", "Toques", "Testes"]);
+  if (m.toque && ataque && ataque.ataque > ja) saida.push({ id: "item-de-poder", nome: ataque.nome, ataque: ataque.ataque - ja });
+  const arcano = maior(itens.filter((i) => i.arcano && escolas.includes(i.arcano.escola)), (i) => i.arcano.valor);
+  if (arcano && (m.toque || causaDano(m))) saida.push({ id: "arcano", nome: `Arcano, ${arcano.arcano.escola}`, ataque: m.toque ? arcano.arcano.valor : 0, dano: causaDano(m) ? arcano.arcano.valor : 0 });
+  const focal = maior(itens.filter((i) => i.focal && escolas.includes(i.focal.escola)), (i) => i.focal.reduz);
+  if (focal) saida.push({ id: "focalizador", nome: `Focalizador, ${focal.focal.escola}`, reduz: focal.focal.reduz });
+  if (m.toque && causaDano(m) && itens.some((i) => i.critico)) saida.push({ id: "arcano", nome: "Arcano III", margem: 1, mult: 1, nota: "margem de ameaça e multiplicador +1" });
+  if (m.toque && itens.some((i) => i.ignoraRE)) saida.push({ id: "arcano", nome: "Arcano V", nota: "ignora até 20 de RE" });
+  if (/pessoal/i.test(m.alcance) && itens.some((i) => i.pessoal)) saida.push({ id: "focalizador", nome: "Focalizador V", nota: "dura 24 horas" });
+  return saida;
+}
+
+/**
+ * Bônus e encantamentos da varinha na magia guardada nela (mesa, 29/12/2026), esteja equipada ou não.
+ * A CD da varinha é fixa e soma tudo; dano e ataque já contam os itens equipados, e entre itens vale o maior.
+ */
+export function ajustesDaVarinha(system, linha, m, poder) {
+  if (!poder) return [];
+  const ja = maiorAtivo(system, "Item", ["Ataques", "Toques", "Testes"]);
+  const direto = { id: "item-de-poder", nome: poder.nome, cd: poder.cd, dano: causaDano(m) ? poder.dano : 0, ataque: m.toque ? Math.max(0, poder.ataque - ja) : 0, fonte: "Item", semFonteNaCd: true };
+  return [...(direto.cd || direto.dano || direto.ataque ? [direto] : []), ...ajustesDosItensDePoder(system, linha, m, [{ ...poder, ataque: 0 }])];
+}
+
 /**
  * Ajustes possíveis para lançar uma magia.
  * Ajuste: { id, nome, nota, pm, reduz, cd, dano, cura, ataque, fonte, marcado, niveis (menu), uso (linha do talento), ... }
@@ -111,6 +141,8 @@ export function ajustesDaMagia(system, linha, { catalogo, reserva = null, nivel 
     autos.push({ id: "mod", nome: soma.nome, dano: jaTem ? 0 : mod, cura: soma.cura ? mod : 0 });
   }
   if (m.cura && talento("dominio-da-cura")) autos.push({ id: "dominio-da-cura", nome: "Domínio da Cura", curaPorPm: 1 });
+
+  autos.push(...ajustesDosItensDePoder(system, linha, m));
 
   /* Dependem da situação */
   const op = (o) => opcoes.push(o);
@@ -210,7 +242,7 @@ export function contaDoLancamento(base, ajustes, escolha = null, { dado = 0, sys
     if (valor && (!o.exige || marcados[o.exige]) && o.restam !== 0) usados.push({ ...o, valor });
     else if (!valor && o.senao) usados.push(o.senao);
   }
-  const conta = { cd: 0, dano: 0, cura: 0, ataque: 0, dados: [], usos: [], notas: [], potencializar: false, maximizar: false, minimo: false, umDado: false, curaPorPm: 0,
+  const conta = { cd: 0, dano: 0, cura: 0, ataque: 0, dados: [], usos: [], notas: [], margem: 0, mult: 0, potencializar: false, maximizar: false, minimo: false, umDado: false, curaPorPm: 0,
     // De onde veio cada número, para "Como foi calculado"
     partes: { cd: [], dano: [], cura: [], ataque: [] } };
   const porFonte = { cd: new Map(), dano: new Map() };
@@ -231,10 +263,11 @@ export function contaDoLancamento(base, ajustes, escolha = null, { dado = 0, sys
     pm += custo; reduz += menos; dobra ||= Boolean(a.dobra);
     if (custo || menos) partes.push(`${sinal(custo - menos)} PM`);
     const cd = (a.cd ?? 0) + (a.rola ? dado : 0), dano = (a.dano ?? 0) + (a.rola ? dado : 0);
-    somar("cd", cd, a.fonte, ["Magia CD"], a.nome);
+    somar("cd", cd, a.semFonteNaCd ? "" : a.fonte, ["Magia CD"], a.nome);
     somar("dano", dano, a.semFonteNoDano ? "" : a.fonte, ["Dano Magia", "Danos"], a.nome);
     anotar("cura", a.nome, a.cura); anotar("ataque", a.nome, a.ataque);
     conta.cura += a.cura ?? 0; conta.ataque += a.ataque ?? 0; conta.curaPorPm += a.curaPorPm ?? 0;
+    conta.margem += a.margem ?? 0; conta.mult += a.mult ?? 0;
     if (a.rola) partes.push(`${a.rola}: ${dado}`);
     if (cd) partes.push(`CD ${sinal(cd)}`);
     if (ajustes.magia.cura ? a.cura : dano && ajustes.magia.numeros) partes.push(`${ajustes.magia.cura ? `cura ${sinal(a.cura)}` : `dano ${sinal(dano)}`}`);
@@ -260,16 +293,20 @@ export function contaDoLancamento(base, ajustes, escolha = null, { dado = 0, sys
   return conta;
 }
 
+const MODELO = "&{template:default}";
+const ATAQUE_DE_TOQUE = /\{\{(Ataque de toque(?: à distância)?): \[\[1d20\+((?:(?!\]\]).)+)\]\]\}\}/gs;
+
 /** " + 2 + 1", cada número com o nome de quem o deu. */
 const comPartes = (conta, campo) => conta.partes[campo].map((p) => ` + ${comNome(p.nome, p.valor)}`).join("");
 
-/** Fórmula de dano ou cura com os ajustes: "6d6 + 5" potencializada → "floor((6d6 + 5)*1.5)". */
-export function formulaAjustada(formula, conta, cura = false, nomes = false) {
-  const mais = cura ? conta.cura : conta.dano;
+/** Fórmula de dano ou cura com os ajustes: "6d6 + 5" potencializada → "floor((6d6 + 5)*1.5)". vezes: multiplicador do crítico, que não pega os dados extras. */
+export function formulaAjustada(formula, conta, cura = false, nomes = false, vezes = "") {
+  const mais = cura ? conta.cura : conta.dano, extras = cura ? "" : conta.dados.map((d) => ` + ${d}`).join("");
   let f = formula.trim();
-  if (!cura) for (const d of conta.dados) f += ` + ${d}`;
+  if (!vezes) f += extras;
   if (mais && nomes) f += comPartes(conta, cura ? "cura" : "dano");
   else if (mais) f += ` ${mais > 0 ? "+" : "-"} ${Math.abs(mais)}`;
+  if (vezes) f = `(${f})*${vezes}${extras}`;
   const maximo = f.replace(/(\d+)d(\d+)/g, (_, n, faces) => String(n * faces));
   const jogada = f.replace(/(\d+)d(\d+)/g, (_, n, faces) => {
     const min = conta.minimo ? `min${Math.floor(faces / 2)}` : "";
@@ -286,18 +323,30 @@ export function formulaAjustada(formula, conta, cura = false, nomes = false) {
  * @param {string} cd    expressão da CD da classe ("" = a da ficha)
  * @param {boolean} nomes  põe em cada número o nome de quem o deu, para "Como foi calculado" (conta.mjs)
  * @param {string} atributo  atributo do conjurador, "@{int_mod}": o ataque da magia usa ele no lugar de Força ou Destreza ("" = o da ficha)
+ * @param {boolean} critico  o ataque de toque dá crítico (20/x2, e o que o Arcano III soma) e multiplica o dano, como nas armas
  */
-export function macroAjustada(macro, conta, { dano = "", cd = "", atributo = "", nomes = false } = {}) {
+export function macroAjustada(macro, conta, { dano = "", cd = "", atributo = "", nomes = false, critico = false } = {}) {
   let texto = String(macro ?? "");
   if (cd || conta.cd) texto = texto.replaceAll("@{magia_cd}", `(${cd || "@{magia_cd}"}${conta.cd ? (nomes ? comPartes(conta, "cd") : ` + ${conta.cd}`) : ""})`);
   if (conta.ataque || atributo) {
     texto = texto.replace(/@\{toque_(cac|dis)\}/g, (campo, tipo) =>
       `(${campo}${atributo ? ` - @{toque_${tipo}_mod} + ${atributo}` : ""}${conta.ataque ? (nomes ? comPartes(conta, "ataque") : ` + ${conta.ataque}`) : ""})`);
   }
-  const muda = conta.potencializar || conta.maximizar || conta.minimo || conta.umDado || conta.dano || conta.cura || conta.dados.length;
+  let vezes = "";
+  const ataques = critico && /\{\{Dano: \[\[/.test(texto) ? [...texto.matchAll(ATAQUE_DE_TOQUE)] : [];
+  if (ataques.length) {
+    const margem = 20 - (conta.margem ?? 0), mult = 2 + (conta.mult ?? 0), rotulo = `crítico ${margem < 20 ? `${margem}-20` : "20"}/x${mult}`;
+    if (ataques.length === 1 && texto.startsWith(MODELO)) {
+      // A mesma conta da macro das armas: $[[0]] é o ataque e $[[3]] o multiplicador (1 sem crítico)
+      const [linha, nome, bonus] = ataques[0];
+      texto = `${MODELO} [[ {[[ {[[1d20cs>${margem} + ${bonus}]], -9999}>[[${margem} + ${bonus}]] ]]*${mult}, 1}dl1 ]]${texto.slice(MODELO.length).replace(linha, () => `{{${nome}: $[[0]] (${rotulo})}}`)}`;
+      vezes = "$[[3]]";
+    } else texto += `{{Crítico: ${rotulo}, multiplique o dano na mesa}}`; // dois ataques possíveis e um dano só
+  }
+  const muda = vezes || conta.potencializar || conta.maximizar || conta.minimo || conta.umDado || conta.dano || conta.cura || conta.dados.length;
   if (muda) {
     texto = texto.replace(/\{\{(Dano|Cura): \[\[((?:(?!\]\]).)+)\]\]\}\}/s, (_, rotulo, formula) =>
-      `{{${rotulo}: [[${formulaAjustada(formula.replace("@{xmagias_dano}", nomes ? comNome(rotulo === "Cura" ? "Cura da magia" : "Dano da magia", dano || "0") : dano || "0"), conta, rotulo === "Cura", nomes)}]]}}`);
+      `{{${rotulo}: [[${formulaAjustada(formula.replace("@{xmagias_dano}", nomes ? comNome(rotulo === "Cura" ? "Cura da magia" : "Dano da magia", dano || "0") : dano || "0"), conta, rotulo === "Cura", nomes, rotulo === "Dano" ? vezes : "")}]]}}`);
   }
   if (conta.notas.length) texto += `{{Ajustes: ${conta.notas.join("; ")}}}`;
   return texto;

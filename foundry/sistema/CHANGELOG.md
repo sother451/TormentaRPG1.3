@@ -3,6 +3,42 @@
 Da versão mais nova para a mais antiga. Cada versão traz o que mudou para quem joga; no fim ficam as
 [regras decididas pela mesa](#regras-decididas-pela-mesa) e o que [ainda está na mão ou em aberto](#ainda-na-mão-ou-em-aberto).
 
+## 0.8.6 — 29/12/2026
+- **Aba Progressão refeita, em passos.** À esquerda ficam Raça, cada classe, Perícias, Devoto e Níveis, com o número do que falta em cada um. À direita aparece só o passo aberto, e um botão leva ao próximo com escolha a fazer.
+  - No topo: nível, classes, quanto já foi escolhido, classe de prestígio, "Só o que falta" e o tema.
+  - Os talentos e o +1 em atributo de todos os níveis ficam numa lista única, do 1º nível ao atual.
+  - Avisos de pré-requisito e talentos sem vaga foram para o passo Conferir.
+  - Os avisos do topo da ficha abrem direto o passo certo. As perícias que ainda dá para treinar agora entram na conta do que falta.
+- **Aba Parâmetros refeita.** PV, CA, Fortitude, Reflexo e Vontade ficam numa faixa no topo. Clique na resistência para rolar; "Contas, atributos e bônus temporários" abre o que entrou em cada valor.
+  - **Perícias e defesa:** numa tela só. Perícias à esquerda, com o total no botão que rola (pare o mouse nela para ver a conta). À direita, armadura e escudo, deslocamentos, RD, RE, imunidades e as especialidades de Atuação, Conhecimento e Ofício, já com o bônus de cada uma.
+  - **Modificadores:** separados pelo que mudam (atributos, ataque e dano, defesa, PV e PM, perícias), com busca e filtros. Os que vêm de talento, raça, item ou condição aparecem como texto: o valor deles acompanha a ficha.
+- **Aba Personagem refeita.** Nome, nível, experiência e pontos de ação no topo; dados pessoais logo abaixo.
+  - Cada atributo tem um quadro: clique nele para rolar o teste. Embaixo aparece de onde vem cada bônus (raça, níveis pares, itens, talentos).
+  - Classes mostram os PV de cada uma e o total. Itens mágicos mostram quantos estão em uso e o seu limite.
+- **A aba Configurações saiu.** O tema claro ou escuro agora fica no topo da aba Progressão. A opção antiga "Tema cinza" foi retirada.
+- **Aba Inventário refeita**, no mesmo visual das abas Magias e Habilidades.
+  - No topo: dinheiro, carga com barra (avisa quando fica pesada ou passa do máximo) e quantos itens mágicos você está usando.
+  - **À mão** mostra o que se usa na mesa: itens equipados, varinhas, cajados e consumíveis. **Tudo** é a lista completa por tipo, com busca e filtros.
+  - Arma equipada tem botão Atacar ali mesmo. Quantidade muda com − e +, e Usar desconta um.
+  - O balão mostra o item no chat sem gastar. Nome, peso e descrição ficam em Editar.
+- **Forja de itens de poder**: varinha, cajado, orbe, cetro ou símbolo sagrado, com bônus mágico, Arcano, Focalizador e Magia Poderosa.
+  - Equipado, o bônus direto soma na CD, no ataque e no dano das magias. Não ocupa vaga de item mágico, e entre itens vale o maior.
+  - Arcano e Focalizador valem sozinhos na escola escolhida: ataque e dano a mais, ou PM a menos (mínimo 1).
+  - Bala de Força (Arcano) e Detectar Magia (Focalizador) têm botão no Inventário, três vezes por dia. Voltam no descanso longo.
+- **Varinhas com magia**: a Forja cria a varinha com uma magia do compêndio e mostra o preço.
+  - Pode ter também bônus mágico e encantamentos de item de poder. O bônus vale na magia da varinha e, com ela equipada, nas suas outras magias.
+  - O limite de quem faz só avisa, e a Forja deixa criar assim mesmo. Criar Consumíveis vai até o 5º ciclo, com criatura como alvo. O Artífice, a partir de Criar Itens Mágicos, vai até o 6º, ou 7º com Para Armar um
+    Exército, com qualquer alvo.
+- **Varinhas e cajados guardam 50 PM** e têm um botão para cada magia no Inventário. O custo sai do item, e não do personagem.
+  - CD da varinha: 15 + nível da magia + metade do seu nível + o bônus dela. CD do cajado: a sua.
+  - Só o Artífice usa metamágicos com eles, pagando com os PM do item (Ativação Metamagia), e só ele recarrega (Transfusão de Cargas). O mestre pode corrigir os PM à mão.
+- **Crítico nas magias com ataque de toque**: 20/x2, igual às armas. No 20 natural o dano já sai multiplicado, e os dados extras ficam de fora.
+  - Arcano III soma 1 na margem e no multiplicador: 19-20/x3.
+  - Criar Chama pode ser usada com dois ataques diferentes: nela o chat só lembra de multiplicar.
+- Os 17 cajados com magias do compêndio já funcionam assim. No Cajado da Abjuração, Resistência a Energia virou Campo de Energia; no da
+  Ilusão, Transformação Momentânea é Disfarce Ilusório.
+- O Cajado do Poder também cria o ataque de bordão +2 e dá +2 em CA e resistências. O Cajado das Matas e a Varinha da Generosidade criam o ataque deles.
+
 ## 0.8.5 — 29/12/2026
 - **Forja**: o botão "Forjar item", no Inventário, cria armas, armaduras e escudos com as regras e os textos da Forja do site.
   - Escolha a peça base, o material, os aprimoramentos, o bônus mágico e os encantamentos. O resultado, os slots e o preço aparecem ao lado
@@ -323,7 +359,7 @@ Ajustes do primeiro teste em mesa.
   Essência.
 - **Armadura à mão:** Armadura Sagrada do Cruzado e as melhorias das armaduras comuns do compêndio mudam os números na própria linha da armadura. As
   armaduras da Forja (obra-prima, mitral e as outras) são automáticas.
-- **Itens mágicos criados pela mesa:** a Forja faz armas, armaduras e escudos. Varinhas, cajados e outros itens de poder ficam para depois.
+- **Itens mágicos criados pela mesa:** a Forja faz armas, armaduras, escudos, itens de poder e varinhas. Cajado com magias, só os do compêndio: o site não tem preço para os outros.
 - **Escudos mágicos prontos do compêndio:** dão a CA, mas não criam o ataque com o escudo; os da Forja criam.
 - **Poderes ativados dos itens** (voo uma vez por dia, medo, desintegrar): a ficha mostra o lembrete, mas não conta os usos nem rola o efeito.
 - **Metamágicos de lembrete:** área, alcance e duração não são reescritos na magia, e Germinar rola o dano uma vez só.

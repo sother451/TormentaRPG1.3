@@ -1,10 +1,10 @@
-# Tormenta RPG 1.3 para Foundry VTT (v14) — versão 0.8.5
+# Tormenta RPG 1.3 para Foundry VTT (v14) — versão 0.8.6
 
 Sistema com **a ficha do Roll20 do grupo** (mesmo visual, mesmos campos, mesmas fórmulas e scripts),
 **compêndios prontos** (1.805 itens, com os textos do site do Tormenta 1.3) e **importação de personagens do Roll20**.
 
-> **Versão 0.8.5: para testes.** As novidades (Forja e aba Habilidades) só passaram nos testes automáticos e na prévia, ainda não
-> dentro do Foundry. Faça uma cópia do mundo antes de atualizar, abra o console (F12) e envie os erros que aparecerem.
+> **Versão 0.8.6: para testes.** As novidades (itens de poder, varinhas e cajados; abas Inventário, Personagem, Parâmetros e Progressão refeitas)
+> só passaram nos testes automáticos e na prévia, ainda não dentro do Foundry. Faça uma cópia do mundo antes de atualizar, abra o console (F12) e envie os erros que aparecerem.
 >
 > O que mudou em cada versão está no [log de atualizações](CHANGELOG.md).
 
@@ -26,10 +26,10 @@ Novas versões aparecem na mesma tela com o botão **Update**.
   seções com "+ Adicionar" e ✕ para apagar linhas. Os campos cinzas são calculados.
 - **Compêndios:** aba Compêndios → pasta "Tormenta RPG 1.3". Arraste para a ficha:
   - arma → linha em Ataques; talento → Habilidades; magia → Magias (no nível do círculo);
-  - equipamento e item mágico → Inventário; classe → Informação de Classe;
+  - equipamento e item mágico → Inventário; classe → Classes, na aba Personagem;
   - raça → campo Raça;
   - armas, armaduras, escudos, equipamentos e itens mágicos → **Inventário**. Marque **Equipar** na linha para a arma
-    ir para Ataques, a armadura/escudo para "Armadura e escudo" e o item mágico para "Equipamento Mágico".
+    ir para Ataques, a armadura/escudo para "Armadura e escudo" e o item mágico para "Itens mágicos", na aba Personagem.
 - **Perícias:** todas rolam sem treino, menos Adestrar Animais, Conhecimento, Identificar Magia e Ladinagem
   (só treinadas). Atuação, Conhecimento e Ofício só deixam adicionar especialidades com a perícia treinada.
 - **Importar do Roll20:** no topo da ficha, menu da janela (⋮) → **Importar do Roll20**. Escolha o `.json`
@@ -37,8 +37,7 @@ Novas versões aparecem na mesma tela com o botão **Update**.
 - **Chat:** os botões rolam as mesmas macros do Roll20, inclusive as que o jogador escreveu em "Mostrar Texto do Macro".
   O resultado aparece como no template padrão do Roll20; passe o mouse no número para ver a fórmula.
   Crítico fica verde, 1 natural no d20 fica vermelho.
-- **Habilidades:** três grupos (Habilidades de Classe, Talentos de Classe, Talentos); cada linha começa recolhida
-  (▸ abre os detalhes; "Expandir tudo"/"Recolher tudo" no topo).
+- **Habilidades:** duas listas, Em jogo (o que se usa na mesa) e Todas, com busca e filtros; clicar no nome abre o texto.
 - **Progressão (aba nova):** vagas de talento por nível de personagem (talento nos níveis ímpares e um extra no 1º;
   combate/magia/Tormenta/poder no 4º e 12º; perícia no 6º e 14º; destino ou classe no 4º, 8º, 12º e 16º), o talento do
   20º da classe e o +1 de atributo nos níveis pares (soma em Outros do atributo). Cada vaga lista só os talentos que cabem nela. As habilidades da tabela da classe entram e saem sozinhas em Habilidades conforme o nível da classe.
@@ -46,12 +45,12 @@ Novas versões aparecem na mesma tela com o botão **Update**.
   todas as opções. Cada escolha vira uma linha em Habilidades; "Usar" desconta o custo (energia, rodadas de fúria, usos por dia) e
   "Em uso" liga os bônus da postura (uma por vez). Guerreiro e Samurai ganham 3 de energia a cada vez que aprendem golpes ou técnicas,
   em reservas separadas.
-- **Tema escuro (padrão) ou claro:** cada jogador escolhe na aba Configurações, no menu da janela da ficha ou nas configurações do Foundry; vale para todas as fichas.
+- **Tema escuro (padrão) ou claro:** cada jogador escolhe na aba Progressão, no menu da janela da ficha ou nas configurações do Foundry; vale para todas as fichas.
 - **Classes conjuradoras:** a reserva de PM e a habilidade da CD entram sozinhas na aba Magias; na Progressão, escolha das magias conhecidas com busca e filtros por ciclo e escola.
 - **Talentos e habilidades de magia**: a janela Lançar soma metamágicos e o que depende da situação; Foco em Magia, Dominar Magia e o modificador no dano do 10º nível entram sozinhos (`module/roll20/ajustes-de-magia.mjs`).
 - **Magia no chat**: só ataque (se a magia pede), dano ou cura, CD com o teste de resistência, PM e ajustes; o texto fica recolhido na mensagem ou vai inteiro pelo botão do livro (`module/roll20/chat-da-magia.mjs`).
 - **Reino do Devoto:** quem tem Devoto escolhe o reino na aba Progressão, entre os que a classe permite (Devoto comprado como talento: qualquer um).
-- **Progressão em blocos:** raça, classe e níveis já escolhidos ficam recolhidos, com o resumo no título; só o que falta escolher aparece aberto.
+- **Progressão em passos:** Raça, cada classe, Perícias, Devoto e níveis, com o que falta em cada um; só o passo aberto aparece, e os avisos do topo da ficha abrem o passo certo.
 - **Talentos bônus da classe:** os da primeira classe entram sozinhos na aba Habilidades, num grupo próprio, com o texto de cada um.
 - **Perícias da classe:** a perícia fixa da primeira classe e a escolhida na multiclasse entram marcadas sozinhas e não contam no limite.
 - **Atributos nulos:** Anticarisma, Ritual do Lich e Fantasma Santo travam o atributo em 10 (modificador +0), sem perder os talentos que já tem, mas sem poder pegar outros desse atributo (os da Tormenta continuam liberados); a caixa "Nulo" serve para
@@ -61,12 +60,12 @@ Novas versões aparecem na mesma tela com o botão **Update**.
   pré-requisito ficam escondidos até marcar a caixa.
 - **Escolhas na linha:** caminhos, terrenos, formas, truques e talentos que pedem uma escolha têm caixas, menus ou campos na própria linha.
 - **Bônus de talentos:** talentos com bônus numérico simples (Vitalidade, Resistência Aprimorada, Foco em Perícia,
-  Poder Mágico, Heranças Moreau, Carapaça…) criam sozinhos uma linha em Modificadores (borda azul), que acompanha o
+  Poder Mágico, Heranças Moreau, Carapaça…) criam sozinhos uma linha em Modificadores, que acompanha o
   nível e some se o talento sair. Os situacionais (Torcida, Fúria Guerreira…) entram desmarcados. Talentos de escolha
   usam o que está entre parênteses no nome — "Foco em Perícia (Percepção)" — ou ficam "Nenhum" para escolher na tabela.
   Na linha da arma, as caixas Especialização / Mestre / Arma racial aplicam ataque, dano e margem de ameaça na rolagem.
   Em Modificadores, linhas com o mesmo nome (as três de Torcida) ligam e desligam juntas.
-- **Condições:** colocar uma condição no token cria as penalidades em Modificadores (linhas vermelhas), que saem
+- **Condições:** colocar uma condição no token cria as penalidades em Modificadores, que saem
   junto com ela; uma faixa abaixo das abas lembra o que cada condição ativa faz. Cego, Agarrado, Atordoado e
   Surpreendido trazem Desprevenido; Inconsciente e Paralisado, Indefeso; Apavorado substitui Abalado e Exausto, Fatigado.
 - **Metade do nível:** toda rolagem soma: ataques, toques, dano, perícias, resistências, testes de habilidade e magias de

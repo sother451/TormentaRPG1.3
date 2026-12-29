@@ -1684,6 +1684,16 @@ export const FICHA = {
      "tipo": "texto",
      "inicial": ""
     },
+    "xitem_pm": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
+    },
+    "xitem_usos": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
+    },
     "xitem_forja": {
      "original": "(foundry)",
      "tipo": "texto",
@@ -4180,8 +4190,7 @@ export const FICHA = {
   "habilidade",
   "magia",
   "inventario",
-  "nota",
-  "configuracao"
+  "nota"
  ],
  "alvosDeModificador": [
   "acrobacia_outros",

@@ -2,8 +2,8 @@
  * Janela "Forjar item": os passos da Forja do site (base, material, aprimoramentos, bônus mágico e encantamentos) com o resultado ao lado.
  * `htmlDaForja` é puro (testável em Node); `ligarForja` cuida dos cliques e não depende do Foundry (a prévia usa a mesma função).
  */
-import { alternarMelhoria, basesDaForja, categoriaMagica, comSinal, emTo, encantosDaForja, ESCOLHAS, lerReceita, materiaisDaForja, melhoriasDaForja, nomeSugerido, pecaForjada,
-  poderesDaForja, precoDaReceita, problemas, receitaVazia, reserva, ROMANOS, TAMANHOS, tipoDaMelhoria, tipoDoEncanto, tipoDoPoder } from "./forja.mjs";
+import { alternarMelhoria, avisos, basesDaForja, categoriaMagica, CICLO_MAXIMO, comSinal, emTo, encantosDaForja, ESCOLHAS, FEITORES, foraDoLimite, lerReceita, magiaDaForja, magiasDaVarinha, materiaisDaForja, melhoriasDaForja, nomeSugerido, pecaForjada,
+  poderesDaForja, precoDaReceita, problemas, receitaVazia, reserva, ROMANOS, TAMANHOS, TIPOS_DA_FORJA, tipoDaMelhoria, tipoDoEncanto, tipoDoPoder } from "./forja.mjs";
 import { NOME_DO_ALVO } from "./itens-magicos.mjs";
 import { camposDaProtecao, camposDoAtaque, defesaDaPeca } from "./pecas-magicas.mjs";
 
@@ -28,9 +28,33 @@ function encanto(r, e, abertos) {
 const caixa = (atributo, id, marcada, nome, custo, texto, tipo, mais = "") => `<div class="t13-forja-carta${marcada ? " ativo" : ""}"><label class="t13-forja-linha"><span><input type="checkbox" ${atributo}="${id}"${marcada ? " checked" : ""}> <b>${esc(nome)}</b></span>
   <small>${esc(custo)}</small></label><p>${esc(texto)} ${etiqueta(tipo)}</p>${mais}</div>`;
 
+/** Magias da varinha: as que cabem no limite de quem faz e as outras. */
+function gruposDeMagia(r) {
+  const texto = (m) => m.nome + (m.versao && m.versao !== m.base ? `, versão de ${m.base}` : ""), todas = magiasDaVarinha(r);
+  return [["Dentro do limite", todas.filter((m) => !foraDoLimite(r, m))], ["Fora do limite", todas.filter((m) => foraDoLimite(r, m))]].filter(([, l]) => l.length)
+    .map(([g, l]) => `<optgroup label="${g}">${opcoes(l.map((m) => [m.id, texto(m)]), r.magia)}</optgroup>`).join("");
+}
+
 /** O que a peça dá: { numeros: [rótulo, valor][], fixos, situacoes, lembretes }. */
 export function resultadoDaForja(r, c) {
   const nome = r.nome.trim() || nomeSugerido(r), linha = { xitem_nome: nome }, peca = pecaForjada(r, c), numeros = [];
+  const doPoder = peca.poder ? [...(r.encantos.arcano ? ["Bala de Força três vezes por dia, ação de movimento"] : []), ...(r.encantos.focalizador ? ["Detectar Magia três vezes por dia, ação de movimento"] : []),
+    ...(peca.poder.arcano ? [`magias de ${peca.poder.arcano.escola ?? "(escolha a escola)"}: ataque e dano ${comSinal(peca.poder.arcano.valor)}`] : []),
+    ...(peca.poder.critico ? ["magias com ataque: margem de ameaça e multiplicador +1"] : []),
+    ...(peca.poder.focal ? [`magias de ${peca.poder.focal.escola ?? "(escolha a escola)"}: ${peca.poder.focal.reduz} PM a menos (mínimo 1)`] : [])] : [];
+  const doTexto = peca.nota ? peca.nota.split("; ") : [];
+  if (r.tipo === "varinha") {
+    const m = magiaDaForja(r.magia), p = peca.poder;
+    if (!m) return { nome, numeros, fixos: [], situacoes: [], lembretes: [] };
+    return { nome, numeros: [["Magia", `${m.ciclo}º ciclo`], ["PM guardados", "50"], ["Cada uso", `${m.ciclo} PM`], ["CD", String(15 + m.ciclo + Math.floor((c.nivel ?? 0) / 2) + (p?.cd ?? 0))], ...(p ? [["Ataque de magias", comSinal(p.ataque)], ["Dano das magias", comSinal(p.dano)]] : [])],
+      fixos: ["o botão da magia, no Inventário, lança e desconta os PM da varinha", ...(p ? ["o bônus vale na magia da varinha e, equipada, nas suas outras magias"] : []), ...doPoder], situacoes: [],
+      lembretes: ["lançar com a varinha é ação padrão", "só um Artífice recarrega", "se a magia tem componente material ou custo em ouro, pague também para criar", ...doTexto] };
+  }
+  if (r.tipo === "poder") {
+    const cd = peca.itens.find((e) => e.alvo === "Magia CD")?.valor ?? 0, { ataque } = peca.poder;
+    return { nome, numeros: [["CD das magias", comSinal(cd)], ["Ataque de magias", comSinal(ataque)], ["Dano das magias", comSinal(peca.bonus)]],
+      fixos: doPoder, situacoes: [], lembretes: doTexto };
+  }
   const golpe = peca.tipo === "arma" ? peca : peca.armas?.golpe;
   if (peca.tipo !== "arma") {
     const p = camposDaProtecao(linha, peca);
@@ -59,14 +83,15 @@ export function resultadoDaForja(r, c) {
 const lista = (titulo, itens) => (itens.length ? `<h4>${titulo}</h4><ul>${itens.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : "");
 
 export function htmlDoResultado(r, c, edicao = false) {
-  const res = resultadoDaForja(r, c), erros = problemas(r), preco = precoDaReceita(r);
-  const item = r.bonus ? `Item ${["Menor", "Médio", "Maior"][categoriaMagica(r.bonus)]}${r.tipo === "armadura" ? ", ocupa uma das vagas de item mágico" : ""}` : "Item comum";
+  const res = resultadoDaForja(r, c), erros = problemas(r), alertas = avisos(r), preco = precoDaReceita(r);
+  const item = r.tipo === "varinha" ? "Não ocupa vaga de item mágico" : r.bonus ? `Item ${["Menor", "Médio", "Maior"][categoriaMagica(r.bonus)]}${r.tipo === "armadura" ? ", ocupa uma das vagas de item mágico" : ""}` : "Item comum";
   const linhaDePreco = (rotulo, valor) => (valor ? `<span>${rotulo}</span><span>${emTo(valor)}</span>` : "");
   return `<h3>${esc(res.nome)}</h3><p class="t13-forja-sub">${item}</p>
+    ${alertas.length ? `<ul class="t13-forja-avisos">${alertas.map((e) => `<li>${esc(e)} Dá para forjar assim mesmo.</li>`).join("")}</ul>` : ""}
     <div class="t13-forja-numeros">${res.numeros.map(([k, v]) => `<div><small>${k}</small><b>${esc(v)}</b></div>`).join("")}</div>
     ${lista("A ficha soma sozinha", res.fixos)}${lista("Para marcar na hora", res.situacoes)}${lista("Lembretes", res.lembretes)}
-    <h4>Preço</h4><div class="t13-forja-preco">${preco.base === null ? "<span>Peça base</span><span>sem preço no 1.3</span>" : linhaDePreco("Peça base", preco.base)}${linhaDePreco("Material", preco.material)}
-    ${linhaDePreco("Aprimoramentos", preco.melhorias)}${linhaDePreco("Magia", preco.magia)}<b>Total</b><b>${emTo(preco.total)}</b></div>
+    <h4>Preço</h4><div class="t13-forja-preco">${preco.base === null ? "<span>Peça base</span><span>sem preço no 1.3</span>" : linhaDePreco("Peça base", preco.base)}${linhaDePreco("Magia da varinha", preco.guardada)}${linhaDePreco("Material", preco.material)}
+    ${linhaDePreco("Aprimoramentos", preco.melhorias)}${linhaDePreco(r.tipo === "varinha" ? "Bônus mágico" : "Magia", preco.magia)}<b>Total</b><b>${emTo(preco.total)}</b></div>
     <p class="t13-forja-sub">Só informa: o dinheiro da ficha não muda.</p>
     ${erros.length ? `<ul class="t13-forja-erros">${erros.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>` : ""}
     <button type="button" class="t13-forja-ok" data-forja-salvar${erros.length ? " disabled" : ""}>${edicao ? "Salvar receita" : "Forjar item"}</button>`;
@@ -76,21 +101,27 @@ export function htmlDoResultado(r, c, edicao = false) {
 export function htmlDaForja(r, { edicao = false, contexto = {}, abertos = new Set() } = {}) {
   const materiais = materiaisDaForja(r), melhorias = melhoriasDaForja(r), encantos = encantosDaForja(r), poderes = poderesDaForja(r), { slots, max, direto, sobra } = reserva(r);
   const material = materiais.find((m) => m.id === r.material), t = categoriaMagica(r.bonus);
+  const varinha = r.tipo === "varinha";
+  let passo = varinha ? 2 : 1;
+  const feitor = FEITORES[r.feitor];
   const textoDoPoder = (p) => [p.efeito, t >= 1 && p.medio ? `Item Médio: ${p.medio}` : "", t === 2 && p.maior ? `Item Maior: ${p.maior}` : ""].filter(Boolean).join(" ");
   return `<div class="t13-forja"><div class="t13-forja-passos">
-    <div class="t13-forja-tipos" role="group" aria-label="Tipo de item">${[["arma", "Arma"], ["armadura", "Armadura"], ["escudo", "Escudo"]].map(([k, n]) => `<button type="button" data-forja-tipo="${k}" aria-pressed="${k === r.tipo}"${edicao && k !== r.tipo ? " disabled" : ""}>${n}</button>`).join("")}</div>
-    <section><h4>1. Peça base</h4><div class="t13-forja-campos"><label>Nome do item <input type="text" data-forja-nome value="${esc(r.nome)}" placeholder="${esc(nomeSugerido(r))}" maxlength="80"></label>
-      <label>Peça <select data-forja-campo="base">${basesDaForja(r.tipo).map(([g, nomes]) => `<optgroup label="${esc(g)}">${opcoes(nomes.map((n) => [n, n]), r.base)}</optgroup>`).join("")}</select></label></div></section>
-    ${materiais.length ? `<section><h4>2. Material</h4><div class="t13-forja-campos"><label>Material <select data-forja-campo="material">${opcoes([["", "Padrão"], ...materiais.map((m) => [m.id, `${m.nome} (${emTo(m.preco)})`])], r.material)}</select></label>
+    <div class="t13-forja-tipos" role="group" aria-label="Tipo de item">${TIPOS_DA_FORJA.map(([k, n]) => `<button type="button" data-forja-tipo="${k}" aria-pressed="${k === r.tipo}"${edicao && k !== r.tipo ? " disabled" : ""}>${n}</button>`).join("")}</div>
+    <section><h4>1. ${varinha ? "Varinha" : "Peça base"}</h4><div class="t13-forja-campos"><label>Nome do item <input type="text" data-forja-nome value="${esc(r.nome)}" placeholder="${esc(nomeSugerido(r))}" maxlength="80"></label>
+      ${varinha ? "" : `<label>Peça <select data-forja-campo="base">${basesDaForja(r.tipo).map(([g, nomes]) => `<optgroup label="${esc(g)}">${opcoes(nomes.map((n) => [n, n]), r.base)}</optgroup>`).join("")}</select></label>`}</div></section>
+    ${varinha ? `<section><h4>2. Magia</h4><p>Limite de ${feitor.nome}: até o ${feitor.ciclo}º ciclo${feitor.criatura ? ", com uma ou mais criaturas como alvo (inclui você e raios)" : ", com qualquer alvo"}. Passar dele só mostra um aviso. A magia fica nesta versão: a varinha não aprimora.</p>
+      <div class="t13-forja-campos"><label>Ciclo <select data-forja-campo="ciclo">${opcoes(Array.from({ length: CICLO_MAXIMO + 1 }, (_, i) => [i, `${i}º ciclo`]), r.ciclo)}</select></label>
+      <label>Magia <select data-forja-campo="magia">${opcoes([["", "Escolha"]], r.magia)}${gruposDeMagia(r)}</select></label></div></section>` : ""}
+    ${materiais.length ? `<section><h4>${++passo}. Material</h4><div class="t13-forja-campos"><label>Material <select data-forja-campo="material">${opcoes([["", "Padrão"], ...materiais.map((m) => [m.id, `${m.nome} (${emTo(m.preco)})`])], r.material)}</select></label>
       ${r.tipo === "arma" && r.material === "adamante" ? `<label>Tamanho da arma <select data-forja-campo="tamanho">${opcoes(TAMANHOS.map(([k, n, d]) => [k, `${n} (+${d})`]), r.tamanho)}</select></label>` : ""}</div>${material ? `<p>${esc(material.efeito)}</p>` : ""}</section>` : ""}
-    ${melhorias.length ? `<section><h4>3. Aprimoramentos</h4><p>Quantos quiser, sem repetir.</p><div class="t13-forja-cartas">${melhorias.map((m) => caixa("data-forja-melhoria", m.id, r.melhorias.includes(m.id), m.nome, emTo(m.preco), m.efeito, tipoDaMelhoria(m.id, r.tipo))).join("")}</div></section>` : ""}
-    <section><h4>4. Bônus mágico e encantamentos</h4>
+    ${melhorias.length ? `<section><h4>${++passo}. Aprimoramentos</h4><p>Quantos quiser, sem repetir.</p><div class="t13-forja-cartas">${melhorias.map((m) => caixa("data-forja-melhoria", m.id, r.melhorias.includes(m.id), m.nome, emTo(m.preco), m.efeito, tipoDaMelhoria(m.id, r.tipo))).join("")}</div></section>` : ""}
+    ${`<section><h4>${++passo}. Bônus mágico e encantamentos${varinha ? " (opcional)" : ""}</h4>
       <div class="t13-forja-bonus" role="group" aria-label="Bônus mágico total">${Array.from({ length: 11 }, (_, i) => `<button type="button" data-forja-bonus="${i}" aria-pressed="${i === r.bonus}">${i ? `+${i}` : "0"}</button>`).join("")}</div>
       <div class="t13-forja-reserva${slots > max ? " erro" : ""}"><span class="t13-forja-slots" aria-hidden="true">${Array.from({ length: Math.max(5, slots) }, (_, i) => `<i class="${i < slots ? "usado" : i < max ? "livre" : ""}"></i>`).join("")}</span>
         <span><b>${slots}</b> de ${max} slots usados</span><span>bônus direto <b>+${direto}</b></span>${sobra ? `<span>${sobra} sem uso: o direto vai só até +5</span>` : ""}</div>
       ${encantos.length ? `${r.tipo === "escudo" ? "<h5>De arma, no ataque com o escudo</h5>" : ""}<div class="t13-forja-cartas uma">${encantos.map((e) => encanto(r, e, abertos)).join("")}</div>` : ""}
       ${poderes.length ? `${r.tipo === "escudo" ? "<h5>De escudo</h5>" : ""}<div class="t13-forja-cartas">${poderes.map((p) => caixa("data-forja-poder", p.id, r.poderes.includes(p.id), p.nome, `${p.custo} ${p.custo > 1 ? "slots" : "slot"}`, textoDoPoder(p), tipoDoPoder(p.id), escolhas(r, p.id))).join("")}</div>` : ""}
-    </section></div><aside class="t13-forja-resultado">${htmlDoResultado(r, contexto, edicao)}</aside></div>`;
+    </section>`}</div><aside class="t13-forja-resultado">${htmlDoResultado(r, contexto, edicao)}</aside></div>`;
 }
 
 /**
@@ -100,7 +131,8 @@ export function htmlDaForja(r, { edicao = false, contexto = {}, abertos = new Se
  */
 export function ligarForja(alvo, { receita = null, contexto, salvar }) {
   const edicao = Boolean(receita), abertos = new Set();
-  let r = lerReceita(receita ?? receitaVazia()), ocupado = false;
+  const nova = (tipo) => ({ ...receitaVazia(tipo), ...(tipo === "varinha" ? { feitor: contexto.feitor } : {}) });
+  let r = lerReceita(receita ?? nova("arma")), ocupado = false;
   const desenhar = () => {
     const rolagem = [".t13-forja-passos", ".t13-forja-resultado"].map((s) => [s, alvo.querySelector(s)?.scrollTop ?? 0]);
     // O foco volta para o mesmo controle depois de redesenhar (teclado)
@@ -115,7 +147,7 @@ export function ligarForja(alvo, { receita = null, contexto, salvar }) {
     const botao = e.target.closest("button");
     if (!botao || botao.disabled) return;
     const { forjaTipo, forjaBonus, forjaEncanto, nivel } = botao.dataset;
-    if (forjaTipo && forjaTipo !== r.tipo) mudar({ ...receitaVazia(forjaTipo), nome: r.nome, bonus: r.bonus });
+    if (forjaTipo && forjaTipo !== r.tipo) mudar({ ...nova(forjaTipo), nome: r.nome, bonus: r.bonus });
     else if (forjaBonus !== undefined) mudar({ ...r, bonus: Number(forjaBonus) });
     else if (forjaEncanto) mudar({ ...r, encantos: { ...r.encantos, [forjaEncanto]: Number(nivel) } });
     else if ("forjaSalvar" in botao.dataset && !ocupado && !problemas(r).length) {

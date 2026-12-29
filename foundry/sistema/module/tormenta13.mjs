@@ -52,7 +52,7 @@ Hooks.once("init", () => {
   });
 
   // Partes da ficha usadas como {{> ...}} dentro do template gerado
-  foundry.applications.handlebars.loadTemplates(["progressao", "magias", "estatisticas", "habilidades"].map((n) => `systems/${SYSTEM_ID}/templates/actor/${n}.hbs`));
+  foundry.applications.handlebars.loadTemplates(["progressao", "magias", "estatisticas", "habilidades", "inventario", "personagem", "parametros"].map((n) => `systems/${SYSTEM_ID}/templates/actor/${n}.hbs`));
 
   game.tormenta13 = { importarDoRoll20 };
 });

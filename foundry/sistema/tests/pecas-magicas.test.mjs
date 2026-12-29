@@ -47,7 +47,7 @@ const igual = assert.deepEqual;
 
 /* A tabela de bases acompanha o compêndio; toda arma, armadura e escudo do compêndio tem regra, e vice-versa */
 assert.equal(readFileSync(new URL("../module/roll20/pecas-base.mjs", import.meta.url), "utf8").replace(/\r\n/g, "\n"), textoDasBases(), "rode node ferramentas/pecas-base.mjs");
-igual(Object.keys(pecas.ARMAS_MAGICAS).sort(), [...itens.CATEGORIAS_DE_ITEM.arma].sort());
+igual(Object.keys(pecas.ARMAS_MAGICAS).filter((k) => !/^(cajado|varinha)-/.test(k)).sort(), [...itens.CATEGORIAS_DE_ITEM.arma].sort());
 igual(Object.keys(pecas.PROTECOES_MAGICAS).sort(), [...itens.CATEGORIAS_DE_ITEM.armadura, ...itens.CATEGORIAS_DE_ITEM.escudo].sort());
 {
   const semAcento = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[ /]/g, "_");
@@ -58,6 +58,9 @@ igual(Object.keys(pecas.PROTECOES_MAGICAS).sort(), [...itens.CATEGORIAS_DE_ITEM.
 }
 
 /* Armaduras: CA, Máx DES, penalidade e tipo */
+/* Cajados e varinha que também são armas */
+igual([arma(com("Cajado das Matas (Allihanna)"))[0], arma(com("Cajado das Matas (Allihanna)", devoto("Natureza", 11)))[0]], [1, 5]);
+igual([armas(com("Varinha da Generosidade (Wynna)")).length, arma(com("Varinha da Generosidade (Wynna)", devoto("Magia", 5)))[0]], [0, 3]);
 igual(armadura(com("Cota de malha élfica")), [5, 5, 0, "Leve"]);
 igual(armadura(com("Couraça dos anões")), [5, 4, 0, "Média"]);
 igual(armadura(com("Loriga segmentada da sorte")), [9, 0, -2, "Pesada"]);

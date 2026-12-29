@@ -428,7 +428,7 @@ export function montarProgressao(system, catalogo, { conferir = null, mestre = f
     });
     const ganhos = c.dados ? c.dados.tabela.filter((l) => l.nivel <= c.nivel && l.habilidades.length)
       .map((l) => ({ nivel: l.nivel, habilidades: l.habilidades.join(", "), extra: l.extra ?? "" })) : [];
-    return { nome: c.dados?.nome ?? c.nomeNaFicha, nivel: c.nivel, conhecida: Boolean(c.dados), ganhos, vagas, opcoes,
+    return { id: c.dados?.id ?? slug(c.nomeNaFicha), nome: c.dados?.nome ?? c.nomeNaFicha, nivel: c.nivel, conhecida: Boolean(c.dados), ganhos, vagas, opcoes,
       colunaExtra: c.dados?.colunaExtra ?? null };
   });
 
@@ -467,7 +467,7 @@ const opcoesParaLer = (catalogo, def) => (catalogo.opcoes?.[def.classe]?.[def.li
 
 const marcado = (v) => v === true || v === "1" || v === 1 || v === "on";
 
-/** O que o jogador ganhou e ainda não escolheu, para a faixa do topo da ficha: [{ onde, texto }] (do 1º nível em diante). */
+/** O que o jogador ganhou e ainda não escolheu, para a faixa do topo da ficha: [{ onde, texto, passo }]; passo = o da aba Progressão (do 1º nível em diante). */
 function avisosDeGanho(vagas) {
   const TEXTO = { geral: "talento (qualquer um)", "geral-raca": "talento (qualquer um, menos de classe)", combate: "talento de combate, magia, Tormenta ou poder concedido", pericia: "talento de perícia",
     classe: "talento de destino ou de classe", "so-combate": "talento de combate", tormenta: "talento da Tormenta", moreau: "talento Moreau",
@@ -476,7 +476,7 @@ function avisosDeGanho(vagas) {
   for (const v of vagas) {
     if (v.tipo === "opcao") {
       const chave = `${v.nivel}|${v.lista.classe}|${v.lista.id}`;
-      if (!juntos.has(chave)) juntos.set(chave, { onde: `${v.nivel}º nível`, nivel: v.nivel, lista: v.lista, n: 0 });
+      if (!juntos.has(chave)) juntos.set(chave, { onde: `${v.nivel}º nível`, nivel: v.nivel, lista: v.lista, n: 0, passo: `classe:${v.lista.classe}` });
       juntos.get(chave).n++;
       continue;
     }
@@ -484,11 +484,11 @@ function avisosDeGanho(vagas) {
     const onde = nivel ? `${nivel}º nível` : v.id.startsWith("raca-") ? "Raça" : v.id.startsWith("devoto-") ? "Devoto" : v.tipo === "adicional" ? "Multiclasse" : "20º nível da classe";
     const tipo = v.tipo === "geral" && !ehDeNivel(v) ? "geral-raca" : v.tipo;
     const chave = `${onde}|${tipo}`;
-    if (!juntos.has(chave)) juntos.set(chave, { onde, nivel, tipo, n: 0 });
+    if (!juntos.has(chave)) juntos.set(chave, { onde, nivel, tipo, n: 0, passo: nivel ? "niveis" : v.classe ? `classe:${v.classe}` : v.id.startsWith("devoto-") ? "devoto" : "raca" });
     juntos.get(chave).n++;
   }
   return [...juntos.values()].sort((a, b) => a.nivel - b.nivel)
-    .map(({ onde, tipo, n, lista }) => lista ? { onde: `${lista.titulo}, ${onde}`, texto: `escolha ${n} ${n > 1 ? lista.varios : lista.um}` } : ({ onde, texto: `escolha ${n} ${n > 1 ? TEXTO[tipo].replace(/^talento/, "talentos").replace("qualquer um", "quaisquer") : TEXTO[tipo]}` }));
+    .map(({ onde, tipo, n, lista, passo }) => ({ passo, ...(lista ? { onde: `${lista.titulo}, ${onde}`, texto: `escolha ${n} ${n > 1 ? lista.varios : lista.um}` } : ({ onde, texto: `escolha ${n} ${n > 1 ? TEXTO[tipo].replace(/^talento/, "talentos").replace("qualquer um", "quaisquer") : TEXTO[tipo]}` })) }));
 }
 
 /**

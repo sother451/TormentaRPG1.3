@@ -163,6 +163,10 @@ export const ARMAS_MAGICAS = {
   "espada-imaculada-thyatis": (c) => ({ base: LONGA, bonus: doReino(c, "Ressurreição", 2, 4) }),
   "mangual-aventureiro-valkaria": (c) => ({ base: "Mangual", bonus: doReino(c, "Ambição", 2, 3),
     nota: c.devoto("Ambição") ? `flutua e ataca sozinho por ${c.nivel >= 11 ? "seis" : "quatro"} rodadas` : "" }),
+  // Cajados e varinha que também são armas (as magias do Cajado do Poder: itens-de-poder.mjs)
+  "cajado-do-poder": { base: BORDAO, bonus: 2, itens: [b("CA", 2), b("Resistencias", 2)], nota: "gastando 1 PM do cajado, um ataque causa dano dobrado; golpe de retaliação: 1d6 por PM restante a até 9m, Ref CD 17 metade" },
+  "cajado-das-matas-allihanna": (c) => ({ base: BORDAO, bonus: doReino(c, "Natureza", 3, 5), itens: c.devoto("Natureza") ? ["CA", "Resistencias"].map((a) => sit(a, 2, "ao ar livre, pisando em terra")) : [] }),
+  "varinha-da-generosidade-wynna": (c) => (c.devoto("Magia") ? { base: "Florete", bonus: doReino(c, "Magia", 3, 5), defesa: [{ grupo: "rd", valor: 2, tipo: "" }], nota: "não precisa do talento Usar Armas" } : null),
   "vinganca-de-khinlanas": (c) => ({ base: ARCO, bonus: /^elfos?(-|$)/.test(c.raca) ? 6 : 5, danoMod: "car", situacoes: [{ rotulo: "devoto de Glórienn", ataque: 1, dano: 1 }] })
 };
 
@@ -179,7 +183,9 @@ export function contexto(system, linha, mod) {
     && (/:devoto$/.test(String(t.xtal_concedido ?? "")) || (!t.xtal_opcao && slug(String(t.nome ?? "").replace(/\([^)]*\)/g, " ")) === "devoto")));
   const reino = temDevoto ? reinoDe(system.divindade) : "";
   return { nivel: classes.reduce((s, c) => s + inteiro(c.xclasse_nivel), 0), devoto: (r) => reino === r, classe: (id) => classes.some((c) => slug(c.xclass_nome) === id),
-    raca: slug(system.raca), bondoso: /B$/.test(system.tendencia ?? ""), maligno: /M$/.test(system.tendencia ?? ""), mod: mod ?? modSimples(system), valor: inteiro(linha?.xitem_valor) };
+    raca: slug(system.raca), bondoso: /B$/.test(system.tendencia ?? ""), maligno: /M$/.test(system.tendencia ?? ""), mod: mod ?? modSimples(system), valor: inteiro(linha?.xitem_valor),
+    // Quem faz varinhas (forja.mjs): o Artífice, desde Criar Itens Mágicos
+    feitor: !Object.values(system.rep_talento ?? {}).some((t) => t.xtal_concedido === "artifice:criar-iten-magico") ? "talento" : Object.values(system.rep_talento ?? {}).some((t) => slug(t.nome) === "para-armar-um-exercito") ? "exercito" : "artifice" };
 }
 
 const chaveDe = (linha) => slug(linha?.xitem_nome);
@@ -188,11 +194,14 @@ export const ehPeca = (linha) => { const k = chaveDe(linha); return Boolean(linh
 /** Regra da peça para este personagem: { tipo: "arma"|"armadura"|"escudo", ...def } ou null. */
 export function pecaMagica(system, linha, mod) {
   const receita = receitaDaLinha(linha);
+  if (["poder", "varinha"].includes(receita?.tipo)) return null; // itens-magicos.mjs e itens-de-poder.mjs
   if (receita) return pecaForjada(receita, contexto(system, linha, mod));
   const k = chaveDe(linha);
   const def = ARMAS_MAGICAS[k] ?? PROTECOES_MAGICAS[k];
   if (!def) return null;
-  const p = { ...(typeof def === "function" ? def(contexto(system, linha, mod)) : def) };
+  const regra = typeof def === "function" ? def(contexto(system, linha, mod)) : def;
+  if (!regra) return null;
+  const p = { ...regra };
   if (p.escolhe) p.base = basesPossiveis(p.escolhe).includes(linha.xitem_base) ? linha.xitem_base : "";
   return { ...p, tipo: ARMAS_MAGICAS[k] ? "arma" : p.escolhe === "armadura" || !ARMADURAS_BASE[p.base]?.escudo ? "armadura" : "escudo" };
 }

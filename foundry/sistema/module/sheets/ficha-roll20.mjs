@@ -22,7 +22,10 @@ import { outrasEstatisticas } from "../roll20/estatisticas.mjs";
 import { receitaDaLinha } from "../roll20/forja.mjs";
 import { ligarForja } from "../roll20/janela-forja.mjs";
 import { contexto as contextoDaPeca } from "../roll20/pecas-magicas.mjs";
-import { itensDoInventario } from "../roll20/itens-magicos.mjs";
+import { abaDeInventario } from "../roll20/aba-inventario.mjs";
+import { abaDeParametros } from "../roll20/aba-parametros.mjs";
+import { abaDeProgressao, irParaPasso, ligarAbaDeProgressao } from "../roll20/aba-progressao.mjs";
+import { abaDePersonagem } from "../roll20/aba-personagem.mjs";
 import { itensDePrestigio } from "../roll20/prestigio.mjs";
 import { marcarModificadoresIguais } from "../roll20/bonus-talentos.mjs";
 import { faixaDeCondicoes } from "../roll20/condicoes.mjs";
@@ -31,15 +34,9 @@ import { aplicarTema, mudarTema, temaEscuro } from "../tema.mjs";
 const { HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
 
-/** Linhas automáticas de Modificadores: marca as de condição (outra cor e outra dica no template). */
-export function marcarModificadores(reps) {
-  for (const linha of reps.mods ?? []) linha.cond = String(linha.v?.xmod_origem ?? "").startsWith("cond:");
-  return reps;
-}
-
 export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** Estado só da interface (no Roll20 eram atributos escondidos). */
-  ui = { aba: "personagem", detalhes: {}, magias: {}, habilidades: {} };
+  ui = { aba: "personagem", detalhes: {}, magias: {}, habilidades: {}, inventario: {}, parametros: {}, progressao: {} };
 
   static DEFAULT_OPTIONS = {
     classes: ["tormenta13-r20"],
@@ -65,12 +62,16 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       equipar: FichaRoll20Sheet.#equipar,
       forjarItem: FichaRoll20Sheet.#forjarItem,
       editarForja: FichaRoll20Sheet.#forjarItem,
+      lancarDoItem: FichaRoll20Sheet.#lancarDoItem,
+      recarregarItem: FichaRoll20Sheet.#recarregarItem,
+      atacarDoItem: FichaRoll20Sheet.#atacarDoItem,
+      mostrarItem: FichaRoll20Sheet.#mostrarItem,
+      mexerQuantidade: FichaRoll20Sheet.#mexerQuantidade,
       preencherVaga: FichaRoll20Sheet.#preencherVaga,
       liberarVaga: FichaRoll20Sheet.#liberarVaga,
       usarOpcao: FichaRoll20Sheet.#repRolar,
       mexerReserva: FichaRoll20Sheet.#mexerReserva,
       porEmJogo: FichaRoll20Sheet.#porEmJogo,
-      abrirBlocos: FichaRoll20Sheet.#abrirBlocos,
       escolherMagia: FichaRoll20Sheet.#escolherMagia,
       trocarMagia: FichaRoll20Sheet.#trocarMagia,
       entrarEmPrestigio: FichaRoll20Sheet.#entrarEmPrestigio,
@@ -105,15 +106,19 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     } catch (erro) {
       console.error("tormenta13 | progressão", erro);
     }
-    const progressao = contextoDaProgressao(fonte, ficha, reps.talento, { catalogo, racas, mestre: game.user.isGM, detalhes: this.ui.detalhes });
+    const progressao = contextoDaProgressao(fonte, ficha, reps.talento, { catalogo, racas, mestre: game.user.isGM });
     this._prog = progressao.prog;
     return Object.assign(contexto, {
       actor: this.actor, v, b, ...progressao,
       estatisticas: outrasEstatisticas(fonte, ficha, catalogo),
-      itens_magicos: itensDoInventario(fonte),
+      mestre: game.user.isGM,
+      aba_progressao: abaDeProgressao(progressao.prog, progressao.pericias_conta, this.ui.progressao),
+      aba_parametros: abaDeParametros(fonte, ficha, { ...progressao, ui: this.ui.parametros, detalhes: this.ui.detalhes }),
+      aba_personagem: abaDePersonagem(fonte, ficha, progressao),
+      aba_inventario: abaDeInventario(fonte, ficha, { ui: this.ui.inventario, detalhes: this.ui.detalhes }),
       aba_habilidades: abaDeHabilidades(fonte, ficha, progressao.grupos_talento, { catalogo, ui: this.ui.habilidades, detalhes: this.ui.detalhes }),
       aba_magias: abaDeMagias(fonte, ficha, { catalogo, ui: this.ui.magias, detalhes: this.ui.detalhes }),
-      reps: marcarModificadores(reps), condicoes: [...progressao.faixa_atributos, ...faixaDeCondicoes(this.actor.condicoesAtivas())],
+      reps, condicoes: [...progressao.faixa_atributos, ...faixaDeCondicoes(this.actor.condicoesAtivas())],
       ui: this.ui, editavel: this.isEditable
     });
   }
@@ -136,7 +141,10 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   _onRender(context, options) {
     super._onRender(context, options);
     ligarAbaDeMagias(this.element, this.ui.magias);
-    ligarAbaDeMagias(this.element, this.ui.habilidades, ".t13-hab");
+    ligarAbaDeMagias(this.element, this.ui.habilidades, ".t13-hab:not(.t13-inv)");
+    ligarAbaDeMagias(this.element, this.ui.inventario, ".t13-inv");
+    ligarAbaDeMagias(this.element, this.ui.parametros, ".t13-par");
+    ligarAbaDeProgressao(this.element, this.ui.progressao);
     // Tema claro/escuro (de cada jogador; não é um campo do personagem)
     aplicarTema(this.element);
     for (const campo of this.element.querySelectorAll("select[data-tema]")) {
@@ -213,13 +221,6 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     for (const lista of this.element.querySelectorAll("details[data-detalhe]")) {
       lista.addEventListener("toggle", () => { this.ui.detalhes[lista.dataset.detalhe] = lista.open; });
     }
-    // Aba Progressão: guarda só o bloco que o jogador abriu ou fechou (o navegador também avisa quando ele nasce aberto)
-    for (const bloco of this.element.querySelectorAll("details[data-bloco]")) {
-      bloco.addEventListener("toggle", () => {
-        const { bloco: chave, padrao } = bloco.dataset;
-        if (chave in this.ui.detalhes || bloco.open !== (padrao === "sim")) this.ui.detalhes[chave] = bloco.open;
-      });
-    }
     for (const campo of this.element.querySelectorAll("[data-campo]")) {
       campo.addEventListener("change", (event) => {
         event.stopPropagation();
@@ -243,8 +244,11 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     this.ui.aba = alvo.dataset.aba;
     // As abas são o "truque" de CSS do Roll20: basta trocar o valor dos campos escondidos.
     for (const campo of this.element.querySelectorAll(".sheet-tabstoggle")) campo.setAttribute("value", this.ui.aba);
+    // Progressão: o passo do aviso clicado; pela aba, se o passo aberto já está completo, o primeiro com escolha a fazer
+    if (this.ui.aba === "progressao") irParaPasso(this.element, alvo);
+    if (this.ui.aba === "parametro" && alvo.closest(".t13-guia")) this.element.querySelector('.t13-par [data-mag-lista="preparadas"]')?.click();
     // Aviso "falta escolher" do topo: abre a lista Todas já nas linhas com escolha pendente
-    if (this.ui.aba === "habilidade" && alvo.classList.contains("t13-ganho")) {
+    if (this.ui.aba === "habilidade" && alvo.matches(".t13-ganho, [data-falta]")) {
       Object.assign(this.ui.habilidades, { lista: "conhecidas", busca: "", filtros: { aviso: "Falta escolher" } });
       for (const linha of this.element.querySelectorAll('.t13-hab [data-f-aviso="Falta escolher"]')) this.ui.detalhes[linha.dataset.detalhe] = true;
       this.render();
@@ -277,6 +281,11 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (/^magias\d$/.test(alvo.dataset.secao)) Object.assign(this.ui.magias, { busca: "", filtros: {} });
     const { secao } = FichaRoll20Sheet.#linhaDe(alvo);
     if (secao === "talento") Object.assign(this.ui.habilidades, { lista: "conhecidas", busca: "", filtros: {} });
+    if (secao === "mods") Object.assign(this.ui.parametros, { lista: "conhecidas", busca: "", filtros: {} });
+    if (secao === "itens") {
+      Object.assign(this.ui.inventario, { lista: "conhecidas", busca: "", filtros: {} });
+      return this.actor.adicionarLinha("itens", { xitem_qtd: 1 });
+    }
     return this.actor.adicionarLinha(alvo.dataset.secao ?? secao);
   }
 
@@ -289,12 +298,40 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (ok) return this.actor.apagarLinha(secao, id);
   }
 
-  /** Caixa "Equipar" do inventário. */
+  /** Botão Equipar ou Guardar do inventário. */
   static #equipar(event, alvo) {
     if (!this.isEditable) return;
     const { id } = FichaRoll20Sheet.#linhaDe(alvo);
     const equipado = Boolean(this.actor.system.rep_itens?.[id]?.xitem_equipado);
     return this.actor.equiparItem(id, !equipado);
+  }
+
+  /** Inventário: magia da varinha, do cajado ou do item de poder. */
+  static #lancarDoItem(event, alvo) {
+    if (!this.isEditable) return null;
+    return this.actor.lancarDoItem(FichaRoll20Sheet.#linhaDe(alvo).id, alvo.dataset.magia);
+  }
+
+  /** Inventário: ataque que o item equipado criou na aba Ataques. */
+  static #atacarDoItem(event, alvo) {
+    return this.actor.usarLinha("arma", alvo.dataset.arma);
+  }
+
+  static #mostrarItem(event, alvo) {
+    return this.actor.mostrarItem(FichaRoll20Sheet.#linhaDe(alvo).id);
+  }
+
+  /** Inventário: − e + da quantidade. */
+  static #mexerQuantidade(event, alvo) {
+    if (!this.isEditable) return null;
+    const { id } = FichaRoll20Sheet.#linhaDe(alvo), linha = this.actor.system._source.rep_itens?.[id];
+    if (!linha) return null;
+    return this.actor.update({ [`system.rep_itens.${id}.xitem_qtd`]: Math.max(0, (Number(linha.xitem_qtd) || 0) + Number(alvo.dataset.soma)) });
+  }
+
+  static #recarregarItem(event, alvo) {
+    if (!this.isEditable) return null;
+    return this.actor.recarregarItem(FichaRoll20Sheet.#linhaDe(alvo).id);
   }
 
   /** Inventário: abre a Forja, vazia ou com a receita do item da linha. */
@@ -320,7 +357,7 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       salvar: async (nova) => {
         await this.actor.forjarItem(nova, id);
         await janela.close();
-        ui.notifications.info(id ? "Receita salva." : "Item forjado: está no Inventário. Marque Equipar para usar.");
+        ui.notifications.info(id ? "Receita salva." : "Item forjado: está no Inventário. Clique em Equipar para usar.");
       }
     });
     janela.setPosition({ height: "auto" });
@@ -519,12 +556,6 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       console.error("tormenta13 | pré-requisitos", erro);
       return { ok: true, motivo: "", confira: [] };
     }
-  }
-
-  /** Aba Progressão: abre todos os blocos ou recolhe os que já estão escolhidos. */
-  static #abrirBlocos(event, alvo) {
-    const abrir = alvo.dataset.abrir === "1";
-    for (const bloco of this.element.querySelectorAll("details[data-bloco]")) bloco.open = abrir || bloco.dataset.padrao === "sim";
   }
 
   static #trocarTema() {

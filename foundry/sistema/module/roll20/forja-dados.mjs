@@ -246,6 +246,7 @@ export const FORJA = {
   {
    "id": "afiado",
    "nome": "Afiado",
+   "para": "arma",
    "intro": "O aumento na margem de ameaça soma com Precisa e com mitral, mas não com o talento Acerto Crítico Aprimorado.",
    "niveis": [
     "Acertos críticos com esta arma ignoram 10 pontos de RD.",
@@ -258,6 +259,7 @@ export const FORJA = {
   {
    "id": "anti-criatura",
    "nome": "Anti-Criatura",
+   "para": "arma",
    "intro": "Escolha entre animal, construto, espírito, humanoide, monstro ou morto-vivo. Os efeitos da arma se aplicam contra o tipo de criatura escolhido.",
    "niveis": [
     "Quando uma criatura do tipo escolhido está a 30m de você, um efeito similar à magia Alarme dispara, porém somente você é capaz de ouvi-lo.",
@@ -270,6 +272,7 @@ export const FORJA = {
   {
    "id": "armazenar-magia",
    "nome": "Armazenar Magia",
+   "para": "arma",
    "intro": "",
    "niveis": [
     "Um conjurador pode guardar uma magia de até 1º nível na arma. Sempre que a arma atinge uma criatura, você pode escolher lançar a magia guardada contra a criatura ou em si mesmo, como uma ação livre. A CD e o Dano utilizam os modificadores e habilidades relevantes do usuário. Magias que exijam concentração são mantidas pelo usuário da arma.",
@@ -282,6 +285,7 @@ export const FORJA = {
   {
    "id": "disparo",
    "nome": "Disparo",
+   "para": "arma",
    "intro": "",
    "niveis": [
     "Uma arma corpo-a-corpo pode ser arremessada com distância 9m. Armas de arremesso e disparo têm alcance aumentado em 9m.",
@@ -294,6 +298,7 @@ export const FORJA = {
   {
    "id": "defensora",
    "nome": "Defensora",
+   "para": "arma",
    "intro": "",
    "niveis": [
     "Esta arma concede CA +2 ao seu usuário, não cumulativa com escudos.",
@@ -306,6 +311,7 @@ export const FORJA = {
   {
    "id": "elemental",
    "nome": "Elemental",
+   "para": "arma",
    "intro": "",
    "niveis": [
     "Você recebe o efeito da magia Suportar Elementos permanente enquanto segura esta arma.",
@@ -318,6 +324,7 @@ export const FORJA = {
   {
    "id": "divino",
    "nome": "Divino",
+   "para": "arma",
    "intro": "",
    "niveis": [
     "Todo o dano causado por esta arma é não letal. O usuário pode desativar e ativar esse poder com uma ação livre.",
@@ -330,6 +337,7 @@ export const FORJA = {
   {
    "id": "dancarina",
    "nome": "Dançarina",
+   "para": "arma",
    "intro": "",
    "niveis": [
     "O portador desta arma não é afetado por terreno difícil.",
@@ -342,6 +350,7 @@ export const FORJA = {
   {
    "id": "primal",
    "nome": "Primal",
+   "para": "arma",
    "intro": "Primal é um encantamento único. Pode ser aplicado a punhos, garras, pés e partes do corpo mesmo que não possuam slots. Partes do corpo encantadas recebem um número de slots igual ao valor de encantamento Primal aplicado. Encantamentos Primais custam 500 moedas de ouro a mais quando aplicados em armas e só podem ser aplicados a armas corpo-a-corpo.",
    "niveis": [
     "O usuário desta arma está permanentemente sob o efeito da magia Intuir Direções.",
@@ -349,6 +358,32 @@ export const FORJA = {
     "Cada ataque bem-sucedido com esta arma causa dano igual ao Modificador de Força do usuário em todas as criaturas a até 3m, exceto o próprio usuário. O alvo do ataque recebe este dano em adição ao dano normal da arma.",
     "O bônus de 2 slots aumenta para +6 de dano e +15 no teste indicado.",
     "Quando o usuário reduz uma criatura a 0 ou menos PV com um ataque, pode se mover na direção de um inimigo usando seu deslocamento base e realizar imediatamente um ataque contra o novo alvo. Este efeito se ativa uma única vez por rodada."
+   ]
+  },
+  {
+   "id": "arcano",
+   "nome": "Arcano",
+   "para": "poder",
+   "intro": "",
+   "niveis": [
+    "O portador deste item pode conjurar Bala de Força com uma ação de movimento 3 vezes por dia como se fosse um mago de mesmo nível ao seu nível de personagem.",
+    "Escolha uma escola de Magia; magias da escola selecionada recebem +2 em jogadas de ataque e causam 2 pontos de dano adicional.",
+    "Magias que exigem jogadas de ataque com este item têm sua margem de ameaça e multiplicador aumentados em 1.",
+    "O bônus de 2 slots aumenta para +4.",
+    "Magias que exigem jogadas de ataque com este item ignoram até 20 de RE de criaturas atingidas."
+   ]
+  },
+  {
+   "id": "focalizador",
+   "nome": "Focalizador",
+   "para": "poder",
+   "intro": "",
+   "niveis": [
+    "O portador deste item pode conjurar Detectar Magia com uma ação de movimento 3 vezes por dia como se fosse um mago de mesmo nível ao seu nível de personagem.",
+    "Escolha uma escola de Magia; magias da escola custam 1 PM a menos para serem conjuradas, mínimo 1.",
+    "O portador deste item tem vantagem em testes de concentração para magias.",
+    "O bônus de 2 slots aumenta para 2.",
+    "Magias pessoais conjuradas com este item duram 24 horas."
    ]
   }
  ],
@@ -415,6 +450,15 @@ export const FORJA = {
    "efeito": "Uma armadura com este poder é escura, fosca e bem lubrificada, de modo que não faz barulho. Ela fornece +5 em testes de Furtividade.",
    "medio": "O bônus aumenta para +10 em Furtividade.",
    "maior": "O bônus aumenta para +15 em Furtividade."
+  },
+  {
+   "id": "magia-poderosa",
+   "nome": "Magia poderosa",
+   "custo": 1,
+   "para": "poder",
+   "efeito": "A CD para resistir suas magias aumenta em +1.",
+   "medio": "O bônus aumenta para +2.",
+   "maior": "O bônus aumenta para +3."
   },
   {
    "id": "abencoado",

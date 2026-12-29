@@ -87,7 +87,7 @@ export function macroCurta(linha, { versao = null, conhecida = true } = {}) {
 }
 
 /** Rótulo e valor em duas colunas ("Dano: 12" → "Dano | 12"). Só para a macro curta. */
-export const emColunas = (macro) => macro.replace(/\{\{(Ataque de toque(?: à distância)?|Dano|Cura|CD|PM|Versão|Ajustes|Nível 0): /g, "{{$1=");
+export const emColunas = (macro) => macro.replace(/\{\{(Ataque de toque(?: à distância)?|Dano|Crítico|Cura|CD|PM|Versão|Ajustes|Nível 0): /g, "{{$1=");
 
 /**
  * Texto da magia em HTML: características e descrição.

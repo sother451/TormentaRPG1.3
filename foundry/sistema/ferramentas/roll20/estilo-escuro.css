@@ -23,11 +23,8 @@
 .tormenta13-r20.t13-escuro .charsheet hr { border-color: var(--t13-borda); }
 
 /* Títulos das tabelas */
-.tormenta13-r20.t13-escuro .charsheet :is(.sheet-table-nome, .sheet-table-row-nome, .opt-group, .t13-prog h4) { background: var(--t13-titulo); color: #fff; }
+.tormenta13-r20.t13-escuro .charsheet :is(.sheet-table-nome, .sheet-table-row-nome, .opt-group) { background: var(--t13-titulo); color: #fff; }
 .tormenta13-r20.t13-escuro .charsheet .t13-subtitulo { background: #2d3039 !important; }
-.tormenta13-r20.t13-escuro .charsheet .t13-prog h3 { border-bottom-color: var(--t13-borda); }
-.tormenta13-r20.t13-escuro .charsheet .t13-prog summary.t13-bloco-h3 { border-bottom-color: var(--t13-borda); }
-.tormenta13-r20.t13-escuro .charsheet .t13-prog summary.t13-bloco-h4 { background: var(--t13-titulo); }
 
 .tormenta13-r20.t13-escuro .charsheet [style*="background:black"] { background: var(--t13-titulo) !important; }
 
@@ -63,7 +60,6 @@
 .tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="magia"] ~ button.tab_button[name="act_magia"],
 .tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="inventario"] ~ button.tab_button[name="act_inventario"],
 .tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="nota"] ~ button.tab_button[name="act_nota"],
-.tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="configuracao"] ~button.tab_button[name="act_configuracao"],
 .tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="progressao"] ~ button.tab_button[name="act_progressao"] { color: #14161c; }
 .tormenta13-r20.t13-escuro .charsheet button:not(.tab_button, .repcontrol_del, .t13-vaga-liberar, .xmagia_preparada, .t13-ganho, .t13-mag-abas button, .t13-mag-lancar) { border: 1px solid #6b7080; border-radius: 4px; }
 
@@ -73,7 +69,6 @@
 .tormenta13-r20.t13-escuro .charsheet .t13-magia-ficha { background: var(--t13-campo); border-color: var(--t13-borda); }
 .t13-escuro .t13-escolha .t13-escolha-aviso { background: #21351f; color: #cfe8c8; }
 .tormenta13-r20.t13-escuro .charsheet .t13-reino-aviso { color: var(--t13-vermelho); }
-.tormenta13-r20.t13-escuro .charsheet .t13-prog-pendentes { color: var(--t13-ambar); }
 .tormenta13-r20.t13-escuro .charsheet .t13-prog-tabela :is(th, td) { border-color: #41444f; }
 
 /* Avisos e linhas coloridas */
@@ -81,9 +76,6 @@
 .tormenta13-r20.t13-escuro .charsheet :is(.t13-prog-aviso, .t13-pericias-conta.excedeu) { background: #40262a; }
 .tormenta13-r20.t13-escuro .charsheet .t13-pericias-conta { background: #22332a; }
 .tormenta13-r20.t13-escuro .charsheet .t13-pericias-conta.excedeu { background: #40262a; border-left-color: #e5695f; }
-.tormenta13-r20.t13-escuro .charsheet .repitem.t13-auto { background: #252d42; border-left-color: #7d9bf0; }
-.tormenta13-r20.t13-escuro .charsheet .repitem.t13-auto:has(input[type="checkbox"]:not(:checked)) { background: #26272d; border-left-color: #6b7080; }
-.tormenta13-r20.t13-escuro .charsheet .repitem.t13-auto.t13-cond { background: #44291f; border-left-color: #f0764a; }
 .tormenta13-r20.t13-escuro .t13-condicao { background: #44291f; border-color: #f0764a; color: #ffd3c4; }
 .tormenta13-r20.t13-escuro .t13-condicao.neutra { background: #283050; border-color: #7d8fe0; color: #d5dcff; }
 .tormenta13-r20.t13-escuro .t13-condicoes .t13-ganho { background: #3a311b; border-color: #c99a2e; color: #ffe3a3; }
@@ -117,7 +109,6 @@
 
 /* Outras Estatísticas */
 .tormenta13-r20.t13-escuro .charsheet .t13-est { --e-faixa: #2b2e38; --e-borda: #444854; --e-texto: #e8e5df; --e-suave: #aeb0b8; }
-.tormenta13-r20.t13-escuro .charsheet .t13-item-efeito strong { color: var(--t13-vermelho); }
 
 /* Forja */
 .t13-escuro .t13-forja { --f-fundo: var(--t13-fundo); --f-texto: var(--t13-texto); --f-suave: var(--t13-suave); --f-borda: var(--t13-borda); --f-carta: #25272e; --f-ativo: #303a59; --f-marca: #5a77d0; --f-botao: var(--t13-botao); --f-erro: var(--t13-vermelho); color-scheme: dark; }

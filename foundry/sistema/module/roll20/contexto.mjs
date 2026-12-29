@@ -4,7 +4,6 @@
  * Puro (testável em Node).
  */
 import { acuidadeDaArma, blocosDeEscolha, bonusDeArma, resumoDeArma } from "./bonus-talentos.mjs";
-import { marcarBlocos } from "./blocos.mjs";
 import { cdDaRaca, modNoDano } from "./ajustes-de-magia.mjs";
 import { magiasConhecidas, modsPermanentes, resumoDasReservas } from "./conjuracao.mjs";
 import { faixaDeAtributos } from "./atributos-nulos.mjs";
@@ -35,9 +34,9 @@ export function bonusDasArmas(fonte, ficha = null) {
  * @param {object} fonte   dados da ficha
  * @param {import("./motor.mjs").FichaRoll20} ficha
  * @param {object[]} linhasDeTalento  reps.talento de ficha.paraTemplate
- * @param {{catalogo: object|null, racas: object, mestre: boolean, detalhes: Record<string, boolean>}} opcoes  detalhes = blocos abertos/fechados à mão
+ * @param {{catalogo: object|null, racas: object, mestre: boolean}} opcoes
  */
-export function contextoDaProgressao(fonte, ficha, linhasDeTalento, { catalogo = null, racas = {}, mestre = false, detalhes = {} } = {}) {
+export function contextoDaProgressao(fonte, ficha, linhasDeTalento, { catalogo = null, racas = {}, mestre = false } = {}) {
   let prog = structuredClone(VAZIA);
   let pericias = null;
   if (catalogo) {
@@ -53,7 +52,7 @@ export function contextoDaProgressao(fonte, ficha, linhasDeTalento, { catalogo =
   prog.reino = catalogo ? escolhaDoReino(fonte, catalogo) : null;
   if (prog.reino?.pendente) {
     prog.pendentes++;
-    prog.ganhos.unshift({ onde: "Devoto", texto: "escolha o reino" });
+    prog.ganhos.unshift({ onde: "Devoto", texto: "escolha o reino", passo: "devoto" });
   }
   // Magias conhecidas de cada classe conjuradora
   const conhecidas = catalogo ? magiasConhecidas(fonte, catalogo, modsPermanentes(fonte, ficha)) : { classes: [], devoto: null, amais: [] };
@@ -65,16 +64,21 @@ export function contextoDaProgressao(fonte, ficha, linhasDeTalento, { catalogo =
       grupos: c.grupos.map(({ id, rotulo, quantas, faltam, escolhidas }) => ({ id, rotulo, quantas, faltam, escolhidas, variosCiclos: !/:(truques|n1|grimorio-\d)$/.test(id) })),
       amais: c === conhecidas.classes.filter((x) => x.grupos.length).at(-1) ? conhecidas.amais.map((m) => m.nome).join(", ") : "" };
     prog.pendentes += c.faltam;
-    if (c.faltam) prog.ganhos.push({ onde: `Magias de ${c.nome}`, texto: `escolha ${c.faltam} ${c.faltam > 1 ? "magias" : "magia"}` });
+    if (c.faltam) prog.ganhos.push({ onde: `Magias de ${c.nome}`, texto: `escolha ${c.faltam} ${c.faltam > 1 ? "magias" : "magia"}`, passo: `classe:${naProg.id}` });
   }
   // Talento Devoto: duas magias divinas de nível 0
   if (conhecidas.devoto) {
     const d = prog.devotoMagias = conhecidas.devoto;
     prog.pendentes += d.faltam;
-    if (d.faltam) prog.ganhos.push({ onde: "Devoto", texto: `escolha ${d.faltam} ${d.faltam > 1 ? "magias divinas" : "magia divina"} de nível 0` });
+    if (d.faltam) prog.ganhos.push({ onde: "Devoto", texto: `escolha ${d.faltam} ${d.faltam > 1 ? "magias divinas" : "magia divina"} de nível 0`, passo: "devoto" });
   }
   const usosDoDevoto = Object.fromEntries((conhecidas.devoto?.escolhidas ?? []).map((m) => [m.id, true]));
-  marcarBlocos(prog, pericias, detalhes);
+  // Perícias que ainda dá para treinar
+  if (pericias?.sobra) {
+    prog.pendentes += pericias.sobra;
+    prog.ganhos.push({ onde: "Perícias", texto: `escolha ${pericias.sobra} ${pericias.sobra > 1 ? "perícias" : "perícia"}`, passo: "pericias" });
+  }
+  prog.nasHabilidades = [];
   const grupos = gruposDeTalentos(linhasDeTalento, { catalogo, avisos: prog.avisos });
   for (const l of Object.values(grupos).flat()) {
     l.escolhas = blocosDeEscolha(fonte, l.id, { classes: catalogo?.classes ?? [], reinos: catalogo?.reinos ?? [], opcoes: catalogo?.opcoes ?? {} });
@@ -82,6 +86,7 @@ export function contextoDaProgressao(fonte, ficha, linhasDeTalento, { catalogo =
     for (const e of catalogo ? l.escolhas : []) {
       if (!e.pendentes) continue;
       prog.pendentes += e.pendentes;
+      prog.nasHabilidades.push({ nome: l.v.nome, rotulo: e.rotulo.replace(/\s*\(.*/, ""), feitas: e.feitas, max: e.max, faltam: e.pendentes });
       prog.ganhos.push({ onde: l.v.nome, texto: `${e.rotulo.replace(/\s*\(.*/, "").toLowerCase()} (${e.feitas} de ${e.max}), na aba Habilidades`, aba: "habilidade" });
     }
     l.uso = usoDaOpcao(fonte, l.id, catalogo);

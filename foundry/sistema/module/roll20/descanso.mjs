@@ -54,6 +54,10 @@ export function descansoLongo(system, ficha) {
   for (const [id, linha] of Object.entries(system.rep_magias0 ?? {})) {
     if (inteiro(linha.xmagias_usos ?? USOS_DO_DEVOTO) < USOS_DO_DEVOTO) { update[`system.rep_magias0.${id}.xmagias_usos`] = USOS_DO_DEVOTO; magias++; }
   }
+  // Usos por dia dos itens de poder (Arcano I e Focalizador I)
+  const deItens = Object.entries(system.rep_itens ?? {}).filter(([, l]) => l.xitem_usos);
+  for (const [id] of deItens) update[`system.rep_itens.${id}.xitem_usos`] = "";
+  if (deItens.length) partes.push("usos diários dos itens de poder");
   if (magias) partes.push(`usos de ${magias} magia(s) do Devoto`);
   if (usos) partes.push(`usos diários de ${usos} habilidade(s)/talento(s)`);
 

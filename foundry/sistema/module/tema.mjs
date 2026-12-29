@@ -5,7 +5,7 @@ const CHAVE = "temaDaFicha";
 export const temaEscuro = () => game.settings.get(SYSTEM_ID, CHAVE) === "escuro";
 export const mudarTema = (escuro) => game.settings.set(SYSTEM_ID, CHAVE, escuro ? "escuro" : "claro");
 
-/** Põe o tema na janela (a classe t13-escuro) e acerta o menu da aba Configurações. */
+/** Põe o tema na janela (a classe t13-escuro) e acerta o menu da aba Progressão. */
 export function aplicarTema(elemento) {
   const escuro = temaEscuro();
   elemento?.classList.toggle("t13-escuro", escuro);

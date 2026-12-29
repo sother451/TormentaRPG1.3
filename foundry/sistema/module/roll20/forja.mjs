@@ -1,14 +1,18 @@
 /**
- * Forja: armas, armaduras e escudos criados na ficha, pela mesma regra da Forja do site (dados em forja-dados.mjs).
+ * Forja: armas, armaduras, escudos, itens de poder e varinhas criados na ficha, pela mesma regra da Forja do site (dados em forja-dados.mjs).
  * - O item guarda a RECEITA (xitem_forja): { tipo, nome, base, material, tamanho, melhorias: [ids], bonus, encantos: { id: nível }, poderes: [ids], escolhas }.
  *   Os números saem dela a cada leitura, no mesmo formato das peças prontas (pecas-magicas.mjs), que é quem aplica na ficha.
  * - Reserva: o bônus mágico vai de +1 a +10; cada +1 vira bônus direto ou ocupa um slot de encantamento. Os dois vão até 5.
  * - Aprimoramentos: quantos quiser, sem repetir. Obra-prima não acompanha Magistral (arma) nem Sob Medida (armadura e escudo).
  * - Escudo (usuário, 29/12/2026): o bônus direto vale na CA e, no ataque com ele, em acerto e dano, como numa arma.
+ * - Item de poder: varinha, cajado, orbe, cetro ou símbolo sagrado; o bônus direto vale em CD, ataque e dano das magias.
+ * - Varinha: uma magia (receita: { magia: id, feitor }), com bônus e encantamentos de item de poder, se quiser. O limite de quem faz só avisa: Criar Consumíveis: até o 5º ciclo e com criatura como alvo;
+ *   Artífice: até o 6º, ou 7º com Para Armar um Exército, qualquer alvo (usuário, 29/12/2026). O lançamento é de itens-de-poder.mjs.
  * - Cada efeito tem um tipo: "auto" (a ficha soma), "situacao" (caixa para marcar na hora) ou "lembrete" (texto, resolvido na mesa).
  * Puro (testável em Node).
  */
 import { FORJA } from "./forja-dados.mjs";
+import { MAGIAS } from "./magias-da-forja.mjs";
 import { ARMADURAS_BASE, ARMAS_BASE } from "./pecas-base.mjs";
 import { slug } from "./texto.mjs";
 
@@ -128,11 +132,19 @@ const ENCANTOS = {
       if (n >= 2) d.mods.push(["Primal", n >= 4 ? 6 : 4]);
       if (n >= 3 && forca > 0) d.extras.push(["Primal (Força)", String(forca)]);
     }
+  },
+  // Itens de poder: os números são de pecaForjada
+  "arcano": {
+    niveis: [[A], [A], [L, "ataques de magia com este item: margem de ameaça e multiplicador +1"], [A], [L, "ataques de magia com este item ignoram até 20 de RE"]]
+  },
+  "focalizador": {
+    niveis: [[A], [A], [L, "vantagem em testes de concentração para magias"], [A], [L, "magias pessoais lançadas com este item duram 24 horas"]]
   }
 };
 
 /** Poderes de armadura e escudo. t: 0 = item Menor, 1 = Médio, 2 = Maior (pelo bônus mágico total). */
 const PODERES = {
+  "magia-poderosa": { tipo: A }, // pecaForjada
   "apanhador-de-flechas": { tipo: S, itens: () => [sit("CA", 2, "ataques à distância (Apanhador de Flechas)")], nota: (t) => `ataques à distância contra alvos a até ${["1,5m", "3m", "4,5m"][t]} vêm para o escudo` },
   "camuflagem": { tipo: L, nota: () => "com um comando, parece roupa comum" },
   "cegante": { tipo: L, nota: () => "duas vezes por dia, cega a até 6m por 1d4 rodadas (Reflexos CD 10 + metade do nível + CAR)" },
@@ -168,6 +180,11 @@ export const ESCOLHAS = {
   elemento: { de: "elemental", rotulo: "Elemento", opcoes: ["ácido", "eletricidade", "fogo", "frio"], quando: (r) => r.encantos.elemental >= 2 },
   energia: { de: "resistencia-energia", rotulo: "Energia", opcoes: ["ácido", "eletricidade", "fogo", "frio", "sônico"], quando: (r) => r.poderes.includes("resistencia-energia") }
 };
+const ESCOLAS = [...new Set(MAGIAS.flatMap((m) => m[4].split(/,\s*/)))].filter((e) => !/^(Sem escola|Escola da magia imitada)$/.test(e)).sort((x, y) => x.localeCompare(y, "pt"));
+Object.assign(ESCOLHAS, {
+  escolaArcano: { de: "arcano", rotulo: "Escola do Arcano", opcoes: ESCOLAS, quando: (r) => r.encantos.arcano >= 2 },
+  escolaFocal: { de: "focalizador", rotulo: "Escola do Focalizador", opcoes: ESCOLAS, quando: (r) => r.encantos.focalizador >= 2 }
+});
 const maiuscula = (t) => String(t ?? "").replace(/^./, (l) => l.toUpperCase());
 
 /** Tipo do efeito para a etiqueta da janela e para os testes. */
@@ -180,14 +197,49 @@ export const tipoDaMelhoria = (id, tipo) => (tipo === "escudo" && id === "delica
 /*  Receita                                                                                       */
 /* -------------------------------------------------------------------------------------------- */
 
-export const receitaVazia = (tipo = "arma") => ({ tipo, nome: "", base: { arma: "Espada Longa", armadura: "Cota de Malha", escudo: "Escudo Pesado" }[tipo], material: "", tamanho: "media",
-  melhorias: [], bonus: 0, encantos: {}, poderes: [], escolhas: {} });
+export const TIPOS_DA_FORJA = [["arma", "Arma"], ["armadura", "Armadura"], ["escudo", "Escudo"], ["poder", "Item de Poder"], ["varinha", "Varinha com magia"]];
+export const ITENS_DE_PODER = ["Varinha", "Cajado", "Orbe", "Cetro", "Símbolo sagrado"];
+const daMagia = (r) => r.tipo === "poder" || r.tipo === "varinha";
+export const receitaVazia = (tipo = "arma") => ({ tipo, nome: "", base: { arma: "Espada Longa", armadura: "Cota de Malha", escudo: "Escudo Pesado", poder: "Varinha", varinha: "Varinha" }[tipo], material: "", tamanho: "media",
+  melhorias: [], bonus: 0, encantos: {}, poderes: [], escolhas: {}, ...(tipo === "varinha" ? { ciclo: 1, magia: "", feitor: "talento" } : {}) });
 
-const baseDe = (r) => (r.tipo === "arma" ? (r.base === CORPO ? { tipoAtaque: "corpo", dano: "1", critico: "x2", propriedades: "Leve, Acuidade, Ágil", categoria: "Corpo", preco: null, peso: 0 } : ARMAS_BASE[r.base]) : ARMADURAS_BASE[r.base]);
+/* Magias das varinhas e dos cajados */
+const lista = MAGIAS.map(([base, versao, ciclo, criatura, escola, tradicao]) => ({ id: [versao || base, ciclo, tradicao].join("|"), base, versao, ciclo, criatura: Boolean(criatura), escola, tradicao }));
+const repetidas = new Set(lista.map((m) => `${m.versao || m.base}|${m.base}`).filter((k, i, todas) => todas.indexOf(k) !== i));
+for (const m of lista) {
+  const nome = m.versao || m.base, outras = repetidas.has(`${nome}|${m.base}`) ? lista.filter((x) => (x.versao || x.base) === nome && x.base === m.base) : [];
+  m.nome = outras.some((x) => x.tradicao !== m.tradicao) && m.tradicao ? `${nome} (${m.tradicao})` : nome;
+}
+export const magiaDaForja = (id) => lista.find((m) => m.id === id) ?? null;
+/** Magia ou versão pelo nome (sem diferença de maiúscula e acento); com mais de uma, a da tradição pedida e de menor ciclo. */
+export const achadaNaForja = (nome, tradicao = "") => { const s = slug(nome), iguais = lista.filter((m) => slug((m.versao || m.base).replace(/ \((Arcana|Divina)\)$/, "")) === s).sort((x, y) => x.ciclo - y.ciclo); return iguais.find((m) => tradicao && m.tradicao === tradicao) ?? iguais[0] ?? null; };
+const escolasPorNome = new Map(lista.map((m) => [slug(m.base), m.escola.split(/,\s*/)]));
+/** Escolas e descritores de uma magia da ficha (a linha dela guarda só um). */
+export const escolasDaLinha = (linha) => [...new Set([...(escolasPorNome.get(slug(linha.xmagias_nome)) ?? []), String(linha.xmagias_descritor ?? "")])].filter(Boolean);
+
+/** Quem faz a varinha: até que ciclo, se a magia precisa de criatura como alvo e o preço por nível mínimo de conjurador (site). */
+export const FEITORES = {
+  talento: { nome: "Criar Consumíveis", ciclo: 5, criatura: true, preco: 100 },
+  artifice: { nome: "Artífice", ciclo: 6, criatura: false, preco: 50 },
+  exercito: { nome: "Artífice com Para Armar um Exército", ciclo: 7, criatura: false, preco: 10 }
+};
+const feitorDe = (r) => FEITORES[r.feitor] ?? FEITORES.talento;
+/** A magia passa do que o feitor pode pôr na varinha? "" = cabe. */
+export function foraDoLimite(r, m) {
+  const f = feitorDe(r), razoes = [m.ciclo > f.ciclo ? `só vai até o ${f.ciclo}º ciclo` : "", f.criatura && !m.criatura ? "a magia precisa ter criatura como alvo" : ""].filter(Boolean);
+  return razoes.length ? `Fora do limite de ${f.nome}: ${razoes.join(" e ")}.` : "";
+}
+export const CICLO_MAXIMO = 9;
+/** Magias do ciclo escolhido. */
+export const magiasDaVarinha = (r) => lista.filter((m) => m.ciclo === r.ciclo).sort((x, y) => x.nome.localeCompare(y.nome, "pt"));
+const nivelMinimo = (ciclo) => Math.max(1, 2 * ciclo - 1);
+
+const baseDe = (r) => (daMagia(r) ? { categoria: "Item de poder", preco: r.tipo === "poder" ? null : 0, peso: 0 } : r.tipo === "arma" ? (r.base === CORPO ? { tipoAtaque: "corpo", dano: "1", critico: "x2", propriedades: "Leve, Acuidade, Ágil", categoria: "Corpo", preco: null, peso: 0 } : ARMAS_BASE[r.base]) : ARMADURAS_BASE[r.base]);
 const noCorpo = (r) => r.tipo === "arma" && r.base === CORPO;
 
 /** Peças base de cada tipo, por categoria: [[categoria, nomes]]. */
 export function basesDaForja(tipo) {
+  if (tipo === "poder") return [["Item de poder", ITENS_DE_PODER]];
   const grupos = new Map();
   const nomes = tipo === "arma" ? Object.entries(ARMAS_BASE) : Object.entries(ARMADURAS_BASE).filter(([, a]) => Boolean(a.escudo) === (tipo === "escudo"));
   for (const [nome, a] of nomes) grupos.set(a.categoria, [...(grupos.get(a.categoria) ?? []), nome]);
@@ -202,15 +254,15 @@ const colunaDoMaterial = (r) => (r.tipo === "arma" ? "arma" : r.tipo === "escudo
 const DE_MADEIRA = /^(bordao|clava|lanca|grande-lanca|nunchak[ua]|tacape)(-montada|-de-falange)?$/;
 
 export function materiaisDaForja(r) {
-  if (!baseDe(r) || noCorpo(r)) return [];
+  if (!baseDe(r) || noCorpo(r) || daMagia(r)) return [];
   const coluna = colunaDoMaterial(r);
   return FORJA.materiais.filter((m) => m.precos[coluna] && (r.tipo !== "arma" || m.id !== "madeira-negra" || DE_MADEIRA.test(slug(r.base)))).map((m) => ({ ...m, preco: m.precos[coluna] }));
 }
-const serve = (r, para) => (r.tipo === "arma" ? para === "arma" : para === r.tipo || para === "protecao");
+const serve = (r, para) => (r.tipo === "arma" ? para === "arma" : para === (daMagia(r) ? "poder" : r.tipo) || (para === "protecao" && !daMagia(r)));
 export const melhoriasDaForja = (r) => (noCorpo(r) ? [] : FORJA.melhorias.filter((m) => serve(r, m.para)));
 /** Escudos recebem encantamentos de arma e de escudo; Primal, só em corpo a corpo. */
-export const encantosDaForja = (r) => (r.tipo === "armadura" ? [] : noCorpo(r) ? FORJA.encantos.filter((e) => e.id === "primal")
-  : FORJA.encantos.filter((e) => e.id !== "primal" || r.tipo === "escudo" || baseDe(r)?.tipoAtaque !== "distancia"));
+export const encantosDaForja = (r) => (r.tipo === "armadura" ? [] : daMagia(r) ? FORJA.encantos.filter((e) => e.para === "poder") : noCorpo(r) ? FORJA.encantos.filter((e) => e.id === "primal")
+  : FORJA.encantos.filter((e) => e.para === "arma").filter((e) => e.id !== "primal" || r.tipo === "escudo" || baseDe(r)?.tipoAtaque !== "distancia"));
 export const poderesDaForja = (r) => (r.tipo === "arma" ? [] : FORJA.poderes.filter((p) => serve(r, p.para)));
 
 const TROCA = { "obra-prima": ["magistral", "sob-medida"], "magistral": ["obra-prima"], "sob-medida": ["obra-prima"] };
@@ -224,10 +276,17 @@ export function alternarMelhoria(r, id) {
 export function lerReceita(dado) {
   let r = dado;
   if (typeof dado === "string") { try { r = JSON.parse(dado || "null"); } catch { return null; } }
-  if (!r || !["arma", "armadura", "escudo"].includes(r.tipo)) return null;
+  if (!r || !TIPOS_DA_FORJA.some(([t]) => t === r.tipo)) return null;
   r = { ...receitaVazia(r.tipo), ...r, escolhas: { ...r.escolhas } };
+  if (r.tipo === "varinha") {
+    r.feitor = FEITORES[r.feitor] ? r.feitor : "talento";
+    r.ciclo = Math.min(CICLO_MAXIMO, Math.max(0, Math.trunc(Number(r.ciclo)) || 0));
+    if (!magiasDaVarinha(r).some((m) => m.id === r.magia)) r.magia = "";
+    r.base = "Varinha";
+  }
+  if (r.tipo === "poder" && !ITENS_DE_PODER.includes(r.base)) return null;
   const base = baseDe(r);
-  if (!base || (r.tipo !== "arma" && Boolean(base.escudo) !== (r.tipo === "escudo"))) return null;
+  if (!base || (r.tipo !== "arma" && !daMagia(r) && Boolean(base.escudo) !== (r.tipo === "escudo"))) return null;
   const ids = (lista) => new Set(lista.map((x) => x.id));
   if (!ids(materiaisDaForja(r)).has(r.material)) r.material = "";
   const melhorias = ids(melhoriasDaForja(r)), poderes = ids(poderesDaForja(r)), encantos = ids(encantosDaForja(r));
@@ -247,7 +306,8 @@ export function reserva(r) {
 }
 /** O que impede de forjar (lista vazia = pode). */
 export function problemas(r) {
-  const saida = [], { slots, max } = reserva(r);
+  const saida = r.tipo === "varinha" && !r.magia ? ["Escolha a magia da varinha."] : [], { slots, max } = reserva(r);
+  if (r.tipo === "poder" && !r.bonus) saida.push("Escolha o bônus mágico.");
   if (slots > max) saida.push(r.bonus ? `Os encantamentos passam da capacidade em ${slots - max} ${slots - max === 1 ? "slot" : "slots"}.` : "Encantamento precisa de bônus mágico: aumente o bônus.");
   if (noCorpo(r) && (!r.bonus || r.encantos.primal !== r.bonus)) saida.push("No corpo só entra Primal, no mesmo nível do bônus mágico.");
   for (const e of Object.values(ESCOLHAS)) {
@@ -257,27 +317,34 @@ export function problemas(r) {
   if (r.encantos["anti-criatura"] >= 3 && r.escolhas.criatura && r.escolhas.criatura === r.escolhas.criatura2) saida.push("O segundo tipo de criatura tem de ser outro.");
   return saida;
 }
+/** O que passa do limite da regra, mas não impede de forjar (mesa, 29/12/2026). */
+export function avisos(r) {
+  const m = r.tipo === "varinha" ? magiaDaForja(r.magia) : null, fora = m ? foraDoLimite(r, m) : "";
+  return fora ? [fora] : [];
+}
 
 /** Refino que vale: 2 = Magistral ou Sob Medida, 1 = Obra-prima (toda peça mágica é, menos o corpo), 0 = comum. */
 const refinoDe = (r) => (r.melhorias.some((m) => m === "magistral" || m === "sob-medida") ? 2 : r.melhorias.includes("obra-prima") || (r.bonus && !noCorpo(r)) ? 1 : 0);
 /** Item Menor (até +3), Médio (+4 a +6) ou Maior (+7 ou mais): 0, 1 ou 2. */
 export const categoriaMagica = (bonus) => (bonus >= 7 ? 2 : bonus >= 4 ? 1 : 0);
 
-/** Preço: { base (null = sem preço no 1.3), material, melhorias, magia, total }. */
+/** Preço: { base (null = sem preço no 1.3), guardada (magia da varinha), material, melhorias, magia, total }. */
 export function precoDaReceita(r) {
+  const m = r.tipo === "varinha" ? magiaDaForja(r.magia) : null, guardada = m ? nivelMinimo(m.ciclo) * feitorDe(r).preco : 0;
   const auto = r.bonus && !noCorpo(r) && !r.melhorias.some((m) => ["obra-prima", "magistral", "sob-medida"].includes(m)) ? 300 : 0;
-  const p = { base: baseDe(r).preco, material: r.material ? materiaisDaForja(r).find((m) => m.id === r.material)?.preco ?? 0 : 0,
+  const p = { base: baseDe(r).preco, guardada, material: r.material ? materiaisDaForja(r).find((m) => m.id === r.material)?.preco ?? 0 : 0,
     melhorias: r.melhorias.reduce((s, id) => s + achar(melhoriasDaForja(r), id).preco, 0) + auto,
-    magia: (r.tipo === "arma" ? FORJA.precoArma : FORJA.precoProtecao)[r.bonus] + (r.encantos.primal && !noCorpo(r) ? 500 : 0) };
-  return { ...p, total: (p.base ?? 0) + p.material + p.melhorias + p.magia };
+    magia: (r.tipo === "arma" || daMagia(r) ? FORJA.precoArma : FORJA.precoProtecao)[r.bonus] + (r.encantos.primal && !noCorpo(r) ? 500 : 0) };
+  return { ...p, total: (p.base ?? 0) + p.guardada + p.material + p.melhorias + p.magia };
 }
 export const emTo = (n) => `${String(n).replace(/\B(?=(\d{3})+$)/g, ".")} TO`;
 const textoDoPreco = (r) => { const p = precoDaReceita(r); return `${emTo(p.total)}${p.base === null ? " + a peça base" : ""}`; };
 
 /** Nome sugerido: "Espada Longa de Mitral +1". */
 export function nomeSugerido(r) {
+  const magia = r.tipo === "varinha" ? magiaDaForja(r.magia)?.nome : "";
   const material = achar(FORJA.materiais, r.material)?.nome, { direto } = reserva(r);
-  return `${r.base}${material ? ` de ${material}` : ""}${direto ? ` +${direto}` : ""}`;
+  return `${r.base}${magia ? ` de ${magia}` : ""}${material ? ` de ${material}` : ""}${direto ? ` +${direto}` : ""}`;
 }
 /** "Afiado II", "Elemental III (fogo)", "Resistência à energia (frio)". */
 export function encantamentosDaReceita(r) {
@@ -286,9 +353,10 @@ export function encantamentosDaReceita(r) {
 }
 /** Descrição do inventário: "Espada Longa, Mitral, Precisa, +5: Afiado II. 36.315 TO". */
 export function descricaoDaReceita(r) {
-  const partes = [r.base, achar(FORJA.materiais, r.material)?.nome, ...r.melhorias.map((id) => achar(melhoriasDaForja(r), id).nome), r.bonus ? `bônus mágico +${r.bonus}` : ""].filter(Boolean).join(", ");
+  const m = r.tipo === "varinha" ? magiaDaForja(r.magia) : null;
+  const partes = [m ? `Varinha com ${m.nome}, ${m.ciclo}º ciclo, feita por ${feitorDe(r).nome}` : r.base, achar(FORJA.materiais, r.material)?.nome, ...r.melhorias.map((id) => achar(melhoriasDaForja(r), id).nome), r.bonus ? `bônus mágico +${r.bonus}` : ""].filter(Boolean).join(", ");
   const encantos = encantamentosDaReceita(r).join(", ");
-  return `${partes}${encantos ? `: ${encantos}` : ""}. ${textoDoPreco(r)}`;
+  return `${partes}${encantos ? `: ${encantos}` : ""}. ${[...avisos(r), textoDoPreco(r)].join(" ")}`;
 }
 
 /** Linha do inventário do item forjado. Editando (antes = linha atual), só muda o que veio da receita. */
@@ -330,12 +398,24 @@ const golpe = () => ({ margem: 0, multMais: 0, extras: [], mods: [], situacoes: 
 const multDaBase = (base) => Number(/x(\d)/.exec(base.critico ?? "")?.[1] ?? 2);
 const numerosDoGolpe = (d) => ({ margem: d.margem, extras: d.extras, mods: d.mods, situacoes: d.situacoes, ...(d.afiado ? { afiado: d.afiado } : {}) });
 
+/** Item de poder: CD e dano viram Modificadores; o resto (`poder`) entra ao lançar a magia. Varinha sem bônus: só a magia guardada. */
+function pecaDeMagia(r) {
+  if (r.tipo === "varinha" && !r.bonus) return { forjada: true, magico: true, tipo: "varinha", bonus: 0, itens: [], defesa: [], nota: "" };
+  const { direto } = reserva(r), d = golpe(), { arcano = 0, focalizador = 0 } = r.encantos;
+  encantar(d, r, {});
+  const cd = direto + (r.poderes.includes("magia-poderosa") ? categoriaMagica(r.bonus) + 1 : 0);
+  return { forjada: true, magico: r.bonus > 0, tipo: r.tipo, bonus: direto, itens: [b("Magia CD", cd), b("Dano Magia", direto)].filter((e) => e.valor), defesa: [], nota: d.notas.join("; "),
+    poder: { cd, dano: direto, ataque: Math.max(direto, refinoDe(r)), arcano: arcano >= 2 ? { escola: r.escolhas.escolaArcano, valor: arcano >= 4 ? 4 : 2 } : null, critico: arcano >= 3, ignoraRE: arcano >= 5,
+      focal: focalizador >= 2 ? { escola: r.escolhas.escolaFocal, reduz: focalizador >= 4 ? 2 : 1 } : null, pessoal: focalizador >= 5 } };
+}
+
 /**
  * Regra da peça forjada para este personagem, no formato de pecas-magicas.mjs.
  * @param {object} receita  de lerReceita
  * @param {{mod: (h: string) => number, bondoso: boolean, maligno: boolean}} c
  */
 export function pecaForjada(receita, c) {
+  if (daMagia(receita)) return pecaDeMagia(receita);
   const r = receita, base = baseDe(r), { direto } = reserva(r), refino = refinoDe(r);
   const ctx = { forca: Math.max(0, c?.mod?.("for") ?? 0), bondoso: Boolean(c?.bondoso), maligno: Boolean(c?.maligno) };
   const comum = { forjada: true, magico: r.bonus > 0, bonus: direto, refino, material: r.material };

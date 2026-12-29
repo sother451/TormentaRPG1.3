@@ -11,13 +11,15 @@ import { carregarCatalogo, carregarIndiceDeMagias, carregarTextosDeMagias, carre
 import { atualizacaoDeRaca } from "../roll20/racas.mjs";
 import { sincronizacaoDaRaca } from "../roll20/tracos-raciais.mjs";
 import { reinoDe } from "../roll20/reinos.mjs";
-import { atualizacaoDeMagias, conteudoDoLancamento, curaAcelerada, custoDoLancamento, macroDeMagia, magiaDoIndice, maiorNivelDeMagia, dadosDoNivelZero, reservaDaMagia, semDano, temTextoAntigo,
+import { atualizacaoDeMagias, conteudoDoLancamento, noCompendio, curaAcelerada, custoDoLancamento, macroDeMagia, magiaDoIndice, maiorNivelDeMagia, dadosDoNivelZero, reservaDaMagia, semDano, temTextoAntigo,
   versoesDaMagia } from "../roll20/magias.mjs";
 import { linhaForjada } from "../roll20/forja.mjs";
+import { ajustesNoItem, atualizacaoDeRecarga, cdDoItem, fontesDeRecarga, gastoDoItem, magiasDoItem, pmDoItem, poderDaLinha, temAtivacaoMatematica, tipoDeCarga } from "../roll20/itens-de-poder.mjs";
+import { FichaRoll20 } from "../roll20/motor.mjs";
 import { itensDoInventario, sincronizacaoDasPecas, sincronizacaoDeVagas } from "../roll20/itens-magicos.mjs";
 import { acuidadeDaArma, atualizacaoDeEscolha, atualizacaoDeTexto, bonusDeArma, sincronizacaoDeModificadores } from "../roll20/bonus-talentos.mjs";
 import { NOMES as NOMES_DAS_PERICIAS, sincronizacaoDePericias } from "../roll20/pericias.mjs";
-import { ajustesDaMagia, contaDoLancamento, custoEmPm, conteudoDosAjustes, lerLancamento, macroAjustada, temOpcoes } from "../roll20/ajustes-de-magia.mjs";
+import { ajustesDaMagia, ajustesDaVarinha, contaDoLancamento, custoEmPm, conteudoDosAjustes, lerLancamento, macroAjustada, temOpcoes } from "../roll20/ajustes-de-magia.mjs";
 import { emColunas, macroCurta, macroPadrao, textoDaMagia, textoRecolhido } from "../roll20/chat-da-magia.mjs";
 import { ajusteDePmAtual, atributoDoConjurador, camposDoLugar, cdDaMagia, magiasConhecidas, modsPermanentes, sincronizacaoDePm, USOS_DO_DEVOTO } from "../roll20/conjuracao.mjs";
 import { linhaDeItem } from "../roll20/do-item.mjs";
@@ -82,6 +84,85 @@ export class TormentaActor extends foundry.documents.Actor {
     if (!linha) return null;
     await this.update(Object.fromEntries(Object.entries(linhaForjada(receita, linha)).map(([k, v]) => [`system.rep_itens.${id}.${k}`, v])));
     return id;
+  }
+
+  /** Varinha, cajado ou item de poder: lança a magia com os PM (ou o uso do dia) do item (module/roll20/itens-de-poder.mjs). */
+  async lancarDoItem(itemId, magiaId) {
+    const fonte = this.system._source, linha = fonte.rep_itens?.[itemId], magia = linha && magiasDoItem(linha).find((m) => m.id === magiaId);
+    if (!magia) return null;
+    const tipo = magia.diaria ? "" : tipoDeCarga(linha), disponivel = magia.diaria ? null : pmDoItem(linha);
+    if (magia.diaria && (!linha.xitem_equipado || !magia.restam)) {
+      ui.notifications.warn(linha.xitem_equipado ? `${linha.xitem_nome}: os três usos de hoje de ${magia.nome} acabaram. Voltam no descanso longo.` : `Marque Equipar em ${linha.xitem_nome} para usar.`);
+      return null;
+    }
+    const compendio = await game.packs.get("tormenta13.magias").getDocuments();
+    const item = noCompendio(compendio, magia.base, magia.tradicao, magia.versao ? null : magia.ciclo);
+    if (!item) return ui.notifications.warn(`${magia.base} não está no compêndio de magias.`);
+    const { secao, dados } = linhaDeItem(item), indice = await carregarIndiceDeMagias().catch(() => ({})), catalogo = await carregarCatalogo().catch(() => null);
+    const versao = magia.versao ? versoesDaMagia(dados, indice).find((v) => v.nome === magia.versao && v.pm === magia.ciclo) ?? null : null;
+    const reserva = tipo === "cajado" ? reservaDaMagia(fonte, dados.xmagias_procedencia) : null, numero = (c) => this.system.ficha?.numero(c) ?? 0;
+    const todos = ajustesDaMagia(fonte, dados, { catalogo, reserva, nivel: magia.ciclo, numero }), proprios = tipo === "varinha" ? ajustesDaVarinha(fonte, dados, todos.magia, poderDaLinha(linha)) : [];
+    const ajustes = ajustesNoItem(todos, { proprios, cajado: tipo !== "varinha", metamagia: Boolean(tipo) && temAtivacaoMatematica(fonte) });
+    let escolha = null;
+    if (ajustes.metamagicos.length) {
+      escolha = await this.#perguntarAprimorar({ nome: `${magia.nome} (${linha.xitem_nome})`, base: magia.pm, opcoes: [], disponivel, posse: "o item tem", aprimorar: false,
+        ajustes: conteudoDosAjustes(ajustes), leitura: { opcoes: [], ajustes },
+        total: (e) => { const { gasto: pm } = contaDoLancamento(magia.pm, ajustes, e); return `Custo total: ${pm} PM do item${pm > disponivel ? " (faltam PM)" : ""}`; } });
+      if (!escolha) return null;
+    }
+    const conta = contaDoLancamento(magia.pm, ajustes, escolha, { system: fonte }), { gasto } = conta;
+    // Lê de novo: o item pode ter mudado com a janela aberta
+    const agora = this.system._source.rep_itens?.[itemId];
+    if (!agora) return null;
+    if (!magia.diaria && gasto > pmDoItem(agora)) {
+      ui.notifications.warn(`${linha.xitem_nome}: ${magia.nome} custa ${gasto} PM e o item só tem ${pmDoItem(agora)}.`);
+      return null;
+    }
+    // Antes de gravar: a gravação muda `agora`
+    const restante = magia.diaria ? null : pmDoItem(agora) - gasto;
+    const update = gastoDoItem(agora, itemId, magia, gasto);
+    if (Object.keys(update).length) await this.update(update);
+    // Arcano I e Focalizador I: como um mago do nível do personagem
+    const maximo = magia.diaria ? Math.min(9, 1 + Math.floor(Math.max(0, numero("nivel") - 1) / 2)) : maiorNivelDeMagia(fonte);
+    const ref = magiaDoIndice(indice, dados.xmagias_nome, dados.xmagias_procedencia);
+    const macro = macroDeMagia(macroCurta(dados, { versao, conhecida: true }), { cura: Boolean(dados.xmagias_cura), acelerada: curaAcelerada(dados), semDano: semDano(dados), gasto, restante, versao,
+      efeito: ref?.efeito ?? "", dano: dados.xmagias_dano, dadosExtras: magia.ciclo === 0 ? dadosDoNivelZero(maximo) : 0 });
+    const cd = cdDoItem(tipo, magia) || (catalogo && tipo ? cdDaMagia(fonte, dados, reserva, catalogo) : ""), atributo = catalogo && tipo === "cajado" ? atributoDoConjurador(fonte, dados, reserva, catalogo) : "";
+    const pronta = `${macroAjustada(macro, conta, { dano: versao?.dano || dados.xmagias_dano, cd, atributo, nomes: true, critico: true })}{{Item=${String(linha.xitem_nome).replace(/[{}=]/g, "")}${magia.diaria ? ` (${magia.restam - 1} de 3 hoje)` : ""}}}`;
+    // Linha só para a rolagem: a magia não está na aba Magias
+    const virtual = new FichaRoll20({ [`rep_${secao}`]: { [`item-${magia.id}`]: dados } }).linha(secao, `item-${magia.id}`);
+    return this.executarMacro(emColunas(pronta), virtual, textoRecolhido(dados, versao));
+  }
+
+  /** Artífice (Transfusão de Cargas): põe PM numa varinha ou num cajado. */
+  async recarregarItem(id) {
+    const fontes = fontesDeRecarga(this.system._source, id), nome = this.system._source.rep_itens?.[id]?.xitem_nome;
+    if (!fontes.length) return ui.notifications.warn("Só um Artífice com Transfusão de Cargas recarrega, e com PM para passar.");
+    let escolha;
+    try {
+      escolha = await foundry.applications.api.DialogV2.prompt({
+        window: { title: `Recarregar ${nome}` },
+        content: `<label>De: <select name="fonte">${fontes.map((f) => `<option value="${escapar(f.id)}">${escapar(f.nome)} (até ${f.max} PM)</option>`).join("")}</select></label>
+          <label>PM: <input type="number" name="pm" min="1" max="${Math.max(...fontes.map((f) => f.max))}" step="1" value="1" autofocus></label>`,
+        ok: { label: "Recarregar", callback: (_evento, botao) => ({ fonte: botao.form.elements.fonte.value, pm: botao.form.elements.pm.value }) },
+        rejectClose: true
+      });
+    } catch {
+      return null;
+    }
+    const antes = pmDoItem(this.system._source.rep_itens?.[id]), update = atualizacaoDeRecarga(this.system._source, id, escolha.fonte, escolha.pm);
+    if (!Object.keys(update).length) return null;
+    await this.update(update);
+    const depois = pmDoItem(this.system._source.rep_itens[id]);
+    return this.#mensagem(`${this.name}: Transfusão de Cargas`, [`${escapar(nome)} recebe <strong>${depois - antes} PM</strong> e fica com ${depois}.`]);
+  }
+
+  /** Mostra o item no chat, sem gastar. */
+  async mostrarItem(id) {
+    const linha = this.system._source.rep_itens?.[id];
+    if (!linha) return null;
+    const { resumo = "", nota = "" } = itensDoInventario(this.system._source)[id] ?? {};
+    return this.#mensagem(linha.xitem_nome || "Item", [resumo, String(linha.xitem_descricao ?? "").trim(), nota].filter(Boolean).map(escapar));
   }
 
   /** Equipa ou desequipa um item do inventário (ver module/roll20/inventario.mjs). */
@@ -638,7 +719,7 @@ export class TormentaActor extends foundry.documents.Actor {
       });
       const cd = catalogo ? cdDaMagia(this.system._source, dados, reserva, catalogo) : "";
       const atributo = catalogo ? atributoDoConjurador(this.system._source, dados, reserva, catalogo) : "";
-      const pronta = macroAjustada(macro, conta, { dano: versao?.dano || dados.xmagias_dano, cd, atributo, nomes: true })
+      const pronta = macroAjustada(macro, conta, { dano: versao?.dano || dados.xmagias_dano, cd, atributo, nomes: true, critico: curta })
         + (usos === null ? "" : `{{Devoto=${usos === 1 ? "último uso de hoje" : `${usos === 2 ? "resta" : "restam"} ${usos - 1} de 3 hoje`}}}`);
       return this.executarMacro(curta ? emColunas(pronta) : pronta, this.linha(secao, id), curta ? textoRecolhido(dados, versao) : "");
     }

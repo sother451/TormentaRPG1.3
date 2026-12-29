@@ -538,8 +538,8 @@ salvar("itens-magicos", magicItemsCatalog.map((i) => {
         escudoLeve: preco(c.lightShield), escudoPesado: preco(c.heavyShield), escudoCorpo: preco(c.bodyShield) } };
     }),
     melhorias: [...forja.weaponForgeImprovements, ...forja.armorForgeImprovements].map(melhoria),
-    encantos: forja.progressiveEnchantments.filter((e) => e.appliesTo === "Arma").map((e) => ({ id: e.id, nome: e.name, intro: e.intro ?? "", niveis: e.levels.map((n) => n.effect) })),
-    poderes: forja.fixedMagicPowers.filter((e) => e.appliesTo !== "Item de Poder").map((e) => ({ id: e.id, nome: e.name, custo: e.cost, para: { Armadura: "armadura", Escudo: "escudo" }[e.appliesTo] ?? "protecao",
+    encantos: forja.progressiveEnchantments.map((e) => ({ id: e.id, nome: e.name, para: e.appliesTo === "Item de Poder" ? "poder" : "arma", intro: e.intro ?? "", niveis: e.levels.map((n) => n.effect) })),
+    poderes: forja.fixedMagicPowers.map((e) => ({ id: e.id, nome: e.name, custo: e.cost, para: { Armadura: "armadura", Escudo: "escudo", "Item de Poder": "poder" }[e.appliesTo] ?? "protecao",
       efeito: e.effect, medio: e.mediumEffect ?? "", maior: e.majorEffect ?? "" })),
     regra: { slots: forja.enchantmentSlotRule.maxSlots, bonus: forja.enchantmentSlotRule.maxBonus, direto: forja.enchantmentSlotRule.maxDirect },
     precoArma: [...forja.weaponMagicBonusPrices], precoProtecao: [...forja.armorMagicBonusPrices]
@@ -556,3 +556,4 @@ if (semPar.length) console.log(`  talentos sem par no site: ${semPar.join("; ")}
 
 await import("./enriquecer-racas.mjs");
 (await import("./pecas-base.mjs")).gravarBases();
+(await import("./magias-da-forja.mjs")).gravarMagias();

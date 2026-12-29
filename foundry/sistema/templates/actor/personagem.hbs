@@ -1,0 +1,90 @@
+{{!-- Aba Personagem. Contexto: aba_personagem (module/roll20/aba-personagem.mjs). --}}
+{{#with @root.aba_personagem}}
+<div class="t13-mag t13-pes">
+  <section class="t13-pes-topo">
+    <div class="t13-pes-nome">
+      <label>Nome<input type="text" name="name" value="{{@root.actor.name}}" /></label>
+      <p>{{#if resumo}}{{resumo}}{{else}}Arraste a raça e a classe do compêndio para a ficha.{{/if}}</p>
+    </div>
+    <div class="t13-pes-nivel"><b>{{nivel}}</b><span>nível</span></div>
+    <div class="t13-pes-xp">
+      <div class="t13-pes-xp-linha">
+        <label>Experiência <input type="text" name="system.experiencia" value="{{@root.v.experiencia}}" placeholder="0" /></label>
+        <span>de {{xp.meta}} para o próximo nível</span>
+      </div>
+      <div class="t13-mag-barra"><i style="width:{{xp.parte}}%"></i></div>
+      {{#if xp.chegou}}<p class="t13-pes-subiu">XP suficiente para subir de nível.</p>{{/if}}
+    </div>
+    <label class="t13-pes-acao">Pontos de ação<input type="number" name="system.ponto_acao" value="{{@root.v.ponto_acao}}" /></label>
+  </section>
+
+  <section class="t13-pes-dados">
+    <label>Raça<input type="text" name="system.raca" value="{{@root.v.raca}}" /></label>
+    <label>Divindade<input type="text" list="t13-reinos" placeholder="Reino" name="system.divindade" value="{{@root.v.divindade}}" /></label>
+    <label>Tendência<select name="system.tendencia">{{#each tendencia}}<option value="{{v}}"{{#if marcada}} selected{{/if}}>{{t}}</option>{{/each}}</select></label>
+    <label>Tamanho<select name="system.tamanho">{{#each tamanho}}<option value="{{v}}"{{#if marcada}} selected{{/if}}>{{t}}</option>{{/each}}</select></label>
+    <label>Sexo<input type="text" name="system.character_sex" value="{{@root.v.character_sex}}" /></label>
+    <label>Idade<input type="number" name="system.idade" value="{{@root.v.idade}}" /></label>
+    <label class="largo">Idiomas<input type="text" name="system.idiomas" value="{{@root.v.idiomas}}" title="{{@root.v.idiomas}}" /></label>
+    <datalist id="t13-reinos">{{#each reinos}}<option value="{{this}}"></option>{{/each}}</datalist>
+  </section>
+
+  <h4>Atributos</h4>
+  <div class="t13-pes-atributos">
+    {{#each atributos}}
+    <div class="t13-pes-atributo{{#if nulo}} nulo{{/if}}">
+      <button type="button" class="t13-pes-rolar" data-action="rolar" data-macro="{{macro}}" title="Rolar teste de {{nome}}">
+        <span>{{nome}}</span><b>{{mod}}</b><small{{#if nulo}} title="{{nulo.dica}}"{{/if}}>{{#if nulo}}nulo{{else}}total {{total}}{{/if}}</small>
+      </button>
+      <div class="t13-pes-campos">
+        <label>Valor<input type="number" min="0" name="system.{{id}}_valor" value="{{valor}}" /></label>
+        <label title="Bônus ou perda temporária">Temp.<input type="number" name="system.{{id}}_temp" value="{{temp}}" /></label>
+      </div>
+      <ul class="t13-pes-origens">
+        {{#each origens}}<li title="{{nome}} {{valor}}"><span>{{nome}}</span><b{{#if perda}} class="perda"{{/if}}>{{valor}}</b></li>{{/each}}
+      </ul>
+      <label class="t13-pes-nulo" title="{{#if nulo.automatico}}{{nulo.dica}}{{else}}Atributo nulo por raça, classe ou efeito benéfico: conta como 10 (modificador +0){{/if}}">{{#if nulo.automatico}}<input type="checkbox" checked disabled />{{else}}<input type="checkbox" name="system.{{id}}_nulo"{{#if marcado}} checked{{/if}} />{{/if}} Nulo</label>
+    </div>
+    {{/each}}
+  </div>
+
+  <div class="t13-pes-colunas">
+    <section class="t13-pes-bloco">
+      <h4>Classes</h4>
+      <div class="repcontainer" data-secao="class">
+        {{#if classes}}<div class="t13-pes-classe cabeca"><span>Classe</span><span>Nível</span><span>BBA</span><span>PV/nível</span><span>PV</span><span></span></div>{{/if}}
+        {{#each classes}}
+        <div class="repitem t13-pes-classe" data-linha="{{id}}">
+          <input type="text" name="{{campos.nome}}" value="{{nome}}" aria-label="Nome da classe" placeholder="Nome da classe" />
+          <input type="number" min="0" name="{{campos.nivel}}" value="{{nivel}}" aria-label="Nível em {{nome}}" />
+          <select name="{{campos.bba}}" aria-label="BBA por nível de {{nome}}">{{#each bba}}<option value="{{v}}"{{#if marcada}} selected{{/if}}>{{t}}</option>{{/each}}</select>
+          <select name="{{campos.pv}}" aria-label="PV por nível de {{nome}}">{{#each pv}}<option value="{{v}}"{{#if marcada}} selected{{/if}}>{{t}}</option>{{/each}}</select>
+          <b>{{total}}</b>
+          <button type="button" class="t13-mag-icone" data-action="repApagar" title="Apagar a classe" aria-label="Apagar {{nome}}"><i class="fa-solid fa-trash"></i></button>
+        </div>
+        {{else}}
+        <p class="t13-vazio">Nenhuma classe ainda.</p>
+        {{/each}}
+      </div>
+      <div class="t13-pes-rodape">
+        {{#if classes}}<span>BBA <b>{{bba}}</b> · PV das classes <b>{{pv}}</b></span>{{/if}}
+        <button type="button" data-action="repAdicionar" data-secao="class">+ Adicionar</button>
+      </div>
+    </section>
+
+    <section class="t13-pes-bloco">
+      <h4>Itens mágicos <span{{#if itens.passou}} class="passou"{{/if}}>{{itens.usadas}} de {{itens.limite}} em uso</span></h4>
+      <div class="t13-pes-itens">
+        {{#each itens.vagas}}<input type="text" name="{{campo}}" value="{{valor}}" title="{{valor}}" placeholder="{{rotulo}}" aria-label="{{rotulo}}" />{{/each}}
+      </div>
+      <div class="repcontainer t13-pes-itens" data-secao="item_magico">
+        {{#each itens.extras}}<div class="repitem" data-linha="{{id}}"><input type="text" name="{{campo}}" value="{{valor}}" title="{{valor}}" placeholder="Item extra" aria-label="Item extra" /><button type="button" class="t13-mag-icone" data-action="repApagar" title="Apagar o item extra" aria-label="Apagar item extra"><i class="fa-solid fa-trash"></i></button></div>{{/each}}
+      </div>
+      <div class="t13-pes-rodape">
+        <span>Os que ocupam vaga entram aqui ao equipar no Inventário.</span>
+        <button type="button" data-action="repAdicionar" data-secao="item_magico">+ Adicionar</button>
+      </div>
+    </section>
+  </div>
+</div>
+{{/with}}

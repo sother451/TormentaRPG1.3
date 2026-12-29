@@ -296,7 +296,7 @@ const escapar = (t) => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt
  * @param {{nome, base, opcoes: object[], regra?: string, maximo?: number|null, disponivel?: number|null}} info
  *   opcoes vazio = magia fora do compêndio: PM a mais livre
  */
-export function conteudoDoLancamento({ nome, base, opcoes = [], regra = "", maximo = null, disponivel = null, aprimorar = true, ajustes = "" }) {
+export function conteudoDoLancamento({ nome, base, opcoes = [], regra = "", maximo = null, disponivel = null, aprimorar = true, ajustes = "", posse = "você tem" }) {
   const aviso = (pm) => [maximo !== null && pm > maximo ? `acima do seu máximo, ${maximo} PM` : "",
     disponivel !== null && pm > disponivel ? "faltam PM" : ""].filter(Boolean).join("; ");
   const rotulo = (v) => {
@@ -307,7 +307,7 @@ export function conteudoDoLancamento({ nome, base, opcoes = [], regra = "", maxi
     ? `<label>Gastar: <select name="versao">${opcoes.map((v, i) => `<option value="${i}">${escapar(rotulo(v))}</option>`).join("")}</select></label>`
     : `<label>PM a mais: <input type="number" name="extra" value="1" min="1" step="1" style="width:5em"></label>`;
   return `<div class="t13-lancar">
-    <p><strong>${escapar(nome)}</strong>: ${base} PM${disponivel !== null ? ` (você tem ${disponivel} PM)` : ""}</p>
+    <p><strong>${escapar(nome)}</strong>: ${base} PM${disponivel !== null ? ` (${posse} ${disponivel} PM)` : ""}</p>
     ${aprimorar ? `<label class="t13-lancar-caixa"><input type="checkbox" name="aprimorar"> Aprimorar (gastar mais PM)</label>
     <div class="t13-lancar-opcoes">${regra ? `<p class="hint">${escapar(regra)}</p>` : ""}${campo}
     ${maximo !== null ? `<p class="hint">Máximo de PM: ${maximo} (o maior nível de magia que você usa).</p>` : ""}</div>` : ""}

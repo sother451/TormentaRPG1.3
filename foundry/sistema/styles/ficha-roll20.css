@@ -439,8 +439,6 @@
 .tormenta13-r20 .charsheet .tab_button { color: #000; background: #e9e9e9; padding: 1px 6px; cursor: pointer; }
 
 /* Perícias: botão de rolar sempre visível (pode rolar sem treino) e a seta "<--" na mesma linha */
-.tormenta13-r20 .charsheet .button-pericia-treinada { display: inline-block; padding: 0 4px; margin-left: 2px; }
-.tormenta13-r20 .charsheet .sheet-table-data-center:has(> .button-pericia-treinada) { white-space: nowrap; }
 
 /* Seções repetíveis (no Roll20 vinham prontas) */
 .tormenta13-r20 .charsheet .repitem { position: relative; padding-right: 22px; }
@@ -453,8 +451,6 @@
 .tormenta13-r20 .charsheet .sheet-progressao { display: none; }
 .tormenta13-r20 .charsheet .sheet-tabstoggle[value="progressao"] ~ div.sheet-progressao { display: block; }
 .tormenta13-r20 .charsheet .sheet-tabstoggle[value="progressao"] ~ button.tab_button[name="act_progressao"] { background: #a6bcf9 !important; }
-.tormenta13-r20 .charsheet .t13-prog h3 { margin: 10px 0 4px; font-size: 14px; border-bottom: 2px solid #000; }
-.tormenta13-r20 .charsheet .t13-prog h4 { margin: 8px 0 2px; font-size: 13px; background: #000; color: #fff; padding: 1px 6px; }
 .tormenta13-r20 .charsheet .t13-vaga { display: flex; align-items: center; gap: 6px; padding: 3px 6px; border-left: 4px solid #3fb315; margin: 2px 0; flex-wrap: wrap; }
 .tormenta13-r20 .charsheet .t13-vaga.pendente { border-left-color: #e2a400; background: #fff8e1; }
 .tormenta13-r20 .charsheet .t13-vaga-rotulo { font-weight: bold; min-width: 220px; }
@@ -462,10 +458,7 @@
 .tormenta13-r20 .charsheet .t13-vaga-abrir { border: 1px solid #777; border-radius: 4px; background: #fff; color: #000; padding: 3px 12px; cursor: pointer; width: auto; }
 .tormenta13-r20 .charsheet .t13-vaga-liberar { border: 0; background: transparent; color: #b00; }
 .tormenta13-r20 .charsheet .t13-dica { color: #555; font-size: 11px; }
-.tormenta13-r20 .charsheet .t13-prog-pendentes { font-weight: bold; color: #8a5a00; margin: 4px 0; }
 .tormenta13-r20 .charsheet .t13-prog-aviso { background: #fbe9e9; padding: 4px 6px; margin: 4px 0; }
-.tormenta13-r20 .charsheet .t13-prog details { margin: 4px 0 8px; }
-.tormenta13-r20 .charsheet .t13-prog summary { cursor: pointer; }
 .tormenta13-r20 .charsheet .t13-prog-tabela { width: 100%; border-collapse: collapse; margin-top: 4px; }
 .tormenta13-r20 .charsheet .t13-prog-tabela :is(th, td) { border: 1px solid #ccc; padding: 2px 6px; text-align: left; }
 .tormenta13-r20 .charsheet select.t13-atributo { width: auto; min-width: 120px; flex: 0 0 auto; }
@@ -476,38 +469,23 @@
 .tormenta13-r20 .charsheet .t13-magia-ficha { padding: 1px 4px 1px 8px; border: 1px solid #999; border-radius: 10px; background: #fff; font-size: 12px; }
 .t13-escolha .t13-escolha-aviso { margin: 0; padding: 4px 8px; background: #dff0d8; color: #1d3b12; }
 .tormenta13-r20 .charsheet .t13-reino-aviso { color: #b3261e; }
-/* Progressão: blocos que abrem e fecham (o já escolhido nasce fechado, com o resumo no título) */
-.tormenta13-r20 .charsheet .t13-prog details.t13-bloco { margin: 4px 0; }
-.tormenta13-r20 .charsheet .t13-prog summary.t13-bloco-h3 { font-size: 14px; border-bottom: 2px solid #000; padding: 2px 0; margin-top: 8px; }
-.tormenta13-r20 .charsheet .t13-prog summary.t13-bloco-h4 { font-size: 13px; background: #000; color: #fff; padding: 2px 6px; }
-.tormenta13-r20 .charsheet .t13-bloco-falta { margin-left: 8px; padding: 0 7px; border-radius: 8px; background: #e2a400; color: #221800; font-size: 11px; font-weight: bold; }
-.tormenta13-r20 .charsheet .t13-bloco-resumo { margin-left: 8px; font-size: 12px; font-weight: normal; opacity: .85; }
 
 /* Aba Habilidades: grupos e linhas recolhíveis */
 .tormenta13-r20 .charsheet .t13-subtitulo { background: #333 !important; font-size: 12px; }
 .tormenta13-r20 .charsheet .t13-vazio { color: #666; font-style: italic; margin: 2px 6px; }
-.tormenta13-r20 .charsheet .t13-recolher-todos { text-align: right; margin: 2px 0; }
-.tormenta13-r20 .charsheet .t13-recolher-todos .t13-prestigio { float: left; margin-left: 0; }
-.tormenta13-r20 .charsheet .t13-recolher-todos button { font-size: 11px; margin-left: 4px; }
 
 /* Bônus de talentos: caixas na linha da arma e linhas de Modificadores criadas por talentos */
 .tormenta13-r20 .charsheet .t13-arma-talentos { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 2px 0 2px 3%; font-size: 11px; }
 .tormenta13-r20 .charsheet .t13-arma-talentos label { display: inline-flex; align-items: center; gap: 2px; cursor: pointer; }
 .tormenta13-r20 .charsheet .t13-arma-magica small { font-size: 11px; opacity: .8; }
 .tormenta13-r20 .charsheet .t13-arma-bonus { color: #1b5e20; font-weight: bold; }
-.tormenta13-r20 .charsheet .repitem.t13-auto { border-left: 4px solid #3366cc; background: #eef3ff; }
-.tormenta13-r20 .charsheet .repitem.t13-auto:has(input[type="checkbox"]:not(:checked)) { border-left-color: #bbb; background: #f4f4f4; }
 
 /* Condições ativas (faixa abaixo das abas) e linhas de condição em Modificadores */
 .tormenta13-r20 .t13-condicoes { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 6px 6px; font-size: 12px; }
 .tormenta13-r20 .t13-condicao { background: #fbe9e7; border: 1px solid #d84315; border-radius: 4px; padding: 1px 6px; color: #4e1a0d; }
 .tormenta13-r20 .t13-condicao.neutra { background: #e8eaf6; border-color: #5c6bc0; color: #1a237e; }
-.tormenta13-r20 .charsheet .t13-nulo { width: 30px; }
 .tormenta13-r20 .t13-condicao.substituida { opacity: 0.55; text-decoration: line-through; }
 /* Bônus que não conta: outro da mesma fonte é maior */
-.tormenta13-r20 .charsheet .repitem.t13-coberto { opacity: 0.55; }
-.tormenta13-r20 .charsheet .repitem.t13-coberto input[readonly] { text-decoration: line-through; }
-.tormenta13-r20 .repitem.t13-auto.t13-cond { border-left-color: #d84315; background: #fbe9e7; }
 
 /* Botões de descanso abaixo do quadro de PV */
 .tormenta13-r20 .t13-descanso { display: flex; gap: 6px; justify-content: center; margin-top: 6px; }
@@ -526,7 +504,6 @@
 .tormenta13-r20 .charsheet .t13-pericias-conta { padding: 2px 6px; font-size: 12px; background: #eef7ea; border-left: 4px solid #3fb315; }
 .tormenta13-r20 .charsheet .t13-pericias-conta span { font-size: 11px; color: #555; }
 .tormenta13-r20 .charsheet .t13-pericias-conta.excedeu { background: #fdecea; border-left-color: #c62828; }
-.tormenta13-r20 .charsheet .t13-especialidade { display: inline-flex; align-items: center; white-space: nowrap; }
 
 /* Perícia dada pela classe: marcada, com a cor normal, mas não desmarca */
 .tormenta13-r20 .charsheet .t13-travada-classe { cursor: not-allowed; }
@@ -534,9 +511,6 @@
 
 /* Arma com Acuidade; obrigações do reino no talento Devoto */
 .tormenta13-r20 .charsheet .t13-acuidade select { width: auto; height: 20px; font-size: 11px; padding: 0 2px; }
-.tormenta13-r20 .charsheet .t13-regras { flex: 1 1 100%; }
-.tormenta13-r20 .charsheet .t13-regras summary { cursor: pointer; }
-.tormenta13-r20 .charsheet .t13-regras ul { margin: 2px 0 2px 16px; padding: 0; list-style: disc; }
 
 /* Progressão: escolhas da raça */
 .tormenta13-r20 .charsheet .t13-tracos { display: flex; flex-wrap: wrap; gap: 2px 12px; flex: 1 1 300px; font-size: 12px; }
@@ -604,8 +578,6 @@
 .tormenta13-r20 .charsheet .t13-prog-opcoes { margin: 6px 0; }
 .tormenta13-r20 .charsheet .t13-opcoes-textos { list-style: disc; margin: 4px 0 4px 18px; padding: 0; font-size: 12px; }
 .tormenta13-r20 .charsheet .t13-opcoes-textos li { margin-bottom: 4px; white-space: pre-line; }
-.tormenta13-r20 .charsheet .t13-tema { margin: 4px 0 8px; }
-.tormenta13-r20 .charsheet .t13-tema select { width: auto; }
 /* Magias do talento Devoto: usos que restam hoje */
 /* Deslocamento somado com os Modificadores */
 .tormenta13-r20 .charsheet .t13-desloc-total input { font-weight: bold; color: #1b5e20; }
@@ -782,11 +754,6 @@
 .tormenta13-r20 .charsheet .t13-est .t13-est-antiga { display: block; width: auto; margin-top: 5px; font-size: 11px; font-weight: normal; color: var(--e-suave); }
 .tormenta13-r20 .charsheet .t13-est .t13-est-antiga input { display: block; width: 100% !important; height: 24px; padding: 0 6px; box-sizing: border-box; text-align: left; }
 
-/* Inventário: versão, efeito e avisos do item mágico (module/roll20/itens-magicos.mjs) */
-.tormenta13-r20 .charsheet .t13-item-efeito { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; margin: 1px 0 6px 5%; font-size: 12px; line-height: 1.35; text-align: left; }
-.tormenta13-r20 .charsheet .t13-item-efeito select { width: auto !important; height: 24px; padding: 0 4px; font-size: 12px; }
-.tormenta13-r20 .charsheet .t13-item-efeito small { font-size: 11px; opacity: .8; }
-.tormenta13-r20 .charsheet .t13-item-efeito strong { color: #a11; }
 
 /* ------------------------------------------------------------------------------------------------
    Aba Habilidades (templates/actor/habilidades.hbs): base da aba Magias; a lista Todas em duas colunas
@@ -844,7 +811,7 @@
 .t13-forja :is(button, input, select, summary):focus-visible { outline: 2px solid var(--f-marca); outline-offset: 1px; }
 .t13-forja :is(input[type="text"], select) { width: 100%; height: 30px; padding: 0 8px; font: 13px Arial, sans-serif; border: 1px solid var(--f-borda); border-radius: 4px; background: var(--f-fundo); color: var(--f-texto); }
 .t13-forja select option, .t13-forja select optgroup { background: var(--f-fundo); color: var(--f-texto); }
-.t13-forja-tipos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.t13-forja-tipos { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 6px; }
 .t13-forja-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
 .t13-forja-campos label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
 .t13-forja-cartas { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 6px; }
@@ -889,9 +856,275 @@
 .t13-forja-preco { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; }
 .t13-forja-preco > :nth-child(even) { text-align: right; }
 .t13-forja .t13-forja-erros { color: var(--f-erro); font-weight: bold; }
+.t13-forja .t13-forja-avisos { border-left: 3px solid #d9a520; padding: 4px 8px 4px 22px; background: rgba(217, 165, 32, .15); }
 .t13-forja .t13-forja-ok { position: sticky; bottom: 0; margin-top: auto; padding: 8px; background: #2f8511; border-color: #2c7a10; color: #fff; font-weight: bold; font-size: 14px; }
 .t13-forja .t13-forja-ok:disabled { opacity: 1; background: var(--f-botao); border-color: var(--f-borda); color: var(--f-suave); }
 @media (max-width: 700px) { .t13-forja { grid-template-columns: 1fr; height: auto; max-height: 80vh; overflow-y: auto; } .t13-forja-passos, .t13-forja-resultado { overflow: visible; } .t13-forja-resultado { border-left: 0; border-top: 1px solid var(--f-borda); } }
+
+/* ------------------------------------------------------------------------------------------------
+   Aba Inventário (templates/actor/inventario.hbs): base das abas Magias e Habilidades
+   ------------------------------------------------------------------------------------------------ */
+.tormenta13-r20 .charsheet .t13-inv p { margin: 0; }
+.tormenta13-r20 .charsheet .t13-inv-topo { display: grid; grid-template-columns: minmax(170px, 1fr) minmax(280px, 2fr) auto; gap: 8px; margin: 4px 0 10px; }
+.tormenta13-r20 .charsheet .t13-inv-bloco { padding: 8px 12px; background: var(--m-faixa); border-radius: 6px; }
+.tormenta13-r20 .charsheet .t13-inv-moedas { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+.tormenta13-r20 .charsheet .t13-inv .t13-inv-moedas label { display: flex; align-items: center; gap: 6px; width: auto; font-weight: bold; }
+.tormenta13-r20 .charsheet .t13-inv .t13-inv-moedas input { flex: 1; min-width: 0; width: 100% !important; height: 26px; text-align: right; }
+.tormenta13-r20 .charsheet .t13-inv-carga h4 b { font-size: 15px; color: var(--m-texto); }
+.tormenta13-r20 .charsheet .t13-inv-carga .t13-mag-barra { position: relative; height: 8px; margin: 2px 0 7px; border-radius: 4px; }
+.tormenta13-r20 .charsheet .t13-inv-carga .t13-mag-barra u { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--m-texto); }
+.tormenta13-r20 .charsheet .t13-inv-carga.pesada .t13-mag-barra i { background: var(--m-dano); }
+.tormenta13-r20 .charsheet .t13-inv-carga label { width: auto; font-weight: normal; }
+.tormenta13-r20 .charsheet .t13-inv .t13-inv-carga input { width: 58px !important; height: 24px; text-align: right; }
+.tormenta13-r20 .charsheet .t13-inv-vagas b { font-size: 17px; }
+.tormenta13-r20 .charsheet .t13-inv-vagas.pesada b, .tormenta13-r20 .charsheet .t13-inv .t13-inv-aviso { color: var(--m-aviso); font-weight: bold; }
+.tormenta13-r20 .charsheet .t13-inv-novos { display: flex; gap: 6px; margin-left: auto; padding-bottom: 5px; }
+.tormenta13-r20 .charsheet .t13-mag .t13-mag-abas .t13-inv-novos button { padding: 4px 12px; border: 1px solid var(--m-borda); border-radius: 5px; color: var(--m-texto); font-size: 13px; }
+.tormenta13-r20 .charsheet .t13-inv .t13-inv-nota { font-size: 12px; color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-inv-menus, .tormenta13-r20 .charsheet .t13-inv-magias { display: flex; flex-wrap: wrap; gap: 5px; }
+.tormenta13-r20 .charsheet .t13-inv .t13-inv-menus select { width: auto !important; height: 26px; }
+.tormenta13-r20 .charsheet .t13-inv .t13-inv-menus select.falta { border: 2px solid var(--m-aviso); }
+.tormenta13-r20 .charsheet .t13-inv .t13-inv-magias button { padding: 4px 10px; border: 1px solid var(--m-forte); border-radius: 5px; background: none; color: var(--m-forte); }
+.tormenta13-r20 .charsheet .t13-inv .t13-inv-magias button:hover:not(:disabled) { background: var(--m-forte); color: var(--m-sobre-forte); }
+.tormenta13-r20 .charsheet .t13-inv .t13-inv-magias button:hover:not(:disabled) small { color: inherit; }
+.tormenta13-r20 .charsheet .t13-inv .t13-inv-magias button:disabled { opacity: .5; cursor: not-allowed; }
+.tormenta13-r20 .charsheet .t13-inv .t13-inv-pm { flex: none; max-width: 300px; }
+.tormenta13-r20 .charsheet .t13-inv-pm b { font-size: 17px; font-weight: bold; }
+.tormenta13-r20 .charsheet .t13-inv-pm label button { margin-left: auto; padding: 2px 10px; }
+.tormenta13-r20 .charsheet .t13-inv-qtd { display: inline-flex; flex: 0 0 auto; align-items: center; }
+.tormenta13-r20 .charsheet .t13-inv .t13-inv-qtd button { width: 24px; height: 24px; padding: 0; font-size: 15px; line-height: 1; }
+.tormenta13-r20 .charsheet .t13-inv-qtd b { min-width: 28px; text-align: center; }
+.tormenta13-r20 .charsheet .t13-inv .t13-inv-equipar { flex: 0 0 auto; padding: 4px 10px; border: 1px solid var(--m-suave); border-radius: 5px; }
+.tormenta13-r20 .charsheet .t13-inv .t13-inv-equipar[aria-pressed="true"] { border-color: var(--m-cura); color: var(--m-cura); font-weight: bold; }
+.tormenta13-r20 .charsheet .t13-inv .t13-mag-linha > summary { gap: 10px; padding: 4px 6px; }
+.tormenta13-r20 .charsheet .t13-inv .t13-mag-linha.em-uso > summary { box-shadow: inset 3px 0 0 var(--m-cura); }
+.tormenta13-r20 .charsheet .t13-inv .t13-mag-linha.nenhum .t13-mag-nome b { opacity: .6; }
+.tormenta13-r20 .charsheet .t13-inv .t13-mag-linha .t13-mag-nome .t13-inv-resumo { display: block; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tormenta13-r20 .charsheet .t13-inv .t13-mag-linha[open] > summary .t13-inv-resumo { display: none; }
+.tormenta13-r20 .charsheet .t13-inv .t13-hab-aviso { display: block; margin: 0; }
+.tormenta13-r20 .charsheet .t13-inv-peso { flex: 0 0 62px; text-align: right; }
+.tormenta13-r20 .charsheet .t13-inv-acao { flex: 0 0 84px; }
+.tormenta13-r20 .charsheet .t13-inv .t13-inv-acao button { width: 100%; padding: 4px 0; text-align: center; }
+.tormenta13-r20 .charsheet .t13-inv .t13-mag-dentro { display: grid; gap: 7px; justify-items: start; padding: 6px 10px 12px 14px; }
+.tormenta13-r20 .charsheet .t13-inv .t13-mag-dentro > .t13-hab-editar { width: 100%; }
+@container (max-width: 620px) {
+  .tormenta13-r20 .charsheet .t13-inv-topo { grid-template-columns: 1fr 1fr; }
+  .tormenta13-r20 .charsheet .t13-inv-carga { grid-column: 1 / -1; grid-row: 2; }
+  .tormenta13-r20 .charsheet .t13-inv-peso { display: none; }
+}
+
+/* ------------------------------------------------------------------------------------------------
+   Aba Personagem (templates/actor/personagem.hbs): cores e base da aba Magias
+   ------------------------------------------------------------------------------------------------ */
+.tormenta13-r20 .charsheet .t13-pes p { margin: 0; }
+.tormenta13-r20 .charsheet .t13-pes label { display: block; width: auto; font-size: 11px; font-weight: normal; color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-pes :is(input:not([type="checkbox"]), select) { display: block; width: 100% !important; height: 28px; margin: 0; font-size: 13px; box-sizing: border-box; }
+.tormenta13-r20 .charsheet .t13-pes h4 { margin: 12px 0 6px; }
+.tormenta13-r20 .charsheet .t13-pes-topo { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(220px, 300px) 92px; align-items: center; gap: 8px 18px; margin: 4px 0 8px; padding: 10px 14px; background: var(--m-faixa); border-radius: 6px; }
+.tormenta13-r20 .charsheet .t13-pes .t13-pes-nome input { height: 34px; font-size: 19px; font-weight: bold; text-align: left; }
+.tormenta13-r20 .charsheet .t13-pes-nome p { margin-top: 4px; font-weight: bold; }
+.tormenta13-r20 .charsheet .t13-pes-nivel { text-align: center; }
+.tormenta13-r20 .charsheet .t13-pes-nivel b { display: block; font-size: 30px; line-height: 1; }
+.tormenta13-r20 .charsheet .t13-pes-nivel span { font-size: 11px; color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-pes-xp-linha { display: flex; align-items: flex-end; gap: 8px; font-size: 12px; }
+.tormenta13-r20 .charsheet .t13-pes-xp-linha label { flex: 0 0 100px; }
+.tormenta13-r20 .charsheet .t13-pes-xp-linha span { padding-bottom: 6px; }
+.tormenta13-r20 .charsheet .t13-pes .t13-pes-subiu { margin-top: 4px; color: var(--m-cura); font-weight: bold; }
+.tormenta13-r20 .charsheet .t13-pes .t13-pes-acao input { height: 34px; font-size: 17px; font-weight: bold; text-align: center; }
+.tormenta13-r20 .charsheet .t13-pes-dados { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 10px; }
+.tormenta13-r20 .charsheet .t13-pes-dados .largo { grid-column: span 2; }
+.tormenta13-r20 .charsheet .t13-pes-atributos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.tormenta13-r20 .charsheet .t13-pes-atributo { display: flex; flex-direction: column; gap: 6px; padding: 6px; background: var(--m-cartao); border: 1px solid var(--m-borda); border-radius: 6px; }
+.tormenta13-r20 .charsheet .t13-pes button.t13-pes-rolar { display: block; width: 100%; padding: 5px 0 6px; border: 1px solid var(--m-borda); border-radius: 5px; background: var(--m-faixa); color: var(--m-texto); text-align: center; cursor: pointer; }
+.tormenta13-r20 .charsheet .t13-pes button.t13-pes-rolar:hover { background: var(--m-forte); color: var(--m-sobre-forte); }
+.tormenta13-r20 .charsheet .t13-pes button.t13-pes-rolar:hover small { color: inherit; }
+.tormenta13-r20 .charsheet .t13-pes-rolar :is(span, b, small) { display: block; }
+.tormenta13-r20 .charsheet .t13-pes-rolar span { font-size: 12px; font-weight: bold; }
+.tormenta13-r20 .charsheet .t13-pes-rolar b { font-size: 26px; line-height: 1.15; }
+.tormenta13-r20 .charsheet .t13-pes-atributo.nulo .t13-pes-rolar b { color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-pes-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tormenta13-r20 .charsheet .t13-pes .t13-pes-campos input { padding: 0 4px; text-align: center; }
+.tormenta13-r20 .charsheet .t13-pes-origens { flex: 1; margin: 0; padding: 0; list-style: none; font-size: 11px; }
+.tormenta13-r20 .charsheet .t13-pes-origens li { display: flex; gap: 4px; margin: 0; padding: 1px 2px; }
+.tormenta13-r20 .charsheet .t13-pes-origens li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-pes-origens .perda { color: var(--m-dano); }
+.tormenta13-r20 .charsheet .t13-pes .t13-pes-nulo { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+.tormenta13-r20 .charsheet .t13-pes-colunas { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 10px; margin-top: 12px; }
+.tormenta13-r20 .charsheet .t13-pes-bloco { display: flex; flex-direction: column; padding: 8px 12px; background: var(--m-faixa); border-radius: 6px; }
+.tormenta13-r20 .charsheet .t13-pes .t13-pes-bloco h4 { margin-top: 0; }
+.tormenta13-r20 .charsheet .t13-pes-bloco h4 .passou { color: var(--m-aviso); font-weight: bold; }
+.tormenta13-r20 .charsheet .t13-pes .t13-pes-classe { display: grid; grid-template-columns: minmax(0, 1fr) 54px 60px 60px 34px 28px; align-items: center; gap: 6px; margin-bottom: 5px; padding: 0; }
+.tormenta13-r20 .charsheet .t13-pes-classe.cabeca { margin-bottom: 2px !important; font-size: 11px; color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-pes-classe > b, .tormenta13-r20 .charsheet .t13-pes-classe.cabeca span:nth-child(5) { text-align: right; }
+.tormenta13-r20 .charsheet .t13-pes-itens { display: grid; gap: 5px; }
+.tormenta13-r20 .charsheet .t13-pes-itens + .t13-pes-itens { margin-top: 5px; }
+.tormenta13-r20 .charsheet .t13-pes-itens .repitem { display: flex; align-items: center; padding: 0; }
+.tormenta13-r20 .charsheet .t13-pes .t13-pes-itens input { text-align: left; }
+.tormenta13-r20 .charsheet .t13-pes-rodape { display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 6px; font-size: 12px; color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-pes-rodape b { color: var(--m-texto); }
+.tormenta13-r20 .charsheet .t13-pes .t13-pes-rodape button { flex: 0 0 auto; margin-left: auto; padding: 4px 12px; border: 1px solid var(--m-borda); border-radius: 5px; background: none; color: var(--m-texto); }
+@container (max-width: 700px) {
+  .tormenta13-r20 .charsheet .t13-pes-topo { grid-template-columns: minmax(0, 1fr) auto; }
+  .tormenta13-r20 .charsheet .t13-pes-atributos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tormenta13-r20 .charsheet .t13-pes-colunas { grid-template-columns: minmax(0, 1fr); }
+  .tormenta13-r20 .charsheet .t13-pes-dados { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ------------------------------------------------------------------------------------------------
+   Aba Parâmetros (templates/actor/parametros.hbs): faixa compacta no topo; perícias à esquerda, defesa à direita
+   ------------------------------------------------------------------------------------------------ */
+.tormenta13-r20 .charsheet .t13-par p { margin: 0; }
+.tormenta13-r20 .charsheet .t13-par label:not(:where(.t13-est *)) { display: block; width: auto; font-size: 11px; font-weight: normal; color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-par :is(input[type="text"], input[type="number"], select):not(:where(.t13-est *)) { width: 100% !important; min-width: 0; height: 24px; margin: 0; padding: 0 5px; font-size: 13px; box-sizing: border-box; }
+.tormenta13-r20 .charsheet .t13-par input[type="number"] { text-align: center; }
+.tormenta13-r20 .charsheet .t13-par input[type="checkbox"] { margin: 0; }
+.tormenta13-r20 .charsheet .t13-par .perda { color: var(--m-dano); }
+.tormenta13-r20 .charsheet .t13-par h5 { margin: 0; padding: 0; border: 0; background: none; color: var(--m-texto); font-family: inherit; font-size: 12px; font-weight: 700; line-height: 1.3; }
+.tormenta13-r20 .charsheet .t13-par h5 b { font-weight: 700; }
+.tormenta13-r20 .charsheet .t13-par-topo { display: grid; grid-template-columns: minmax(0, 1fr) repeat(4, 92px); align-items: stretch; gap: 6px; margin: 4px 0 6px; padding: 8px 10px 5px; background: var(--m-faixa); border-radius: 6px; }
+.tormenta13-r20 .charsheet .t13-par-pv { display: grid; grid-template-columns: 64px auto 54px 1fr; align-items: end; gap: 5px 8px; margin-right: 8px; }
+.tormenta13-r20 .charsheet .t13-par .t13-par-pv input { height: 28px; font-size: 17px; font-weight: bold; }
+.tormenta13-r20 .charsheet .t13-par-de { padding-bottom: 3px; color: var(--m-suave); white-space: nowrap; }
+.tormenta13-r20 .charsheet .t13-par-de b { font-size: 17px; color: var(--m-texto); }
+.tormenta13-r20 .charsheet .t13-par-pv .t13-mag-barra { grid-column: 1 / -1; height: 6px; margin: 0; }
+.tormenta13-r20 .charsheet .t13-par-pv .t13-mag-barra i { background: var(--m-cura); }
+.tormenta13-r20 .charsheet .t13-par-topo.pouco .t13-mag-barra i { background: var(--m-dano); }
+.tormenta13-r20 .charsheet .t13-par .t13-descanso { display: flex; justify-content: flex-end; gap: 5px; margin: 0; }
+.tormenta13-r20 .charsheet .t13-par .t13-descanso button { flex: 0 0 auto; height: 28px; padding: 0 9px; font-size: 12px; white-space: nowrap; }
+.tormenta13-r20 .charsheet .t13-par .t13-par-valor { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; padding: 3px 0; border: 1px solid var(--m-borda); border-radius: 5px; background: var(--m-cartao); color: var(--m-texto); line-height: 1.2; }
+.tormenta13-r20 .charsheet .t13-par div.t13-par-valor { box-sizing: border-box; border-color: transparent; cursor: help; }
+.tormenta13-r20 .charsheet .t13-par button.t13-par-valor:hover { background: var(--m-forte); color: var(--m-sobre-forte); }
+.tormenta13-r20 .charsheet .t13-par-valor span { font-size: 12px; }
+.tormenta13-r20 .charsheet .t13-par-valor b { font-size: 22px; line-height: 1.1; }
+.tormenta13-r20 .charsheet .t13-par-contas { grid-column: 1 / -1; font-size: 12px; }
+.tormenta13-r20 .charsheet .t13-par-contas summary { color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-par-defesas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px 14px; padding: 6px 0 5px; }
+.tormenta13-r20 .charsheet .t13-par-defesas > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.tormenta13-r20 .charsheet .t13-par-defesas h5 { display: flex; justify-content: space-between; border-bottom: 1px solid var(--m-borda) !important; }
+.tormenta13-r20 .charsheet .t13-par .t13-pes-campos { grid-template-columns: 3fr 2fr; }
+.tormenta13-r20 .charsheet .t13-par .t13-mag-abas { margin-bottom: 8px; }
+.tormenta13-r20 .charsheet .t13-par .t13-mag-abas button { padding-block: 5px; }
+.tormenta13-r20 .charsheet .t13-par-duas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 18px; align-items: start; }
+.tormenta13-r20 .charsheet .t13-par .t13-pericias-conta { margin-bottom: 5px; border-radius: 4px; }
+.tormenta13-r20 .charsheet .t13-par-pericia { display: grid; grid-template-columns: 16px minmax(0, 1fr) 62px 30px 42px; align-items: center; gap: 5px; padding: 1px 0 1px 5px; border-left: 3px solid transparent; }
+.tormenta13-r20 .charsheet .t13-par-pericia.treinada { border-left-color: var(--m-cura); }
+.tormenta13-r20 .charsheet .t13-par .cabeca { font-size: 11px; color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-par-pericia.cabeca span:nth-child(n+4) { text-align: center; }
+.tormenta13-r20 .charsheet .t13-par .t13-par-pericia > button { display: flex; align-items: center; gap: 6px; width: 100%; height: 24px; padding: 0 8px; border: 1px solid var(--m-borda) !important; border-radius: 5px; background: var(--m-cartao); color: var(--m-texto); text-align: left; }
+.tormenta13-r20 .charsheet .t13-par .t13-par-pericia > button:hover:not(:disabled) { background: var(--m-forte); color: var(--m-sobre-forte); }
+.tormenta13-r20 .charsheet .t13-par .t13-par-pericia > button:disabled { opacity: .55; cursor: not-allowed; }
+.tormenta13-r20 .charsheet .t13-par-pericia > button span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tormenta13-r20 .charsheet .t13-par-pericia > button i { font-style: normal; color: var(--m-aviso); }
+.tormenta13-r20 .charsheet .t13-par-pericia > button b { font-size: 15px; }
+.tormenta13-r20 .charsheet .t13-par-outros { font-size: 12px; text-align: center; color: var(--m-cura); cursor: help; }
+.tormenta13-r20 .charsheet .t13-par-outros.perda { color: var(--m-dano); }
+.tormenta13-r20 .charsheet .t13-par .t13-dica { margin: 4px 0 8px; }
+.tormenta13-r20 .charsheet .t13-par-direita h4:not(:first-child) { margin-top: 10px; }
+.tormenta13-r20 .charsheet .t13-par-protecao { display: grid; grid-template-columns: 16px minmax(0, 1fr) 40px 52px 42px 82px; align-items: center; justify-items: center; gap: 5px; margin-bottom: 4px; }
+.tormenta13-r20 .charsheet .t13-par-protecao.cabeca span:nth-child(2) { justify-self: start; }
+.tormenta13-r20 .charsheet .t13-par .t13-est > .sheet-table-nome { display: none; }
+.tormenta13-r20 .charsheet .t13-par-especialidade { padding: 4px 0; border-top: 1px solid var(--m-borda); }
+.tormenta13-r20 .charsheet .t13-par h4 + .t13-par-especialidade { border-top: 0; padding-top: 0; }
+.tormenta13-r20 .charsheet .t13-par-esp-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 22px; }
+.tormenta13-r20 .charsheet .t13-par .t13-par-esp-topo button { height: 22px; padding: 0 8px; border: 1px solid var(--m-borda); border-radius: 4px; background: none; color: var(--m-texto); font-size: 11px; line-height: 1; }
+.tormenta13-r20 .charsheet .t13-par-especialidade .repitem { display: flex; align-items: center; gap: 5px; margin-top: 3px; padding: 0; }
+.tormenta13-r20 .charsheet .t13-par-especialidade .repitem > input[type="checkbox"] { flex: 0 0 auto; }
+.tormenta13-r20 .charsheet .t13-par .t13-par-especialidade input.extra { flex: 0 0 42px; width: 42px !important; text-align: center; }
+.tormenta13-r20 .charsheet .t13-par .t13-par-dado { flex: 0 0 40px; height: 24px; padding: 0; border: 1px solid var(--m-borda); border-radius: 5px; background: var(--m-cartao); color: var(--m-texto); font-weight: bold; text-align: center; }
+.tormenta13-r20 .charsheet .t13-par .t13-par-dado:hover:not(:disabled) { background: var(--m-forte); color: var(--m-sobre-forte); }
+.tormenta13-r20 .charsheet .t13-par .t13-par-dado:disabled { opacity: .5; cursor: not-allowed; }
+.tormenta13-r20 .charsheet .t13-par .t13-mag-busca input[type="search"] { font-size: 13px; }
+.tormenta13-r20 .charsheet .t13-par .t13-mag-busca button { padding: 4px 12px; }
+.tormenta13-r20 .charsheet .t13-par .t13-mag-grupo { margin-bottom: 12px; }
+.tormenta13-r20 .charsheet .t13-par .t13-par-mod { display: grid; grid-template-columns: 18px 40px 170px minmax(0, 1fr); align-items: center; gap: 8px; padding: 4px 6px; border-left: 3px solid transparent; }
+.tormenta13-r20 .charsheet .t13-par .t13-par-mod.em-uso { border-left-color: var(--m-cura); }
+.tormenta13-r20 .charsheet .t13-par .t13-par-mod.cond { border-left-color: var(--m-aviso); }
+.tormenta13-r20 .charsheet .t13-par .t13-par-mod:not(.em-uso) :is(.t13-par-total, .t13-par-auto span) { color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-par-total { font-size: 15px; text-align: center; }
+.tormenta13-r20 .charsheet .t13-par-auto { min-width: 0; line-height: 1.25; }
+.tormenta13-r20 .charsheet .t13-par-auto :is(span, small) { display: block; }
+.tormenta13-r20 .charsheet .t13-par-mao { display: grid; grid-template-columns: minmax(0, 1fr) 150px 64px 56px 28px; align-items: center; gap: 6px; min-width: 0; }
+.tormenta13-r20 .charsheet .t13-par-mao small { grid-column: 1 / -1; }
+@container (max-width: 700px) {
+  .tormenta13-r20 .charsheet .t13-par-topo { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tormenta13-r20 .charsheet .t13-par-pv { grid-column: 1 / -1; margin-right: 0; }
+  .tormenta13-r20 .charsheet .t13-par-defesas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tormenta13-r20 .charsheet .t13-par-duas { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .tormenta13-r20 .charsheet .t13-par .t13-par-mod { grid-template-columns: 18px 40px minmax(0, 1fr); }
+  .tormenta13-r20 .charsheet .t13-par-mod > :is(.t13-par-auto, .t13-par-mao) { grid-column: 3; }
+  .tormenta13-r20 .charsheet .t13-par-mao { grid-template-columns: minmax(0, 1fr) 90px 28px; }
+}
+
+/* ------------------------------------------------------------------------------------------------
+   Aba Progressão (templates/actor/progressao.hbs): guia em passos
+   ------------------------------------------------------------------------------------------------ */
+.tormenta13-r20 .charsheet .t13-guia p { margin: 0; }
+.tormenta13-r20 .charsheet .t13-guia label { display: inline-flex; align-items: center; gap: 5px; width: auto; font-size: 12px; font-weight: normal; }
+.tormenta13-r20 .charsheet .t13-guia input[type="checkbox"] { margin: 0; }
+.tormenta13-r20 .charsheet .t13-guia select { width: auto; height: 26px; padding: 0 6px; font-size: 13px; }
+.tormenta13-r20 .charsheet .t13-guia .perda { color: var(--m-dano); }
+.tormenta13-r20 .charsheet .t13-guia-topo { display: grid; grid-template-columns: auto minmax(170px, 1fr) auto; align-items: center; gap: 6px 22px; margin: 4px 0 10px; padding: 8px 12px; background: var(--m-faixa); border-radius: 6px; }
+.tormenta13-r20 .charsheet .t13-guia-onde b { display: block; font-size: 17px; }
+.tormenta13-r20 .charsheet .t13-guia-onde span { font-size: 12px; color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-guia-conta > b { font-size: 16px; }
+.tormenta13-r20 .charsheet .t13-guia-conta .pronto { color: var(--m-cura); }
+.tormenta13-r20 .charsheet .t13-guia-conta .t13-mag-barra { height: 7px; }
+.tormenta13-r20 .charsheet .t13-guia-conta .t13-mag-barra i { background: var(--m-cura); }
+.tormenta13-r20 .charsheet .t13-guia-acoes { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 14px; }
+.tormenta13-r20 .charsheet .t13-guia-acoes button { padding: 5px 10px; }
+.tormenta13-r20 .charsheet .t13-guia-corpo { display: grid; grid-template-columns: 178px minmax(0, 1fr); gap: 18px; align-items: start; }
+.tormenta13-r20 .charsheet .t13-guia-passos { position: sticky; top: 4px; display: flex; flex-direction: column; gap: 3px; }
+.tormenta13-r20 .charsheet .t13-guia .t13-guia-passos button { display: flex; align-items: center; gap: 9px; width: 100%; padding: 6px 8px; border: 1px solid transparent !important; border-radius: 6px; background: none; color: var(--m-texto); text-align: left; }
+.tormenta13-r20 .charsheet .t13-guia .t13-guia-passos button:hover { background: var(--m-faixa); }
+.tormenta13-r20 .charsheet .t13-guia .t13-guia-passos button[aria-current="step"] { border-color: var(--m-forte) !important; background: var(--m-faixa); }
+.tormenta13-r20 .charsheet .t13-guia-marca { flex: 0 0 24px; height: 24px; border: 1px solid var(--m-borda); border-radius: 12px; box-sizing: border-box; font-size: 12px; font-weight: bold; line-height: 22px; text-align: center; color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-guia-marca.falta { border-color: #e2a400; background: #e2a400; color: #221800; }
+.tormenta13-r20 .charsheet .t13-guia-marca.chama { border-color: var(--m-aviso); color: var(--m-aviso); }
+.tormenta13-r20 .charsheet .t13-guia-marca.pronto { border-color: var(--m-cura); color: var(--m-cura); }
+.tormenta13-r20 .charsheet .t13-guia-nome { min-width: 0; }
+.tormenta13-r20 .charsheet .t13-guia-nome :is(b, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tormenta13-r20 .charsheet .t13-guia h3 { margin: 2px 0 8px; padding: 0; border: 0; font-family: inherit; font-size: 18px; font-weight: 700; color: var(--m-texto); }
+.tormenta13-r20 .charsheet .t13-guia h4 { margin: 12px 0 5px; }
+.tormenta13-r20 .charsheet .t13-guia .t13-guia-texto { margin: 0 0 8px; }
+.tormenta13-r20 .charsheet .t13-guia .t13-dica { margin: 5px 0; color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-guia .t13-vaga { display: grid; grid-template-columns: minmax(120px, 2fr) minmax(0, 3fr) 30px; align-items: center; gap: 4px 12px; min-height: 34px; margin: 0; padding: 4px 8px; border-left: 3px solid var(--m-cura); border-bottom: 1px solid var(--m-borda); background: none; box-sizing: border-box; }
+.tormenta13-r20 .charsheet .t13-guia .t13-vaga.pendente { border-left-color: #e2a400; background: none; }
+.tormenta13-r20 .charsheet .t13-guia .t13-vaga-rotulo { min-width: 0; font-weight: normal; color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-guia .t13-vaga.pendente .t13-vaga-rotulo { color: var(--m-texto); }
+.tormenta13-r20 .charsheet .t13-guia .t13-vaga-escolha { font-weight: bold; }
+.tormenta13-r20 .charsheet .t13-guia .t13-vaga > :is(select, input[type="text"]) { justify-self: start; min-width: 130px; max-width: 100%; }
+.tormenta13-r20 .charsheet .t13-guia .t13-vaga > .t13-vaga-abrir { justify-self: start; }
+.tormenta13-r20 .charsheet .t13-guia .t13-vaga > :is(.t13-magias-lista, .t13-tracos) { grid-column: 2 / -1; }
+.tormenta13-r20 .charsheet .t13-guia .t13-vaga-abrir { padding: 5px 12px; border: 1px solid var(--m-forte) !important; border-radius: 5px; background: none; color: var(--m-texto); }
+.tormenta13-r20 .charsheet .t13-guia .t13-vaga-abrir:hover { background: var(--m-forte); color: var(--m-sobre-forte); }
+.tormenta13-r20 .charsheet .t13-guia .t13-vaga-abrir:hover small { color: inherit; }
+.tormenta13-r20 .charsheet .t13-guia .t13-vaga-liberar { padding: 3px 7px; }
+.tormenta13-r20 .charsheet .t13-guia details { margin: 6px 0; }
+.tormenta13-r20 .charsheet .t13-guia summary { cursor: pointer; font-size: 12px; color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-guia-niveis { margin: 0; padding: 0; list-style: none; }
+.tormenta13-r20 .charsheet .t13-guia-niveis > li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 8px; margin: 0 0 7px; padding: 0; }
+.tormenta13-r20 .charsheet .t13-guia-nivel { align-self: start; height: 34px; border-radius: 6px; background: var(--m-faixa); line-height: 34px; text-align: center; }
+.tormenta13-r20 .charsheet .t13-guia-niveis > li.falta .t13-guia-nivel { background: #e2a400; color: #221800; }
+.tormenta13-r20 .charsheet .t13-guia-partes { margin: 0 0 8px; padding: 0; list-style: none; }
+.tormenta13-r20 .charsheet .t13-guia-partes li { margin: 0; padding: 4px 0; border-bottom: 1px solid var(--m-borda); }
+.tormenta13-r20 .charsheet .t13-guia-partes b { display: inline-block; min-width: 26px; }
+.tormenta13-r20 .charsheet .t13-guia-avisos { margin: 0; padding: 0; list-style: none; }
+.tormenta13-r20 .charsheet .t13-guia-avisos li { margin: 0; padding: 5px 8px; border-left: 3px solid var(--m-aviso); border-bottom: 1px solid var(--m-borda); }
+.tormenta13-r20 .charsheet .t13-guia-avisos span { color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-guia footer { margin-top: 14px; text-align: right; }
+.tormenta13-r20 .charsheet .t13-guia footer button { padding: 7px 14px; border: 1px solid var(--m-forte) !important; border-radius: 6px; background: var(--m-forte); color: var(--m-sobre-forte); }
+.tormenta13-r20 .charsheet .t13-guia footer small { color: inherit; opacity: .85; }
+.tormenta13-r20 .charsheet .t13-guia-nada { display: none; }
+.tormenta13-r20 .charsheet .t13-guia.so-falta :is(.t13-vaga.feita, .t13-guia-lista:not(.falta), .t13-guia-niveis > li:not(.falta)) { display: none; }
+.tormenta13-r20 .charsheet .t13-guia.so-falta .t13-guia-nada { display: block; }
+@container (max-width: 700px) {
+  .tormenta13-r20 .charsheet .t13-guia-topo { grid-template-columns: auto minmax(0, 1fr); }
+  .tormenta13-r20 .charsheet .t13-guia-acoes { grid-column: 1 / -1; justify-content: flex-start; }
+  .tormenta13-r20 .charsheet .t13-guia-corpo { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .tormenta13-r20 .charsheet .t13-guia-passos { position: static; flex-direction: row; flex-wrap: wrap; }
+  .tormenta13-r20 .charsheet .t13-guia .t13-guia-passos button { width: auto; padding: 4px 8px; }
+  .tormenta13-r20 .charsheet .t13-guia-passos small { display: none !important; }
+}
 
 /* ------------------------------------------------------------------------------------------------
    Tema escuro (opcional, por jogador): classe t13-escuro na janela da ficha e na janela de escolha.
@@ -917,11 +1150,8 @@
 .tormenta13-r20.t13-escuro .charsheet hr { border-color: var(--t13-borda); }
 
 /* Títulos das tabelas */
-.tormenta13-r20.t13-escuro .charsheet :is(.sheet-table-nome, .sheet-table-row-nome, .opt-group, .t13-prog h4) { background: var(--t13-titulo); color: #fff; }
+.tormenta13-r20.t13-escuro .charsheet :is(.sheet-table-nome, .sheet-table-row-nome, .opt-group) { background: var(--t13-titulo); color: #fff; }
 .tormenta13-r20.t13-escuro .charsheet .t13-subtitulo { background: #2d3039 !important; }
-.tormenta13-r20.t13-escuro .charsheet .t13-prog h3 { border-bottom-color: var(--t13-borda); }
-.tormenta13-r20.t13-escuro .charsheet .t13-prog summary.t13-bloco-h3 { border-bottom-color: var(--t13-borda); }
-.tormenta13-r20.t13-escuro .charsheet .t13-prog summary.t13-bloco-h4 { background: var(--t13-titulo); }
 
 .tormenta13-r20.t13-escuro .charsheet [style*="background:black"] { background: var(--t13-titulo) !important; }
 
@@ -957,7 +1187,6 @@
 .tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="magia"] ~ button.tab_button[name="act_magia"],
 .tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="inventario"] ~ button.tab_button[name="act_inventario"],
 .tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="nota"] ~ button.tab_button[name="act_nota"],
-.tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="configuracao"] ~button.tab_button[name="act_configuracao"],
 .tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="progressao"] ~ button.tab_button[name="act_progressao"] { color: #14161c; }
 .tormenta13-r20.t13-escuro .charsheet button:not(.tab_button, .repcontrol_del, .t13-vaga-liberar, .xmagia_preparada, .t13-ganho, .t13-mag-abas button, .t13-mag-lancar) { border: 1px solid #6b7080; border-radius: 4px; }
 
@@ -967,7 +1196,6 @@
 .tormenta13-r20.t13-escuro .charsheet .t13-magia-ficha { background: var(--t13-campo); border-color: var(--t13-borda); }
 .t13-escuro .t13-escolha .t13-escolha-aviso { background: #21351f; color: #cfe8c8; }
 .tormenta13-r20.t13-escuro .charsheet .t13-reino-aviso { color: var(--t13-vermelho); }
-.tormenta13-r20.t13-escuro .charsheet .t13-prog-pendentes { color: var(--t13-ambar); }
 .tormenta13-r20.t13-escuro .charsheet .t13-prog-tabela :is(th, td) { border-color: #41444f; }
 
 /* Avisos e linhas coloridas */
@@ -975,9 +1203,6 @@
 .tormenta13-r20.t13-escuro .charsheet :is(.t13-prog-aviso, .t13-pericias-conta.excedeu) { background: #40262a; }
 .tormenta13-r20.t13-escuro .charsheet .t13-pericias-conta { background: #22332a; }
 .tormenta13-r20.t13-escuro .charsheet .t13-pericias-conta.excedeu { background: #40262a; border-left-color: #e5695f; }
-.tormenta13-r20.t13-escuro .charsheet .repitem.t13-auto { background: #252d42; border-left-color: #7d9bf0; }
-.tormenta13-r20.t13-escuro .charsheet .repitem.t13-auto:has(input[type="checkbox"]:not(:checked)) { background: #26272d; border-left-color: #6b7080; }
-.tormenta13-r20.t13-escuro .charsheet .repitem.t13-auto.t13-cond { background: #44291f; border-left-color: #f0764a; }
 .tormenta13-r20.t13-escuro .t13-condicao { background: #44291f; border-color: #f0764a; color: #ffd3c4; }
 .tormenta13-r20.t13-escuro .t13-condicao.neutra { background: #283050; border-color: #7d8fe0; color: #d5dcff; }
 .tormenta13-r20.t13-escuro .t13-condicoes .t13-ganho { background: #3a311b; border-color: #c99a2e; color: #ffe3a3; }
@@ -1011,7 +1236,6 @@
 
 /* Outras Estatísticas */
 .tormenta13-r20.t13-escuro .charsheet .t13-est { --e-faixa: #2b2e38; --e-borda: #444854; --e-texto: #e8e5df; --e-suave: #aeb0b8; }
-.tormenta13-r20.t13-escuro .charsheet .t13-item-efeito strong { color: var(--t13-vermelho); }
 
 /* Forja */
 .t13-escuro .t13-forja { --f-fundo: var(--t13-fundo); --f-texto: var(--t13-texto); --f-suave: var(--t13-suave); --f-borda: var(--t13-borda); --f-carta: #25272e; --f-ativo: #303a59; --f-marca: #5a77d0; --f-botao: var(--t13-botao); --f-erro: var(--t13-vermelho); color-scheme: dark; }

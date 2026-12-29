@@ -9,7 +9,11 @@ import path from "node:path";
 import Handlebars from "handlebars";
 import { abaDeMagias, ligarAbaDeMagias } from "../../module/roll20/aba-magias.mjs";
 import { abaDeHabilidades } from "../../module/roll20/aba-habilidades.mjs";
-import { itensDoInventario, sincronizacaoDasPecas, sincronizacaoDeVagas } from "../../module/roll20/itens-magicos.mjs";
+import { abaDeParametros } from "../../module/roll20/aba-parametros.mjs";
+import { abaDeProgressao, irParaPasso, ligarAbaDeProgressao } from "../../module/roll20/aba-progressao.mjs";
+import { abaDePersonagem } from "../../module/roll20/aba-personagem.mjs";
+import { abaDeInventario } from "../../module/roll20/aba-inventario.mjs";
+import { sincronizacaoDasPecas, sincronizacaoDeVagas } from "../../module/roll20/itens-magicos.mjs";
 import { ARMADURAS_BASE, ARMAS_BASE } from "../../module/roll20/pecas-base.mjs";
 import { outrasEstatisticas } from "../../module/roll20/estatisticas.mjs";
 import { sincronizacaoDePericias } from "../../module/roll20/pericias.mjs";
@@ -37,7 +41,7 @@ const aba = process.argv[3] ?? "personagem";
 // Mesmo comportamento do helper "eq" do Foundry.
 Handlebars.registerHelper("eq", (a, b) => a === b);
 Handlebars.registerHelper("or", (...x) => x.slice(0, -1).some(Boolean));
-for (const n of ["progressao", "magias", "estatisticas", "habilidades"]) Handlebars.registerPartial(`systems/tormenta13/templates/actor/${n}.hbs`,
+for (const n of ["progressao", "magias", "estatisticas", "habilidades", "inventario", "personagem", "parametros"]) Handlebars.registerPartial(`systems/tormenta13/templates/actor/${n}.hbs`,
   fs.readFileSync(path.join(RAIZ, `templates/actor/${n}.hbs`), "utf8"));
 const lerDados = (arquivo) => JSON.parse(fs.readFileSync(path.join(RAIZ, "data", `${arquivo}.json`), "utf8"));
 
@@ -209,14 +213,16 @@ aplicar(fonte, atualizacaoDeRaca(fonte, racas, { pacote: "4/2/-2" }));
 for (const [i, a] of ["FOR", "CON", "CAR"].entries()) aplicar(fonte, atualizacaoDeRaca(fonte, racas, { atributo: { indice: i, valor: a } }));
 const ficha = new FichaRoll20(fonte, { nome: "Valen" });
 const { v, b, reps } = ficha.paraTemplate(fonte);
-for (const linha of reps.mods ?? []) linha.cond = String(linha.v?.xmod_origem ?? "").startsWith("cond:");
 const compilar = (arquivo) => Handlebars.compile(fs.readFileSync(path.join(RAIZ, "templates/actor", arquivo), "utf8"));
 // O mesmo contexto da ficha (module/roll20/contexto.mjs); LISTA=conhecidas: a aba Habilidades ou Magias já nessa lista
-const extra = contextoDaProgressao(fonte, ficha, reps.talento, { catalogo, racas, mestre: process.env.MESTRE === "1",
-  detalhes: Object.fromEntries((process.env.DETALHES ?? "").split(",").filter(Boolean).map((x) => [x, true])) });
+const extra = contextoDaProgressao(fonte, ficha, reps.talento, { catalogo, racas, mestre: process.env.MESTRE === "1" });
 const detalhes = Object.fromEntries((process.env.DETALHES ?? "").split(",").filter(Boolean).map((x) => [x, true]));
-const contexto = { actor: { name: "Valen" }, v, b, reps, ...extra, estatisticas: outrasEstatisticas(fonte, ficha, catalogo), itens_magicos: itensDoInventario(fonte), aba_magias: abaDeMagias(fonte, ficha, { catalogo, ui: { lista: process.env.LISTA } }),
+const contexto = { actor: { name: "Valen" }, v, b, reps, ...extra, estatisticas: outrasEstatisticas(fonte, ficha, catalogo), mestre: process.env.MESTRE === "1", aba_magias: abaDeMagias(fonte, ficha, { catalogo, ui: { lista: process.env.LISTA } }),
   condicoes: [...extra.faixa_atributos, ...faixaDeCondicoes(condicoes)], editavel: true,
+  aba_progressao: abaDeProgressao(extra.prog, extra.pericias_conta, { passo: process.env.PASSO }),
+  aba_parametros: abaDeParametros(fonte, ficha, { ...extra, ui: { lista: process.env.LISTA || undefined }, detalhes }),
+  aba_personagem: abaDePersonagem(fonte, ficha, extra),
+  aba_inventario: abaDeInventario(fonte, ficha, { ui: { lista: process.env.LISTA }, detalhes }),
   aba_habilidades: abaDeHabilidades(fonte, ficha, extra.grupos_talento, { catalogo, ui: { lista: process.env.LISTA }, detalhes }),
   ui: { aba, detalhes } };
 const abas = compilar("ficha-roll20-abas.hbs")(contexto);
@@ -255,10 +261,9 @@ document.addEventListener("click", (e) => {
   const s = e.target.closest("[data-action=prepararMagia]");
   if (s) { const l = s.closest(".repitem"), liga = s.getAttribute("aria-pressed") !== "true"; document.querySelectorAll('.t13-mag [data-linha="' + l.dataset.linha + '"]').forEach((x) => { x.classList.toggle("preparada", liga);
     const b = x.querySelector("[data-action=prepararMagia]"); b.setAttribute("aria-pressed", liga); b.firstElementChild.className = (liga ? "fa-solid" : "fa-regular") + " fa-star"; if (x.matches(".t13-mag-cartao")) x.hidden = !liga; }); return; }
-  const a = e.target.closest("[data-action=abrirBlocos]");
-  if (a) { document.querySelectorAll("details[data-bloco]").forEach((d) => d.open = a.dataset.abrir === "1" || d.dataset.padrao === "sim"); return; }
   const b = e.target.closest("[data-aba]"); if (!b) return;
   document.querySelectorAll(".sheet-tabstoggle").forEach((i) => i.setAttribute("value", b.dataset.aba));
+  if (b.dataset.aba === "progressao") (${irParaPasso})(document.querySelector("form"), b);
 });`;
 
 // Janela de escolha das vagas: o mesmo HTML e os mesmos cliques do Foundry (escolher só mostra o que seria adicionado)
@@ -313,7 +318,7 @@ const LINHAS = ${JSON.stringify(fonte.rep_itens).replace(/</g, "\\u003c")}, FOR 
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-action=forjarItem], [data-action=editarForja]"); if (!b) return;
   const d = document.createElement("dialog"); d.className = "t13-previa-janela t13-previa-forja" + (document.querySelector("form.t13-escuro") ? " t13-escuro" : ""); d.innerHTML = "<header>Forjar item<button type=button>✕</button></header><div></div>";
   document.body.append(d); d.showModal(); d.querySelector("header button").onclick = () => d.remove();
-  ligarForja(d.lastElementChild, { receita: b.dataset.action === "editarForja" ? receitaDaLinha(LINHAS[b.closest(".repitem").dataset.linha]) : null, contexto: { ...USUARIO, mod: (h) => (h === "for" ? FOR : 0) }, salvar: (r) => { window.forjado = r; d.remove(); } }); });`;
+  ligarForja(d.lastElementChild, { receita: b.dataset.action === "editarForja" ? receitaDaLinha(LINHAS[b.closest(".repitem").dataset.linha]) : null, contexto: { feitor: "talento", nivel: 10, ...USUARIO, mod: (h) => (h === "for" ? FOR : 0) }, salvar: (r) => { window.forjado = r; d.remove(); } }); });`;
 
 fs.writeFileSync(saida, `<!doctype html><meta charset="utf-8"><title>Prévia da ficha</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
@@ -321,5 +326,5 @@ fs.writeFileSync(saida, `<!doctype html><meta charset="utf-8"><title>Prévia da 
 <form class="application sheet tormenta13-r20 theme-dark${process.env.TEMA === "escuro" ? " t13-escuro" : ""}"><header class="window-header">Valen (prévia, sem Foundry)</header>
 <section class="window-content"><div data-application-part="abas">${abas}</div><div data-application-part="ficha">${corpo}</div></section></form>
 <style>.t13-previa-janela { width: 820px; max-width: 96vw; padding: 0 10px 10px; background: #0b0a13; border: 1px solid #555; border-radius: 6px; } .t13-previa-forja { width: 960px; } .t13-previa-janela header { display: flex; justify-content: space-between; color: #eee; padding: 8px 0; font: 14px Signika, Arial, sans-serif; }</style>
-<script>${script}\n(${ligarAbaDeMagias})(document.querySelector("form"), {}); (${ligarAbaDeMagias})(document.querySelector("form"), {}, ".t13-hab");</script><script>${scriptJanela}\n${scriptTroca}</script><script type="module">${scriptForja}</script>`);
+<script>${script}\n(${ligarAbaDeMagias})(document.querySelector("form"), {}); (${ligarAbaDeMagias})(document.querySelector("form"), {}, ".t13-hab:not(.t13-inv)"); (${ligarAbaDeMagias})(document.querySelector("form"), {}, ".t13-inv"); (${ligarAbaDeMagias})(document.querySelector("form"), {}, ".t13-par"); (${ligarAbaDeProgressao})(document.querySelector("form"), {});</script><script>${scriptJanela}\n${scriptTroca}</script><script type="module">${scriptForja}</script>`);
 console.log(`prévia gravada em ${saida}`);

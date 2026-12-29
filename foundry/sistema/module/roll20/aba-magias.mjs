@@ -193,7 +193,7 @@ export function abaDeMagias(fonte, ficha, { catalogo = null, ui = {}, detalhes =
  * @param {HTMLElement} raiz  elemento da ficha
  * @param {{lista?: string, busca?: string, filtros?: object}} ui  estado que sobrevive ao redesenho
  */
-export function ligarAbaDeMagias(raiz, ui, seletor = ".t13-mag:not(.t13-hab)") {
+export function ligarAbaDeMagias(raiz, ui, seletor = ".t13-mag:not(.t13-hab, .t13-pes, .t13-par)") {
   const aba = raiz.querySelector(seletor);
   if (!aba) return;
   ui.filtros ??= {};

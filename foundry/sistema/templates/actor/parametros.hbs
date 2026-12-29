@@ -1,0 +1,141 @@
+{{!-- Aba Parâmetros. Contexto: aba_parametros (module/roll20/aba-parametros.mjs). Listas e filtros: ligarAbaDeMagias. --}}
+{{#*inline "t13ParSelect"}}<select name="{{campo}}" aria-label="{{rotulo}}">{{#each opcoes}}<option value="{{v}}"{{#if marcada}} selected{{/if}}>{{t}}</option>{{/each}}</select>{{/inline}}
+{{#with @root.aba_parametros}}
+<div class="t13-mag t13-par" data-lista="{{lista}}">
+  <section class="t13-par-topo{{#if vida.pouco}} pouco{{/if}}">
+    <div class="t13-par-pv">
+      <label>PV<input type="number" name="system.pv" value="{{vida.valor}}" /></label>
+      <span class="t13-par-de">de <b>{{vida.maximo}}</b></span>
+      <label>Temp.<input type="number" min="0" name="system.pv_temp" value="{{vida.temp}}" title="PV temporários" /></label>
+      {{#if @root.editavel}}<div class="t13-descanso">
+        <button type="button" data-action="descansoRapido" aria-label="Descanso rápido" title="Descanso rápido. Teste de Constituição: recupera o resultado em PV (dobro no 5º nível, triplo no 10º, quádruplo no 15º)"><i class="fa-solid fa-mug-hot"></i> Rápido</button>
+        <button type="button" data-action="descansoLongo" aria-label="Descanso longo" title="Descanso longo. Recupera todos os PV e PM, os usos diários e 1 ponto de dano de habilidade"><i class="fa-solid fa-bed"></i> Longo</button>
+      </div>{{/if}}
+      <div class="t13-mag-barra"><i style="width:{{vida.parte}}%"></i></div>
+    </div>
+    {{#each defesas}}
+    {{#if macro}}<button type="button" class="t13-par-valor" data-action="rolar" data-macro="{{macro}}" title="Rolar {{nome}}&#10;{{conta}}"><span>{{curto}}</span><b>{{total}}</b></button>
+    {{else}}<div class="t13-par-valor" title="{{conta}}"><span>{{curto}}</span><b>{{total}}</b></div>{{/if}}
+    {{/each}}
+    <details class="t13-par-contas" data-detalhe="par-contas"{{#if vida.aberto}} open{{/if}}>
+      <summary>Contas, atributos e bônus temporários</summary>
+      <div class="t13-par-defesas">
+        {{#with vida}}
+        <div>
+          <h5>PV <b>{{maximo}}</b></h5>
+          <ul class="t13-pes-origens">
+            <li><span>Classes</span><b>{{classes}}</b></li>
+            <li><span>Atributo × {{nivel}} níveis</span><b>{{doAtributo}}</b></li>
+            {{#each parcelas}}<li title="{{nome}} {{valor}}"><span>{{nome}}</span><b{{#if perda}} class="perda"{{/if}}>{{valor}}</b></li>{{/each}}
+          </ul>
+          <div class="t13-pes-campos"><label>Atributo{{> t13ParSelect hab rotulo="Atributo dos PV"}}</label></div>
+        </div>
+        {{/with}}
+        {{#each defesas}}
+        <div>
+          <h5>{{curto}} <b>{{total}}</b></h5>
+          <ul class="t13-pes-origens">{{#each parcelas}}<li title="{{nome}} {{valor}}"><span>{{nome}}</span><b{{#if perda}} class="perda"{{/if}}>{{valor}}</b></li>{{/each}}</ul>
+          <div class="t13-pes-campos">
+            <label>{{escolha.rotulo}}{{> t13ParSelect escolha}}</label>
+            <label title="Bônus ou penalidade temporária">Temp.<input type="number" name="{{temp.campo}}" value="{{temp.valor}}" /></label>
+          </div>
+        </div>
+        {{/each}}
+      </div>
+    </details>
+  </section>
+
+  <div class="t13-mag-abas">
+    <button type="button" data-mag-lista="preparadas" aria-pressed="{{eq lista "preparadas"}}">Perícias e defesa</button>
+    <button type="button" data-mag-lista="conhecidas" aria-pressed="{{eq lista "conhecidas"}}">Modificadores <b>{{mods.total}}</b></button>
+  </div>
+
+  <div class="t13-mag-preparadas">
+  <div class="t13-par-duas">
+  <section>
+    {{#with conta as |pc|}}<div class="t13-pericias-conta{{#if pc.excedeu}} excedeu{{/if}}" title="{{pc.texto}}">Escolhidas: <b>{{pc.gasto}} de {{pc.total}}</b>{{#if pc.sobra}} — pode marcar mais {{pc.sobra}}{{/if}}{{#if pc.excedeu}} — passou do limite{{/if}}<br><span>Da classe, fora da conta: {{pc.fixa}}{{#if pc.aviso}}. {{pc.aviso}}{{/if}}</span></div>{{/with}}
+    {{#if falham}}<div class="t13-pericias-conta excedeu"><b>Anticarisma:</b> falham sozinhas {{falham}}. Intimidação usa os modificadores de Força e Constituição (somados em Bônus).</div>{{/if}}
+        <div class="t13-par-pericia cabeca"><span></span><span>Perícia</span><span>Atributo</span><span>Bônus</span><span>Temp.</span></div>
+        {{#each pericias}}
+        <div class="t13-par-pericia{{#if (or treinada dada)}} treinada{{/if}}">
+          {{#if dada}}<span class="t13-travada-classe" title="{{dada}}"><input type="checkbox" checked tabindex="-1" aria-disabled="true" aria-label="{{nome}}: treinada pela classe" /></span>
+          {{else}}<input type="checkbox" name="{{campo}}"{{#if treinada}} checked{{/if}} title="Treinada" aria-label="{{nome}}: treinada" />{{/if}}
+          <button type="button" data-action="rolar" data-macro="{{macro}}"{{#if so}} disabled title="Só quem é treinado pode usar"{{else}} title="{{conta}}"{{/if}}><span>{{nome}}{{#if penal}} <i title="Sofre a penalidade de armadura">•</i>{{/if}}</span><b>{{bonus}}</b></button>
+          {{> t13ParSelect hab rotulo="Atributo"}}
+          <span class="t13-par-outros{{#if outrosPerda}} perda{{/if}}" title="{{deOnde}}">{{outros}}</span>
+          <input type="number" name="{{temp.campo}}" value="{{temp.valor}}" aria-label="{{nome}}: temporário" />
+        </div>
+        {{/each}}
+    <p class="t13-dica">• Sofre a penalidade de armadura. Pare o mouse na perícia para ver a conta.</p>
+  </section>
+  <section class="t13-par-direita">
+    <h4>Armadura e escudo</h4>
+    <div class="t13-par-protecao cabeca"><span></span><span>Nome</span><span>CA</span><span title="Destreza máxima">Máx. DES</span><span title="Penalidade">Penal.</span><span>Tipo</span></div>
+    {{#each protecao.linhas}}
+    <div class="t13-par-protecao">
+      <input type="checkbox" name="{{equip.campo}}"{{#if equip.marcada}} checked{{/if}} title="{{rotulo}} em uso" aria-label="{{rotulo}} em uso" />
+      <input type="text" name="{{nome.campo}}" value="{{nome.valor}}" title="{{nome.valor}}" placeholder="{{rotulo}}" aria-label="{{rotulo}}" />
+      <input type="number" min="0" name="{{ca.campo}}" value="{{ca.valor}}" aria-label="CA de {{rotulo}}" />
+      {{#if maxDes}}<input type="number" name="{{maxDes.campo}}" value="{{maxDes.valor}}" aria-label="Destreza máxima" />{{else}}<span></span>{{/if}}
+      <input type="number" max="0" name="{{penalidade.campo}}" value="{{penalidade.valor}}" aria-label="Penalidade de {{rotulo}}" />
+      {{#if tipo}}{{> t13ParSelect tipo rotulo="Tipo da armadura"}}{{else}}<span></span>{{/if}}
+    </div>
+    {{/each}}
+    <p class="t13-dica">{{#if protecao.resumo}}{{protecao.resumo}}. {{/if}}O que você equipa no Inventário entra aqui sozinho.</p>
+    {{> "systems/tormenta13/templates/actor/estatisticas.hbs" @root}}
+    <h4>Especialidades</h4>
+    {{#each especialidades}}
+    <div class="t13-par-especialidade repcontainer" data-secao="{{secao}}">
+      <div class="t13-par-esp-topo"><h5>{{nome}}</h5>{{#if base}}<button type="button" data-action="repAdicionar" data-secao="{{secao}}">+ Adicionar</button>{{else}}<small>treine a perícia para adicionar</small>{{/if}}</div>
+          {{#each linhas}}
+          <div class="repitem" data-linha="{{id}}">
+            {{#if mostraCaixa}}{{#if travada}}<span class="t13-travada-classe" title="{{dica}}"><input type="checkbox"{{#if marcada}} checked{{/if}} tabindex="-1" aria-disabled="true" aria-label="{{dica}}" /></span>{{else}}<input type="checkbox" name="{{campos.treinada}}"{{#if marcada}} checked{{/if}} title="{{dica}}" aria-label="{{dica}}" />{{/if}}{{/if}}
+            <button type="button" class="t13-par-dado" data-action="rolar" data-macro="{{../macro}}"{{#if pode}} title="Rolar"{{else}} disabled title="Só quem é treinado pode usar"{{/if}} aria-label="Rolar {{nome}}">{{#if bonus}}{{bonus}}{{else}}<i class="fa-solid fa-dice-d20"></i>{{/if}}</button>
+            <input type="text" name="{{campos.nome}}" value="{{nome}}" title="{{nome}}" placeholder="{{#if travada}}escreva qual{{else}}Nome{{/if}}" aria-label="Especialidade" />
+            <input type="text" class="extra" name="{{campos.extra}}" value="{{extra}}" placeholder="+0" title="Bônus só desta especialidade" aria-label="Bônus só desta especialidade" />
+            {{#unless travada}}<button type="button" class="t13-mag-icone" data-action="repApagar" title="Apagar" aria-label="Apagar {{nome}}"><i class="fa-solid fa-trash"></i></button>{{/unless}}
+          </div>
+          {{/each}}
+    </div>
+    {{/each}}
+  </section>
+  </div>
+  </div>
+
+  <div class="t13-mag-conhecidas repcontainer" data-secao="mods">
+    <div class="t13-mag-busca">
+      <input type="search" data-mag-busca placeholder="Buscar por nome, parâmetro ou fonte" aria-label="Buscar modificador" />
+      {{#each filtros}}<select data-mag-filtro="{{chave}}" aria-label="{{rotulo}}"><option value="">{{rotulo}}</option>{{#each opcoes}}<option value="{{v}}">{{t}}</option>{{/each}}</select>{{/each}}
+      <button type="button" data-mag-limpar hidden>Limpar</button>
+      <button type="button" data-action="repAdicionar" data-secao="mods">+ Adicionar</button>
+    </div>
+    <p class="t13-vazio" data-mag-nada hidden>Nenhum modificador com esses filtros.</p>
+    {{#each mods.grupos}}
+    <div class="t13-mag-grupo">
+      <h4>{{rotulo}} <span>{{linhas.length}}</span></h4>
+      {{#each linhas}}
+      <div class="t13-mag-linha t13-par-mod repitem{{#if soma}} em-uso{{/if}}{{#if cond}} cond{{/if}}" data-linha="{{id}}" data-busca="{{busca}}" data-f-estado="{{filtros.estado}}" data-f-fonte="{{filtros.fonte}}" data-f-quem="{{filtros.quem}}">
+        <input type="checkbox" name="{{campos.equip}}"{{#if ligado}} checked{{/if}} title="Somar na ficha" aria-label="Somar {{nome}}" />
+        <b class="t13-par-total{{#if perda}} perda{{/if}}">{{total}}</b>
+        <select name="{{campos.tipo}}" aria-label="Parâmetro">{{#if nenhum}}<option value="Nenhum" selected>Escolha onde soma</option>{{/if}}{{#each alvos}}<optgroup label="{{rotulo}}">{{#each opcoes}}<option value="{{v}}"{{#if marcada}} selected{{/if}}>{{t}}</option>{{/each}}</optgroup>{{/each}}</select>
+        {{#if auto}}
+        <div class="t13-par-auto" title="{{dica}}"><span>{{nome}}</span><small>{{fonte}}{{#if comAtributo}} · com {{comAtributo}}{{/if}}{{#if coberto}}{{#if ligado}} · não soma: {{coberto}} é maior{{/if}}{{/if}}</small></div>
+        {{else}}
+        <div class="t13-par-mao">
+          <input type="text" name="{{campos.nome}}" value="{{nome}}" title="{{nome}}" placeholder="Nome" aria-label="Nome" />
+          <select name="{{campos.fonte}}" title="Fonte: da mesma fonte vale só o maior; Outra soma sempre" aria-label="Fonte">{{#each fontes}}<option value="{{v}}"{{#if marcada}} selected{{/if}}>{{t}}</option>{{/each}}</select>
+          <select name="{{campos.hab}}" title="Atributo que soma junto" aria-label="Atributo que soma junto">{{#each habs}}<option value="{{v}}"{{#if marcada}} selected{{/if}}>{{t}}</option>{{/each}}</select>
+          <input type="number" step="any" name="{{campos.extra}}" value="{{extra}}" title="Valor" aria-label="Valor" />
+          <button type="button" class="t13-mag-icone" data-action="repApagar" title="Apagar" aria-label="Apagar {{nome}}"><i class="fa-solid fa-trash"></i></button>
+          {{#if coberto}}{{#if ligado}}<small>{{dica}}</small>{{/if}}{{/if}}
+        </div>
+        {{/if}}
+      </div>
+      {{/each}}
+    </div>
+    {{else}}
+    <p class="t13-vazio">Nenhum modificador. Talentos, raça, itens e condições entram aqui sozinhos.</p>
+    {{/each}}
+  </div>
+</div>
+{{/with}}

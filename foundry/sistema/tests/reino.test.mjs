@@ -40,10 +40,9 @@ const estado = (s) => { const x = escolhaDoReino(s, catalogo); return [x.pendent
 assert.deepEqual(estado(ficha(["Druida"])), [true, ""]);
 assert.deepEqual(estado(ficha(["Druida"], { divindade: "Justiça" })), [true, "Justiça não é um reino permitido para Druida"]);
 assert.deepEqual(estado(ficha(["Clérigo"], { divindade: "Fulano" })), [true, '"Fulano" não é um dos 20 reinos']);
-// Na aba: conta como pendente, aparece no topo e o bloco abre; escolhido, o bloco fecha com o reino no resumo
+// Na aba: conta como pendente, aparece no topo (o clique abre o passo Devoto)
 const aba = (s) => contextoDaProgressao(s, new FichaRoll20(structuredClone(s)), [], { catalogo }).prog;
 const falta = aba(ficha(["Druida"])), feito = aba(ficha(["Druida"], { divindade: "Natureza" }));
 assert.equal(falta.pendentes, feito.pendentes + 1);
-assert.deepEqual([falta.ganhos[0], falta.blocoDevoto.aberto], [{ onde: "Devoto", texto: "escolha o reino" }, true]);
-assert.deepEqual([feito.blocoDevoto.aberto, feito.blocoDevoto.resumo], [false, "Natureza"]);
+assert.deepEqual(falta.ganhos[0], { onde: "Devoto", texto: "escolha o reino", passo: "devoto" });
 console.log("reino.test.mjs: todos os testes passaram");

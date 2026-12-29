@@ -64,6 +64,8 @@ export async function executarMacro(texto, ficha, linha, rolar) {
   const totalDe = (t) => t.replace(MARCADORES, (_, n) => String(rolagens[Number(n)].total));
 
   for (let m = INTERNA.exec(s); m; m = INTERNA.exec(s)) {
+    // $[[n]] dentro de uma conta (crítico das magias) vale o total daquela rolagem
+    m[1] = m[1].replace(/\u0001(\d+)\u0001/g, (_, n) => (rolagens[Number(n)] ? MARCADOR(Number(n)) : "0"));
     const { formula, critico } = paraFoundry(totalDe(semMarcas(m[1])));
     const r = await rolar(formula);
     rolagens.push({ ...r, critico, original: semMarcas(m[1]).trim(),

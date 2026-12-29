@@ -46,21 +46,23 @@ for (const e of FORJA.encantos) { assert.equal(e.niveis.length, 5); e.niveis.for
 for (const p of FORJA.poderes) assert.ok(forja.tipoDoPoder(p.id), p.id);
 
 /* E o tipo diz a verdade: "auto" e "situacao" mudam números, "lembrete" só muda o texto */
-const ESCOLHAS = { criatura: "monstro", criatura2: "animal", elemento: "fogo", energia: "frio" };
+const ESCOLHAS = { criatura: "monstro", criatura2: "animal", elemento: "fogo", energia: "frio", escolaArcano: "Fogo", escolaFocal: "Fogo" };
 const ctx = { mod: () => 3, bondoso: true, maligno: false };
-const numeros = (r) => { const { nota, armas: a, ...p } = forja.pecaForjada(forja.lerReceita(r), ctx); return JSON.stringify([p, p.itens.map((i) => (typeof i.valor === "function" ? i.valor({ escudo: 0 }) : i.valor)), { ...a?.golpe, nota: "" }]); };
+const numeros = (r) => { const { nota, armas: a, ...p } = forja.pecaForjada(forja.lerReceita(r), ctx); if (p.poder) p.poder = { arcano: p.poder.arcano, focal: p.poder.focal, ataque: p.poder.ataque }; return JSON.stringify([p, p.itens.map((i) => (typeof i.valor === "function" ? i.valor({ escudo: 0 }) : i.valor)), { ...a?.golpe, nota: "" }]); };
 const nota = (r) => forja.pecaForjada(forja.lerReceita(r), ctx).nota;
 const confere = (tipo, antes, depois, nome) => {
   assert.equal(numeros(antes) !== numeros(depois), tipo !== "lembrete", `${nome}: ${tipo}`);
   if (tipo === "lembrete") assert.notEqual(nota(antes), nota(depois), `${nome}: sem lembrete`);
 };
 for (const e of FORJA.encantos) for (let i = 1; i <= 5; i++) {
+  if (e.para === "poder" && i === 1) continue; // o uso diário é de itens-de-poder.mjs
   // Bônus sobrando: o direto não muda e só o encantamento aparece
-  const r = (k) => R("arma", LONGA, { bonus: 10, encantos: { [e.id]: k }, escolhas: ESCOLHAS });
+  const r = (k) => R(e.para, e.para === "poder" ? "Orbe" : LONGA, { bonus: 10, encantos: { [e.id]: k }, escolhas: ESCOLHAS });
   confere(forja.tipoDoEncanto(e.id, i), r(i - 1), r(i), `${e.nome} ${i}`);
 }
 for (const p of FORJA.poderes) {
-  const r = (poderes) => R(p.para === "escudo" ? "escudo" : "armadura", p.para === "escudo" ? PESADO : MALHA, { bonus: 10, poderes, escolhas: ESCOLHAS });
+  const [t, base] = { escudo: ["escudo", PESADO], poder: ["poder", "Orbe"] }[p.para] ?? ["armadura", MALHA];
+  const r = (poderes) => R(t, base, { bonus: 10, poderes, escolhas: ESCOLHAS });
   confere(forja.tipoDoPoder(p.id), r([]), r([p.id]), p.nome);
 }
 for (const m of FORJA.melhorias) {
@@ -172,7 +174,7 @@ igual(armadura(com(R("armadura", "Armadura Completa", { bonus: 7, poderes: ["lev
 /* Preço: conta do site. 15 + 1000 (mitral) + 1500 (Precisa) + 300 (obra-prima) + 50000 */
 {
   const base = ARMAS_BASE[LONGA].preco, p = forja.precoDaReceita(forja.lerReceita(PRESA));
-  igual(p, { base, material: 1000, melhorias: 1800, magia: 50000, total: base + 52800 });
+  igual(p, { base, guardada: 0, material: 1000, melhorias: 1800, magia: 50000, total: base + 52800 });
   assert.equal(forja.precoDaReceita(R("arma", LONGA, { bonus: 2, encantos: { primal: 2 } })).magia, 8500);
   assert.equal(forja.precoDaReceita(R("escudo", PESADO, { bonus: 1 })).total, ARMADURAS_BASE[PESADO].preco + 1300);
   assert.equal(forja.emTo(1234567), "1.234.567 TO");

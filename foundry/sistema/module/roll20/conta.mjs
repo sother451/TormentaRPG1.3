@@ -159,8 +159,8 @@ export function contaDaRolagem(marcado, rolagem, { anteriores = [], origens = ()
       if (no.t !== "prod" || no.itens.some((x) => x.op === "%")) break;
       const grandes = no.itens.filter((x) => temDado(x.no) || x.no.t === "soma");
       if (grandes.length !== 1 || grandes[0].op !== "*" || !(temDado(grandes[0].no) || arma)) break;
-      const fatores = no.itens.filter((x) => x !== grandes[0]).map((x) => ({ op: x.op, v: valorDe(x.no, ctx) })).filter((x) => x.v !== 1);
-      passos.unshift(...fatores.map((x) => `${x.op === "/" ? "÷" : "×"} ${numero(x.v)}${arma ? " (acerto crítico)" : ""}`));
+      const fatores = no.itens.filter((x) => x !== grandes[0]).map((x) => ({ op: x.op, v: valorDe(x.no, ctx), critico: arma || x.no.t === "rolagem" })).filter((x) => x.v !== 1);
+      passos.unshift(...fatores.map((x) => `${x.op === "/" ? "÷" : "×"} ${numero(x.v)}${x.critico ? " (acerto crítico)" : ""}`));
       no = grandes[0].no;
     }
     const linhas = [];
@@ -170,6 +170,12 @@ export function contaDaRolagem(marcado, rolagem, { anteriores = [], origens = ()
     };
     const andar = (x, s) => {
       if (x.t === "soma") return x.itens.forEach((y) => andar(y.no, s * y.s));
+      // Só uma parte multiplica no crítico (dados extras ficam de fora): cada parcela já aparece multiplicada
+      if (x.t === "prod" && x.itens.length === 2 && x.itens.every((y) => y.op === "*") && x.itens.filter((y) => y.no.t === "rolagem").length === 1) {
+        const [vezes, resto] = x.itens[0].no.t === "rolagem" ? x.itens : [x.itens[1], x.itens[0]], v = valorDe(vezes.no, ctx);
+        if (v !== 1) passos.unshift(`acerto crítico × ${numero(v)}, já nas parcelas (menos nos dados extras)`);
+        return andar(resto.no, s * v);
+      }
       const valor = s * valorDe(x, ctx);
       if (x.t === "dado") {
         const { resultados = [] } = dados[x.n];

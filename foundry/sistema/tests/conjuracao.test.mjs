@@ -169,7 +169,7 @@ const itens = (s, id, mais) => itensDeMagia(lugar(s, id), compendio, s, catalogo
   const s = nova([["Clérigo", 1]], { divindade: "Vida" });
   const { prog, reservas_magia } = contextoDaProgressao(s, f(s), [], { catalogo });
   assert.equal(prog.classes[0].magias.faltam, 10);
-  assert.ok(prog.classes[0].bloco.aberto && prog.ganhos.some((g) => g.onde === "Magias de Clérigo" && g.texto === "escolha 10 magias"));
+  assert.ok(prog.classes[0].magias.faltam === 10 && prog.ganhos.some((g) => g.onde === "Magias de Clérigo" && g.texto === "escolha 10 magias"));
   assert.deepEqual(reservas_magia, {});
 }
 { // Substituir Magias: uma troca por nível que dá magia, por uma do maior ciclo daquele nível

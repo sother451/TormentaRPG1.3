@@ -1,0 +1,111 @@
+{{!-- Aba Inventário (contexto: module/roll20/aba-inventario.mjs). Usa o visual e os filtros das abas Magias e Habilidades (classes t13-mag e t13-hab). --}}
+{{#*inline "t13InvUso"}}
+{{#if menus.length}}<div class="t13-inv-menus">{{#each menus}}<select data-campo="{{campo}}" aria-label="{{rotulo}}"{{#if falta}} class="falta"{{/if}}><option value="">{{rotulo}}</option>{{#each opcoes}}<option value="{{valor}}"{{#if marcada}} selected{{/if}}>{{texto}}</option>{{/each}}</select>{{/each}}</div>{{/if}}
+{{#with cargas}}<div class="t13-mag-pm t13-inv-pm{{#if pouco}} pouco{{/if}}">
+  <label>PM {{#if @root.mestre}}<input type="number" data-campo="{{campo}}" value="{{pm}}" min="0" max="{{max}}" aria-label="PM guardados no item" title="Só o mestre muda à mão" />{{else}}<b>{{pm}}</b>{{/if}} <span>de {{max}}</span>
+    {{#if recarrega}}<button type="button" data-action="recarregarItem" title="Transfusão de Cargas">Recarregar</button>{{/if}}</label>
+  <div class="t13-mag-barra"><i style="width:{{parte}}%"></i></div>
+</div>{{/with}}
+{{#if magias.length}}<div class="t13-inv-magias">{{#each magias}}<button type="button" data-action="lancarDoItem" data-magia="{{id}}" title="{{dica}}"{{#if falta}} disabled{{/if}}>{{nome}} <small>{{custo}}</small></button>{{/each}}</div>{{/if}}
+{{/inline}}
+{{#*inline "t13InvQtd"}}<span class="t13-inv-qtd"><button type="button" data-action="mexerQuantidade" data-soma="-1" aria-label="Tirar um de {{nome}}"{{#if nenhum}} disabled{{/if}}>−</button><b title="Quantidade">{{qtd}}</b><button type="button" data-action="mexerQuantidade" data-soma="1" aria-label="Pôr mais um de {{nome}}">+</button></span>{{/inline}}
+{{#with aba_inventario}}
+<div class="t13-mag t13-hab t13-inv repcontainer" data-secao="itens" data-lista="{{lista}}">
+<div class="t13-inv-topo">
+  <div class="t13-inv-bloco">
+    <h4>Dinheiro</h4>
+    <div class="t13-inv-moedas">{{#each moedas}}<label>{{rotulo}} <input type="number" min="0" name="{{campo}}" value="{{valor}}" /></label>{{/each}}</div>
+  </div>
+  <div class="t13-inv-bloco t13-inv-carga{{#if carga.pesada}} pesada{{/if}}">
+    <h4>Carga <span><b>{{carga.total}}</b> de {{carga.livre}} kg, máximo {{carga.maximo}}</span></h4>
+    <div class="t13-mag-barra"><i style="width:{{carga.parte}}%"></i><u style="left:{{carga.marca}}%" title="Daqui em diante é carga pesada"></u></div>
+    {{#if carga.aviso}}<p class="t13-inv-aviso">{{carga.aviso}}</p>{{/if}}
+    <p>Itens {{carga.itens}} · dinheiro {{carga.dinheiro}} · <label title="Peso que não está na lista">outros <input type="number" name="system.peso_temp" value="{{carga.temp}}" step="any" /></label></p>
+  </div>
+  <div class="t13-inv-bloco t13-inv-vagas{{#if vagas.passou}} pesada{{/if}}" title="Armaduras mágicas e acessórios. Armas, escudos, varinhas, cajados e itens de poder não contam">
+    <h4>Itens mágicos</h4>
+    <p><b>{{vagas.usadas}}</b> de {{vagas.limite}} em uso</p>
+  </div>
+</div>
+
+<div class="t13-mag-abas">
+  <button type="button" data-mag-lista="preparadas" aria-pressed="{{eq lista "preparadas"}}">À mão <b>{{aMao.total}}</b></button>
+  <button type="button" data-mag-lista="conhecidas" aria-pressed="{{eq lista "conhecidas"}}">Tudo <b>{{tudo.total}}</b></button>
+  <span class="t13-inv-novos">
+    <button type="button" data-action="repAdicionar" title="Item escrito à mão. Os do compêndio é só arrastar para a ficha">+ Adicionar</button>
+    <button type="button" data-action="forjarItem" title="Criar arma, armadura, escudo, item de poder ou varinha"><i class="fa-solid fa-hammer"></i> Forjar item</button>
+  </span>
+</div>
+
+<div class="t13-mag-preparadas">
+  {{#if aMao.total}}
+    <div class="t13-mag-cartoes">
+      {{#each aMao.linhas}}
+      <div class="t13-mag-cartao repitem" data-linha="{{id}}">
+        <div class="t13-mag-cartao-topo">
+          <div><b class="t13-mag-nome">{{nome}}</b>{{#if detalhe}}<small>{{detalhe}}</small>{{/if}}</div>
+          {{#each ataques}}<button type="button" class="t13-mag-lancar" data-action="atacarDoItem" data-arma="{{id}}" title="Rola {{nome}}, da aba Ataques">{{rotulo}}</button>{{/each}}
+          {{#if usavel}}{{> t13InvQtd}}<button type="button" class="t13-mag-lancar" data-action="repRolar" title="Desconta um e manda ao chat">Usar</button>{{/if}}
+          <button type="button" class="t13-mag-icone" data-action="mostrarItem" title="Mostrar no chat, sem gastar" aria-label="Mostrar {{nome}} no chat"><i class="fa-solid fa-comment"></i></button>
+          {{#if equipado}}<button type="button" class="t13-inv-equipar" data-action="equipar" title="Tirar e guardar">Guardar</button>{{else}}{{#if equipavel}}<button type="button" class="t13-inv-equipar" data-action="equipar" title="Os bônus só valem com o item equipado">Equipar</button>{{/if}}{{/if}}
+        </div>
+        {{#if aviso}}<p class="t13-inv-aviso">{{aviso}}</p>{{/if}}
+        {{#if resumo}}<p>{{resumo}}</p>{{/if}}
+        {{> t13InvUso}}
+        {{#if nota}}<p class="t13-inv-nota">{{nota}}</p>{{/if}}
+        {{#if usavel}}{{#if texto}}<p class="t13-inv-nota">{{texto}}</p>{{/if}}{{/if}}
+      </div>
+      {{/each}}
+    </div>
+  {{else}}
+  <div class="t13-mag-nenhuma">
+    <p><b>Nada à mão ainda.</b></p>
+    <p>Itens equipados, varinhas, cajados e consumíveis aparecem aqui sozinhos.</p>
+    <button type="button" data-mag-lista="conhecidas">Ver tudo</button>
+  </div>
+  {{/if}}
+</div>
+
+<div class="t13-mag-conhecidas">
+  <div class="t13-mag-busca">
+    <input type="text" data-mag-busca placeholder="Buscar por nome ou texto" aria-label="Buscar item" />
+    {{#each filtros}}<select data-mag-filtro="{{chave}}" aria-label="{{rotulo}}"><option value="">{{rotulo}}</option>{{#each opcoes}}<option value="{{v}}">{{t}}</option>{{/each}}</select>{{/each}}
+    <button type="button" data-mag-limpar hidden>Limpar</button>
+  </div>
+  <p class="t13-vazio" data-mag-nada hidden>Nenhum item com essa busca.</p>
+  {{#each tudo.grupos}}
+  <div class="t13-mag-grupo">
+    <h4>{{rotulo}} <span>{{linhas.length}}</span></h4>
+    {{#each linhas}}
+    <details class="t13-mag-linha repitem{{#if equipado}} em-uso{{/if}}{{#if nenhum}} nenhum{{/if}}" data-linha="{{id}}" data-detalhe="inv-{{id}}" data-busca="{{busca}}"{{#each filtros}} data-f-{{@key}}="{{this}}"{{/each}}{{#if aberta}} open{{/if}}>
+      <summary>
+        <span class="t13-mag-nome"><b>{{nome}}</b>{{#if detalhe}} <small>{{detalhe}}</small>{{/if}}{{#if aviso}}<em class="t13-hab-aviso">{{aviso}}</em>{{/if}}
+          {{#if resumo}}<small class="t13-inv-resumo">{{resumo}}</small>{{/if}}</span>
+        {{#if cargas}}<span class="t13-mag-col">{{cargas.pm}} de {{cargas.max}} PM</span>{{/if}}
+        <span class="t13-mag-col t13-inv-peso">{{#if temPeso}}{{peso}} kg{{/if}}</span>
+        {{> t13InvQtd}}
+        <span class="t13-inv-acao">{{#if equipavel}}<button type="button" class="t13-inv-equipar" data-action="equipar" aria-pressed="{{equipado}}" title="{{#if equipado}}Tirar e guardar{{else}}Os bônus só valem com o item equipado{{/if}}">{{#if equipado}}Equipado{{else}}Equipar{{/if}}</button>{{else}}{{#if usavel}}<button type="button" class="t13-mag-lancar" data-action="repRolar" title="Desconta um e manda ao chat">Usar</button>{{/if}}{{/if}}</span>
+        <button type="button" class="t13-mag-icone" data-action="mostrarItem" title="Mostrar no chat, sem gastar" aria-label="Mostrar {{nome}} no chat"><i class="fa-solid fa-comment"></i></button>
+      </summary>
+      <div class="t13-mag-dentro">
+        {{#if resumo}}<p>{{resumo}}</p>{{/if}}
+        {{> t13InvUso}}
+        {{#if nota}}<p class="t13-inv-nota">{{nota}}</p>{{/if}}
+        {{#if texto}}<div class="t13-hab-texto">{{texto}}</div>{{/if}}
+        {{#if forjado}}<button type="button" data-action="editarForja" title="Abrir a receita deste item na Forja"><i class="fa-solid fa-hammer"></i> Receita</button>{{/if}}
+        <details class="t13-hab-editar" data-detalhe="inv-ed-{{id}}"{{#if editando}} open{{/if}}>
+          <summary>Editar</summary>
+          <div class="t13-mag-campos">{{#each editar}}<label{{#if largo}} class="largo"{{/if}}>{{rotulo}} <input type="{{#if numero}}number{{else}}text{{/if}}"{{#if numero}} min="0" step="any"{{/if}} name="{{campo}}" value="{{valor}}" /></label>{{/each}}</div>
+          <label class="t13-mag-area">Descrição<textarea name="{{campoTexto}}">{{texto}}</textarea></label>
+          <button type="button" class="t13-mag-apagar" data-action="repApagar">Apagar</button>
+        </details>
+      </div>
+    </details>
+    {{/each}}
+  </div>
+  {{else}}
+  <p class="t13-vazio">Inventário vazio. Arraste itens do compêndio para a ficha, forje um ou use + Adicionar.</p>
+  {{/each}}
+</div>
+</div>
+{{/with}}
