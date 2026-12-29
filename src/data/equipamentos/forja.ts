@@ -29,8 +29,8 @@ export const weaponForgeImprovements: ForgeImprovement[] = [
 ];
 
 export const armorForgeImprovements: ForgeImprovement[] = [
-  { id:'espinhos-escudo', name:'Espinhos no Escudo', effect:'Aumenta o dano do escudo.', price:50, appliesTo:'shield' },
-  { id:'espinhos-armadura', name:'Espinhos na Armadura', effect:'Causa dano com a manobra agarrar.', price:300, appliesTo:'armor' },
+  { id:'espinhos-escudo', name:'Espinhos no Escudo', effect:'O dano do ataque com escudo aumenta em uma categoria: leve 1d6, pesado 1d8 (duas mãos 1d10), de corpo 1d10 (duas mãos 1d12).', price:50, appliesTo:'shield' },
+  { id:'espinhos-armadura', name:'Espinhos na Armadura', effect:'Se você agarrar ou for agarrado, a criatura sofre dano de perfuração igual ao seu modificador de Força, quando a manobra é feita e no início de cada turno seu enquanto ela durar.', price:300, appliesTo:'armor' },
   { id:'obra-prima', name:'Obra-prima', effect:'Diminui a penalidade de armadura em 1.', price:300, appliesTo:'protection' },
   { id:'reforcada', name:'Reforçada', effect:'+1 na CA e aumenta a penalidade de armadura em 2.', price:600, appliesTo:'protection' },
   { id:'sob-medida', name:'Sob Medida', effect:'Diminui a penalidade de armadura em 2. Substitui Obra-prima.', price:900, appliesTo:'protection' },
