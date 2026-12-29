@@ -265,7 +265,7 @@ export const classDetail = {
       "paragraphs": [
         "Você altera a forma atual de seu Elemental, garantindo um bônus diferente de acordo com a Escolha, você pode mudar esta escolha com um minuto de contato com seu elemental.",
         "Atirador: Seu servo elemental recebe uma Arma Elemental que causa 1d4 de dano, alcance 30m e crítico 20/*2. Este valor aumenta assim como seu ataque corpo-a-corpo.",
-        "Durão: Seu servo elemental recebe RD 5/Aço Rubi e um bônus de +2 nos testes de resistência.",
+        "Durão: Seu servo elemental recebe RD 5/Mágica e um bônus de +2 nos testes de resistência.",
         "Lutador: Seu servo elemental recebe um bônus de +2 nas jogadas de Ataque e Dano."
       ],
       "tables": []

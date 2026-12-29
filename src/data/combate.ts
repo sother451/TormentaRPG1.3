@@ -340,14 +340,14 @@ export const combat: Record<RuleKey, CombatRule[]> & {
       "id": "reducao-de-dano",
       "title": "Redução de dano (RD)",
       "paragraphs": [
-        "A criatura ignora parte do dano de ataques físicos (corte, esmagamento ou perfuração). Então, se uma criatura com redução de dano 5 recebe um ataque que causa 8 pontos de dano de corte, vai perder apenas 3 PV. Em alguns casos, certo tipo de dano é capaz de ultrapassar a RD nesse caso, ele estará descrito após uma barra. Por exemplo, uma criatura com redução de dano 10/mágica ignora 10 pontos de dano de qualquer ataque físico, exceto aqueles realizados por armas mágicas. Redução de dano afeta somente os danos do tipo cortante, perfuração e esmagamento."
+        "A criatura ignora parte do dano de ataques físicos (corte, esmagamento ou perfuração). Então, se uma criatura com redução de dano 5 recebe um ataque que causa 8 pontos de dano de corte, vai perder apenas 3 PV. Em alguns casos, certo tipo de dano é capaz de ultrapassar a RD; nesse caso, ele estará descrito após uma barra. Redução de dano afeta somente os danos do tipo cortante, perfuração e esmagamento."
       ]
     },
     {
       "id": "rd-magica",
       "title": "RD/Mágica",
       "paragraphs": [
-        "Toda RD que não possuir condição para ser atravessada é considerada RD/Mágica. Itens mágicos menores e médios passam apenas metade da RD. Talentos e Itens mágicos maiores passam completamente."
+        "Toda RD de personagens jogadores é RD/Mágica, assim como toda RD que não possuir condição para ser atravessada. Itens mágicos menores e médios passam apenas metade da RD. Talentos e itens mágicos maiores passam completamente. Armas de madeira Tollon contam como itens mágicos menores, armas de adamante como médios e armas de aço rubi como maiores."
       ]
     },
     {

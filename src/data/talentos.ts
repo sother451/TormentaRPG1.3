@@ -538,7 +538,7 @@ export const talents: TalentEntry[] = [
     "blocks": [
       {
         "kind": "paragraph",
-        "text": "Escolha entre os tipos, Leve, Média ou Pesada. Quando usando uma armadura do tipo escolhido, você aumenta seu bônus de armadura em +1 e diminui sua penalidade de armadura em –1. Além disso, você recebe toda a CA da armadura como RD/Adamante ao invés de metade caso ela seja um item menor. Por exemplo, com este talento, uma Armadura Completa passaria a fornecer +9 de CA e RD/Adamante e -4 de penalidade de armadura."
+        "text": "Escolha entre os tipos, Leve, Média ou Pesada. Quando usando uma armadura do tipo escolhido, você aumenta seu bônus de armadura em +1 e diminui sua penalidade de armadura em –1. Além disso, você recebe toda a CA da armadura como RD/Mágica ao invés de metade caso ela seja um item menor. Por exemplo, com este talento, uma Armadura Completa passaria a fornecer +9 de CA e RD/Mágica e -4 de penalidade de armadura."
       }
     ]
   },
@@ -4402,7 +4402,7 @@ export const talents: TalentEntry[] = [
     "blocks": [
       {
         "kind": "paragraph",
-        "text": "Você pode transformar seu sangue em ferro. Com uma ação livre você recebe Força +4 e redução de dano 10/adamante. Além disso, seus ataques desarmados causam dano letal equivalente a uma clava para seu tamanho. Você pode usar este talento uma vez por dia, e seu efeito dura 1 rodada por nível de personagem."
+        "text": "Você pode transformar seu sangue em ferro. Com uma ação livre você recebe Força +4 e redução de dano 10/Mágica. Além disso, seus ataques desarmados causam dano letal equivalente a uma clava para seu tamanho. Você pode usar este talento uma vez por dia, e seu efeito dura 1 rodada por nível de personagem."
       }
     ]
   },
@@ -4850,7 +4850,7 @@ export const talents: TalentEntry[] = [
     "blocks": [
       {
         "kind": "paragraph",
-        "text": "Você recebe RD 1 e RE. Esta redução de dano aumenta em 1 para cada dois outros talentos da Tormenta que você possui."
+        "text": "Você recebe RD 1/Mágica e RE 1 (Todas). Estas reduções aumentam em 1 para cada dois outros talentos da Tormenta que você possui."
       }
     ]
   },

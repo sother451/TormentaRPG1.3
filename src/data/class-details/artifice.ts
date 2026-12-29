@@ -420,7 +420,7 @@ export const classDetail = {
         "Blindagem: o corpo do autômato é reforçado com placas metálicas que aumentam o bônus de armadura natural. CA +3 (1.000 TO), CA+4 (4.000 TO), CA+5 (9.000 TO), CA+6 (16.000 TO).",
         "Combatente: o autômato sabe usar armas simples e marciais. Pré-requisito: chassi bípede. 750 TO.",
         "Compartimento de Carga: o construto tem um compartimento mágico com as mesmas propriedades de uma mochila de carga, mas comportando até 250kg. A um comando, o autômato pode expelir qualquer item como uma ação livre. 2.500 TO.",
-        "Corpo Maciço: por sua construção sólida, o autômato recebe redução de dano 10/Aço Rubi. 9.000 TO.",
+        "Corpo Maciço: por sua construção sólida, o autômato recebe redução de dano 10/Mágica. 9.000 TO.",
         "Corpo Resiliente: O Autômato recebe +2 de HP por nível. Esta modificação pode ser adquirida até 2 vezes. 4.000 TO.",
         "Disparador: o autômato é equipado com uma arma de ataque à distância com alcance e dano iguais a uma besta leve. A arma pode carregar até 20 virotes ou 5 itens de arremesso como frascos de ácido, fogo alquímico e até granadas. Recarregar a arma é uma ação completa. 750 TO.",
         "Escudo Arcano: cria um disco de força invisível à frente do autômato, provendo CA+4 e imunidade a mísseis mágicos. Pré-requisito: núcleo nível 5. 3.750 TO.",

@@ -611,7 +611,7 @@ export const races: RaceEntry[] = [
       "Água: resistência a frio e ácido 5.",
       "Ar: resistência a eletricidade e sônico 5.",
       "Fogo: resistência a fogo 5.",
-      "Terra: redução de dano 3/cortante ou perfurante.",
+      "Terra: redução de dano 3/Mágica.",
       "Luz: resistência à eletricidade 10.",
       "Trevas: resistência a ácido e energia negativa 5. “Energia negativa” é provocada por efeitos e magias necromânticos (como infligir ferimentos)."
     ]

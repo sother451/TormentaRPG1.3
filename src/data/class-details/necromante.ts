@@ -475,7 +475,7 @@ export const classDetail = {
         "Pv: Um Lich começa com 24 Pontos de Vida e ganha 6 PV por nível seguinte. Este efeito é retroativo, recalcule seus PVs do nível 1 em diante.",
         "Deslocamento: 9 Metros em Terra, 18 Metros Voo",
         "Classe de Armadura: + 5",
-        "Resistências: Adquire +4 em todas as Resistências, imunidade a eletricidade, frio e metamorfose e redução de dano 15/esmagamento e mágica.",
+        "Resistências: Adquire +4 em todas as Resistências, imunidade a eletricidade, frio e metamorfose e redução de dano 15/Mágica.",
         "Ataques: Adquire um ataque de toque paralisante. Além disso, se já possui um ataque natural irá causar 1d8+5 de dano adicional de energia negativa com ele.",
         "Habilidades: A Constituição se torna nula. Ganha mais 2 em Int, Sab e Car.",
         "Perícias: Adquire um bônus de +8 em furtividade, intuição e percepção.",

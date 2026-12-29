@@ -46,7 +46,9 @@ export const catalogPatches: Record<string, CatalogPatch> = {
 
   // Materiais do 1.3
   'Espada de Cavaleiro': { replace: [['dano de 2d8', 'dano de 1d10 + 1d4'], ['1.835 TO', '2.335 TO']] },
-  'Espada de Aço-Rubi': { replace: [['ultrapassar qualquer tipo de redução de dano', 'vencer até 15 pontos de redução de dano']] },
+  'Espada de Aço-Rubi': { replace: [['e a capacidade de ultrapassar qualquer tipo de redução de dano', 'e conta como uma arma mágica maior para fins de ultrapassar redução de dano']] },
+  'Nevasca': { replace: [['redução de dano 10/adamante', 'redução de dano 10/Mágica']] },
+  'Arco de Tollon': { replace: [['contando como uma arma mágica para fins', 'contando como uma arma mágica menor para fins']] },
 
   // Encantamentos do 1.3
   'Flecha assassina': { replace: [['uma arma anti criatura', 'no encantamento Anti-Criatura']] },

@@ -214,7 +214,7 @@ export const armors = [
 ];
 export const specialMaterials = [
   {
-    "description": "Aço Rubi. Este metal tem a aparência de vidro avermelhado, mas é duro como aço verdadeiro. Armas forjadas com ele vencem até 15 pontos de RD. Por sua raridade e também por não mostrar qualidades protetoras, aço-rubi não é usado para armaduras ou escudos.",
+    "description": "Aço Rubi. Este metal tem a aparência de vidro avermelhado, mas é duro como aço verdadeiro. Armas forjadas com ele contam como armas mágicas maiores para vencer redução de dano. Por sua raridade e também por não mostrar qualidades protetoras, aço-rubi não é usado para armaduras ou escudos.",
     "costs": {
       "weapon": "1.000 TO",
       "lightArmor": "-",
@@ -226,7 +226,7 @@ export const specialMaterials = [
     }
   },
   {
-    "description": "Adamante. Metal extremamente raro, o adamante é encontrado apenas em meteoritos (e por isso também é chamado de \"metal estelar\"). O adamante é escuro, fosco, e mais denso e resistente que o aço.  Armas de adamante causam +1d4 de dano por categoria de arma acima de Pequeno (por exemplo, 1d4 para uma Arma média, 2d4 para uma Arma grande, 3d4 para uma arma Enorme).  Armaduras e escudos pesados de adamante fornecem redução de dano, de acordo com seu tipo: escudos e armaduras leves, RD 1; armaduras médias, RD 2, e pesadas, RD 3.",
+    "description": "Adamante. Metal extremamente raro, o adamante é encontrado apenas em meteoritos (e por isso também é chamado de \"metal estelar\"). O adamante é escuro, fosco, e mais denso e resistente que o aço.  Armas de adamante causam +1d4 de dano por categoria de arma acima de Pequeno (por exemplo, 1d4 para uma Arma média, 2d4 para uma Arma grande, 3d4 para uma arma Enorme). Armas de adamante contam como armas mágicas médias para vencer redução de dano.  Armaduras e escudos pesados de adamante fornecem redução de dano, de acordo com seu tipo: escudos e armaduras leves, RD 1; armaduras médias, RD 2, e pesadas, RD 3.",
     "costs": {
       "weapon": "2.000 TO",
       "lightArmor": "1.500 TO",
@@ -250,7 +250,7 @@ export const specialMaterials = [
     }
   },
   {
-    "description": "Madeira Negra. Em certas florestas, nasce um tipo especial de árvore, duras como o ferro das melhores forjas, e com propriedades mágicas. Armas de madeira bordões, clavas, lanças, nunchakus e tacapes e escudos leves podem ser feitas com madeira negra.  Armas de madeira negra não oferecem bônus, mas contam como armas mágicas para vencer redução de dano. Escudos leves de madeira negra oferecem RD 1. Não há escudos pesados ou armaduras de madeira negra, porque estes itens são feitos de metal.  O custo para itens adquiridos em certos reinos, que possuem florestas inteiras destas árvores, cai pela metade.",
+    "description": "Madeira Negra. Em certas florestas, nasce um tipo especial de árvore, duras como o ferro das melhores forjas, e com propriedades mágicas. Armas de madeira bordões, clavas, lanças, nunchakus e tacapes e escudos leves podem ser feitas com madeira negra.  Armas de madeira negra não oferecem bônus, mas contam como armas mágicas menores para vencer redução de dano. Escudos leves de madeira negra oferecem RD 1. Não há escudos pesados ou armaduras de madeira negra, porque estes itens são feitos de metal.  O custo para itens adquiridos em certos reinos, que possuem florestas inteiras destas árvores, cai pela metade.",
     "costs": {
       "weapon": "100 TO",
       "lightArmor": "-",

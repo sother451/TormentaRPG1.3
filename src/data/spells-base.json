@@ -7027,7 +7027,7 @@
         "Alvo": "Você",
         "Duração": "10 minutos"
       },
-      "description": "Você se transforma em uma estátua de ferro vivo, recebendo Força +6, redução de dano 15/adamante, resistência a fogo 10 e imunidade a afogamento, atordoamento, cegueira, dano de habilidade, doenças, eletricidade, surdez e venenos.\nAlém disso, seus ataques desarmados passam a causar 1d6 pontos de dano.\nVocê sofre uma penalidade de armadura de –5, e precisa fazer testes de Identificar Magia (CD 30) para lançar magias.",
+      "description": "Você se transforma em uma estátua de ferro vivo, recebendo Força +6, redução de dano 15/Mágica, resistência a fogo 10 e imunidade a afogamento, atordoamento, cegueira, dano de habilidade, doenças, eletricidade, surdez e venenos.\nAlém disso, seus ataques desarmados passam a causar 1d6 pontos de dano.\nVocê sofre uma penalidade de armadura de –5, e precisa fazer testes de Identificar Magia (CD 30) para lançar magias.",
       "source": "Manual Básico.173",
       "subtitle": "Transmutação de Nível 8",
       "levels": [
@@ -21390,7 +21390,7 @@
         "Teste de Resistência": "Nenhum",
         "Componente Material": "Pó de diamante (valor de 250 TO), lançado sobre a pele do alvo"
       },
-      "description": "O alvo recebe redução de dano 10/adamante (ignora os primeiros 10 pontos de dano provocados por armas que não sejam de adamante). A magia termina quando absorver 100 pontos de dano.",
+      "description": "O alvo recebe redução de dano 10/Mágica. A magia termina quando absorver 100 pontos de dano.",
       "source": "Manual Básico.201",
       "subtitle": "Transmutação - Arcana de Nível 4 / Divina de Nível 5",
       "levels": [

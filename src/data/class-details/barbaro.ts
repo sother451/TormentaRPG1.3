@@ -179,8 +179,8 @@ export const classDetail = {
       "title": "Pele de Aço",
       "level": 3,
       "paragraphs": [
-        "A partir do 6º nível, o Bárbaro recebe RD e RE(Todas) igual o seu modificador de Constituição.",
-        "Esta RD só pode ser vencida por Aço-rubi. Esta habilidade só funciona se você não estiver usando qualquer tipo de armadura."
+        "A partir do 6º nível, o Bárbaro recebe RD/Mágica e RE (Todas) igual ao seu modificador de Constituição.",
+        "Esta habilidade só funciona se você não estiver usando qualquer tipo de armadura."
       ],
       "tables": []
     },
