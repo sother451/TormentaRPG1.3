@@ -3,6 +3,13 @@
 Da versão mais nova para a mais antiga. Cada versão traz o que mudou para quem joga; no fim ficam as
 [regras decididas pela mesa](#regras-decididas-pela-mesa) e o que [ainda está na mão ou em aberto](#ainda-na-mão-ou-em-aberto).
 
+## 0.8.7 — 29/12/2026
+- **Aba Ataques refeita.** No topo ficam corpo a corpo, à distância, toque e toque à distância: clique para rolar. "Contas, atributos e bônus temporários" abre o que entrou em cada um.
+  - Quem tem magia de toque vê também o bônus dela no quadro ("magias +13"), que usa o atributo do conjurador. Pare o mouse para ver magia por magia.
+  - Cada arma tem um cartão com ataque, dano e crítico já somados, iguais aos da rolagem, e o botão Atacar. "Conta" mostra de onde vem cada número.
+  - Munição, dano extra, forma e situações de arma mágica ficam à vista. Talentos da arma, Acuidade, dados da arma e texto da macro ficam em Editar.
+  - O cartão avisa quando você tem talento de arma e nenhum está marcado nela.
+
 ## 0.8.6 — 29/12/2026
 - **Aba Progressão refeita, em passos.** À esquerda ficam Raça, cada classe, Perícias, Devoto e Níveis, com o número do que falta em cada um. À direita aparece só o passo aberto, e um botão leva ao próximo com escolha a fazer.
   - No topo: nível, classes, quanto já foi escolhido, classe de prestígio, "Só o que falta" e o tema.

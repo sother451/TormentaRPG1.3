@@ -23,6 +23,7 @@ import { receitaDaLinha } from "../roll20/forja.mjs";
 import { ligarForja } from "../roll20/janela-forja.mjs";
 import { contexto as contextoDaPeca } from "../roll20/pecas-magicas.mjs";
 import { abaDeInventario } from "../roll20/aba-inventario.mjs";
+import { abaDeAtaques } from "../roll20/aba-ataques.mjs";
 import { abaDeParametros } from "../roll20/aba-parametros.mjs";
 import { abaDeProgressao, irParaPasso, ligarAbaDeProgressao } from "../roll20/aba-progressao.mjs";
 import { abaDePersonagem } from "../roll20/aba-personagem.mjs";
@@ -108,16 +109,18 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }
     const progressao = contextoDaProgressao(fonte, ficha, reps.talento, { catalogo, racas, mestre: game.user.isGM });
     this._prog = progressao.prog;
+    const magias = abaDeMagias(fonte, ficha, { catalogo, ui: this.ui.magias, detalhes: this.ui.detalhes });
     return Object.assign(contexto, {
       actor: this.actor, v, b, ...progressao,
       estatisticas: outrasEstatisticas(fonte, ficha, catalogo),
       mestre: game.user.isGM,
       aba_progressao: abaDeProgressao(progressao.prog, progressao.pericias_conta, this.ui.progressao),
+      aba_ataques: abaDeAtaques(fonte, ficha, { detalhes: this.ui.detalhes, magias }),
       aba_parametros: abaDeParametros(fonte, ficha, { ...progressao, ui: this.ui.parametros, detalhes: this.ui.detalhes }),
       aba_personagem: abaDePersonagem(fonte, ficha, progressao),
       aba_inventario: abaDeInventario(fonte, ficha, { ui: this.ui.inventario, detalhes: this.ui.detalhes }),
       aba_habilidades: abaDeHabilidades(fonte, ficha, progressao.grupos_talento, { catalogo, ui: this.ui.habilidades, detalhes: this.ui.detalhes }),
-      aba_magias: abaDeMagias(fonte, ficha, { catalogo, ui: this.ui.magias, detalhes: this.ui.detalhes }),
+      aba_magias: magias,
       reps, condicoes: [...progressao.faixa_atributos, ...faixaDeCondicoes(this.actor.condicoesAtivas())],
       ui: this.ui, editavel: this.isEditable
     });
@@ -143,7 +146,7 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     ligarAbaDeMagias(this.element, this.ui.magias);
     ligarAbaDeMagias(this.element, this.ui.habilidades, ".t13-hab:not(.t13-inv)");
     ligarAbaDeMagias(this.element, this.ui.inventario, ".t13-inv");
-    ligarAbaDeMagias(this.element, this.ui.parametros, ".t13-par");
+    ligarAbaDeMagias(this.element, this.ui.parametros, ".t13-par:not(.t13-atq)");
     ligarAbaDeProgressao(this.element, this.ui.progressao);
     // Tema claro/escuro (de cada jogador; não é um campo do personagem)
     aplicarTema(this.element);
@@ -219,6 +222,8 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }
     // Listas abertas continuam abertas depois de redesenhar a ficha
     for (const lista of this.element.querySelectorAll("details[data-detalhe]")) {
+      // Arma nova: a edição abre sozinha e não pode fechar no primeiro campo preenchido
+      if (lista.open && lista.dataset.detalhe.startsWith("atq-ed-")) this.ui.detalhes[lista.dataset.detalhe] = true;
       lista.addEventListener("toggle", () => { this.ui.detalhes[lista.dataset.detalhe] = lista.open; });
     }
     for (const campo of this.element.querySelectorAll("[data-campo]")) {

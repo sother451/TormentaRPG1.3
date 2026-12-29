@@ -1,0 +1,82 @@
+{{!-- Aba Ataques. Contexto: aba_ataques (module/roll20/aba-ataques.mjs). Faixa da aba Parâmetros (t13-par) e cartões da aba Magias. --}}
+{{#*inline "t13AtqSelect"}}<select {{#if copia}}data-campo{{else}}name{{/if}}="{{campo}}" aria-label="{{rotulo}}">{{#each opcoes}}<option value="{{v}}"{{#if marcada}} selected{{/if}}>{{t}}</option>{{/each}}</select>{{/inline}}
+{{#*inline "t13AtqParcelas"}}<ul class="t13-pes-origens">{{#each this}}<li title="{{nome}} {{valor}}"><span>{{nome}}</span><b{{#if perda}} class="perda"{{/if}}>{{valor}}</b></li>{{/each}}</ul>{{/inline}}
+{{#with aba_ataques}}
+<div class="t13-mag t13-par t13-atq">
+  <section class="t13-par-topo t13-atq-topo">
+    {{#each ataques}}
+    <button type="button" class="t13-par-valor" data-action="rolar" data-macro="{{macro}}" title="Rolar {{nome}}&#10;{{conta}}{{#with magias}}&#10;&#10;{{dica}}{{/with}}"><span>{{nome}}</span><b>{{total}}</b>{{#with magias}}<small>magias {{valor}}</small>{{/with}}</button>
+    {{/each}}
+    <details class="t13-par-contas" data-detalhe="atq-contas"{{#if contasAbertas}} open{{/if}}>
+      <summary>Contas, atributos e bônus temporários</summary>
+      <div class="t13-par-defesas">
+        {{#each ataques}}
+        <div>
+          <h5>{{nome}} <b>{{total}}</b></h5>
+          {{> t13AtqParcelas parcelas}}
+          <div class="t13-pes-campos">
+            <label>Atributo{{> t13AtqSelect hab rotulo="Atributo" copia=copia}}</label>
+            <label title="Bônus ou penalidade temporária">Temp.<input type="number" {{#if copia}}data-campo{{else}}name{{/if}}="{{temp.campo}}" value="{{temp.valor}}" /></label>
+          </div>
+        </div>
+        {{/each}}
+      </div>
+    </details>
+  </section>
+
+  <div class="repcontainer" data-secao="arma">
+    <div class="t13-atq-titulo"><h4>Armas <span>{{armas.length}}</span></h4><button type="button" data-action="repAdicionar" data-secao="arma" title="Arma escrita à mão. As do Inventário entram ao equipar">+ Adicionar</button></div>
+    <div class="t13-mag-cartoes">
+      {{#each armas}}
+      <div class="t13-mag-cartao repitem" data-linha="{{id}}">
+        <div class="t13-mag-cartao-topo">
+          <div><b class="t13-mag-nome">{{nome}}</b><small>{{tipo}}{{#if doInventario}} · do Inventário{{/if}}</small></div>
+          <button type="button" class="t13-mag-lancar" data-action="repRolar" title="Rolar ataque e dano de {{nome}}">Atacar</button>
+        </div>
+        <div class="t13-atq-numeros">
+          <div title="{{contaDoAtaque}}"><span>Ataque</span><b>{{ataque}}</b></div>
+          <div title="{{contaDoDano}}"><span>Dano</span><b>{{dano}}</b></div>
+          <div title="Resultado natural no d20 e multiplicador do dano"><span>Crítico</span><b>{{critico}}</b></div>
+          {{#if municao}}<label title="Cada ataque gasta 1. Em 0, a ficha não conta munição">Munição<input type="number" min="0" name="{{municao.campo}}" value="{{municao.valor}}" /></label>{{/if}}
+        </div>
+        {{#if extras}}<p>Dano extra: <b>{{extras}}</b> <small>não multiplica no crítico</small></p>{{/if}}
+        {{#if (or formas situacoes.length)}}<div class="t13-atq-hora">
+          {{#with formas}}<label>Forma <select name="{{campo}}">{{#each opcoes}}<option value="{{valor}}"{{#if marcada}} selected{{/if}}>{{texto}}</option>{{/each}}</select></label>{{/with}}
+          {{#each situacoes}}<label><input type="checkbox" name="{{campo}}"{{#if marcada}} checked{{/if}} /> {{rotulo}}</label>{{/each}}
+        </div>{{/if}}
+        {{#if fontes}}<p class="t13-dica">Já somado: {{fontes}}</p>{{/if}}
+        {{#if nota}}<p class="t13-dica">{{nota}}</p>{{/if}}
+        {{#if falta}}<p class="t13-atq-falta">Você tem talento de arma: se vale nesta, marque em Editar.</p>{{/if}}
+        <details data-detalhe="{{chaveConta}}"{{#if contaAberta}} open{{/if}}>
+          <summary>Conta</summary>
+          <div class="t13-atq-conta"><div><h5>Ataque <b>{{ataque}}</b></h5>{{> t13AtqParcelas parcelas.ataque}}</div><div><h5>Dano <b>{{dano}}</b></h5>{{> t13AtqParcelas parcelas.dano}}</div></div>
+        </details>
+        <details data-detalhe="{{chaveEditar}}"{{#if editando}} open{{/if}}>
+          <summary>Editar{{#if talentos.length}} e talentos{{/if}}</summary>
+          {{#if talentos.length}}<div class="t13-atq-hora">{{#each talentos}}<label><input type="checkbox" name="{{campo}}"{{#if marcada}} checked{{/if}} /> {{rotulo}}</label>{{/each}}</div>{{/if}}
+          {{#with acuidade}}<div class="t13-atq-hora">
+            {{#if peloNome}}<span title="Pela tabela de armas">Arma com Acuidade.</span>{{else}}<label title="A arma tem a propriedade Acuidade"><input type="checkbox" name="{{campo}}"{{#if marcada}} checked{{/if}} /> Acuidade</label>{{/if}}
+            {{#if acuidade}}<label>Ataca com <select name="{{campoHab}}"><option value="">{{padrao}}</option><option value="@{des_mod}"{{#if comDestreza}} selected{{/if}}>DES</option></select></label>{{/if}}
+          </div>{{/with}}
+          <div class="t13-atq-campos">{{#with editar}}
+            <label class="largo">Nome<input type="text" name="{{nome}}" value="{{nomeValor}}" /></label>
+            <label>Tipo{{> t13AtqSelect tipo rotulo="Tipo"}}</label>
+            <label>Bônus no ataque<input type="number" name="{{ataque}}" value="{{ataqueValor}}" /></label>
+            <label>Dado de dano<input type="text" name="{{dano}}" value="{{danoValor}}" /></label>
+            <label{{#if ../acuidade.sagaz}} title="Ataque Sagaz: escolha a habilidade que entra no dano no lugar de Força"{{/if}}>{{#if ../acuidade.sagaz}}Atributo (Sagaz){{else}}Atributo no dano{{/if}}{{> t13AtqSelect hab rotulo="Atributo no dano"}}</label>
+            <label>Crítico a partir de<input type="number" min="1" max="20" name="{{critico}}" value="{{criticoValor}}" /></label>
+            <label>Multiplicador<input type="number" min="1" name="{{mult}}" value="{{multValor}}" /></label>
+            <label class="largo">Dano extra<input type="text" name="{{extra}}" value="{{extraValor}}" title="Ex.: 1d6. Não multiplica no crítico" /></label>
+          {{/with}}</div>
+          <label>Texto da macro{{#if macroPropria}} (alterado: a rolagem pode ser diferente dos números do cartão){{/if}}<textarea name="{{editar.macro}}">{{editar.macroValor}}</textarea></label>
+          {{#if doInventario}}<p class="t13-dica">Veio do Inventário: para tirar daqui, use Guardar no item.</p>{{/if}}
+          <button type="button" class="t13-mag-apagar" data-action="repApagar">Apagar</button>
+        </details>
+      </div>
+      {{else}}
+      <p class="t13-vazio">Nenhuma arma ainda. Equipe uma no Inventário ou use + Adicionar.</p>
+      {{/each}}
+    </div>
+  </div>
+</div>
+{{/with}}

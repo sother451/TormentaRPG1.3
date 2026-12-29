@@ -1,9 +1,9 @@
-# Tormenta RPG 1.3 para Foundry VTT (v14) — versão 0.8.6
+# Tormenta RPG 1.3 para Foundry VTT (v14) — versão 0.8.7
 
 Sistema com **a ficha do Roll20 do grupo** (mesmo visual, mesmos campos, mesmas fórmulas e scripts),
 **compêndios prontos** (1.805 itens, com os textos do site do Tormenta 1.3) e **importação de personagens do Roll20**.
 
-> **Versão 0.8.6: para testes.** As novidades (itens de poder, varinhas e cajados; abas Inventário, Personagem, Parâmetros e Progressão refeitas)
+> **Versão 0.8.7: para testes.** As novidades (aba Ataques refeita, com cada arma já somada e o valor das magias nos toques)
 > só passaram nos testes automáticos e na prévia, ainda não dentro do Foundry. Faça uma cópia do mundo antes de atualizar, abra o console (F12) e envie os erros que aparecerem.
 >
 > O que mudou em cada versão está no [log de atualizações](CHANGELOG.md).
@@ -63,13 +63,13 @@ Novas versões aparecem na mesma tela com o botão **Update**.
   Poder Mágico, Heranças Moreau, Carapaça…) criam sozinhos uma linha em Modificadores, que acompanha o
   nível e some se o talento sair. Os situacionais (Torcida, Fúria Guerreira…) entram desmarcados. Talentos de escolha
   usam o que está entre parênteses no nome — "Foco em Perícia (Percepção)" — ou ficam "Nenhum" para escolher na tabela.
-  Na linha da arma, as caixas Especialização / Mestre / Arma racial aplicam ataque, dano e margem de ameaça na rolagem.
+  No cartão da arma (aba Ataques, em Editar), as caixas Especialização / Mestre / Arma racial aplicam ataque, dano e margem de ameaça na rolagem.
   Em Modificadores, linhas com o mesmo nome (as três de Torcida) ligam e desligam juntas.
 - **Condições:** colocar uma condição no token cria as penalidades em Modificadores, que saem
   junto com ela; uma faixa abaixo das abas lembra o que cada condição ativa faz. Cego, Agarrado, Atordoado e
   Surpreendido trazem Desprevenido; Inconsciente e Paralisado, Indefeso; Apavorado substitui Abalado e Exausto, Fatigado.
 - **Metade do nível:** toda rolagem soma: ataques, toques, dano, perícias, resistências, testes de habilidade e magias de
-  cura (cura acelerada não). A coluna Nivel/2 mostra o valor em Ataques e Toques.
+  cura (cura acelerada não). A coluna Nivel/2 mostra o valor na tabela de toques da aba Magias; na aba Ataques, abra as contas.
 - **Fonte do bônus:** em Modificadores, bônus da mesma Fonte (Magia, Item, Classe, cada grupo de talentos) no mesmo valor
   não somam: vale o maior, e a linha que não conta fica apagada. "Outra" soma sempre; condições também.
 - **Lançar magias:** gasta o PM da reserva da tradição. Se a magia tem Aprimorar, a janela tem a caixa **Aprimorar** e a

@@ -113,11 +113,6 @@
 .tormenta13-r20 .charsheet .t13-subtitulo { background: #333 !important; font-size: 12px; }
 .tormenta13-r20 .charsheet .t13-vazio { color: #666; font-style: italic; margin: 2px 6px; }
 
-/* Bônus de talentos: caixas na linha da arma e linhas de Modificadores criadas por talentos */
-.tormenta13-r20 .charsheet .t13-arma-talentos { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 2px 0 2px 3%; font-size: 11px; }
-.tormenta13-r20 .charsheet .t13-arma-talentos label { display: inline-flex; align-items: center; gap: 2px; cursor: pointer; }
-.tormenta13-r20 .charsheet .t13-arma-magica small { font-size: 11px; opacity: .8; }
-.tormenta13-r20 .charsheet .t13-arma-bonus { color: #1b5e20; font-weight: bold; }
 
 /* Condições ativas (faixa abaixo das abas) e linhas de condição em Modificadores */
 .tormenta13-r20 .t13-condicoes { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 6px 6px; font-size: 12px; }
@@ -763,4 +758,36 @@
   .tormenta13-r20 .charsheet .t13-guia-passos { position: static; flex-direction: row; flex-wrap: wrap; }
   .tormenta13-r20 .charsheet .t13-guia .t13-guia-passos button { width: auto; padding: 4px 8px; }
   .tormenta13-r20 .charsheet .t13-guia-passos small { display: none !important; }
+}
+
+/* ------------------------------------------------------------------------------------------------
+   Aba Ataques (templates/actor/ataques.hbs): faixa da aba Parâmetros e cartões da aba Magias
+   ------------------------------------------------------------------------------------------------ */
+.tormenta13-r20 .charsheet .t13-atq-topo { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tormenta13-r20 .charsheet .t13-atq .t13-par-defesas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tormenta13-r20 .charsheet .t13-atq-topo .t13-par-valor small { font-size: 12px; line-height: 1.2; color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-atq-topo .t13-par-valor:hover small { color: inherit; }
+.tormenta13-r20 .charsheet .t13-atq-titulo { display: flex; align-items: center; justify-content: space-between; margin: 10px 0 6px; }
+.tormenta13-r20 .charsheet .t13-atq-titulo h4 { margin: 0; }
+.tormenta13-r20 .charsheet .t13-atq .t13-atq-titulo button { padding: 4px 12px; border: 1px solid var(--m-borda); border-radius: 5px; background: none; color: var(--m-texto); }
+.tormenta13-r20 .charsheet .t13-atq .t13-mag-cartao .t13-mag-lancar { padding: 6px 16px; }
+.tormenta13-r20 .charsheet .t13-atq-numeros { display: flex; gap: 6px; }
+.tormenta13-r20 .charsheet .t13-atq-numeros > * { flex: 1 1 0; min-width: 0; padding: 4px 6px; border-radius: 5px; background: var(--m-faixa); text-align: center; }
+.tormenta13-r20 .charsheet .t13-atq-numeros > div { cursor: help; }
+.tormenta13-r20 .charsheet .t13-atq-numeros > div:nth-child(2) { flex-grow: 1.5; }
+.tormenta13-r20 .charsheet .t13-atq-numeros span { display: block; font-size: 11px; color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-atq-numeros b { font-size: 18px; line-height: 1.2; overflow-wrap: anywhere; }
+.tormenta13-r20 .charsheet .t13-atq .t13-atq-numeros label { text-align: center; }
+.tormenta13-r20 .charsheet .t13-atq-hora { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 14px; }
+.tormenta13-r20 .charsheet .t13-atq .t13-atq-hora label { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--m-texto); }
+.tormenta13-r20 .charsheet .t13-atq .t13-atq-hora select { width: auto !important; }
+.tormenta13-r20 .charsheet .t13-atq .t13-mag-cartao .t13-dica { margin: 0; }
+.tormenta13-r20 .charsheet .t13-atq .t13-atq-falta { font-size: 12px; color: var(--m-aviso); }
+.tormenta13-r20 .charsheet .t13-atq-conta { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding-top: 5px; }
+.tormenta13-r20 .charsheet .t13-atq-conta h5 { display: flex; justify-content: space-between; border-bottom: 1px solid var(--m-borda) !important; }
+.tormenta13-r20 .charsheet .t13-atq-campos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 6px 8px; margin: 7px 0; }
+.tormenta13-r20 .charsheet .t13-atq-campos .largo { grid-column: 1 / -1; }
+.tormenta13-r20 .charsheet .t13-atq textarea { width: 100%; min-height: 60px; box-sizing: border-box; font-size: 12px; }
+@container (max-width: 700px) {
+  .tormenta13-r20 .charsheet .t13-atq-topo, .tormenta13-r20 .charsheet .t13-atq .t13-par-defesas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

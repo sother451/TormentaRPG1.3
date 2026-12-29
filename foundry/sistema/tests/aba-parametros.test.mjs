@@ -69,5 +69,5 @@ assert.ok(!desenhar(t, { editavel: false }).includes("descansoRapido") && html.i
 /* Ficha em branco */
 assert.ok(desenhar(aba({})).includes("Nenhum modificador"));
 const inteira = ler("templates/actor/ficha-roll20.hbs");
-assert.ok(inteira.includes("actor/parametros.hbs") && !inteira.includes('data-secao="mods"') && ler("module/tormenta13.mjs").includes('"parametros"]'));
+assert.ok(inteira.includes("actor/parametros.hbs") && !inteira.includes('data-secao="mods"') && ler("module/tormenta13.mjs").includes('"parametros"'));
 console.log("aba-parametros: ok");

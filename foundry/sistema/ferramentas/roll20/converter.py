@@ -581,45 +581,9 @@ def especialidades_treinadas(macros):
                                                 f" + (1 - @{{x{p}_treinada}}) * @{{{p}_treinada}} * @{{{p}_sem_treino}}]]")
 
 
-def talentos_nas_armas(template):
-    """Armas: caixas dos talentos que valem numa arma só e o bônus que eles dão."""
-    i = template.index('<div class="repcontainer" data-secao="arma">')
-    j = template.index("{{/each}}", i)
-    trecho = template[i:j]
-    rotulo = "<b>Mostrar Texto do Macro?</b>"
-    assert trecho.count(rotulo) == 1, "linha da arma não encontrada"
-    caixa = ('<label title="{rotulo}"><input type="checkbox" name="system.rep_arma.{{{{../id}}}}.{campo}" '
-             '{{{{#if ../v.{campo}}}}}checked{{{{/if}}}} /> {rotulo}</label>')
-    acuidade = ('{{#if ba.cac}}<div class="t13-arma-talentos t13-acuidade">'
-                '{{#unless ba.peloNome}}<label title="A arma tem a propriedade Acuidade"><input type="checkbox" name="system.rep_arma.{{../id}}.xarma_acuidade" '
-                '{{#if ../v.xarma_acuidade}}checked{{/if}} /> Acuidade</label>{{else}}<span title="Pela tabela de armas">Acuidade:</span>{{/unless}}'
-                '{{#if ba.acuidade}}<label>ataque com <select name="system.rep_arma.{{../id}}.xarma_hab_ataque">'
-                '<option value="">{{ba.padrao}}</option><option value="@{des_mod}" {{#if ba.comDestreza}}selected{{/if}}>DES</option></select></label>{{/if}}'
-                '{{#if ba.sagaz}}<label title="Ataque Sagaz: a habilidade escolhida entra no dano no lugar de Força">dano com (Ataque Sagaz) '
-                '<select data-campo="system.rep_arma.{{../id}}.xarma_habilidade">' + "".join(
-                    f'<option value="@{{{a.lower()}_mod}}" {{{{#if (eq ../v.xarma_habilidade "@{{{a.lower()}_mod}}")}}}}selected{{{{/if}}}}>{a}</option>'
-                    for a in ("FOR", "DES", "INT", "SAB", "CAR")) + '</select></label>{{/if}}</div>{{/if}}')
-    magica = ('{{#if ba.magica}}<div class="t13-arma-talentos t13-arma-magica">'
-              '{{#if ba.magica.formas}}<label>Forma <select name="system.rep_arma.{{../id}}.xarma_forma">'
-              '{{#each ba.magica.formas}}<option value="{{valor}}"{{#if marcada}} selected{{/if}}>{{texto}}</option>{{/each}}</select></label>{{/if}}'
-              '{{#each ba.magica.situacoes}}<label><input type="checkbox" name="system.rep_arma.{{../../id}}.{{campo}}" {{#if marcada}}checked{{/if}} /> {{rotulo}}</label>{{/each}}'
-              '{{#if ba.resumo}}<span class="t13-arma-bonus" title="{{ba.fontes}}">{{ba.resumo}} na rolagem</span>{{/if}}'
-              '{{#if ba.magica.nota}}<small>{{ba.magica.nota}}</small>{{/if}}</div>{{/if}}')
-    bloco = ('{{#with (lookup @root.bonus_armas id) as |ba|}}' + acuidade + magica + '{{#if ba.talentos}}<div class="t13-arma-talentos">Talentos nesta arma: '
-             '{{#if ba.xarma_especializada}}' + caixa.format(campo="xarma_especializada", rotulo="Especialização em Arma") + '{{/if}}'
-             '{{#if ba.xarma_mestre}}' + caixa.format(campo="xarma_mestre", rotulo="Mestre em Arma") + '{{/if}}'
-             '{{#if ba.xarma_racial}}' + caixa.format(campo="xarma_racial", rotulo="Arma racial") + '{{/if}}'
-             '{{#if ba.xarma_treinamento}}' + caixa.format(campo="xarma_treinamento", rotulo="Treinamento de Armas") + '{{/if}}'
-             '{{#unless ba.magica}}{{#if ba.resumo}}<span class="t13-arma-bonus" title="{{ba.fontes}}">{{ba.resumo}} na rolagem</span>{{/if}}{{/unless}}'
-             '</div>{{/if}}{{/with}}\n\t\t\t\t')
-    trecho = trecho.replace(rotulo, bloco + rotulo)
-    template = template[:i] + trecho + template[j:]
-    return template
-
-
 def meio_nivel_nas_rolagens(calculados, macros, template):
     """Regra da mesa: toda rolagem soma metade do nível. A ficha do Roll20 não somava em ataques, toques e testes de
-    habilidade; as tabelas de Ataques e Toques ganham a coluna Nível/2."""
+    habilidade; a tabela de Toques ganha a coluna Nível/2."""
     for campo in ("ataque_cac", "ataque_dis", "toque_cac", "toque_dis"):
         formula = calculados[""][campo]["padrao"]
         assert formula.startswith("(@{bba} + "), campo
@@ -632,7 +596,7 @@ def meio_nivel_nas_rolagens(calculados, macros, template):
     cabecalho = '<span class="sheet-table-header">BBA</span>'
     celula = ('<span class="sheet-table-data-center"><input type="text" disabled value="{{v.ataque_bba}}" '
               'title="{{v.ataque_bba}}" /></span>')
-    assert (template.count(cabecalho), template.count(celula)) == (2, 4), "tabelas de Ataques e Toques"
+    assert (template.count(cabecalho), template.count(celula)) == (1, 2), "tabela de Toques (a de Ataques vem de ataques.hbs)"
     template = template.replace(cabecalho, '<span class="sheet-table-header">Nivel/2</span>' + cabecalho)
     return template.replace(celula, celula.replace("ataque_bba", "meio_nivel") + celula)
 
@@ -718,6 +682,14 @@ def aba_de_personagem(template):
     fim = fim_do_div(template, inicio)
     assert all(f'data-secao="{s}"' in template[inicio:fim] for s in ("class", "item_magico"))
     return template[:inicio] + '<div class="sheet-personagem">{{> "systems/tormenta13/templates/actor/personagem.hbs"}}</div>' + template[fim:]
+
+
+def aba_de_ataques(template):
+    """Aba Ataques: vem inteira de ataques.hbs (module/roll20/aba-ataques.mjs monta o contexto)."""
+    inicio = template.index('<div class="sheet-ataque">')
+    fim = fim_do_div(template, inicio)
+    assert 'data-secao="arma"' in template[inicio:fim]
+    return template[:inicio] + '<div class="sheet-ataque">{{> "systems/tormenta13/templates/actor/ataques.hbs"}}</div>' + template[fim:]
 
 
 def aba_de_parametros(template):
@@ -810,10 +782,10 @@ def main():
     template = aba_de_inventario(template)
     template = aba_de_personagem(template)
     template = aba_de_parametros(template)
+    template = aba_de_ataques(template)
     abas, template = separar_abas(template)
     abas, template = abas_do_foundry(abas, template)
     template = aba_de_habilidades(template)
-    template = talentos_nas_armas(template)
     abas = faixa_de_condicoes(abas)
     template = tradicao_dos_pms(template)
     template = aba_de_magias(template)

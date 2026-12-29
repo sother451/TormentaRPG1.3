@@ -1,9 +1,9 @@
 /**
- * O que a ficha mostra além dos campos: aba Progressão, avisos do topo, grupos de Habilidades, caixas das armas e
+ * O que a ficha mostra além dos campos: aba Progressão, avisos do topo, grupos de Habilidades e
  * contagem de perícias. Usado pela ficha (module/sheets/ficha-roll20.mjs) e pela prévia (ferramentas/roll20/previa.mjs).
  * Puro (testável em Node).
  */
-import { acuidadeDaArma, blocosDeEscolha, bonusDeArma, resumoDeArma } from "./bonus-talentos.mjs";
+import { blocosDeEscolha } from "./bonus-talentos.mjs";
 import { cdDaRaca, modNoDano } from "./ajustes-de-magia.mjs";
 import { magiasConhecidas, modsPermanentes, resumoDasReservas } from "./conjuracao.mjs";
 import { faixaDeAtributos } from "./atributos-nulos.mjs";
@@ -18,17 +18,6 @@ import { escolhaDoReino, REINOS } from "./reinos.mjs";
 
 const VAZIA = { nivel: 0, classes: [], niveis: [], pendentes: 0, avisos: [], racial: [], devoto: [], semVaga: [], ganhos: [] };
 const MAXIMO_NO_TOPO = 4;
-
-/** Linha de cada arma: quais caixas mostrar e o resumo do bônus. */
-export function bonusDasArmas(fonte, ficha = null) {
-  const mod = ficha ? (h) => ficha.numero(`${h}_mod`) : undefined;
-  return Object.fromEntries(Object.entries(fonte.rep_arma ?? {}).map(([id, arma]) => {
-    const bonus = bonusDeArma(fonte, arma, mod);
-    const resumo = resumoDeArma(bonus);
-    return [id, { ...bonus.disponiveis, ...acuidadeDaArma(fonte, arma), talentos: (Boolean(resumo) && !bonus.magica) || Object.values(bonus.disponiveis).some(Boolean),
-      resumo, fontes: bonus.fontes.join(", "), magica: bonus.magica }];
-  }));
-}
 
 /**
  * @param {object} fonte   dados da ficha
@@ -102,5 +91,5 @@ export function contextoDaProgressao(fonte, ficha, linhasDeTalento, { catalogo =
   const falham = ficha.periciasQueFalham?.() ?? [];
   const dadas = Object.fromEntries((catalogo ? periciasDadas(fonte, catalogo) : []).map((d) => [d.campo, `Dada pela classe (${d.de}): não conta nas escolhas`]));
   return { nulos, usos_devoto: usosDoDevoto, reservas_magia: resumoDasReservas(fonte, ficha, conhecidas, { cdDaRaca, modNoDano }), pericias_dadas: dadas, pericias_liberadas: periciasLiberadas(fonte), pericias_falham: falham.map((p) => NOMES_DAS_PERICIAS[p.replace(/_/g, "-")] ?? p).join(", "), faixa_atributos: faixaDeAtributos(fonte, ficha),
-    prog, grupos_talento: grupos, bonus_armas: bonusDasArmas(fonte, ficha), pericias_conta: pericias, reinos: REINOS };
+    prog, grupos_talento: grupos, pericias_conta: pericias, reinos: REINOS };
 }
