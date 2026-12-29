@@ -46,6 +46,7 @@ export const catalogPatches: Record<string, CatalogPatch> = {
 
   // Materiais do 1.3
   'Espada de Cavaleiro': { replace: [['dano de 2d8', 'dano de 1d10 + 1d4'], ['1.835 TO', '2.335 TO']] },
+  'Machado Glorioso (Tauron)': { replace: [['o machado causa 2d8 pontos de dano em vez de 1d12', 'o machado causa 1d12 + 1d4 pontos de dano']] },
   'Espada de Aço-Rubi': { replace: [['e a capacidade de ultrapassar qualquer tipo de redução de dano', 'e conta como uma arma mágica maior para fins de ultrapassar redução de dano']] },
   'Nevasca': { replace: [['redução de dano 10/adamante', 'redução de dano 10/Mágica']] },
   'Arco de Tollon': { replace: [['contando como uma arma mágica para fins', 'contando como uma arma mágica menor para fins']] },

@@ -1063,7 +1063,7 @@ export const combat: Record<RuleKey, CombatRule[]> & {
       ]
     ],
     "footer": [
-      "Aumentos de categoria não são cumulativos, independente da fonte. Ex: Um personagem com Grandão(+1), Arma de adamante(+1) e Aumentar pessoa(+1) aumentará a categoria de dano em 1 invés de 3."
+      "Aumentos de categoria não são cumulativos, independente da fonte. Ex: Um personagem com Grandão(+1) e Aumentar pessoa(+1) aumentará a categoria de dano em 1 invés de 2."
     ]
   },
   "mounted": [
