@@ -123,7 +123,7 @@ const eqE = atualizacaoDeEquipar({ rep_itens: { e: escudo } }, "e", true, op);
 assert.equal(eqE["system.escudo_equip"], true);
 
 // Item mágico ocupa a primeira vaga livre
-const anel = linhaDeInventario(dados("itens-magicos")[0]);
+const anel = linhaDeInventario(dados("itens-magicos").find((i) => i.name === "Anel de proteção"));
 const eqM = atualizacaoDeEquipar({ rep_itens: { m: anel }, item1: "Capa", item2: "" }, "m", true, op);
 assert.equal(eqM["system.item2"], anel.xitem_nome);
 const cheio = { rep_itens: { m: anel }, item1: "a", item2: "b", item3: "c", item4: "d" };

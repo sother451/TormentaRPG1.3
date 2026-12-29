@@ -168,12 +168,18 @@ export function contaDaRolagem(marcado, rolagem, { anteriores = [], origens = ()
       const ja = linhas.find((l) => l.nome === nome && !l.dado);
       if (ja) { ja.valor += valor; ja.vezes++; } else linhas.push({ nome, valor, vezes: 1 });
     };
-    const andar = (x, s) => {
-      if (x.t === "soma") return x.itens.forEach((y) => andar(y.no, s * y.s));
+    // `vezes`: o que o crítico multiplica ("Força × 2")
+    const andar = (x, s, vezes = 1) => {
+      if (x.t === "soma") return x.itens.forEach((y) => andar(y.no, s * y.s, vezes));
+      if (arma && x.t === "prod" && x.itens.length === 2 && x.itens[0].no.t === "rolagem" && x.itens[1].op === "*" && x.itens[1].no.t === "soma") {
+        return andar(x.itens[1].no, s, vezes * valorDe(x.itens[0].no, ctx));
+      }
       const valor = s * valorDe(x, ctx);
       if (x.t === "dado") {
         const { resultados = [] } = dados[x.n];
-        return linhas.push({ nome: `${x.texto}${resultados.length > 1 ? ` (${resultados.join(", ")})` : ""}`, valor, dado: true });
+        // Dado de material ou encantamento da arma: "Fogo 1d6"
+        const dono = arma ? ctx.pilhas[x.i].findLast((c) => c.startsWith("="))?.slice(1) : "";
+        return linhas.push({ nome: `${dono ? `${dono} ` : ""}${x.texto}${resultados.length > 1 ? ` (${resultados.join(", ")})` : ""}`, valor, dado: true });
       }
       const { nome, outros } = nomear(x, ctx);
       if (outros) {
@@ -181,11 +187,11 @@ export function contaDaRolagem(marcado, rolagem, { anteriores = [], origens = ()
         for (const o of partes) somar(o.nome, s * o.valor);
         return somar("Outros", valor - s * partes.reduce((t, o) => t + o.valor, 0));
       }
-      return somar(nome || (x.t === "rolagem" ? "Outra rolagem" : porExtenso(x, ctx)), valor);
+      return somar(`${nome || (x.t === "rolagem" ? "Outra rolagem" : porExtenso(x, ctx))}${vezes === 1 ? "" : ` × ${numero(vezes)}`}`, valor * vezes);
     };
     andar(no, 1);
     return { total: rolagem.total, passos,
-      parcelas: linhas.filter((l) => l.dado || l.valor !== 0 || (l.vezes === 1 && SEMPRE.has(l.nome))).map(({ nome, valor, dado }) => ({ nome, valor, ...(dado ? { dado } : {}) })) };
+      parcelas: linhas.filter((l) => l.dado || l.valor !== 0 || (l.vezes === 1 && SEMPRE.has(l.nome.replace(/ × .*/, "")))).map(({ nome, valor, dado }) => ({ nome, valor, ...(dado ? { dado } : {}) })) };
   } catch {
     return soFormula;
   }
@@ -198,8 +204,8 @@ const temConta = (c) => (c.formula !== undefined ? /d\d/i.test(c.formula) : c.pa
 export function htmlDaConta(contas) {
   const boas = contas.filter(temConta);
   if (!boas.length) return "";
+  const daParcela = (p) => linha(p.nome, p.dado && p.valor >= 0 ? numero(p.valor) : sinal(p.valor));
   const linha = (nome, valor, classe = "") => `<tr${classe ? ` class="${classe}"` : ""}><td>${escapar(nome)}</td><td>${escapar(valor)}</td></tr>`;
   return `<details class="t13-conta"><summary>Como foi calculado</summary><table>${boas.map((c) => `<tr><th colspan="2">${escapar(c.rotulo || "Resultado")}</th></tr>`
-    + (c.formula !== undefined ? linha(c.formula, "") : c.parcelas.map((p) => linha(p.nome, p.dado && p.valor >= 0 ? numero(p.valor) : sinal(p.valor))).join("")
-      + c.passos.map((p) => linha(p, "")).join("")) + linha("Total", numero(c.total), "t13-conta-total")).join("")}</table></details>`;
+    + (c.formula !== undefined ? linha(c.formula, "") : c.parcelas.map(daParcela).join("") + c.passos.map((p) => linha(p, "")).join("")) + linha("Total", numero(c.total), "t13-conta-total")).join("")}</table></details>`;
 }

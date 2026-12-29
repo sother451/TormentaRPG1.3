@@ -21,12 +21,13 @@ const VAZIA = { nivel: 0, classes: [], niveis: [], pendentes: 0, avisos: [], rac
 const MAXIMO_NO_TOPO = 4;
 
 /** Linha de cada arma: quais caixas mostrar e o resumo do bônus. */
-export function bonusDasArmas(fonte) {
+export function bonusDasArmas(fonte, ficha = null) {
+  const mod = ficha ? (h) => ficha.numero(`${h}_mod`) : undefined;
   return Object.fromEntries(Object.entries(fonte.rep_arma ?? {}).map(([id, arma]) => {
-    const bonus = bonusDeArma(fonte, arma);
+    const bonus = bonusDeArma(fonte, arma, mod);
     const resumo = resumoDeArma(bonus);
-    return [id, { ...bonus.disponiveis, ...acuidadeDaArma(fonte, arma), algum: Boolean(resumo) || Object.values(bonus.disponiveis).some(Boolean),
-      resumo, fontes: bonus.fontes.join(", ") }];
+    return [id, { ...bonus.disponiveis, ...acuidadeDaArma(fonte, arma), talentos: (Boolean(resumo) && !bonus.magica) || Object.values(bonus.disponiveis).some(Boolean),
+      resumo, fontes: bonus.fontes.join(", "), magica: bonus.magica }];
   }));
 }
 
@@ -96,5 +97,5 @@ export function contextoDaProgressao(fonte, ficha, linhasDeTalento, { catalogo =
   const falham = ficha.periciasQueFalham?.() ?? [];
   const dadas = Object.fromEntries((catalogo ? periciasDadas(fonte, catalogo) : []).map((d) => [d.campo, `Dada pela classe (${d.de}): não conta nas escolhas`]));
   return { nulos, usos_devoto: usosDoDevoto, reservas_magia: resumoDasReservas(fonte, ficha, conhecidas, { cdDaRaca, modNoDano }), pericias_dadas: dadas, pericias_liberadas: periciasLiberadas(fonte), pericias_falham: falham.map((p) => NOMES_DAS_PERICIAS[p.replace(/_/g, "-")] ?? p).join(", "), faixa_atributos: faixaDeAtributos(fonte, ficha),
-    prog, grupos_talento: grupos, bonus_armas: bonusDasArmas(fonte), pericias_conta: pericias, reinos: REINOS };
+    prog, grupos_talento: grupos, bonus_armas: bonusDasArmas(fonte, ficha), pericias_conta: pericias, reinos: REINOS };
 }

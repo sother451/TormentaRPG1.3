@@ -18,6 +18,7 @@ import { htmlDaEscolha, itensDaVaga, ligarEscolha, textoCorrido, vagasDaProgress
 import { itensDeMagia, itensDeTroca, trocaPeloId, magiasConhecidas, todosOsLugares, modsPermanentes } from "../roll20/conjuracao.mjs";
 import { abaDeMagias, ligarAbaDeMagias } from "../roll20/aba-magias.mjs";
 import { outrasEstatisticas } from "../roll20/estatisticas.mjs";
+import { itensDoInventario } from "../roll20/itens-magicos.mjs";
 import { itensDePrestigio } from "../roll20/prestigio.mjs";
 import { marcarModificadoresIguais } from "../roll20/bonus-talentos.mjs";
 import { faixaDeCondicoes } from "../roll20/condicoes.mjs";
@@ -104,6 +105,7 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return Object.assign(contexto, {
       actor: this.actor, v, b, ...progressao,
       estatisticas: outrasEstatisticas(fonte, ficha, catalogo),
+      itens_magicos: itensDoInventario(fonte),
       aba_magias: abaDeMagias(fonte, ficha, { catalogo, ui: this.ui.magias, detalhes: this.ui.detalhes }),
       reps: marcarModificadores(reps), condicoes: [...progressao.faixa_atributos, ...faixaDeCondicoes(this.actor.condicoesAtivas())],
       ui: this.ui, editavel: this.isEditable

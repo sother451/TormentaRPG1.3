@@ -68,7 +68,7 @@ export const cicloNoNivel = (regra, nivel) => regra.semLista || nivel < 1 ? 0 : 
 
 /** Modificadores sem os pontos temporários (não dão magias a mais). */
 export function modsPermanentes(system, ficha) {
-  return Object.fromEntries(["for", "des", "int", "sab", "car"].map((a) => [a, Math.floor((ficha.numero(a) - (ficha.nulos?.[a] ? 0 : num(system[`${a}_temp`]))) / 2) - 5]));
+  return Object.fromEntries(["for", "des", "int", "sab", "car"].map((a) => [a, ficha.modPermanente(a)]));
 }
 
 /** Lugares para magias conhecidas da classe: { id, rotulo, nivel, quantas, min, max, tradicao, proibidas, escolas }. */

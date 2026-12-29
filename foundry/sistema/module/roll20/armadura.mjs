@@ -33,9 +33,13 @@ export function proficienciasDoTexto(texto) {
   return p;
 }
 
+/** Armadura mágica cujo usuário "conta como se estivesse sem armadura" (pecas-magicas.mjs grava o Máx DES 20). */
+const LIVRES = ["armadura-de-cranio-negro", "armadura-risonha"];
+export const armaduraLivre = (system) => marcado(system.armadura_equipado) && LIVRES.includes(slug(system.armadura)) && inteiro(system.armadura_max_des) >= 20;
+
 /** Tipo da armadura equipada ("leve", "media", "pesada"; "" = não informado) ou null sem armadura. */
 export function armaduraEmUso(system) {
-  if (!marcado(system.armadura_equipado)) return null;
+  if (!marcado(system.armadura_equipado) || armaduraLivre(system)) return null;
   const tipo = TIPOS[slug(system.armadura_type)] ?? "";
   return tipo || inteiro(system.armadura_ca) || inteiro(system.armadura_penalidade) ? { tipo } : null;
 }
@@ -67,11 +71,12 @@ export function defesaDaFicha(system) {
   // Tipo escolhido no nome da linha ("Especialização em Armadura (Leve)") ou nas caixas
   const escolheu = (nome, tipo) => Boolean(tipo) && linhas.some((t) => chave(t) === nome
     && `${slug((/\(([^)]*)\)/.exec(t.nome) ?? [])[1])}-${slug(t.xtal_escolhas)}`.split("-").includes(tipo));
+  const livre = armaduraLivre(system);
   const armadura = armaduraEmUso(system), escudo = escudoEmUso(system), casca = tem("casca-grossa");
   const notas = [];
   const penalidades = { armadura: 0, escudo: escudo ? Math.min(0, inteiro(system.escudo_penalidade)) : 0 };
   let ca = 0, maxDes = null, reduz = 0, caEscudo = escudo ? inteiro(system.escudo_ca) : 0;
-  if (armadura) {
+  if (armadura || livre) {
     ca = inteiro(system.armadura_ca);
     maxDes = inteiro(system.armadura_max_des);
     const nivel = Object.values(system.rep_class ?? {}).filter((c) => slug(c.xclass_nome) === "guerreiro").reduce((s, c) => s + inteiro(c.xclasse_nivel), 0);
@@ -80,7 +85,7 @@ export function defesaDaFicha(system) {
       ca += treino; maxDes += treino; reduz += treino;
       notas.push(`Treinamento de Armaduras: +${treino} na CA e no Máx DES, penalidade ${treino} menor`);
     }
-    if (escolheu("especializacao-em-armadura", armadura.tipo)) {
+    if (escolheu("especializacao-em-armadura", livre ? TIPOS[slug(system.armadura_type)] : armadura.tipo)) {
       ca += 1; reduz += 1;
       notas.push("Especialização em Armadura: +1 na CA, penalidade 1 menor");
     }
@@ -88,6 +93,10 @@ export function defesaDaFicha(system) {
     if (tem("conforto-do-aco")) {
       maxDes = null; penalidades.armadura = penalidades.escudo = 0;
       notas.push("Conforto do Aço: sem limite de Destreza nem penalidade");
+    }
+    if (livre) {
+      maxDes = null; penalidades.armadura = 0;
+      notas.push(`${system.armadura}: conta como sem armadura, sem limite de Destreza nem penalidade`);
     }
   }
   const penalidade = penalidades.armadura + penalidades.escudo;

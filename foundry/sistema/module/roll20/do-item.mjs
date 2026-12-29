@@ -103,7 +103,9 @@ export function linhaDeItem(item) {
   const descricao = textoDeHtml(s.descricao);
   switch (item.type) {
     case "arma": {
-      const { margem, multiplicador } = parseCritico(s.critico);
+      const { margem, multiplicador: daTabela } = parseCritico(s.critico);
+      // "Em vez de aplicar o multiplicador de dano padrão, o flagelo fica preso no alvo" (site)
+      const multiplicador = /^flagelo encadeado$/i.test(String(item.name ?? "").trim()) ? 1 : daTabela;
       const distancia = s.tipoAtaque === "distancia";
       const hab = s.habilidadeAtaque ? `@{${s.habilidadeAtaque}_mod}` : (distancia ? "@{des_mod}" : "@{for_mod}");
       return {

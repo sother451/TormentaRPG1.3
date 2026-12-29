@@ -12,11 +12,12 @@
 import { FICHA } from "./campos.mjs";
 import { armaduraEmUso } from "./armadura.mjs";
 import { contextoDaLinha, escolhasDaLinhaEmSlug, FONTE_DO_GRUPO, identificarTalento } from "./bonus-talentos.mjs";
+import { defesasDosItens, itensDeEscalada } from "./itens-magicos.mjs";
 import { slug } from "./texto.mjs";
 import { racaDoIndice } from "./racas.mjs";
 import { aprimorada, opcoesMarcadas, tracosDaRaca } from "./tracos-raciais.mjs";
 
-const rd = (valor, vence = "", mais = {}) => ({ grupo: "rd", valor, tipo: vence, ...mais });
+const rd = (valor, mais = {}) => ({ grupo: "rd", valor, tipo: "mágica", ...mais });
 const re = (valor, ...energias) => energias.map((tipo) => ({ grupo: "re", valor, tipo }));
 const imune = (...tipos) => tipos.map((tipo) => ({ grupo: "imune", tipo }));
 const quando = (nota, ...efeitos) => efeitos.flat().map((e) => ({ ...e, quando: nota }));
@@ -39,9 +40,9 @@ const DE_RACA = {
 const DE_ESCOLHA_DA_RACA = {
   "Nimbus:energia": (o) => re(10, ...energiasDe([o])),
   "Qareen:descendencia": (o) => ({ agua: re(5, "frio", "ácido"), ar: re(5, "eletricidade", "sônico"), fogo: re(5, "fogo"),
-    terra: [rd(3, "cortante ou perfurante")], luz: re(10, "eletricidade"), trevas: re(5, "ácido", "energia negativa") })[o],
+    terra: [rd(3)], luz: re(10, "eletricidade"), trevas: re(5, "ácido", "energia negativa") })[o],
   "Meio-Elfos:variante": (o) => (o.endsWith("imune-a-sono") ? imune("magia Sono") : []),
-  "Lefou:deformidade": (o, c) => (o === "pele-rigida" && c.aprimorada ? [rd(2, "", { soma: true })] : [])
+  "Lefou:deformidade": (o, c) => (o === "pele-rigida" && c.aprimorada ? [rd(2, { soma: true })] : [])
 };
 
 const IMUNE_A = { acido: "ácido", "dano-de-habilidade": "dano de habilidade", doenca: "doenças", "energia-negativa": "energia negativa", eletricidade: "eletricidade",
@@ -51,7 +52,7 @@ const aPartir = (nivel, ...efeitos) => (c) => (c.nivelClasse >= nivel ? efeitos.
 
 /** Habilidades de classe (chave = xtal_concedido). c: nivelClasse, nivel, tormenta, escolhas (slugs), mod(hab), armadura, tem(chave). */
 const DE_CLASSE = {
-  "barbaro:pele-aco": (c) => (c.nivelClasse >= 6 && !c.armadura ? [rd(c.mod("con"), "aço-rubi"), ...re(c.mod("con"), TODAS)] : []),
+  "barbaro:pele-aco": (c) => (c.nivelClasse >= 6 && !c.armadura ? [rd(c.mod("con")), ...re(c.mod("con"), TODAS)] : []),
   "barbaro:vontade-inabalavel": aPartir(14, imune("medo", "encantamento")),
   "cavaleiro-nobre-vassalo:entre-cruz-espada": (c) => (c.nivelClasse >= 16 && c.escolhas.includes("lorde-guerreiro") ? [rd(10), ...imune("venenos")] : []),
   "cruzado:passo-vanguarda": () => quando("com a Armadura Sagrada", imune("Lento", "Enjoado", "Fascinado")),
@@ -89,7 +90,7 @@ const DE_TALENTO = {
   "imunidade-contra-veneno": () => imune("venenos", "doenças"),
   "dom-da-fenix": () => imune("fogo"),
   "dominio-da-viagem": () => quando("uma vez por dia", imune("efeitos que restringem o movimento")),
-  "sangue-de-ferro": (c) => quando(`ação livre, ${c.nivel} rodadas`, rd(10, "adamante")),
+  "sangue-de-ferro": (c) => quando(`ação livre, ${c.nivel} rodadas`, rd(10)),
   "rigidez-raivosa": (c) => (c.armadura ? [] : quando(`1 a cada dano físico sofrido, até ${c.nivel}; soma com as outras`, rd(1))),
   "corpo-aberrante": (c) => { const n = 1 + Math.floor(Math.max(0, c.tormenta - 1) / 2); return [rd(n), ...re(n, TODAS)]; },
   "forma-aberrante": () => quando("na forma aberrante", imune("doenças", "metamorfose", "paralisia", "petrificação", "venenos")),
@@ -143,7 +144,8 @@ export function efeitosDeDefesa(system, mod, { classes = [], opcoes = {}, talent
       por("Escudo de Sangue", quando("ao se curar com habilidade da classe, até o próximo turno", rd(n), re(n, TODAS)), "Classe");
     } else if (t.xtal_opcao && slug(semParenteses(t.nome)) === "ossos-da-montanha") por("Ossos da Montanha", quando("se o ataque acertar, 3 rodadas", rd(mod("sab"))), "Classe");
   }
-  return [...lista, ...adicionadas(system)];
+  for (const { nome, efeitos } of defesasDosItens(system)) por(nome, efeitos, "Item");
+  return [...lista, ...adicionadas(system)].map((e) => (e.grupo === "rd" ? { ...e, tipo: "mágica" } : e));
 }
 
 const maiuscula = (s) => `${s[0]?.toUpperCase() ?? ""}${s.slice(1)}`;
@@ -165,7 +167,7 @@ function somar(efeitos) {
 
 /** Linha do quadro: valor, tipo e a composição (o que conta à vista; as fontes e o que não conta, num clique). */
 function linha(grupo, nome, { valor, contam, fora = [] }, mais = {}) {
-  const parte = (e) => `${e.fonte}${e.valor ? ` ${e.valor}` : ""}${e.grupo === "rd" && e.tipo && nome === "Golpe comum" ? `/${nomeDaExcecao(e.tipo)}` : ""}`;
+  const parte = (e) => `${e.fonte}${e.valor ? ` ${e.valor}` : ""}`;
   return {
     chave: `est-${grupo}-${slug(nome)}`, valor, nome, icone: "",
     conta: contam.length > 1 ? contam.map(parte).join(" + ") : contam[0]?.fonte ?? "",
@@ -175,33 +177,11 @@ function linha(grupo, nome, { valor, contam, fora = [] }, mais = {}) {
   };
 }
 
-/** Um golpe do tipo `golpe` ignora a RD com esta exceção? "a ou b": um basta; "a e b": precisa dos dois. */
-const FISICO = { cortante: "corte", perfurante: "perfuração" };
-function ignora(golpe, excecao) {
-  if (golpe === excecao) return true;
-  const partes = (t, liga) => t.split(liga).map((p) => FISICO[p] ?? p);
-  const tem = golpe.includes(" ou ") ? [] : partes(golpe, " e ");
-  return excecao.includes(" ou ") ? partes(excecao, " ou ").some((p) => tem.includes(p)) : partes(excecao, " e ").every((p) => tem.includes(p));
-}
-
-/** "aço-rubi" → "Aço Rubi" (nome das linhas, pedido do usuário). */
-const nomeDaExcecao = (t) => t.replace(/-/g, " ").split(" ").map((p) => (p.length > 2 ? maiuscula(p) : p)).join(" ");
-
 /**
- * RD como no site: "RD/Mágica 10" ignora 10 de qualquer golpe, menos os de arma mágica. Uma linha por tipo. Quando há exceção
- * e mais de um tipo, a última linha junta tudo: quanto sai de um golpe comum e de cada exceção.
+ * RD dos jogadores: toda ela é RD/Mágica (usuário, 29/12/2026), seja qual for a exceção escrita no texto de origem. Arma mágica menor
+ * (e madeira Tollon, a mesma Madeira Negra) ou média (e adamante) passa metade; maior (e aço rubi) passa toda.
  */
-function linhasDeRd(efeitos) {
-  const excecoes = [...new Set(efeitos.map((e) => e.tipo).filter(Boolean))];
-  const geral = efeitos.filter((e) => !e.tipo);
-  const linhas = [
-    ...(geral.length ? [linha("rd", "RD", somar(geral), { dica: "Desconta de todo dano físico" })] : []),
-    ...excecoes.map((t) => linha("rd", `RD/${nomeDaExcecao(t)}`, somar(efeitos.filter((e) => e.tipo === t)), { dica: `Desconta de todo dano físico, menos ${t.replace(/-/g, " ")}` }))
-  ];
-  if (linhas.length < 2) return linhas;
-  const contra = excecoes.map((t) => `${nomeDaExcecao(t)}: ${somar(efeitos.filter((e) => !e.tipo || !ignora(t, e.tipo))).valor}`).join("; ");
-  return [...linhas, linha("rd", "Golpe comum", somar(efeitos), { total: true, conta: `contra ${contra}`, dica: "Tudo junto: quanto sai de um golpe que não é de nenhuma das exceções" })];
-}
+const linhasDeRd = (efeitos) => (efeitos.length ? [linha("rd", "RD/Mágica", somar(efeitos), { dica: "Arma mágica menor ou média passa metade; maior passa toda" })] : []);
 
 /** RE: uma linha por energia; "todas" entra na conta de cada uma. Quem é imune à energia vê "Imune". */
 function linhasDeRe(efeitos, imunes) {
@@ -233,10 +213,9 @@ function linhasDeImunidade(efeitos) {
 
 /** Só valem numa situação: não entram na conta. */
 const situacionais = (efeitos) => efeitos.map((e) => ({ valor: e.valor ?? "", fonte: e.fonte, quando: e.quando,
-  nome: e.grupo === "rd" ? (e.tipo ? `RD/${nomeDaExcecao(e.tipo)}` : "RD") : e.tipo === TODAS ? "Todas as energias" : e.tipo === "região" ? "Energia da região" : maiuscula(e.tipo) }));
+  nome: e.grupo === "rd" ? "RD/Mágica" : e.tipo === TODAS ? "Todas as energias" : e.tipo === "região" ? "Energia da região" : maiuscula(e.tipo) }));
 
-/** Opções das linhas que o jogador adiciona: os tipos que aparecem nos textos do site. */
-const TIPOS_DE_RD = [["", "RD"], ...["aço-rubi", "adamante", "mágica", "corte", "esmagamento", "cortante ou perfurante", "esmagamento e mágica"].map((t) => [t, `RD/${nomeDaExcecao(t)}`])];
+/** Opções das linhas que o jogador adiciona: os tipos que aparecem nos textos do site. A RD é sempre a mesma. */
 const TIPOS_DE_RE = [[TODAS, "Todas"], ...[...ENERGIAS, "essência", "energia negativa", "energia positiva", "sagrado", "profano"].map((t) => [t, maiuscula(t)])];
 /** As fontes de Modificadores (xmod_fonte), com o rótulo curto. */
 const CURTO = { "": "Outra (soma sempre)", "Talento de Combate": "T. de Combate", "Talento de Perícia": "T. de Perícia", "Talento de Magia": "T. de Magia", "Talento de Destino": "T. de Destino" };
@@ -264,6 +243,7 @@ export function deslocamentos(system, terraTotal) {
       if (m) ganha(m[1] === "natacao" ? "nado" : "escalada", Number(m[2]));
     }
   }
+  for (const fonte of itensDeEscalada(system)) ganhos.escalada.push({ valor: terraTotal, fonte });
   const bonus = Object.values(system.rep_mods ?? {}).filter((m) => m.xmod_tipo === "Deslocamento" && m.xmod_equip).map((m) => String(m.xmod_nome ?? "").trim()).filter(Boolean);
   const outro = (id, rotulo, icone) => {
     const campo = `deslocamento_${id}`, escrito = decimal(system[campo]);
@@ -284,7 +264,7 @@ export function outrasEstatisticas(system, ficha, catalogo = null) {
   const efeitos = efeitosDeDefesa(system, (hab) => ficha.numero(`${hab}_mod`), { classes: catalogo?.classes, opcoes: catalogo?.opcoes, talentos: catalogo?.talentos });
   const de = (grupo) => efeitos.filter((e) => e.grupo === grupo && !e.quando);
   const grupo = (secao, tipo, rotulo, dica, linhas, opcoes) => ({
-    secao, rotulo, dica, linhas, situacionais: situacionais(efeitos.filter((e) => e.grupo === tipo && e.quando)), imunidade: tipo === "imune",
+    secao, rotulo, dica, linhas, situacionais: situacionais(efeitos.filter((e) => e.grupo === tipo && e.quando)), imunidade: tipo === "imune", rd: tipo === "rd",
     vazio: !linhas.length && !efeitos.some((e) => e.grupo === tipo),
     minhas: linhasDe(system, secao).map((l) => ({ id: l.id, ativo: l.xdef_ativo !== false, valor: l.xdef_valor ?? 0, tipo: l.xdef_tipo ?? "", nome: l.xdef_nome ?? "", fontes: FONTES.map(([valor, texto]) => ({ valor, texto, marcada: valor === (l.xdef_fonte ?? "") })),
       opcoes: opcoes?.map(([valor, texto]) => ({ valor, texto, marcada: valor === (l.xdef_tipo ?? "") })) })),
@@ -294,7 +274,7 @@ export function outrasEstatisticas(system, ficha, catalogo = null) {
     sugestoes: SUGESTOES,
     deslocamentos: deslocamentos(system, ficha.numero("deslocamento_total")),
     grupos: [
-      grupo("rds", "rd", "Redução de dano", "Desconta de cada ataque físico: corte, perfuração e esmagamento. Depois da barra está o que ignora a RD.", linhasDeRd(de("rd")), TIPOS_DE_RD),
+      grupo("rds", "rd", "Redução de dano", "Desconta de cada ataque físico: corte, perfuração e esmagamento. Arma mágica menor (e madeira Tollon, a Madeira Negra) ou média (e adamante) passa metade da RD; maior (e aço rubi) passa toda.", linhasDeRd(de("rd"))),
       grupo("res", "re", "Resistência a energia", "Desconta do dano daquele tipo de energia.", linhasDeRe(de("re"), de("imune")), TIPOS_DE_RE),
       grupo("imunidades", "imune", "Imunidades", "Não sofre o efeito. Se algo ignorar a imunidade: metade do dano e +4 no teste de resistência.", linhasDeImunidade(de("imune")))
     ]

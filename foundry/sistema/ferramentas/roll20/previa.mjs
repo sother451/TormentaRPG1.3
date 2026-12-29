@@ -8,12 +8,14 @@ import fs from "node:fs";
 import path from "node:path";
 import Handlebars from "handlebars";
 import { abaDeMagias, ligarAbaDeMagias } from "../../module/roll20/aba-magias.mjs";
+import { itensDoInventario, sincronizacaoDasPecas, sincronizacaoDeVagas } from "../../module/roll20/itens-magicos.mjs";
+import { ARMADURAS_BASE, ARMAS_BASE } from "../../module/roll20/pecas-base.mjs";
 import { outrasEstatisticas } from "../../module/roll20/estatisticas.mjs";
 import { sincronizacaoDePericias } from "../../module/roll20/pericias.mjs";
 import { FichaRoll20 } from "../../module/roll20/motor.mjs";
 import { htmlDaEscolha, htmlDoTexto, itensDaVaga, ligarEscolha, normalizar, textoCorrido, vagasDaProgressao } from "../../module/roll20/janela-escolha.mjs";
 import { itensDeMagia, itensDeTroca, trocaPeloId, magiasConhecidas, todosOsLugares, modsPermanentes, sincronizacaoDePm } from "../../module/roll20/conjuracao.mjs";
-import { linhaDeInventario } from "../../module/roll20/inventario.mjs";
+import { atualizacaoDeEquipar, linhaDeInventario } from "../../module/roll20/inventario.mjs";
 import { linhaDeItem } from "../../module/roll20/do-item.mjs";
 import { atualizacaoDeRaca } from "../../module/roll20/racas.mjs";
 import { sincronizacaoDaRaca } from "../../module/roll20/tracos-raciais.mjs";
@@ -151,6 +153,18 @@ for (const [n, x] of (process.env.OPCOES ?? "").split(";").filter(Boolean).entri
 }
 // ATIVA="o3": postura em uso
 if (process.env.ATIVA) fonte.rep_talento[process.env.ATIVA].xtal_ativa = true;
+// ITENS="Anel de proteção=3;Itens de Atributo +2/+4/+6=4/FOR;-Manto élfico": itens mágicos equipados (- = só no inventário)
+{
+  const op = { novoId: () => `v${++contadorIds}`, apagar: (caminho, chave) => ({ [`${caminho}.-=${chave}`]: null }) };
+  for (const [n, x] of (process.env.ITENS ?? "").split(";").filter(Boolean).entries()) {
+    const [nome, valor = ""] = x.replace(/^-/, "").split("="), [xitem_valor = "", xitem_atributo = ""] = valor.split("/"), id = `w${n}`;
+    fonte.rep_itens[id] = { ordem: 20 + n, ...linhaDeInventario(doCompendio("itens-magicos", nome)), xitem_valor, xitem_atributo };
+    if (ARMAS_BASE[xitem_valor] || ARMADURAS_BASE[xitem_valor]) Object.assign(fonte.rep_itens[id], { xitem_valor: "", xitem_base: xitem_valor });
+    if (!x.startsWith("-")) aplicar(fonte, atualizacaoDeEquipar(fonte, id, true, op));
+    aplicar(fonte, sincronizacaoDeVagas(fonte, op));
+    aplicar(fonte, sincronizacaoDasPecas(fonte, op));
+  }
+}
 // Raça antes (o deslocamento base vem dela)
 aplicar(fonte, atualizacaoDeRaca(fonte, racas, { raca: true }));
 // TRACOS="id=nome;id=nome": escolhas da raça
@@ -188,7 +202,7 @@ const compilar = (arquivo) => Handlebars.compile(fs.readFileSync(path.join(RAIZ,
 const extra = contextoDaProgressao(fonte, ficha, reps.talento, { catalogo, racas, mestre: process.env.MESTRE === "1",
   detalhes: Object.fromEntries((process.env.DETALHES ?? "").split(",").filter(Boolean).map((x) => [x, true])) });
 const abertos = { [extra.grupos_talento.habilidades[0]?.id]: true, [extra.grupos_talento.raca[0]?.id]: true, ...Object.fromEntries((process.env.ABERTOS ?? "").split(",").filter(Boolean).map((x) => [x, true])) };
-const contexto = { actor: { name: "Valen" }, v, b, reps, ...extra, estatisticas: outrasEstatisticas(fonte, ficha, catalogo), aba_magias: abaDeMagias(fonte, ficha, { catalogo, ui: { lista: process.env.LISTA } }),
+const contexto = { actor: { name: "Valen" }, v, b, reps, ...extra, estatisticas: outrasEstatisticas(fonte, ficha, catalogo), itens_magicos: itensDoInventario(fonte), aba_magias: abaDeMagias(fonte, ficha, { catalogo, ui: { lista: process.env.LISTA } }),
   condicoes: [...extra.faixa_atributos, ...faixaDeCondicoes(condicoes)], editavel: true,
   ui: { aba, abertos, detalhes: Object.fromEntries((process.env.DETALHES ?? "").split(",").filter(Boolean).map((x) => [x, true])) } };
 const abas = compilar("ficha-roll20-abas.hbs")(contexto);

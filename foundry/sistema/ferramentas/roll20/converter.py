@@ -473,6 +473,13 @@ CAMPOS_EXTRAS = {
         "xitem_tipo": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
         "xitem_dados": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
         "xitem_equipado": {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"},
+        # Item mágico (module/roll20/itens-magicos.mjs): versão (+1 a +5...), atributo e a vaga que ocupa ("item1" ou "extra:<linha>")
+        "xitem_valor": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
+        "xitem_atributo": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
+        "xitem_vaga": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
+        # Arma ou armadura mágica (module/roll20/pecas-magicas.mjs): peça base escolhida e o que a ficha preencheu (JSON)
+        "xitem_base": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
+        "xitem_aplicado": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
     },
     "arma": {
         "xarma_origem": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
@@ -484,6 +491,11 @@ CAMPOS_EXTRAS = {
         # Acuidade: a arma tem a propriedade; "" = ataca com a habilidade da tabela Ataques (Força), "@{des_mod}" = Destreza
         "xarma_acuidade": {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"},
         "xarma_hab_ataque": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
+        # Arma mágica (module/roll20/pecas-magicas.mjs): qual ataque do item, o que a ficha preencheu, forma e situações marcadas
+        "xarma_peca": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
+        "xarma_aplicado": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
+        "xarma_forma": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
+        "xarma_sit1": {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"},
     },
     # Linha de Modificadores criada por um talento ("<linha do talento>#<n>")
     # e a fonte do bônus: da mesma fonte só vale o maior ("" = soma sempre)
@@ -668,12 +680,18 @@ def talentos_nas_armas(template):
                 '<select data-campo="system.rep_arma.{{../id}}.xarma_habilidade">' + "".join(
                     f'<option value="@{{{a.lower()}_mod}}" {{{{#if (eq ../v.xarma_habilidade "@{{{a.lower()}_mod}}")}}}}selected{{{{/if}}}}>{a}</option>'
                     for a in ("FOR", "DES", "INT", "SAB", "CAR")) + '</select></label>{{/if}}</div>{{/if}}')
-    bloco = ('{{#with (lookup @root.bonus_armas id) as |ba|}}' + acuidade + '{{#if ba.algum}}<div class="t13-arma-talentos">Talentos nesta arma: '
+    magica = ('{{#if ba.magica}}<div class="t13-arma-talentos t13-arma-magica">'
+              '{{#if ba.magica.formas}}<label>Forma <select name="system.rep_arma.{{../id}}.xarma_forma">'
+              '{{#each ba.magica.formas}}<option value="{{valor}}"{{#if marcada}} selected{{/if}}>{{texto}}</option>{{/each}}</select></label>{{/if}}'
+              '{{#each ba.magica.situacoes}}<label><input type="checkbox" name="system.rep_arma.{{../../id}}.{{campo}}" {{#if marcada}}checked{{/if}} /> {{rotulo}}</label>{{/each}}'
+              '{{#if ba.resumo}}<span class="t13-arma-bonus" title="{{ba.fontes}}">{{ba.resumo}} na rolagem</span>{{/if}}'
+              '{{#if ba.magica.nota}}<small>{{ba.magica.nota}}</small>{{/if}}</div>{{/if}}')
+    bloco = ('{{#with (lookup @root.bonus_armas id) as |ba|}}' + acuidade + magica + '{{#if ba.talentos}}<div class="t13-arma-talentos">Talentos nesta arma: '
              '{{#if ba.xarma_especializada}}' + caixa.format(campo="xarma_especializada", rotulo="Especialização em Arma") + '{{/if}}'
              '{{#if ba.xarma_mestre}}' + caixa.format(campo="xarma_mestre", rotulo="Mestre em Arma") + '{{/if}}'
              '{{#if ba.xarma_racial}}' + caixa.format(campo="xarma_racial", rotulo="Arma racial") + '{{/if}}'
              '{{#if ba.xarma_treinamento}}' + caixa.format(campo="xarma_treinamento", rotulo="Treinamento de Armas") + '{{/if}}'
-             '{{#if ba.resumo}}<span class="t13-arma-bonus" title="{{ba.fontes}}">{{ba.resumo}} na rolagem</span>{{/if}}'
+             '{{#unless ba.magica}}{{#if ba.resumo}}<span class="t13-arma-bonus" title="{{ba.fontes}}">{{ba.resumo}} na rolagem</span>{{/if}}{{/unless}}'
              '</div>{{/if}}{{/with}}\n\t\t\t\t')
     trecho = trecho.replace(rotulo, bloco + rotulo)
     template = template[:i] + trecho + template[j:]
@@ -683,7 +701,7 @@ def talentos_nas_armas(template):
         '<div class="repitem" data-linha="{{id}}">',
         '<div class="repitem{{#if v.xmod_origem}} t13-auto{{/if}}{{#if cond}} t13-cond{{/if}}" data-linha="{{id}}"'
         '{{#if cond}} title="Criada pela condição do token: sai quando a condição sai. Desmarque a caixa para não somar."'
-        '{{else if v.xmod_origem}} title="Criada pelo talento ou pela raça: o valor acompanha o nível. Desmarque a caixa para não somar."{{/if}}>'))
+        '{{else if v.xmod_origem}} title="Criada pelo talento, pela raça ou pelo item: o valor acompanha a ficha. Desmarque a caixa para não somar."{{/if}}>'))
 
 
 def meio_nivel_nas_rolagens(calculados, macros, template):
@@ -929,10 +947,19 @@ def coluna_equipar(template):
     # A célula entra logo depois da descrição, dentro da mesma linha da tabela.
     fim_linha = trecho.index("</span>", trecho.index('style="width:32%;"><input')) + len("</span>")
     celula = ('<span class="sheet-table-data-center t13-equipar" style="width:8%;">'
-              '{{#if v.xitem_tipo}}{{#unless (eq v.xitem_tipo "equipamento")}}'
+              '{{#if v.xitem_tipo}}{{#unless (or (eq v.xitem_tipo "equipamento") (lookup (lookup @root.itens_magicos id) "semEquipar"))}}'
               '<input type="checkbox" data-action="equipar" title="Equipar" {{#if v.xitem_equipado}}checked{{/if}} />'
               '{{/unless}}{{/if}}</span>')
     trecho = trecho[:fim_linha] + celula + trecho[fim_linha:]
+    # Item mágico: versão, efeito e avisos embaixo da linha
+    def menu(campo, lista, vazio):
+        return ('{{#if ' + lista + '}}<select name="system.rep_itens.{{../id}}.' + campo + '" aria-label="' + vazio + '"><option value="">' + vazio + '</option>'
+                '{{#each ' + lista + '}}<option value="{{valor}}"{{#if marcada}} selected{{/if}}>{{texto}}</option>{{/each}}</select>{{/if}}')
+    efeito = ('{{#with (lookup @root.itens_magicos id)}}<div class="t13-item-efeito">'
+              + menu("xitem_base", "bases", "Peça base") + menu("xitem_valor", "valores", "Valor") + menu("xitem_atributo", "atributos", "Atributo")
+              + '{{#if aviso}}<strong>{{aviso}}</strong> {{/if}}{{#if resumo}}<span>{{resumo}}</span>{{/if}}{{#if nota}} <small>{{nota}}</small>{{/if}}</div>{{/with}}')
+    k = trecho.rindex("</div>")
+    trecho = trecho[:k] + efeito + trecho[k:]
     return template[:i] + trecho + template[j:]
 
 
@@ -1021,6 +1048,9 @@ def main():
     pm = calculados["pms"]["xpm_total"]
     assert "@{pm_outros}" in pm["padrao"]
     pm["padrao"] = pm["padrao"].replace("@{pm_outros}", "@{xpm_outros}")
+    # Atributo de item ou magia não dá PM: o motor calcula o modificador sem eles (scriptPm)
+    assert "@{xpm_habilidade}" in pm["padrao"]
+    pm["padrao"] = pm["padrao"].replace("@{xpm_habilidade}", "@{xpm_hab_mod}")
     usos = calculados["talento"]["usos_total"]
     usos["padrao"] = usos["padrao"] + "+@{xtal_reserva}"
 

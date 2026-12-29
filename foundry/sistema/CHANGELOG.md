@@ -3,6 +3,40 @@
 Da versão mais nova para a mais antiga. Cada versão traz o que mudou para quem joga; no fim ficam as
 [regras decididas pela mesa](#regras-decididas-pela-mesa) e o que [ainda está na mão ou em aberto](#ainda-na-mão-ou-em-aberto).
 
+## 0.8.4 — 29/12/2026
+- Os acessórios mágicos agora valem na ficha: ao marcar Equipar no Inventário o bônus entra, e ao desmarcar ele sai. São 37
+  acessórios, entre eles Anel de Proteção, Manto da Resistência, Itens de Atributo, Botas de Caminhar e Saltar, Capa de Thyatis e as
+  Togas. RD, resistência a energia e imunidades dos itens aparecem em Outras Estatísticas.
+- Itens com mais de uma versão pedem o valor (+1 a +5, por exemplo) ali mesmo, na linha do Inventário. Os Itens de Atributo pedem
+  também o atributo.
+- Embaixo de cada item mágico aparece o que ele dá, e o que fica para o jogador resolver à mão.
+- Bônus de itens não somam entre si: vale o maior. Com talentos, magias e raça, somam. Braçadeiras da Armadura não somam com a armadura.
+- Atributo aumentado por item ou magia muda testes e CD, mas não dá perícias treinadas, PM nem magias conhecidas a mais.
+- O que depende de situação (Manto Élfico com o capuz, Robe das Estrelas à noite) entra desligado em Modificadores, para marcar na hora.
+- Limite de quatro itens mágicos, entre armaduras e acessórios: o quinto fica sem efeito, com aviso, até liberar uma vaga. O Artífice
+  usa cinco, seis e sete (3º, 9º e 15º nível). Armas, escudos e cajados não ocupam mais vaga, e consumíveis não se equipam.
+- **Mudou o acerto crítico das armas**, agora como no site: rola mais dados da arma e multiplica a metade do nível e o atributo. Bônus de talento,
+  classe, modificadores e encantamentos não multiplicam mais. Macro de arma que o jogador reescreveu continua com a conta dela.
+- **Toda RD virou RD/Mágica**, numa linha só em Outras Estatísticas (Pele de Aço, Sangue de Ferro, Qareen da terra e as adicionadas à mão
+  também). Saíram a escolha do tipo e a linha "Golpe comum". Quanto cada arma passa aparece ao parar o mouse no nome.
+  Os textos de classes, raças, talentos, magias, itens e materiais vieram do site já com a regra nova.
+- Quem já tinha um item somado à mão em Modificadores, com o nome dele, não ganha o bônus duas vezes: a ficha avisa.
+- Armas, armaduras e escudos mágicos prontos do compêndio também valem ao equipar (69 armas, 13 armaduras e 9 escudos):
+  - Armadura e escudo preenchem CA, Máx DES, penalidade e tipo, já com o bônus mágico e o material. Os outros efeitos entram juntos: a
+    Força e as resistências de Shorder, o Carisma da Couraça do Comando, a resistência a fogo do Escudo do Sol.
+  - Armadura mágica dá RD/Mágica igual à metade do bônus dela na CA, como no site.
+  - A CA da armadura mágica soma com a do Anel de Proteção. As Braçadeiras da Armadura não somam com armadura.
+  - O Sabre da Perfuração usa os números do Flagelo Encadeado, que entrou no lugar do sabre serrilhado.
+  - Arma cria a linha em Ataques com dado, crítico e margem. O bônus e os dados a mais (fogo, sagrado, adamante) entram na rolagem e
+    aparecem em "Como foi calculado". Armaduras e escudos que atacam (garras, mordida, espinho) criam os ataques deles.
+  - O que depende de quem usa é conferido sozinho: devoto do reino e 11º nível nas armas dos deuses, paladino na Vingadora Sagrada, anão no
+    Martelo de Arremesso, tendência Bondosa na Espada Sagrada e em Rhumnam.
+  - O que depende do alvo ou da hora fica na linha da arma: as formas do Desbravador e do Kailash, o alvo jurado do Arco do Juramento, o
+    ataque furtivo da Espada da Sutileza (o +1 vira +4).
+  - Arma do Plebeu, Arma dos Becos, Arma Ocultável, Alguma Coisa de Nimb e Armadura de Treinamento pedem a peça base.
+  - Contra RD, madeira Tollon (a Madeira Negra) conta como arma mágica menor, adamante como média e aço rubi como maior.
+  - Quem já tinha os números ou o ataque feitos à mão fica com eles, com um aviso de como passar para os automáticos.
+
 ## 0.8.3 — 27/12/2026
 - Aba Magias refeita. No topo ficam os PM de cada classe (o número é editável ali mesmo), a CD, quantas magias estão preparadas e
   quantas a classe prepara por dia, as conhecidas e o ciclo máximo. Embaixo, três listas:
@@ -215,11 +249,18 @@ Ajustes do primeiro teste em mesa.
 ## Regras decididas pela mesa
 
 **Rolagens e bônus**
+- Acerto crítico: rola mais dados da arma (2d8 em vez de 1d8 no x2) e multiplica a metade do nível e o atributo. Talentos, classe,
+  modificadores, encantamentos e o número fixo escrito no dano da arma somam uma vez só. O Flagelo Encadeado não multiplica: ele prende.
+- Toda RD dos personagens é RD/Mágica. Arma mágica menor (e madeira Tollon, que é a Madeira Negra) ou média (e adamante) passa
+  metade; maior (e aço rubi) passa toda.
+- CA de armadura mágica soma com a de anel. Braçadeiras da Armadura e armadura não somam: vale a maior.
+- A RD da armadura mágica (metade do bônus dela na CA) é RD/Mágica.
 - Toda rolagem soma metade do nível, inclusive a cura (também Chuva Restauradora e Reparar Objetos). Cura acelerada
   não soma.
 - Máx DES é o limite de Destreza que entra na CA, nunca um bônus. Casca Grossa usa Constituição no lugar da Destreza, só sem
   armadura; escudo pode.
 - Bônus da mesma fonte não somam: vale o maior. O modificador de habilidade não tem fonte e soma sempre.
+- Aumento de atributo por item ou magia não dá perícias treinadas, PM nem magias conhecidas.
 
 **Magias**
 - Truques (nível 0) não contam no limite de magias preparadas por dia.
@@ -257,6 +298,8 @@ Ajustes do primeiro teste em mesa.
 - **Só no texto, a mesa aplica:** Equações Taumatológicas, Truque das Equações, Autofagia, Peste Sanguínea, Luz e Trevas,
   Transfusão Mágica, os metamágicos grátis de Contos da Floresta e da Escola do Grifo, os PV do Lich e os custos de Zauber e
   Essência.
-- **Armadura à mão:** Armadura Sagrada do Cruzado, obra-prima, mitral e outras melhorias mudam os números na própria linha da armadura.
+- **Armadura à mão:** Armadura Sagrada do Cruzado e, nas armaduras comuns, obra-prima, mitral e outras melhorias mudam os números na própria linha da armadura.
+- **Itens mágicos criados pela mesa:** só os prontos do compêndio são automáticos; a criação de itens ainda vai ser combinada.
+- **Poderes ativados dos itens** (voo uma vez por dia, medo, desintegrar): a ficha mostra o lembrete, mas não conta os usos nem rola o efeito.
 - **Metamágicos de lembrete:** área, alcance e duração não são reescritos na magia, e Germinar rola o dano uma vez só.
 - **Para depois:** ficha simples de NPC; fichas de companheiro animal, autômato e montaria; peso e preço de itens.

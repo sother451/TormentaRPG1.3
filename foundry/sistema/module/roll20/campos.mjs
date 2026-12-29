@@ -1466,6 +1466,27 @@ export const FICHA = {
      "original": "(foundry)",
      "tipo": "texto",
      "inicial": ""
+    },
+    "xarma_peca": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
+    },
+    "xarma_aplicado": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
+    },
+    "xarma_forma": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
+    },
+    "xarma_sit1": {
+     "original": "(foundry)",
+     "tipo": "marcado",
+     "inicial": false,
+     "valorMarcado": "1"
     }
    },
    "calculados": {}
@@ -1631,6 +1652,31 @@ export const FICHA = {
      "tipo": "marcado",
      "inicial": false,
      "valorMarcado": "1"
+    },
+    "xitem_valor": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
+    },
+    "xitem_atributo": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
+    },
+    "xitem_vaga": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
+    },
+    "xitem_base": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
+    },
+    "xitem_aplicado": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
     }
    },
    "calculados": {}
@@ -3838,7 +3884,7 @@ export const FICHA = {
    },
    "calculados": {
     "xpm_outros": "@{pm_outros}",
-    "xpm_total": "(@{xpm_base}+@{xpm_habilidade}+(@{xpm_nivel}-1)*@{xpm_pmnivel}+@{xpm_outros}+@{xpm_temp})"
+    "xpm_total": "(@{xpm_base}+@{xpm_hab_mod}+(@{xpm_nivel}-1)*@{xpm_pmnivel}+@{xpm_outros}+@{xpm_temp})"
    }
   },
   "rds": {

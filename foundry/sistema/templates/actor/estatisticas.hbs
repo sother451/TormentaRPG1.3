@@ -39,7 +39,7 @@
 				<input type="text" name="system.rep_{{../secao}}.{{id}}.xdef_tipo" value="{{tipo}}" list="t13-est-imunidades" placeholder="Imune a..." aria-label="Imune a" />
 				{{else}}
 				<input type="number" min="0" name="system.rep_{{../secao}}.{{id}}.xdef_valor" value="{{valor}}" aria-label="Valor" />
-				<select name="system.rep_{{../secao}}.{{id}}.xdef_tipo" aria-label="Tipo">{{#each opcoes}}<option value="{{valor}}"{{#if marcada}} selected{{/if}}>{{texto}}</option>{{/each}}</select>
+				{{#unless ../rd}}<select name="system.rep_{{../secao}}.{{id}}.xdef_tipo" aria-label="Tipo">{{#each opcoes}}<option value="{{valor}}"{{#if marcada}} selected{{/if}}>{{texto}}</option>{{/each}}</select>{{/unless}}
 				{{/if}}
 				<input type="text" name="system.rep_{{../secao}}.{{id}}.xdef_nome" value="{{nome}}" placeholder="De onde vem" aria-label="De onde vem" />
 				{{#unless ../imunidade}}<select class="fonte" name="system.rep_{{../secao}}.{{id}}.xdef_fonte" title="Fonte: de fontes diferentes somam; da mesma fonte, vale a maior. Se o texto diz que é cumulativa, use Outra." aria-label="Fonte">{{#each fontes}}<option value="{{valor}}"{{#if marcada}} selected{{/if}}>{{texto}}</option>{{/each}}</select>{{/unless}}

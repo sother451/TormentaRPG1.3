@@ -530,3 +530,4 @@ if (acrescimos.length) console.log(`  trechos acrescentados:\n  ${acrescimos.joi
 if (semPar.length) console.log(`  talentos sem par no site: ${semPar.join("; ")}`);
 
 await import("./enriquecer-racas.mjs");
+(await import("./pecas-base.mjs")).gravarBases();

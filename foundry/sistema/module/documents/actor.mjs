@@ -13,6 +13,7 @@ import { sincronizacaoDaRaca } from "../roll20/tracos-raciais.mjs";
 import { reinoDe } from "../roll20/reinos.mjs";
 import { atualizacaoDeMagias, conteudoDoLancamento, curaAcelerada, custoDoLancamento, macroDeMagia, magiaDoIndice, maiorNivelDeMagia, dadosDoNivelZero, reservaDaMagia, semDano, temTextoAntigo,
   versoesDaMagia } from "../roll20/magias.mjs";
+import { itensDoInventario, sincronizacaoDasPecas, sincronizacaoDeVagas } from "../roll20/itens-magicos.mjs";
 import { acuidadeDaArma, atualizacaoDeEscolha, atualizacaoDeTexto, bonusDeArma, sincronizacaoDeModificadores } from "../roll20/bonus-talentos.mjs";
 import { NOMES as NOMES_DAS_PERICIAS, sincronizacaoDePericias } from "../roll20/pericias.mjs";
 import { ajustesDaMagia, contaDoLancamento, custoEmPm, conteudoDosAjustes, lerLancamento, macroAjustada, temOpcoes } from "../roll20/ajustes-de-magia.mjs";
@@ -74,9 +75,15 @@ export class TormentaActor extends foundry.documents.Actor {
   }
 
   /** Equipa ou desequipa um item do inventário (ver module/roll20/inventario.mjs). */
-  equiparItem(id, equipar) {
+  async equiparItem(id, equipar) {
     const update = atualizacaoDeEquipar(this.system._source, id, equipar, { novoId: () => foundry.utils.randomID(), apagar });
-    return Object.keys(update).length ? this.update(update) : null;
+    if (!Object.keys(update).length) return null;
+    const feito = await this.update(update);
+    if (equipar) {
+      const { aviso } = itensDoInventario(this.system._source)[id] ?? {};
+      if (aviso) ui.notifications.warn(`${this.system._source.rep_itens[id].xitem_nome}: ${aviso}`);
+    }
+    return feito;
   }
 
   /* ------------------------------------------------------------------------------------------ */
@@ -204,6 +211,8 @@ export class TormentaActor extends foundry.documents.Actor {
       // A 1.3 usa só o reino: "Khalmyr" vira "Justiça"
       const reino = reinoDe(fonte.divindade);
       if (reino && reino !== fonte.divindade) update["system.divindade"] = reino;
+      Object.assign(update, sincronizacaoDeVagas(fonte, { novoId: () => foundry.utils.randomID(), apagar }));
+      Object.assign(update, sincronizacaoDasPecas(fonte, { novoId: () => foundry.utils.randomID() }));
       Object.assign(update, sincronizacaoDaRaca(fonte, { novoId: () => foundry.utils.randomID(), apagar }));
       Object.assign(update, sincronizacaoDeModificadores(fonte, { novoId: () => foundry.utils.randomID(), apagar },
         this.condicoesAtivas(), { classes: catalogo?.classes ?? [], talentos: catalogo?.talentos ?? [], opcoes: catalogo?.opcoes ?? {} }));
@@ -423,7 +432,8 @@ export class TormentaActor extends foundry.documents.Actor {
     // Atributos, perícias, raça, tendência... mudam pré-requisitos: confere de novo (só o que o jogador mudou).
     const mudouPre = !options.tormenta13Sincronizacao && chaves.some((k) => /^(raca|tamanho|tendencia|divindade)$|^(armadura|escudo)|_hab$|_valor$|_temp$|_nulo$|_treinada$|^rep_(mods|pms|magias|atuacao|oficio|conhecimento)|^xprog_/.test(k));
     const mudouPericia = chaves.some((k) => /_treinada$/.test(k)); // também as marcadas pela classe
-    if (mudouClasse || mudouTalento || mudouPre || mudouPericia) this.sincronizarBonusDeTalentos();
+    const mudouItem = chaves.some((k) => /^rep_itens\.(.*xitem_(equipado|valor|atributo|base|nome|vaga|qtd|aplicado)$|.*-=)|^rep_itens\.[^.]+$|^rep_arma\..*xarma_forma$/.test(k));
+    if (mudouClasse || mudouTalento || mudouPre || mudouPericia || mudouItem) this.sincronizarBonusDeTalentos();
     if (options.tormenta13Sincronizacao) return;
     // Talentos que mudam a energia, os usos ou as formas da classe (União do Corpo e Espada, Deus Grego...)
     if (!mudouClasse && chaves.some((k) => /^rep_talento\.([^.]+|.*(\.nome|\.-=.*|-=[^.]*))$/.test(k))) this.sincronizarHabilidadesDeClasse();
@@ -529,7 +539,7 @@ export class TormentaActor extends foundry.documents.Actor {
     if (secao === "arma") {
       const atual = inteiro(dados.xarma_municao);
       if (atual !== 0 && dados.xarma_tipo === "@{ataque_dis}") await this.update({ [`${caminho}.xarma_municao`]: String(atual - 1) });
-      const ajuste = { ...bonusDeArma(this.system._source, dados), comDestreza: acuidadeDaArma(this.system._source, dados).comDestreza, critico: inteiro(dados.xarma_critico) || 20 };
+      const ajuste = { ...bonusDeArma(this.system._source, dados, (h) => this.system.ficha?.numero(`${h}_mod`) ?? 0), comDestreza: acuidadeDaArma(this.system._source, dados).comDestreza, critico: inteiro(dados.xarma_critico) || 20 };
       return this.executarMacro(macroDeArma(dados.macro_texto ?? "", dados.xarma_tipo, ajuste), this.linha(secao, id));
     }
     if (secao === "talento" && dados.xtal_opcao) return this.#usarOpcao(id, dados);

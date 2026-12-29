@@ -42,7 +42,7 @@ function montar({ classe, nivel = 1, talentos = [], raca = "", tracos = null, es
 
 // Raças
 assert.deepEqual(montar({ raca: "Sulfure" }).re, ["Eletricidade 5", "Fogo 5", "Frio 5"]);
-assert.deepEqual(montar({ raca: "Qareen", tracos: { descendencia: ["Terra"] } }).rd, ["3 RD/Cortante ou Perfurante"]);
+assert.deepEqual(montar({ raca: "Qareen", tracos: { descendencia: ["Terra"] } }).rd, ["3 RD/Mágica"]);
 assert.deepEqual(montar({ raca: "Qareen", tracos: { descendencia: ["Trevas"] } }).re, ["Energia negativa 5", "Ácido 5"].sort());
 assert.deepEqual(montar({ raca: "Nimbus", tracos: { energia: ["Sônico"] } }).re, ["Sônico 10"]);
 // Herança Extraplanar: a escolhida vai a 10 e as outras ficam em 5; asas no 10º
@@ -51,20 +51,20 @@ assert.deepEqual(montar({ raca: "Nimbus", tracos: { energia: ["Sônico"] } }).re
 
 // Classes: nível, escolha e armadura
 assert.deepEqual(montar({ classe: "barbaro", nivel: 5 }).rd, []);
-{ const f = montar({ classe: "barbaro", nivel: 14 }); assert.deepEqual([f.rd, f.re, f.im], [["3 RD/Aço Rubi"], ["Todas as energias 3"], ["Encantamento", "Medo"]]); }
+{ const f = montar({ classe: "barbaro", nivel: 14 }); assert.deepEqual([f.rd, f.re, f.im], [["3 RD/Mágica"], ["Todas as energias 3"], ["Encantamento", "Medo"]]); }
 assert.deepEqual(montar({ classe: "barbaro", nivel: 6, armadura_equipado: true, armadura_ca: 4, armadura_type: "Média" }).rd, [], "Pele de Aço não vale com armadura");
-assert.deepEqual(montar({ classe: "barbaro", nivel: 6, escudo_equip: true, escudo_ca: 1 }).rd, ["3 RD/Aço Rubi"], "escudo não é armadura");
+assert.deepEqual(montar({ classe: "barbaro", nivel: 6, escudo_equip: true, escudo_ca: 1 }).rd, ["3 RD/Mágica"], "escudo não é armadura");
 { const urso = { classe: "ranger", nivel: 8, escolhas: { "ranger:escola-ranger": "Escola do Urso" } };
   assert.deepEqual(montar(urso).rd, []);
-  assert.deepEqual(montar({ ...urso, armadura_equipado: true, armadura_ca: 8, armadura_type: "Pesada" }).rd, ["2 RD"]); }
-assert.deepEqual(montar({ classe: "paladino", nivel: 18 }).sit, ["20 RD"]);
+  assert.deepEqual(montar({ ...urso, armadura_equipado: true, armadura_ca: 8, armadura_type: "Pesada" }).rd, ["2 RD/Mágica"]); }
+assert.deepEqual(montar({ classe: "paladino", nivel: 18 }).sit, ["20 RD/Mágica"]);
 assert.deepEqual(montar({ classe: "monge", nivel: 18 }).sit, ["Todas as energias 2"]);
 assert.ok(montar({ classe: "druida", nivel: 1 }).im.includes("Venenos"));
 assert.deepEqual(montar({ classe: "algoz-da-tormenta", nivel: 2, escolhas: { "algoz-da-tormenta:aspecto-corrupcao": "Imunidades|Imune a dano de habilidade" } }).im, ["Dano de habilidade"]);
 
 // Talentos: do mesmo grupo vale a maior; de fontes diferentes somam; "cumulativa" soma; sem pré-requisito não vale
 { const f = montar({ raca: "Lefou", tracos: { deformidade: ["Pele rígida"] }, talentos: [["Corpo Aberrante"], ["Deformidade Aprimorada"], ["Manto Mucoso", "Fogo"]] });
-  assert.deepEqual([f.rd, f.re], [["4 RD"], ["Fogo 3", "Ácido, eletricidade, frio e sônico 2"].sort()]); }
+  assert.deepEqual([f.rd, f.re], [["4 RD/Mágica"], ["Fogo 3", "Ácido, eletricidade, frio e sônico 2"].sort()]); }
 { const f = montar({ raca: "Feithnari", talentos: [["Corpo Aberrante"], ["Manto Mucoso", "Fogo"]] }); // raça 5 + Tormenta 2 (a outra da Tormenta, 1, não)
   const l = f.o.grupos[1].linhas.find((x) => x.nome === "Fogo");
   assert.equal(l.valor, 7); assert.equal(l.conta, "Feithnari 5 + Manto Mucoso 2"); assert.equal(l.quantasFora, 1);
@@ -78,14 +78,11 @@ const minha = (valor, tipo, nome, mais = {}) => ({ ordem: 1, xdef_ativo: true, x
   assert.deepEqual(f.re, ["Eletricidade 5", "Fogo 15", "Frio 5"]);
   assert.equal(f.o.grupos[1].linhas.find((l) => l.nome === "Fogo").conta, "Anel 10 + Sulfure 5");
   assert.equal(f.o.grupos[1].minhas.length, 5, "desligadas continuam na lista"); }
-// RD por tipo, no sentido do site (a barra é o que ignora), e a conta junta: a coberta volta a valer quando a maior é ignorada
-{ const f = montar({ classe: "barbaro", nivel: 6, rep_rds: { a: minha(2, "", "Bordão", { xdef_fonte: "" }), b: minha(10, "mágica", "Forma Elemental", { xdef_fonte: "Classe" }) } });
+// Toda RD é RD/Mágica, mesmo a que foi adicionada com outro tipo: uma linha só, na regra dos bônus
+{ const f = montar({ classe: "barbaro", nivel: 6, rep_rds: { a: minha(2, "", "Bordão", { xdef_fonte: "" }), b: minha(10, "adamante", "Forma Elemental", { xdef_fonte: "Classe" }) } });
   const l = f.o.grupos[0].linhas;
-  assert.deepEqual(l.map((x) => [x.nome, x.valor]), [["RD", 2], ["RD/Aço Rubi", 3], ["RD/Mágica", 10], ["Golpe comum", 12]]);
-  assert.equal(l[3].conta, "contra Aço Rubi: 12; Mágica: 5");
-  assert.deepEqual(l[3].partes.map((p) => [p.texto, Boolean(p.fora)]), [["Forma Elemental 10/Mágica", false], ["Bordão 2", false], ["Pele de Aço 3/Aço Rubi", true]]); }
-{ const f = montar({ rep_rds: { a: minha(5, "corte", "A"), b: minha(3, "cortante ou perfurante", "B", { xdef_fonte: "Magia" }), c: minha(1, "esmagamento e mágica", "C", { xdef_fonte: "" }) } });
-  assert.equal(f.o.grupos[0].linhas.at(-1).conta, "contra Corte: 1; Cortante ou Perfurante: 6; Esmagamento e Mágica: 8"); }
+  assert.deepEqual(l.map((x) => [x.nome, x.valor, x.conta]), [["RD/Mágica", 12, "Forma Elemental 10 + Bordão 2"]]);
+  assert.deepEqual(l[0].partes.map((p) => [p.texto, Boolean(p.fora)]), [["Forma Elemental 10", false], ["Bordão 2", false], ["Pele de Aço 3", true]]); }
 // "Todas" entra na conta de cada energia; imune aparece na energia; a mesma imunidade não repete
 { const f = montar({ raca: "Sulfure", rep_res: { a: minha(10, "todas", "Absorção") } }); assert.deepEqual(f.re, ["Eletricidade 15", "Fogo 15", "Frio 15", "Ácido e sônico 10"].sort()); }
 { const f = montar({ raca: "Sulfure", talentos: [["Coragem Total"]], rep_imunidades: { a: { ordem: 1, xdef_ativo: true, xdef_tipo: "fogo", xdef_nome: "Anel" }, b: { ordem: 2, xdef_ativo: true, xdef_tipo: "Medo", xdef_nome: "Elmo" }, c: { ordem: 3, xdef_ativo: true, xdef_tipo: "", xdef_nome: "" } } });
@@ -111,6 +108,6 @@ assert.ok(fonteDoModulo.efeitosDeDefesa);
 // Cada campo das linhas do jogador está na tela uma vez
 { const { o } = montar({ rep_rds: { x: minha(2, "adamante", "A") }, rep_res: { x: minha(2, "fogo", "B") }, rep_imunidades: { x: { ordem: 1, xdef_ativo: true, xdef_tipo: "Sono", xdef_nome: "C" } } });
   const html = Handlebars.compile(fs.readFileSync(path.join(raiz, "templates/actor/estatisticas.hbs"), "utf8"))({ estatisticas: o });
-  for (const s of ["rds", "res", "imunidades"]) for (const c of Object.keys(FICHA.repetiveis[s].salvos)) assert.equal(html.split(`name="system.rep_${s}.x.${c}"`).length, 2, `${s}.${c}`);
-  assert.match(html, /value="adamante" selected/); }
+  for (const s of ["rds", "res", "imunidades"]) for (const c of Object.keys(FICHA.repetiveis[s].salvos).filter((x) => s !== "rds" || x !== "xdef_tipo")) assert.equal(html.split(`name="system.rep_${s}.x.${c}"`).length, 2, `${s}.${c}`);
+  assert.ok(!html.includes('value="adamante"'), "a RD não tem tipo para escolher"); }
 console.log("Outras Estatísticas: ok");

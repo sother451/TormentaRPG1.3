@@ -116,3 +116,4 @@
 
 /* Outras Estatísticas */
 .tormenta13-r20.t13-escuro .charsheet .t13-est { --e-faixa: #2b2e38; --e-borda: #444854; --e-texto: #e8e5df; --e-suave: #aeb0b8; }
+.tormenta13-r20.t13-escuro .charsheet .t13-item-efeito strong { color: var(--t13-vermelho); }

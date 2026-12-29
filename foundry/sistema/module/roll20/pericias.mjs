@@ -145,7 +145,7 @@ export function contagemDePericias(system, ficha, catalogo) {
   const primeira = classes[0]?.dados;
   const regra = periciasTreinadas(primeira);
   if (!regra) return null;
-  const mod = Math.floor((ficha.numero("int") - (ficha.nulos?.int ? 0 : Number(system.int_temp) || 0)) / 2) - 5;
+  const mod = ficha.modPermanente("int");
   const raca = periciasDaRaca(system);
   const sinal = (n) => (n >= 0 ? `+${n}` : String(n));
   const partes = [];

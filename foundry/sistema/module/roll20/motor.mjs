@@ -204,6 +204,7 @@ export class FichaRoll20 {
       this.scriptModificadores();
     }
     this.scriptAtributos();
+    this.scriptPm();
     // Conhecimento sem treino com nível + Inteligência: a fórmula já soma metade do nível, falta a outra
     this.script.conhecimento_geral = this.conhecimentoGeral ? Math.ceil(inteiro(this.script.nivel) / 2) : 0;
     this.scriptArmadura();
@@ -312,7 +313,12 @@ export class FichaRoll20 {
     for (const p of PERICIAS) {
       lista[`${p}_outros`] += pericias + testes;
     }
-    maioresPorFonte(comFonte, lista, (valor, item) => (this.origens.porValor[valor] ??= []).push({ nome: `${nomeDaLinha(item.linha)} (${item.fonte})`, valor: item.total }));
+    this.passageiros = {};
+    maioresPorFonte(comFonte, lista, (valor, item) => {
+      (this.origens.porValor[valor] ??= []).push({ nome: `${nomeDaLinha(item.linha)} (${item.fonte})`, valor: item.total });
+      const a = valor.replace(/_outros$/, "");
+      if (["Item", "Magia"].includes(item.fonte) && item.total > 0 && ATRIBUTOS.includes(a)) this.passageiros[a] = (this.passageiros[a] ?? 0) + item.total;
+    });
     // Anticarisma: Intimidação usa For e Con no lugar do Carisma (a que já estiver escolhida na perícia não conta de novo)
     if (this.anticarisma) {
       const escolhida = String(this.salvos.intimidacao_hab ?? "");
@@ -327,6 +333,25 @@ export class FichaRoll20 {
     for (const l of this.reps.pms ?? []) l.script.xpm_outros = lista.pm_outros + (pmDaClasse[l.salvos.xpm_classe] ?? 0);
     // Foundry: deslocamento base + Modificadores (aparece em "Com bônus", Outras Estatísticas)
     this.script.deslocamento_total = decimal(this.salvos.deslocamento_valor) + lista.deslocamento_outros;
+    this._cache.clear();
+  }
+
+  /**
+   * Modificador sem os bônus de item, de magia e temporários: eles não dão perícias treinadas, PM nem magias conhecidas, só
+   * mudam testes e CD (texto de Aprimorar Atributo; para itens, regra da mesa). `perda`: a perda temporária conta?
+   */
+  modPermanente(a, { perda = false } = {}) {
+    if (this.nulos[a]) return 0;
+    const temp = inteiro(this.salvos[`${a}_temp`]);
+    return Math.floor((inteiro(this.script[a]) - (perda ? Math.max(0, temp) : temp) - (this.passageiros[a] ?? 0)) / 2) - 5;
+  }
+
+  /** Modificador que entra no total de PM de cada reserva. */
+  scriptPm() {
+    for (const l of this.reps.pms ?? []) {
+      const a = /^@\{(\w+)_mod\}$/.exec(String(l.salvos.xpm_habilidade ?? ""))?.[1];
+      l.script.xpm_hab_mod = ATRIBUTOS.includes(a) ? this.modPermanente(a, { perda: true }) : inteiro(l.salvos.xpm_habilidade);
+    }
     this._cache.clear();
   }
 
