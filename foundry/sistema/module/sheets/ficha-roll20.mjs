@@ -77,6 +77,7 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       condicao: FichaRoll20Sheet.#condicao,
       passarTurno: FichaRoll20Sheet.#passarTurno,
       encerrarMagia: FichaRoll20Sheet.#encerrarMagia,
+      alvosDaMagia: FichaRoll20Sheet.#alvosDaMagia,
       perderImagem: FichaRoll20Sheet.#perderImagem,
       fimDoCombate: FichaRoll20Sheet.#fimDoCombate,
       outraMao: FichaRoll20Sheet.#outraMao,
@@ -117,7 +118,7 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }
     const progressao = contextoDaProgressao(fonte, ficha, reps.talento, { catalogo, racas, mestre: game.user.isGM });
     this._prog = progressao.prog;
-    const magias = abaDeMagias(fonte, ficha, { catalogo, ui: this.ui.magias, detalhes: this.ui.detalhes, ativas: this.actor.magiasAtivas, emCombate: this.actor.emCombate });
+    const magias = abaDeMagias(fonte, ficha, { catalogo, ui: this.ui.magias, detalhes: this.ui.detalhes, ativas: this.actor.magiasNoQuadro, emCombate: this.actor.emCombate });
     return Object.assign(contexto, {
       actor: this.actor, v, b, ...progressao,
       estatisticas: outrasEstatisticas(fonte, ficha, catalogo),
@@ -312,6 +313,10 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   static #encerrarMagia(event, alvo) {
     return this.isEditable ? this.actor.encerrarMagia(alvo.dataset.magia) : null;
+  }
+
+  static #alvosDaMagia(event, alvo) {
+    return this.isEditable ? this.actor.definirAlvosDaMagia(alvo.dataset.magia) : null;
   }
 
   static #perderImagem(event, alvo) {

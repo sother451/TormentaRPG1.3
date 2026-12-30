@@ -13,7 +13,7 @@ import { FICHA } from "./campos.mjs";
 import { armaduraEmUso, defesaDaFicha, escudoEmUso } from "./armadura.mjs";
 import { contextoDaLinha, escolhasDaLinhaEmSlug, FONTE_DO_GRUPO, identificarTalento } from "./bonus-talentos.mjs";
 import { defesasDosItens, itensDeEscalada } from "./itens-magicos.mjs";
-import { defesasDasMagias } from "./bonus-de-magias.mjs";
+import { defesasDasMagias, deslocamentosDasMagias } from "./bonus-de-magias.mjs";
 import { bonusDoEscudo } from "./pecas-magicas.mjs";
 import { bonusAncestral, ehAncestral } from "./samurai.mjs";
 import { defendendo, FORCA_INTERIOR } from "./monge.mjs";
@@ -263,6 +263,7 @@ export function deslocamentos(system, terraTotal) {
     }
   }
   for (const fonte of itensDeEscalada(system)) ganhos.escalada.push({ valor: terraTotal, fonte });
+  for (const { nome, desloca } of deslocamentosDasMagias(system)) for (const [tipo, valor] of Object.entries(desloca)) ganhos[tipo].push({ valor, fonte: nome });
   const bonus = Object.values(system.rep_mods ?? {}).filter((m) => m.xmod_tipo === "Deslocamento" && m.xmod_equip).map((m) => String(m.xmod_nome ?? "").trim()).filter(Boolean);
   const outro = (id, rotulo, icone) => {
     const campo = `deslocamento_${id}`, escrito = decimal(system[campo]);

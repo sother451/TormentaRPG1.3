@@ -7,6 +7,7 @@
  *   (só beneficia você) e Dualidade dos Elementos (só o Servo Elemental).
  * A lista fica no campo magias_ativas (JSON): { id, linha, base, nome, ciclo, passos, duracao, rodadas, conc, vaga, sobra } e o que
  * os bônus precisam (bonus-de-magias.mjs): mim, arma, escolha, pv...
+ * alvos = aliados que também recebem; de = quem lançou, na cópia que o aliado recebe (magias-recebidas.mjs).
  * rodadas = quantas faltam (null = a ficha não conta). Puro (testável em Node).
  */
 import { dadosDaMagia } from "./ajustes-de-magia.mjs";
@@ -46,7 +47,7 @@ export function oQueFoiLancado(linha, ciclo, versao = null, opcoes = []) {
   const original = propria ? /^Duração original: (.+)$/m.exec(texto)?.[1] ?? propria : d.duracaoOriginal;
   // Aprimorar sem nome próprio ("aprimorada 2×") continua no ciclo da magia
   const niveis = versao && nome !== d.nome ? opcoes.filter((o) => semLista(o.nome) === nome).map((o) => o.pm) : [];
-  return { nome, base: d.nome, passos: inteiro(/^aprimorada (\d+)×$/.exec(versao?.efeito ?? "")?.[1]), duracao: propria ?? d.duracao, original, ciclo: niveis.length ? Math.min(...niveis) : inteiro(ciclo), pessoal: /^pessoal$/i.test(d.alcance) };
+  return { nome, base: d.nome, passos: inteiro(/^aprimorada (\d+)×$/.exec(versao?.efeito ?? "")?.[1]), duracao: propria ?? d.duracao, original, ciclo: niveis.length ? Math.min(...niveis) : inteiro(ciclo), pessoal: /^pessoal$/i.test(d.alcance) && !/ em massa$/i.test(nome) };
 }
 
 const temTalento = (system, nome) => Object.values(system.rep_talento ?? {}).some((t) => slug(t.nome) === slug(nome));
@@ -106,11 +107,11 @@ export function quebrarConcentracao(ativas, id) {
 export function passarRodadaDasMagias(ativas) {
   const contadas = ativas.map((a) => (a.rodadas === null ? a : { ...a, rodadas: a.rodadas - 1 }));
   const acabou = (a) => a.rodadas !== null && a.rodadas <= 0;
-  return { ativas: contadas.filter((a) => !acabou(a)), terminaram: contadas.filter(acabou).map((a) => a.nome) };
+  return { ativas: contadas.filter((a) => !acabou(a)), terminaram: contadas.filter(acabou).map((a) => (a.alvos?.length ? `${a.nome} (também em ${a.alvos.map((x) => x.nome).join(", ")})` : a.nome)) };
 }
 
-/** Descanso longo (8 horas ou mais): só fica o que dura dias. */
-export const depoisDoDescanso = (ativas) => ativas.filter((a) => a.dias && !a.conc);
+/** Descanso longo (8 horas ou mais): só fica o que dura dias. As recebidas saem quando quem lançou encerrar. */
+export const depoisDoDescanso = (ativas) => ativas.filter((a) => a.de || (a.dias && !a.conc));
 
 export const cdDaConcentracao = (ciclo) => 10 + 2 * inteiro(ciclo);
 
@@ -122,9 +123,9 @@ export function quadroDeMagiasAtivas(system, ativas = [], { emCombate = false } 
   const vagas = vagasDeConcentracao(system), usadas = ativas.filter((a) => a.conc).length;
   return {
     concentracao: usadas && vagas.gerais + vagas.limitadas.length > 1 ? `Concentração: ${usadas} de ${vagas.gerais + vagas.limitadas.length}` : "",
-    passar: !emCombate && ativas.some((a) => a.rodadas !== null),
+    passar: !emCombate && ativas.some((a) => a.rodadas !== null && !a.de),
     magias: [...ativas].sort((a, b) => Number(b.conc) - Number(a.conc)).map((a) => ({
-      id: a.id, nome: a.nome, conc: a.conc, cd: a.conc ? cdDaConcentracao(a.ciclo) : null,
+      id: a.id, nome: a.nome, de: a.de?.nome ?? "", conc: a.conc, cd: a.conc ? cdDaConcentracao(a.ciclo) : null,
       falta: a.rodadas === null ? a.duracao.replace(/^Concentração, /i, "") + (a.estendida ? " (estendida)" : "") : falta(a.rodadas),
       vaga: LIMITADAS.find((v) => v.id === a.vaga)?.nome ?? "", acabando: a.rodadas !== null && a.rodadas <= 2, bonus: resumoDaMagia(a, system)
     }))

@@ -3,6 +3,19 @@
 Da versão mais nova para a mais antiga. Cada versão traz o que mudou para quem joga; no fim ficam as
 [regras decididas pela mesa](#regras-decididas-pela-mesa) e o que [ainda está na mão ou em aberto](#ainda-na-mão-ou-em-aberto).
 
+## 0.8.10 — 30/12/2026
+- **Magias em aliados:** marque os personagens no mapa (tecla T) e lance. A magia entra sozinha na ficha deles, com os bônus, e o chat avisa quem recebeu.
+  - A concentração, o teste para manter e as rodadas ficam só com quem lançou. Quando a magia acaba ou é encerrada, sai de todas as fichas.
+  - Quem recebeu vê "de Fulano" e as rodadas que faltam, e pode clicar em **Tirar** para remover só da própria ficha.
+  - Para valer também em você, marque o seu token junto. Bênção, Oração e Campo de Energia em Massa já incluem você.
+  - Esqueceu de marcar? O botão **Usar alvos do mapa**, no quadro Magias ativas, troca os alvos depois.
+  - O atributo de Aprimorar Atributo e o elemento de Arma Elemental são escolhidos por quem lançou; a arma, por quem recebeu.
+  - Vale para fichas de personagem. A ficha não confere distância nem número de alvos. Quem mexe nas fichas é o mestre conectado ou, sem ele, o dono de cada uma; quem estava fora recebe ao entrar.
+- **Mais magias com efeito automático:** Campo de Energia (30, 50 ou 70 PV temporários), Voo, Forma Gasosa e Patas de Aranha (deslocamento em Parâmetros), Levitação (−2 no ataque), Proteção contra a Morte e Proteção Contra Raios (imunidades), Elmo Glorioso (com a escolha da habilidade).
+  - Orientação, Instante de Presciência e os +15 de Visão Suprema entram desligados em Modificadores, para ligar na hora da rolagem.
+  - Nublar, Deslocamento, Escudo Entrópico e Imunidade a Magia mostram o efeito no quadro, como lembrete.
+- **Artífice:** o texto de Infundir Magias agora diz que infusões não são magias de concentração, como no site. A ficha já funcionava assim.
+
 ## 0.8.9 — 29/12/2026
 - **Monge revisado inteiro**, com um quadro próprio na aba Ataques.
   - **Ataque Desarmado** entra sozinho em Ataques, com o dado do nível (1d6 até 2d8), e usa Destreza para acertar quando ela é melhor. Quem tem só o talento Ataque Desarmado Aprimorado também recebe a linha.
@@ -461,7 +474,7 @@ Ajustes do primeiro teste em mesa.
 - **Só no texto, a mesa aplica:** Equações Taumatológicas, Truque das Equações, Autofagia, Peste Sanguínea, Luz e Trevas,
   Transfusão Mágica, os metamágicos grátis de Contos da Floresta e da Escola do Grifo, os PV do Lich e os custos de Zauber e
   Essência.
-- **Magias recebidas de um aliado** ainda são somadas à mão, em Modificadores. Também não entram sozinhos: voo, camuflagem, Campo de Energia, Visão Suprema, Elmo Glorioso, Levitação, Orientação, Instante de Presciência e as imunidades de Proteção contra a Morte, Proteção Contra Raios e Imunidade a Magia.
+- **Magias em aliados:** só para fichas de personagem ligadas ao token. Camuflagem (Nublar, Deslocamento, Escudo Entrópico) e as duas magias de Imunidade a Magia aparecem só como lembrete. Com outras magias gloriosas ativas, Elmo Glorioso guarda só a primeira habilidade.
 - **Duração de magias:** magias em massa de arma valem para uma arma da ficha por vez. As rodadas do Espírito Tenaz também se gastam pelo botão.
 - **Monge:** Dança da Garça vale contra todos os adjacentes, mas a ficha faz uma rolagem só. Expelir a Dor e o limite por rodada precisam do combate iniciado no Foundry.
 - **Samurai, só no texto:** Princípios do Bushido, Faça o seu Pior, Vigia Serena, Aliança dos Clãs e Conhecimento do Clã. A Sombra do Relâmpago tira Agarrado e Enredado; a ficha não tem a condição Imobilizado.

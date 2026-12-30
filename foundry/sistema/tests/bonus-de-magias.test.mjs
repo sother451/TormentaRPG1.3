@@ -59,7 +59,7 @@ assert.equal(num([at("Roupa Encantada")], "ca"), 2); assert.equal(num([at("Roupa
 assert.deepEqual(defesasDasMagias(ficha([at("Aspecto do Dragão", { escolha: "fogo" })]).s)[0].efeitos, [{ grupo: "re", valor: 10, tipo: "fogo" }]);
 assert.deepEqual(curaDasMagias(ficha([at("Aspecto da Nagah"), at("Imbuir Cura Acelerada", { nome: "Imbuir Cura Acelerada Maior" })]).s), { nome: "Imbuir Cura Acelerada Maior", valor: 7 });
 assert.deepEqual([efeitoDaMagia(at("Determinação", { passos: 2 }), {}).pv, efeitoDaMagia(at("Determinação", { passos: 2 }), {}).cura], ["20", 3]);
-assert.deepEqual([comecaEmMim(at("Escudo da Fé")), comecaEmMim(at("Bênção")), comecaEmMim(at("Oração")), comecaEmMim(at("Voo"))], [true, true, true, null], "você é seu próprio aliado");
+assert.deepEqual([comecaEmMim(at("Escudo da Fé")), comecaEmMim(at("Bênção")), comecaEmMim(at("Oração")), comecaEmMim(at("Imobilizar Pessoa"))], [true, true, true, null], "você é seu próprio aliado");
 assert.deepEqual([at("Aura Sagrada"), at("Heroísmo"), at("Físico do Leão", { nome: "Físico do Leão em Massa" })].map(comecaEmMim), [false, true, false], "vários alvos: escolha você também");
 assert.equal(modificadoresDasMagias({ magias_ativas: "lixo" }).size, 0);
 assert.equal(resumoDaMagia(at("Escudo da Fé"), {}).texto, "+2 CA");

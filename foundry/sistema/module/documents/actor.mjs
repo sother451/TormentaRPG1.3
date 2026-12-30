@@ -34,7 +34,8 @@ import { ajusteDePmAtual, atributoDoConjurador, camposDoLugar, cdDaMagia, magias
 import { linhaDeItem } from "../roll20/do-item.mjs";
 import { descansoLongo, descansoRapido } from "../roll20/descanso.mjs";
 import { depoisDoDescanso, encaixar, novaMagiaAtiva, oQueFoiLancado, passarRodadaDasMagias, quebrarConcentracao } from "../roll20/magias-ativas.mjs";
-import { comecaEmMim, curaDasMagias, efeitoDaMagia, magiasAtivasDe } from "../roll20/bonus-de-magias.mjs";
+import { comecaEmMim, curaDasMagias, efeitoDaMagia, emMimComAlvos, magiasAtivasDe, podeIrParaOutros } from "../roll20/bonus-de-magias.mjs";
+import { acertarRecebidas } from "../roll20/magias-recebidas.mjs";
 
 /** Rola uma fórmula com os dados do Foundry (para o interpretador de macros). */
 async function rolarNoFoundry(formula) {
@@ -688,6 +689,40 @@ export class TormentaActor extends foundry.documents.Actor {
     return magiasAtivasDe(this.system._source);
   }
 
+  /** As mesmas, para o quadro: a recebida mostra as rodadas que faltam na ficha de quem lançou. */
+  get magiasNoQuadro() {
+    return this.magiasAtivas.map((a) => {
+      const original = a.de ? game.actors?.find((x) => x.uuid === a.de.uuid)?.magiasAtivas?.find((x) => x.id === a.id) : null;
+      return original ? { ...a, rodadas: original.rodadas, duracao: original.duracao } : a;
+    });
+  }
+
+  /** Personagens marcados como alvo no mapa (tecla T): { eu, outros: [{ uuid, nome }] }; null = nenhum. */
+  #alvosNoMapa() {
+    const atores = [...new Set([...(game.user.targets ?? [])].map((t) => t.actor))]
+      .filter((a) => a === this || (a?.type === "character" && game.actors.get(a.id) === a));
+    if (!atores.length) return null;
+    // Token solto (não ligado à ficha) não aparece para os outros: não envia
+    const envio = game.actors.get(this.id) === this;
+    return { eu: atores.includes(this), outros: envio ? atores.filter((a) => a !== this).map((a) => ({ uuid: a.uuid, nome: a.name })) : [] };
+  }
+
+  /** Troca os alvos de uma magia ativa pelos que estão marcados no mapa. */
+  definirAlvosDaMagia(id) {
+    const magia = this.magiasAtivas.find((a) => a.id === id), alvos = this.#alvosNoMapa();
+    if (!magia || magia.de || !podeIrParaOutros(magia)) return null;
+    if (!alvos) { ui.notifications.warn("Marque no mapa os personagens que recebem a magia (tecla T sobre o token) e clique de novo."); return null; }
+    return this.#guardarMagiasAtivas(this.magiasAtivas.map((a) => (a.id === id ? { ...a, alvos: alvos.outros, mim: emMimComAlvos(a, alvos.eu) } : a)));
+  }
+
+  /** Acerta as magias que os aliados lançaram nesta ficha; devolve as que entraram agora. */
+  async receberMagias(enviadas) {
+    const { lista, entraram, mudou } = acertarRecebidas(this.magiasAtivas, enviadas,
+      { recusadas: this.flags?.tormenta13?.magiasRecusadas ?? [], armas: Object.keys(this.system._source.rep_arma ?? {}) });
+    if (mudou) await this.#guardarMagiasAtivas(lista);
+    return entraram;
+  }
+
   /** Update com a lista nova e os PV temporários das magias: entram com ela e "desaparecem quando a magia termina" (site). */
   #updateDasAtivas(lista) {
     const fonte = this.system._source, antes = this.magiasAtivas, tinha = Math.max(0, inteiro(fonte.pv_temp));
@@ -734,10 +769,16 @@ export class TormentaActor extends foundry.documents.Actor {
   async encerrarMagia(id) {
     const magia = this.magiasAtivas.find((a) => a.id === id);
     if (!magia) return null;
+    if (magia.de) {
+      // Recebida: sai só desta ficha e não volta enquanto quem lançou a mantiver
+      await this.update({ "flags.tormenta13.magiasRecusadas": [...(this.flags?.tormenta13?.magiasRecusadas ?? []), id].slice(-30) });
+      await this.#guardarMagiasAtivas(this.magiasAtivas.filter((a) => a.id !== id));
+      return this.#mensagem(`${this.name}: ${magia.nome}`, [`Saiu desta ficha. A magia de ${escapar(magia.de.nome)} continua ativa.`]);
+    }
     // "Concentração + 1 minuto": o primeiro clique larga a concentração e a sobra continua contando
     await this.#guardarMagiasAtivas(quebrarConcentracao(this.magiasAtivas, id));
     const sobra = this.magiasAtivas.find((a) => a.id === id);
-    return this.#mensagem(`${this.name}: ${magia.nome}`, [sobra ? `Largou a concentração. Ainda dura ${sobra.rodadas} rodadas.` : "A magia terminou."]);
+    return this.#mensagem(`${this.name}: ${magia.nome}`, [sobra ? `Largou a concentração. Ainda dura ${sobra.rodadas} rodadas.` : `A magia terminou${magia.alvos?.length ? `, também em ${escapar(magia.alvos.map((x) => x.nome).join(", "))}` : ""}.`]);
   }
 
   /** Cura acelerada, no início do turno. Não acumula com a da fúria: só entra o que passar dela. */
@@ -1585,7 +1626,9 @@ export class TormentaActor extends foundry.documents.Actor {
         if (dado) magia.rodadas = (await rolarNoFoundry(dado)).total * vezes;
         encerrou = saem.filter((a) => a.nome !== magia.nome).map((a) => a.nome).join(", ");
         const ficam = lugar.sai.reduce((l, sai) => quebrarConcentracao(l, sai).filter((a) => a.id !== sai || a.nome !== magia.nome), this.magiasAtivas);
-        const mim = comecaEmMim(magia), armas = Object.keys(fonte.rep_arma ?? {});
+        const alvos = comecaEmMim(magia) !== null && podeIrParaOutros(magia) ? this.#alvosNoMapa() : null;
+        const mim = alvos ? emMimComAlvos(magia, alvos.eu) : comecaEmMim(magia), armas = Object.keys(fonte.rep_arma ?? {});
+        if (alvos?.outros.length) magia.alvos = alvos.outros;
         if (mim !== null) {
           Object.assign(magia, { mim }, armas.length === 1 ? { arma: armas[0] } : {});
           const renovada = saem.find((a) => a.base === magia.base);

@@ -38,10 +38,12 @@ const ATRIBUTO = { rotulo: "Atributo", opcoes: [["FOR", "Força"], ["DES", "Dest
 const DRAGAO = { rotulo: "Dragão", opcoes: [["eletricidade", "Azul (eletricidade)"], ["frio", "Branco (frio)"], ["ácido", "Marinho ou verde (ácido)"], ["energia negativa", "Negro (energia negativa)"], ["fogo", "Vermelho (fogo)"]] };
 const ELEMENTO = { rotulo: "Elemento", opcoes: [["frio", "Congelante (frio)"], ["eletricidade", "Elétrica (eletricidade)"], ["fogo", "Flamejante (fogo)"]] };
 const TAMANHO = (n) => `Tamanho ${n > 0 ? "+" : "−"}${Math.abs(n)} categoria${Math.abs(n) > 1 ? "s" : ""}: mude na aba Personagem.`;
+const HABILIDADES_DO_ELMO = { rotulo: "Habilidade", opcoes: ["Evasão", "Mente escorregadia", "Visão arcana maior", "Visão da verdade", "Luz do dia", "+4 em Percepção"].map((x) => [x, x]) };
 const AURA = { mods: [m("CA", 4), m("Resistencias", 4)] };
 
 /**
- * Chave: slug da magia base. Cada regra devolve { mods, defesa, cura, pv, arma, aviso }, ou é o próprio objeto.
+ * Chave: slug da magia base. Cada regra devolve { mods, defesa, cura, pv, arma, desloca, nota, aviso }, ou é o próprio objeto.
+ * desloca: { voo, nado, escalada } em metros. nota: efeito que a ficha só lembra (camuflagem).
  * pv: PV temporários (fórmula rolada ao lançar). arma: efeito na arma escolhida. a.passos: vezes aprimorada sem nome próprio.
  */
 const REGRAS = {
@@ -116,11 +118,30 @@ const REGRAS = {
   "corpo-de-ferro": { mods: [m("FOR", 6)], defesa: [rd(15), re(10, "fogo"), ...imune("afogamento", "atordoamento", "cegueira", "dano de habilidade", "doenças", "eletricidade", "surdez", "venenos")],
     aviso: "Penalidade de armadura −5, e lançar magias pede Identificar Magia CD 30." },
   "sexto-sentido": { mods: [m("CA", 8), m("Reflexo", 8)] },
-  "super-arcano": { defesa: [rd(10)] }
+  "super-arcano": { defesa: [rd(10)] },
+  "campo-de-energia": (a) => ({ pv: /em massa$/i.test(a.nome) ? "70" : slug(a.nome) === "campo-de-energia" ? "30" : "50" }),
+  "voo": { desloca: { voo: 18 } },
+  "forma-gasosa": { desloca: { voo: 3 }, nota: "incorpóreo", aviso: "Você não anda, não lança magias e não causa nem sofre dano de armas." },
+  "patas-de-aranha": { desloca: { escalada: 6 }, nota: "escala sem teste de Atletismo", aviso: "Precisa das mãos livres; parado, basta uma." },
+  "nublar": { nota: "camuflagem (20% de chance de falha)" },
+  "deslocamento": { nota: "camuflagem total (50% de chance de falha)" },
+  "escudo-entropico": { nota: "camuflagem contra ataques à distância" },
+  "levitacao": { mods: ataque(-2), aviso: "Subir ou descer até 6m por rodada é uma ação de movimento." },
+  "protecao-contra-a-morte": { defesa: imune("magias e efeitos de necromancia") },
+  "protecao-contra-raios": { defesa: imune("magias de raio ou de toque à distância"), aviso: "Termina depois de absorver 10 níveis de magia (nível 0 conta como 1)." },
+  "imunidade-a-magia": (a) => ({ nota: `imune a duas magias de até ${grau(a) ? 8 : 4}º nível, escolhidas por quem lançou` }),
+  "visao-suprema": { mods: [m("Percepçao", 15, se("testes visuais, forçando os olhos"))], aviso: "+10 para detectar disfarces mundanos, e o incremento de distância dos seus ataques dobra." },
+  "elmo-glorioso": (a, _s, ativas) => ({ escolha: HABILIDADES_DO_ELMO, mods: a.escolha === "+4 em Percepção" ? [m("Percepçao", 4)] : [],
+    aviso: gloriosas(a, ativas) ? `Com ${gloriosas(a, ativas)} outra${gloriosas(a, ativas) > 1 ? "s" : ""} magia${gloriosas(a, ativas) > 1 ? "s" : ""} gloriosa${gloriosas(a, ativas) > 1 ? "s" : ""}, escolha mais ${gloriosas(a, ativas)}: a ficha guarda só a primeira.` : "" }),
+  "orientacao": { mods: [m("Testes", 1, se("uma jogada ou teste"))], aviso: "Ligue antes de rolar e encerre depois de usar." },
+  "instante-de-presciencia": { mods: [m("Testes", 15, se("uma jogada ou teste")), m("CA", 15, se("contra um ataque"))], aviso: "Vale para um só dos dois. Encerre depois de usar." }
 };
+/** "Você e todos os aliados": quem lança está sempre incluído. */
+const COM_VOCE = new Set(["bencao", "oracao", "campo-de-energia"]);
+const incluiVoce = (a) => COM_VOCE.has(slug(a.base ?? a.nome));
 /** "Até 5 criaturas": quem lança precisa se escolher como alvo. Entram desmarcadas. */
 const VARIOS_ALVOS = new Set(["aura-profana", "aura-sagrada", "escudo-da-ordem", "manto-do-caos", "similaridade", "banquete-de-herois"]);
-const variosAlvos = (a) => VARIOS_ALVOS.has(slug(a.base)) || (/ em massa$/i.test(a.nome) && !efeitoDaMagia(a).arma);
+const variosAlvos = (a) => VARIOS_ALVOS.has(slug(a.base)) || (/ em massa$/i.test(a.nome) && !incluiVoce(a) && !efeitoDaMagia(a).arma);
 
 const regraDe = (a) => REGRAS[slug(a.base ?? a.nome)];
 /** Tudo o que a magia dá (vazio = nada que a ficha saiba somar). */
@@ -130,6 +151,11 @@ export function efeitoDaMagia(a, system, ativas = []) {
 }
 /** Ao lançar: a magia vale para quem lançou? null = a ficha não soma nada, nem mostra a caixa. */
 export const comecaEmMim = (a) => (regraDe(a) ? !variosAlvos(a) : null);
+
+/** Pode entrar na ficha de um aliado? Pessoais e as que a ficha não sabe somar, não. */
+export const podeIrParaOutros = (a) => Boolean(regraDe(a)) && !a.pessoal;
+/** Com alvos escolhidos no mapa: vale para quem lançou só se ele também for alvo, ou se a magia já o inclui. */
+export const emMimComAlvos = (a, souAlvo) => souAlvo || a.pessoal === true || incluiVoce(a);
 
 const valem = (system) => { const ativas = magiasAtivasDe(system); return ativas.filter((a) => a.mim).map((a) => ({ a, e: efeitoDaMagia(a, system, ativas) })); };
 
@@ -149,6 +175,9 @@ export function modificadoresDasMagias(system) {
 
 /** RD, RE e imunidades: [{ nome, efeitos }]. */
 export const defesasDasMagias = (system) => valem(system).filter(({ e }) => e.defesa?.length).map(({ a, e }) => ({ nome: a.nome, efeitos: e.defesa }));
+
+/** Deslocamentos que as magias dão: [{ nome, desloca: { voo: 18 } }]. */
+export const deslocamentosDasMagias = (system) => valem(system).filter(({ e }) => e.desloca).map(({ a, e }) => ({ nome: a.nome, desloca: e.desloca }));
 
 /** Cura acelerada não acumula: vale a maior. null = nenhuma. */
 export const curaDasMagias = (system) => valem(system).filter(({ e }) => e.cura).map(({ a, e }) => ({ nome: a.nome, valor: e.cura })).sort((x, y) => y.valor - x.valor)[0] ?? null;
@@ -192,12 +221,17 @@ export function resumoDaMagia(a, system) {
   if (arma?.dobra) partes.push("margem de ameaça dobrada");
   if (arma?.margem) partes.push(`margem +${arma.margem}`);
   if (arma?.categorias) partes.push(`dano ${arma.categorias} categorias maior`);
+  for (const [tipo, metros] of Object.entries(e.desloca ?? {})) partes.push(`${{ voo: "voo", nado: "natação", escalada: "escalada" }[tipo]} ${metros}m`);
+  if (e.nota) partes.push(e.nota);
   if (e.cura) partes.push(`cura acelerada ${e.cura}`);
   if (a.pvTemp) partes.push(`${a.pvTemp} PV temporários`);
   const escolhas = [];
   if (e.arma) escolhas.push({ campo: "arma", rotulo: "Arma", opcoes: Object.entries(system.rep_arma ?? {}).map(([id, x]) => [id, x.xarma_nome || "Arma sem nome"]) });
-  if (e.escolha) escolhas.push({ campo: "escolha", ...e.escolha });
-  return { mim: Boolean(a.mim), fixa: Boolean(a.pessoal) && !e.arma, texto: partes.join(", "), aviso: e.aviso ?? "",
+  // Quem lançou é quem escolhe o atributo ou o elemento
+  if (e.escolha && !a.de) escolhas.push({ campo: "escolha", ...e.escolha });
+  const alvos = (a.alvos ?? []).map((x) => x.nome).join(", "), espera = a.de && e.escolha && !a.escolha ? `${a.de.nome} ainda precisa escolher: ${e.escolha.rotulo.toLowerCase()}` : "";
+  return { mim: Boolean(a.mim), mostra: Boolean(a.mim || alvos), fixa: Boolean(a.de) || (Boolean(a.pessoal) && !e.arma), texto: espera || partes.join(", "), aviso: e.aviso ?? "",
+    alvos, enviar: !a.de && podeIrParaOutros(a),
     gasta: e.gasta && (a.perdeu ?? 0) < e.gasta.maximo ? e.gasta.rotulo : "",
-    escolhas: a.mim ? escolhas.map((x) => ({ ...x, falta: !a[x.campo], opcoes: x.opcoes.map(([v, t]) => ({ v, t, sel: a[x.campo] === v })) })) : [] };
+    escolhas: a.mim || alvos ? escolhas.filter((x) => a.mim || x.campo === "escolha").map((x) => ({ ...x, falta: !a[x.campo], opcoes: x.opcoes.map(([v, t]) => ({ v, t, sel: a[x.campo] === v })) })) : [] };
 }

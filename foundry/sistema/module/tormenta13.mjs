@@ -9,6 +9,7 @@ import { TormentaItem } from "./documents/item.mjs";
 import { FichaRoll20Sheet } from "./sheets/ficha-roll20.mjs";
 import { TormentaItemSheet } from "./sheets/item-sheet.mjs";
 import { importarDoRoll20 } from "./roll20/importar.mjs";
+import { conferirMagiasRecebidas } from "./roll20/magias-recebidas.mjs";
 import { limparMagiasAntigas } from "./limpeza-magias.mjs";
 import { filtroDeMagias } from "./filtro-magias.mjs";
 import { registrarTema } from "./tema.mjs";
@@ -127,6 +128,19 @@ Hooks.on("deleteCombat", (combate) => {
   if (!combate.round) return;
   redesenhar(combate);
   if (game.users.activeGM?.isSelf) for (const ator of personagensDo(combate)) naFila(() => ator.encerrarCombate());
+});
+
+/**
+ * Magias recebidas de aliados (module/roll20/magias-recebidas.mjs): mudou a lista de alguém, todas as fichas se acertam. O aviso chega a
+ * todos os clientes; em cada ficha mexe só o mestre ou, sem ele, um dono conectado.
+ */
+Hooks.once("ready", () => naFila(conferirMagiasRecebidas));
+Hooks.on("deleteActor", () => naFila(conferirMagiasRecebidas));
+Hooks.on("updateActor", (ator, mudou) => {
+  if (mudou.system?.magias_ativas === undefined) return;
+  naFila(conferirMagiasRecebidas);
+  // As rodadas que faltam aparecem também na ficha de quem recebeu
+  for (const a of game.actors) if (a.sheet?.rendered && a.magiasAtivas?.some((x) => x.de?.uuid === ator.uuid)) a.sheet.render();
 });
 
 /**

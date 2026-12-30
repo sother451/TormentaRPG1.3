@@ -32,15 +32,18 @@
   {{#each ativas.magias}}
   <div class="t13-ativa{{#if conc}} conc{{/if}}">
     <b>{{nome}}</b>
+    {{#if de}}<span class="t13-ativa-marca" title="A concentração e as rodadas são contadas na ficha de {{de}}">de {{de}}</span>{{/if}}
     {{#if conc}}<span class="t13-ativa-marca"{{#if vaga}} title="Na vaga de {{vaga}}"{{/if}}>Concentração{{#if vaga}} ({{vaga}}){{/if}}</span>
     <span class="t13-ativa-cd" title="Ao sofrer dano ou uma manobra (Agarrar, Derrubar, Atropelar): 10 + 2 × o ciclo da magia">Vontade CD {{cd}} para manter</span>{{/if}}
     <span class="t13-ativa-falta{{#if acabando}} acabando{{/if}}">{{falta}}</span>
-    <button type="button" data-action="encerrarMagia" data-magia="{{id}}" aria-label="Encerrar {{nome}}">Encerrar</button>
+    <button type="button" data-action="encerrarMagia" data-magia="{{id}}" {{#if de}}title="Tira só da sua ficha" {{/if}}aria-label="{{#if de}}Tirar{{else}}Encerrar{{/if}} {{nome}}">{{#if de}}Tirar{{else}}Encerrar{{/if}}</button>
     {{#with bonus}}<div class="t13-ativa-bonus">
       {{#unless fixa}}<label title="Marcado: os bônus entram na sua ficha. Desmarque se lançou em outra pessoa"><input type="checkbox" data-ativa="{{../id}}" data-ativa-campo="mim"{{#if mim}} checked{{/if}} /> Em mim</label>{{/unless}}
+      {{#if alvos}}<span class="t13-ativa-alvos">{{#if mim}}Também em{{else}}Em{{/if}}: <b>{{alvos}}</b></span>{{/if}}
+      {{#if enviar}}<button type="button" data-action="alvosDaMagia" data-magia="{{../id}}" title="A magia passa a valer para os personagens marcados no mapa (tecla T), no lugar dos alvos de agora">Usar alvos do mapa</button>{{/if}}
       {{#each escolhas}}<label{{#if falta}} class="falta"{{/if}}>{{rotulo}} <select data-ativa="{{../../id}}" data-ativa-campo="{{campo}}"><option value="">Escolha</option>{{#each opcoes}}<option value="{{v}}"{{#if sel}} selected{{/if}}>{{t}}</option>{{/each}}</select></label>{{/each}}
-      {{#if mim}}<span>{{texto}}{{#if aviso}}{{#if texto}}. {{/if}}{{aviso}}{{/if}}</span>
-      {{#if gasta}}<button type="button" data-action="perderImagem" data-magia="{{../id}}" title="Um ataque contra você errou: uma imagem some e a CA cai 2">{{gasta}}</button>{{/if}}{{/if}}
+      {{#if mostra}}<span>{{texto}}{{#if aviso}}{{#if texto}}. {{/if}}{{aviso}}{{/if}}</span>{{/if}}
+      {{#if mim}}{{#if gasta}}<button type="button" data-action="perderImagem" data-magia="{{../id}}" title="Um ataque contra você errou: uma imagem some e a CA cai 2">{{gasta}}</button>{{/if}}{{/if}}
     </div>{{/with}}
   </div>
   {{/each}}
