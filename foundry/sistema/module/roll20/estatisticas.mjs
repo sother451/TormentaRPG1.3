@@ -10,9 +10,13 @@
  * Puro (testável em Node).
  */
 import { FICHA } from "./campos.mjs";
-import { armaduraEmUso } from "./armadura.mjs";
+import { armaduraEmUso, defesaDaFicha, escudoEmUso } from "./armadura.mjs";
 import { contextoDaLinha, escolhasDaLinhaEmSlug, FONTE_DO_GRUPO, identificarTalento } from "./bonus-talentos.mjs";
 import { defesasDosItens, itensDeEscalada } from "./itens-magicos.mjs";
+import { defesasDasMagias } from "./bonus-de-magias.mjs";
+import { bonusDoEscudo } from "./pecas-magicas.mjs";
+import { bonusAncestral, ehAncestral } from "./samurai.mjs";
+import { defendendo, FORCA_INTERIOR } from "./monge.mjs";
 import { slug } from "./texto.mjs";
 import { racaDoIndice } from "./racas.mjs";
 import { aprimorada, opcoesMarcadas, tracosDaRaca } from "./tracos-raciais.mjs";
@@ -22,6 +26,7 @@ const re = (valor, ...energias) => energias.map((tipo) => ({ grupo: "re", valor,
 const imune = (...tipos) => tipos.map((tipo) => ({ grupo: "imune", tipo }));
 const quando = (nota, ...efeitos) => efeitos.flat().map((e) => ({ ...e, quando: nota }));
 const TODAS = "todas";
+const ACO_RUBI = "aço rubi";
 const HUMANOIDES = "efeitos que só afetam humanoides";
 
 const ENERGIA = { acido: "ácido", eletricidade: "eletricidade", fogo: "fogo", frio: "frio", sonico: "sônico", essencia: "essência" };
@@ -52,7 +57,8 @@ const aPartir = (nivel, ...efeitos) => (c) => (c.nivelClasse >= nivel ? efeitos.
 
 /** Habilidades de classe (chave = xtal_concedido). c: nivelClasse, nivel, tormenta, escolhas (slugs), mod(hab), armadura, tem(chave). */
 const DE_CLASSE = {
-  "barbaro:pele-aco": (c) => (c.nivelClasse >= 6 && !c.armadura ? [rd(c.mod("con")), ...re(c.mod("con"), TODAS)] : []),
+  // "Só pode ser vencida por Aço-rubi" (usuário, 29/12/2026). Alma de Bronze: também com armadura leve ou média
+  "barbaro:pele-aco": (c) => (c.nivelClasse >= 6 && (!c.armadura || (c.armadura.tipo !== "pesada" && c.tem("alma-de-bronze"))) ? [rd(c.mod("con"), { tipo: ACO_RUBI }), ...re(c.mod("con"), TODAS)] : []),
   "barbaro:vontade-inabalavel": aPartir(14, imune("medo", "encantamento")),
   "cavaleiro-nobre-vassalo:entre-cruz-espada": (c) => (c.nivelClasse >= 16 && c.escolhas.includes("lorde-guerreiro") ? [rd(10), ...imune("venenos")] : []),
   "cruzado:passo-vanguarda": () => quando("com a Armadura Sagrada", imune("Lento", "Enjoado", "Fascinado")),
@@ -64,7 +70,11 @@ const DE_CLASSE = {
   "ninja:destemido": aPartir(6, imune("medo")),
   "geomante-naturalista:camaleao-natural": () => quando("energia conforme a região", re(15, "região")),
   "monge:corpo-diamante": aPartir(11, imune("doenças", "venenos", "confusão")),
-  "monge:forca-interior": (c) => (c.nivelClasse >= 18 ? quando("depois de um Ensinamento, até a próxima rodada", re(c.mod("sab"), TODAS)) : []),
+  "monge:forca-interior": (c) => {
+    if (c.nivelClasse < 18) return [];
+    const efeito = re(c.mod("sab") * (c.tem("ascencao") ? 3 : 1), TODAS), ativa = Object.values(c.system.rep_talento ?? {}).some((t) => t.xtal_concedido === FORCA_INTERIOR && t.xtal_ativa);
+    return ativa ? efeito : quando("depois de um Ensinamento, até a próxima rodada", efeito);
+  },
   "paladino:presenca-deuse": aPartir(3, imune("medo")),
   "paladino:saude-divina": aPartir(3, imune("doenças mundanas")),
   "paladino:armamento-fe": aPartir(18, quando("Campeão dos Deuses, 1 minuto", rd(20))),
@@ -84,6 +94,12 @@ const DE_CLASSE = {
 
 /** Talentos (chave = nome em slug). */
 const DE_TALENTO = {
+  // Metade da CA do escudo (para baixo); escudo mágico de aura média (+3 ou mais): toda
+  "vanguarda": (c) => { const ca = escudoEmUso(c.system) ? defesaDaFicha(c.system).escudo : 0;
+    return ca > 0 ? [{ ...rd(bonusDoEscudo(c.system) >= 3 ? ca : Math.floor(ca / 2)), categoria: "Talento de Classe" }] : []; },
+  "ignorar-a-dor": (c) => quando("por ataque; o dano reduzido volta na rodada seguinte", { ...rd(Math.max(0, c.mod("for")) * (c.nivelClasse >= 16 ? 5 : 1)), rotulo: "do dano" }),
+  "voe-como-uma-borboleta": (c) => { const efeito = re(Math.floor(c.nivelClasse / 2), TODAS); return defendendo(c.system) ? efeito : quando("ao usar Defender, até o próximo turno", efeito); },
+  "virtude-de-honra": (c) => (Object.values(c.system.rep_arma ?? {}).some(ehAncestral) ? re(bonusAncestral(c.system), TODAS) : []),
   "coragem-total": () => imune("medo"),
   "alma-do-dragao": (c) => (c.nivel >= 4 ? re(2, TODAS) : []),
   "imunidade-contra-ilusoes": () => imune("magias de ilusão"),
@@ -142,10 +158,11 @@ export function efeitosDeDefesa(system, mod, { classes = [], opcoes = {}, talent
     else if (sanguineo && concedido === "cavaleiro-da-morte:rei-morte") {
       const n = c().nivelClasse;
       por("Escudo de Sangue", quando("ao se curar com habilidade da classe, até o próximo turno", rd(n), re(n, TODAS)), "Classe");
-    } else if (t.xtal_opcao && slug(semParenteses(t.nome)) === "ossos-da-montanha") por("Ossos da Montanha", quando("se o ataque acertar, 3 rodadas", rd(mod("sab"))), "Classe");
+    } else if (t.xtal_opcao && slug(semParenteses(t.nome)) === "ossos-da-montanha") por("Ossos da Montanha", t.xtal_ativa ? [rd(mod("sab"), { soma: true })] : quando("se o ataque acertar, 3 rodadas", rd(mod("sab"))), "Classe");
   }
   for (const { nome, efeitos } of defesasDosItens(system)) por(nome, efeitos, "Item");
-  return [...lista, ...adicionadas(system)].map((e) => (e.grupo === "rd" ? { ...e, tipo: "mágica" } : e));
+  for (const { nome, efeitos } of defesasDasMagias(system)) por(nome, efeitos, "Magia");
+  return [...lista, ...adicionadas(system)].map((e) => (e.grupo === "rd" && e.tipo !== ACO_RUBI ? { ...e, tipo: "mágica" } : e));
 }
 
 const maiuscula = (s) => `${s[0]?.toUpperCase() ?? ""}${s.slice(1)}`;
@@ -180,8 +197,10 @@ function linha(grupo, nome, { valor, contam, fora = [] }, mais = {}) {
 /**
  * RD dos jogadores: toda ela é RD/Mágica (usuário, 29/12/2026), seja qual for a exceção escrita no texto de origem. Arma mágica menor
  * (e madeira Tollon, a mesma Madeira Negra) ou média (e adamante) passa metade; maior (e aço rubi) passa toda.
+ * Só a Pele de Aço do Bárbaro fica numa linha própria, RD/Aço Rubi.
  */
-const linhasDeRd = (efeitos) => (efeitos.length ? [linha("rd", "RD/Mágica", somar(efeitos), { dica: "Arma mágica menor ou média passa metade; maior passa toda" })] : []);
+const linhasDeRd = (efeitos) => [["RD/Mágica", (e) => e.tipo !== ACO_RUBI, "Arma mágica menor ou média passa metade; maior passa toda"], ["RD/Aço Rubi", (e) => e.tipo === ACO_RUBI, "Só arma de aço rubi passa"]]
+  .map(([nome, vale, dica]) => [nome, efeitos.filter(vale), dica]).filter(([, l]) => l.length).map(([nome, l, dica]) => linha("rd", nome, somar(l), { dica }));
 
 /** RE: uma linha por energia; "todas" entra na conta de cada uma. Quem é imune à energia vê "Imune". */
 function linhasDeRe(efeitos, imunes) {
@@ -213,7 +232,7 @@ function linhasDeImunidade(efeitos) {
 
 /** Só valem numa situação: não entram na conta. */
 const situacionais = (efeitos) => efeitos.map((e) => ({ valor: e.valor ?? "", fonte: e.fonte, quando: e.quando,
-  nome: e.grupo === "rd" ? "RD/Mágica" : e.tipo === TODAS ? "Todas as energias" : e.tipo === "região" ? "Energia da região" : maiuscula(e.tipo) }));
+  nome: e.rotulo ? e.rotulo : e.grupo === "rd" ? (e.tipo === ACO_RUBI ? "RD/Aço Rubi" : "RD/Mágica") : e.tipo === TODAS ? "Todas as energias" : e.tipo === "região" ? "Energia da região" : maiuscula(e.tipo) }));
 
 /** Opções das linhas que o jogador adiciona: os tipos que aparecem nos textos do site. A RD é sempre a mesma. */
 const TIPOS_DE_RE = [[TODAS, "Todas"], ...[...ENERGIAS, "essência", "energia negativa", "energia positiva", "sagrado", "profano"].map((t) => [t, maiuscula(t)])];

@@ -279,6 +279,8 @@ export function atualizacaoDeMagias(system, indice, textos = {}) {
       }
       const ref = magiaDoIndice(indice, linha.xmagias_nome, linha.xmagias_procedencia);
       if (!ref) continue;
+      // Corrigidas no site depois da 0.8.8: troca só o que ainda está igual ao compêndio antigo
+      for (const [campo, [antes, agora]] of Object.entries(ref.trocas ?? {})) if (linha[campo] === antes) update[`${caminho}.${campo}`] = agora;
       if (!inteiro(linha.xmagias_pm) && ref.pm) update[`${caminho}.xmagias_pm`] = ref.pm;
       if ((semDano(linha) || (ref.danoAntigo && linha.xmagias_dano === ref.danoAntigo)) && ref.dano) {
         update[`${caminho}.xmagias_dano`] = ref.dano;

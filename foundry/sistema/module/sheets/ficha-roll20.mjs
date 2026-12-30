@@ -29,7 +29,8 @@ import { abaDeProgressao, irParaPasso, ligarAbaDeProgressao } from "../roll20/ab
 import { abaDePersonagem } from "../roll20/aba-personagem.mjs";
 import { itensDePrestigio } from "../roll20/prestigio.mjs";
 import { marcarModificadoresIguais } from "../roll20/bonus-talentos.mjs";
-import { faixaDeCondicoes } from "../roll20/condicoes.mjs";
+import { regrasDaWiki } from "../roll20/ataques-por-turno.mjs";
+import { faixaDeCondicoes, listaDeCondicoes } from "../roll20/condicoes.mjs";
 import { aplicarTema, mudarTema, temaEscuro } from "../tema.mjs";
 
 const { HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
@@ -72,6 +73,13 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       liberarVaga: FichaRoll20Sheet.#liberarVaga,
       usarOpcao: FichaRoll20Sheet.#repRolar,
       mexerReserva: FichaRoll20Sheet.#mexerReserva,
+      defender: FichaRoll20Sheet.#defender,
+      condicao: FichaRoll20Sheet.#condicao,
+      passarTurno: FichaRoll20Sheet.#passarTurno,
+      encerrarMagia: FichaRoll20Sheet.#encerrarMagia,
+      perderImagem: FichaRoll20Sheet.#perderImagem,
+      fimDoCombate: FichaRoll20Sheet.#fimDoCombate,
+      outraMao: FichaRoll20Sheet.#outraMao,
       porEmJogo: FichaRoll20Sheet.#porEmJogo,
       escolherMagia: FichaRoll20Sheet.#escolherMagia,
       trocarMagia: FichaRoll20Sheet.#trocarMagia,
@@ -109,19 +117,20 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }
     const progressao = contextoDaProgressao(fonte, ficha, reps.talento, { catalogo, racas, mestre: game.user.isGM });
     this._prog = progressao.prog;
-    const magias = abaDeMagias(fonte, ficha, { catalogo, ui: this.ui.magias, detalhes: this.ui.detalhes });
+    const magias = abaDeMagias(fonte, ficha, { catalogo, ui: this.ui.magias, detalhes: this.ui.detalhes, ativas: this.actor.magiasAtivas, emCombate: this.actor.emCombate });
     return Object.assign(contexto, {
       actor: this.actor, v, b, ...progressao,
       estatisticas: outrasEstatisticas(fonte, ficha, catalogo),
       mestre: game.user.isGM,
       aba_progressao: abaDeProgressao(progressao.prog, progressao.pericias_conta, this.ui.progressao),
-      aba_ataques: abaDeAtaques(fonte, ficha, { detalhes: this.ui.detalhes, magias }),
+      aba_ataques: abaDeAtaques(fonte, ficha, { detalhes: this.ui.detalhes, magias, catalogo, emCombate: this.actor.emCombate }),
+      aba_regras: regrasDaWiki(), condicoes_todas: listaDeCondicoes(this.actor.condicoesAtivas()),
       aba_parametros: abaDeParametros(fonte, ficha, { ...progressao, ui: this.ui.parametros, detalhes: this.ui.detalhes }),
       aba_personagem: abaDePersonagem(fonte, ficha, progressao),
       aba_inventario: abaDeInventario(fonte, ficha, { ui: this.ui.inventario, detalhes: this.ui.detalhes }),
       aba_habilidades: abaDeHabilidades(fonte, ficha, progressao.grupos_talento, { catalogo, ui: this.ui.habilidades, detalhes: this.ui.detalhes }),
       aba_magias: magias,
-      reps, condicoes: [...progressao.faixa_atributos, ...faixaDeCondicoes(this.actor.condicoesAtivas())],
+      reps, condicoes: [...progressao.faixa_atributos, ...faixaDeCondicoes(this.actor.condicoesAtivas(), this.actor.system._source)],
       ui: this.ui, editavel: this.isEditable
     });
   }
@@ -156,6 +165,13 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       campo.addEventListener("change", (event) => {
         event.stopPropagation();
         mudarTema(campo.value === "escuro");
+      });
+    }
+    // Magias ativas: "Em mim", arma, atributo ou elemento
+    for (const campo of this.element.querySelectorAll("[data-ativa]")) {
+      campo.addEventListener("change", (event) => {
+        event.stopPropagation();
+        if (this.isEditable) this.actor.mudarMagiaAtiva(campo.dataset.ativa, campo.dataset.ativaCampo, campo.type === "checkbox" ? campo.checked : campo.value);
       });
     }
     // Aba Progressão: +1 em atributo por nível par
@@ -279,6 +295,35 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static #mexerReserva(event, alvo) {
     if (!this.isEditable) return;
     return this.actor.mexerReserva(FichaRoll20Sheet.#linhaDe(alvo).id, alvo.dataset.acao);
+  }
+
+  static #defender() {
+    return this.isEditable ? this.actor.defender() : null;
+  }
+
+  /** Condição marcada na aba Parâmetros: a mesma do token (efeito de status). */
+  static #condicao(event, alvo) {
+    return this.isEditable ? this.actor.toggleStatusEffect(alvo.dataset.condicao) : null;
+  }
+
+  static #passarTurno() {
+    return this.isEditable ? this.actor.comecarTurno() : null;
+  }
+
+  static #encerrarMagia(event, alvo) {
+    return this.isEditable ? this.actor.encerrarMagia(alvo.dataset.magia) : null;
+  }
+
+  static #perderImagem(event, alvo) {
+    return this.isEditable ? this.actor.mudarMagiaAtiva(alvo.dataset.magia, "perdeu") : null;
+  }
+
+  static #fimDoCombate() {
+    return this.isEditable ? this.actor.encerrarCombate() : null;
+  }
+
+  static #outraMao(event, alvo) {
+    return this.actor.atacarComOutraMao(alvo.closest("[data-linha]").dataset.linha);
   }
 
   static #repAdicionar(event, alvo) {

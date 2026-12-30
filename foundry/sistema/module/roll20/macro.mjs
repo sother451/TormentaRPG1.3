@@ -13,6 +13,8 @@
  *   rolar(formulaFoundry) -> Promise<{ total, formula, naturais: number[], dados?: {total, resultados}[], roll?: any }>
  */
 
+import { FICHA } from "./campos.mjs";
+import { umDado } from "./guerreiro.mjs";
 import { comNome, contaDaRolagem, htmlDaConta, semMarcas } from "./conta.mjs";
 
 const INTERNA = /\[\[((?:(?!\[\[|\]\]).)*)\]\]/s;
@@ -140,13 +142,29 @@ export function macroDeArma(macro, tipo, ajuste = null) {
   const outros = tipo === "@{ataque_dis}" ? "@{dano_dis_outros}" : tipo === "@{ataque_cac}" ? "@{dano_cac_outros}" : "@{danos_outros}";
   const soma = (campo) => (ajuste?.partes ? ajuste.partes.filter((p) => p[campo]).map((p) => comNome(p.nome, p[campo])).join("+") : ajuste?.[campo]);
   // Crítico como no Roll20 (usuário, 29/12/2026): a macro multiplica o golpe inteiro, com os bônus; só o campo Extra fica de fora
-  let texto = macro.replace("@{xarma_dano}", `@{xarma_dano}+${outros}${ajuste?.dano ? `+${soma("dano")}` : ""}`);
+  // Dados a mais da arma (Equipamento Padronizado, Ataque Pesado) entram no golpe e multiplicam; `dado` toma o lugar do da arma
+  // Massacrar: rola de novo, uma vez, os 1 do dano da arma
+  const denovo = (d) => (ajuste?.rerola ? String(d).replace(/\d*d\d+/gi, "$&r1") : d);
+  const dado = ajuste?.dado || ajuste?.rerola ? comNome("Dano da arma", denovo(ajuste.dado || ajuste.danoDaArma)) : "@{xarma_dano}", um = umDado(ajuste?.dado || ajuste?.danoDaArma);
+  const dados = um ? (ajuste?.dados ?? []).flatMap(([nome, n]) => Array.from({ length: n }, () => `+${comNome(nome, denovo(um))}`)).join("") : "";
+  let texto = macro.replace("@{xarma_dano}", `${dado}${dados}+${outros}${ajuste?.dano ? `+${soma("dano")}` : ""}`);
   // Acuidade: esta arma ataca com Destreza no lugar da habilidade da tabela Ataques.
-  const destreza = ajuste?.comDestreza ? "+@{des_mod}-(@{ataque_cac_mod})" : "";
+  // Foco (Samurai): Sabedoria no lugar de Destreza, no ataque e no dano à distância
+  const destreza = ajuste?.comDestreza ? "+@{des_mod}-(@{ataque_cac_mod})" : ajuste?.foco ? "+@{sab_mod}-(@{ataque_dis_mod})" : "";
+  if (ajuste?.foco && ajuste.habilidade === "@{des_mod}") texto = texto.replaceAll("@{xarma_habilidade}", "@{sab_mod}");
   if (ajuste?.ataque || destreza) texto = texto.replaceAll("@{xarma_ataque}", `(@{xarma_ataque}+${ajuste.ataque ? soma("ataque") : 0}${destreza})`);
   for (const [nome, valor] of ajuste?.extras ?? []) texto = texto.replace("@{xarma_extra}", `@{xarma_extra}+${comNome(nome, valor)}`);
   if (ajuste?.margem) texto = texto.replaceAll("@{xarma_critico}", String(Math.max(2, ajuste.critico - ajuste.margem)));
+  // Ataque do Vácuo: se acertar é crítico, qualquer que seja o dado
+  if (ajuste?.sempreCritico) texto = texto.replace(/(-9999\}\s*>\s*)\[\[[^\]]*\]\]/, "$1[[0 - 999]]");
+  if (ajuste?.mult) texto = texto.replaceAll("@{xarma_multiplicador}", String((ajuste.multiplicador || 1) + ajuste.mult));
   return texto;
+}
+
+/** Macro do ataque da outra mão: a da ficha com o dano reduzido ao dado da arma (sem nível, habilidade, talentos nem Extra). */
+export function macroDaOutraMao(dado) {
+  return FICHA.repetiveis.arma.salvos.macro_texto.inicial.replace("(@{xarma_dano} + @{meio_nivel}+ @{xarma_habilidade})", `(${comNome("Só o dado da arma", dado)})`)
+    .replace(/\{\{Extra=.*?\]\] ?\}\}/, "{{Outra mão=só o dado da arma}}");
 }
 
 /** clicked:repeating_itens: "1 usos restantes" vira "1 uso restante". */

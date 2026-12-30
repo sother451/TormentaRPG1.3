@@ -50,7 +50,7 @@ export class MagiaData extends ItemBase {
       ...super.defineSchema(),
       ciclo: int(1, { min: 0, max: 9 }),
       procedencia: texto(), escola: texto(), tempo: texto(), alcance: texto(), alvo: texto(),
-      duracao: texto(), resistencia: texto(),
+      duracao: texto(), duracaoOriginal: texto(), resistencia: texto(),
       custoPM: int(0, { min: 0 }),
       dano: texto(),               // fórmula livre, ex.: 3d6 ou 2d8+@mdc
       cura: new BooleanField({ initial: false }),  // o dano é cura (rola "Cura")

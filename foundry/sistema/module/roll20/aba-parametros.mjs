@@ -66,7 +66,7 @@ export function abaDeParametros(fonte, ficha, { ui = {}, detalhes = {}, pericias
 
   /* PV */
   const pv = Number(salvo("pv")) || 0, maximo = n("pv_max"), pvTemp = Number(salvo("pv_temp")) || 0, parte = maximo > 0 ? Math.max(0, Math.min(100, Math.round((pv / maximo) * 100))) : 0;
-  const vida = { valor: pv, maximo, temp: pvTemp, parte, pouco: maximo > 0 && pv <= maximo / 4, aberto: Boolean(detalhes["par-contas"]), nivel, classes: n("pv_formula_classes"), doAtributo: sinal(nivel * n("pv_formula_hab")), hab: { campo: campo("pv_formula_hab"), opcoes: opcoes([["0", "Nenhum"], ...SIGLAS], salvo("pv_formula_hab")) },
+  const vida = { valor: pv, maximo, temp: pvTemp, tetoTemp: Math.floor(maximo / 2), parte, pouco: maximo > 0 && pv <= maximo / 4, aberto: Boolean(detalhes["par-contas"]), nivel, classes: n("pv_formula_classes"), doAtributo: sinal(nivel * n("pv_formula_hab")), hab: { campo: campo("pv_formula_hab"), opcoes: opcoes([["0", "Nenhum"], ...SIGLAS], salvo("pv_formula_hab")) },
     parcelas: paraTela([...parcelasDe(ficha, "pvnivel_outros").map((p) => ({ nome: `${p.nome} × ${nivel}`, valor: p.valor * nivel })), ...parcelasDe(ficha, "pv_outros")]) };
 
   /* CA e resistências */

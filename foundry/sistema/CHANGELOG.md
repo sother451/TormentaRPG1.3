@@ -3,6 +3,68 @@
 Da versão mais nova para a mais antiga. Cada versão traz o que mudou para quem joga; no fim ficam as
 [regras decididas pela mesa](#regras-decididas-pela-mesa) e o que [ainda está na mão ou em aberto](#ainda-na-mão-ou-em-aberto).
 
+## 0.8.9 — 29/12/2026
+- **Monge revisado inteiro**, com um quadro próprio na aba Ataques.
+  - **Ataque Desarmado** entra sozinho em Ataques, com o dado do nível (1d6 até 2d8), e usa Destreza para acertar quando ela é melhor. Quem tem só o talento Ataque Desarmado Aprimorado também recebe a linha.
+  - **Chi e Ensinamentos:** todos os Ensinamentos do seu nível já aparecem, com o custo. Foco Espiritual desconta 1 por vez que o Ensinamento foi escolhido.
+  - **Um Ensinamento por rodada** (dois diferentes com Armamentos da Ordem). O que vale "se causar dano" fica preparado; depois do ataque a ficha pergunta se causou. Se não, ele serve para os outros ataques da mesma rodada.
+  - **Efeitos prontos:** Investida do Touro rola a manobra de derrubar, Chute do Sol Nascente desconta 1 do próximo, Rajada de Golpes já ataca, Punho do Tigre Branco cura, Olho do Tigre cura 1d6 de uma habilidade, Garras do Dragão e Explosão de Chi duram até o fim do combate.
+  - **Força Interior** liga a RE sozinha depois de um Ensinamento. Integridade Corporal, Meditação Guiada e Sentir o Chi têm botão.
+  - **Talentos que passaram a funcionar:** Expelir a Dor, Alta Tolerância, Voe como uma Borboleta, Karma Bom, Ao Chão, Ferroe como Abelha, Movimentos Contínuos, Imobilização, Lutador Elusivo, Toque Místico, Ascenção, Armamentos da Ordem, Auto-Perfeição, Golpes da Tempestade e Ataque Atordoante. Guia das Nuvens e Ponte Espiritual contam o uso do dia.
+  - **Amuleto dos punhos poderosos** soma sozinho no ataque desarmado e nas armas naturais. **Cinto do monge** vale sozinho no dano e na CA, também para quem não é Monge.
+- **Magias conferidas com os livros.** 98 correções de duração, alcance, alvo, escola, resistência e texto em 80 magias, já no site e nos compêndios.
+- **Concentração.** 170 magias passaram a ser de concentração. A ficha mostra a duração nova e a **Duração original**, que é a que vale para Estender Magia e para as magias que o Artífice pode aprender. Voo continua com 1 minuto, sem concentração.
+  - As magias que já estão na sua ficha se atualizam sozinhas; o que você editou à mão fica como está.
+- **Magias ativas**, no alto da aba Magias: ao lançar, a magia que dura entra na lista com as rodadas que faltam e conta no começo do seu turno.
+  - **Uma concentração por vez.** Se já houver outra, a ficha pergunta antes de gastar os PM. O talento Dupla Concentração permite duas ao mesmo tempo, com um teste para cada; Controle de Grupo, Santuário Ancestral e Dualidade dos Elementos também dão a vaga a mais.
+  - **Sofreu dano:** ao lado da magia fica escrito o teste para manter, por exemplo "Vontade CD 12 para manter" (10 + 2 × o ciclo). Se falhar, clique em Encerrar.
+  - **Artífice:** infusões usam a duração original e não ocupam a concentração.
+  - Magias de 1 hora ou mais ficam na lista sem contar rodadas. O descanso longo encerra as que não duram dias.
+  - **Os bônus entram e saem com a magia:** CA, ataque, dano, resistências, atributos, perícias, deslocamento, RD, RE, imunidades, PV temporários e cura acelerada. Entre magias vale o maior bônus; Armadura Arcana soma com as outras.
+  - **Em mim:** desmarque quando lançar em outra pessoa. Você conta como seu próprio aliado (Bênção, Oração). Magias de vários alvos entram desmarcadas: marque se você for um deles. Magias de arma pedem a arma; Aprimorar Atributo, o atributo; Arma Elemental, o elemento.
+  - O que só vale numa situação (contra medo, para saltar) entra desligado em Modificadores.
+- **Turnos contados sozinhos.** Com o combate iniciado no Foundry, a ficha conta uma rodada no começo do turno do personagem: fúria e a cura dela, Kiai, técnicas, Bloqueio de Escudo, Investida do Touro, Força Interior, Meditação Guiada, Armamentos da Ordem e Defender.
+  - Precisa do mestre conectado. Voltar um turno não conta de novo, e quem foi pulado também conta.
+  - Ao encerrar o combate, termina o que durava até o fim dele.
+  - Sem combate no Foundry, o botão **Passar turno** aparece na aba Ataques quando há algo contando.
+- **Aba Ataques mais limpa.** Golpes, gritos, técnicas, Ensinamentos e habilidades ficam recolhidos numa linha, com a quantidade e a reserva: clique para abrir. Nas armas, o que já foi somado está em Conta, e um "!" em Editar avisa do talento de arma sem marcar.
+- **Aba Regras**, nova: atalhos para a Wiki com ataques, ações, manobras, situações e todas as condições.
+- **Condições na aba Parâmetros:** todas numa lista no fim da aba. Clique para marcar: soma as penalidades e aparece no token, e vice-versa.
+- **Ataques por turno** na aba Ataques: quantos o BBA dá, com arma natural e com duas armas. Pare o mouse para ver a conta.
+- **Botão 2ª mão** nas armas leves e no ataque desarmado: o ataque extra de Combater com Duas Armas, só com o dado da arma. Com o talento Aprimorado ele some, porque o ataque normal já vale.
+- **Defender** virou botão na aba Ataques, para qualquer personagem: +4 na CA e em Reflexos, com um escudo no token. Em combate, sai quando chega a sua vez.
+- **Samurai revisado inteiro**, com um quadro próprio na aba Ataques.
+  - **Armas Ancestrais:** escolha as três num menu e elas entram na ficha, mágicas. O bônus sobe sozinho de +1 a +5 (+10 e cinco armas com Um com os Ancestrais). Dá para mudar o nome delas.
+  - **Técnicas do Bushido:** cada botão gasta a energia e faz o efeito. Ossos da Montanha, Sabedoria das Eras e Ventos de Aço ficam preparadas para o próximo ataque; Golpe do Desarme, Ataque do Vácuo e Garra do Dragão já atacam com a arma escolhida.
+  - **Uma técnica por rodada** em combate (cinco diferentes com União do Corpo e Espada). Repouso da Lâmina cura sozinho.
+  - A duração do Kiai e das técnicas conta por turno e desliga o que acabou.
+  - **Andorinha Reversa** tem uma caixa de ataque só dela: um clique na arma e o dano final já sai três vezes, depois do crítico. Se errar, ataca de novo sem gastar. **O Tempo Fica Parado** rola os seis ataques numa mensagem só, e depois os outros seis.
+  - **Usos por dia contados:** Refletir, Grito de Kiai, Decisão dos Ancestrais, Sombra do Relâmpago e Fluir as Emoções. Decisão soma no próximo teste de perícia e desliga sozinha.
+  - **Sabedoria** soma sozinha em Intimidação (Olhar Assustador) e na Iniciativa (Clareza de Batalha).
+  - **Talentos que passaram a funcionar:** Julgamento de Honra, Virtude de Honra, Foco, Respingos no Lago, Movimentos Lentos, Água sob a Ponte, Golpe Racha-Pedra, Um com os Ancestrais e Lâmina Cega.
+- **Bárbaro revisado inteiro.**
+  - **Entrar em fúria** é um botão só, na aba Ataques: gasta o uso do dia, liga Força, Constituição e CA e conta as rodadas. Fúria Maior, Fúria Poderosa e Superar Limites entram no bônus e na duração, e Controle de Raiva nos usos por dia.
+  - Cada turno conta a duração e aplica a cura de Regeneração Raivosa e Cicatrizar. No fim, a fúria desliga tudo e deixa Fatigado (até o 16º nível).
+  - **Gritos** na aba Ataques: só funcionam em fúria e gastam rodadas dela. Finalizar fica preparado; Súplica de Proteção e Alcançar os Céus ligam e desligam sozinhos; Urro da Vida soma os PV temporários (acumulam até metade dos PV máximos, como no site); Vingança ataca; Dilacerar rola a arma secundária; Sanguinolência soma o dano do último crítico; os outros saem com CD e valores prontos.
+  - **Passaram a funcionar:** Alma de Bronze, Frenesi, Massacrar, Transe de Batalha (sobe a cada ataque), Mão dos Titãs, Imparável (tira as condições do personagem), Voracidade (marque "Arma secundária" em Editar) e o uso diário de Banner do Conquistador, Brado de Batalha e Liderar o Bando.
+  - **Pele de Aço** aparece como RD/Aço Rubi, numa linha própria.
+- **Machado Glorioso (Tauron)** causa 1d12 + 1d4 (adamante), como no site; antes rolava 2d8.
+- **Quem nunca fica desprevenido** (Bárbaro, Ladino e Samurai, com a habilidade) não perde mais 4 de CA com essa condição.
+- Habilidades com uso por dia avisam quando o uso acabou, em vez de sair no chat assim mesmo.
+- **Guerreiro revisado inteiro**, o primeiro da revisão classe por classe. Cada classe revisada ganha um teste próprio, do 1º ao 20º nível.
+- **Golpe preparado.** Usar um golpe de "próximo ataque" gasta a energia e o deixa preparado; o próximo Atacar já sai com o bônus, os dados, a margem ou a CD dele. Dá para cancelar e receber a energia de volta.
+  - Os golpes aparecem na aba Ataques, com o custo e a energia que resta. Dá para juntar quantos golpes quiser no mesmo ataque, enquanto houver energia; o mesmo golpe, uma vez por rodada.
+  - A ficha confere o tipo da arma: um golpe de esmagamento não entra na espada e continua preparado para a arma certa. Arma com nome próprio, que a ficha não conhece, aceita qualquer golpe.
+  - Investida do Touro fica à parte e soma com o golpe: dura até você encerrar, e um botão diz se o próximo ataque é uma investida.
+  - Aparar e Ripostar já rolam a jogada de ataque com a arma escolhida.
+  - Bloqueio de Escudo liga os +4 de CA; Encerrar desliga.
+- **Posturas e golpes somam com o Treinamento de Armas e entre si.** Antes o bônus de ataque da postura sumia.
+- **Posturas:** Espírito Tenaz conta as rodadas do dia e cura; Base Heroica rola o dado e guarda o tamanho dele; Hálito Elemental tem escolha de elemento e dá 1d6 nos golpes; Base Selvagem tem linha para ligar em Modificadores.
+- **Grupos de armas:** as armas dos grupos escolhidos no Treinamento de Armas e no Irmão das Armas recebem o bônus sozinhas. Arma com nome próprio ou sem grupo continua com a caixa em Editar.
+- **Passaram a funcionar:** Soldado Veterano, Vanguarda, Equipamento Padronizado, Irmão das Armas, Vitória Absoluta, Máquina de Guerra (contador na aba Ataques), Ignorar a Dor (mostra o valor), Escola a Distância e Escola das Duas Mãos.
+- **Revanche e Vitória Absoluta** ligam e desligam sozinhas conforme os PV.
+- **Morrer pela Lâmina** conta o uso por dia.
+
 ## 0.8.8 — 29/12/2026
 - **Descrição dos itens inteira no Inventário.** Antes entrava só a primeira linha, cortada em 250 letras. Armas e armaduras agora trazem também propriedades, tipo de dano e preço.
   - Itens que já estão na ficha são corrigidos ao abri-la. Descrição que você escreveu ou mudou fica como está.
@@ -319,6 +381,36 @@ Ajustes do primeiro teste em mesa.
 
 ## Regras decididas pela mesa
 
+**Bárbaro**
+- A duração da Fúria usa a Constituição já aumentada por ela. Fúria Guerreira não acumula: fica desligada enquanto a Fúria do Bárbaro durar.
+- Frenesi vale sempre, dentro ou fora da fúria. Um grito por rodada; Desdém e Vingança, por serem reações, não contam.
+- Dilacerar usa o dano da arma secundária com os bônus. Massacrar rola os 1 de novo uma vez só.
+- Voracidade segue a tabela de dano por tamanho da aba Armas da Wiki.
+
+**Monge**
+- Ensinamento preparado vale para os outros ataques desarmados da rodada até um causar dano. Se nenhum causar, perde.
+- Expelir a Dor cura a cada 3 de Chi gastos em combate, somando os gastos.
+- Cura de pontos de habilidade é sempre numa habilidade só, nunca dividida.
+- Karma Bom e Ferroe como Abelha não passam do máximo de Chi.
+- Dois punhos valem para Combater com Duas Armas: sem o talento Aprimorado, o segundo soco causa só o dado.
+
+**Samurai**
+- As Armas Ancestrais são fixas e sobem com o nível. Uma técnica por rodada, contando Aperfeiçoar a Mente.
+- O Grito de Kiai vale para tudo o que for feito na rodada. Repouso da Lâmina só cura em combate.
+- A RD de Ossos da Montanha e a CA de Sabedoria das Eras somam com as que o personagem já tem.
+- Virtude de Honra vale para todas as energias; só essência passa.
+- Golpe Racha-Pedra rola 1d20 + Força, como na ficha do Roll20, e o resultado entra no próximo ataque corpo a corpo.
+
+**Guerreiro**
+- Quantos golpes quiser no mesmo ataque, desde que a arma sirva para cada um e haja energia. Cada golpe, uma vez por turno, sem repetir.
+- Pancada Pesada e Pancada com o Pomo só valem com arma corpo a corpo de duas mãos (ou versátil): arcos e bestas não contam.
+- Postura e Golpe são fontes de bônus próprias: somam entre si e com o Treinamento de Armas. Revanche, Sentença de Morte e Máquina de Guerra são talentos de classe: entre elas vale a maior.
+- Equipamento Padronizado e Ataque Pesado dão um único dado a mais (2d6 vira 3d6), que multiplica no crítico. Os dados de Finalizar, Investida do Touro e Hálito Elemental não multiplicam.
+- Vanguarda: aura média é escudo +3 ou maior; a metade é arredondada para baixo.
+- Vitória Absoluta soma com Acerto Crítico Aprimorado, Mestre em Arma e Degolar.
+- Martelos e marretas contam no grupo Maças. Adaga, picareta, foice, chicote, escudos e armas de fogo ficam sem grupo.
+- Escola de Escudos pede Ataque com Escudo.
+
 **Rolagens e bônus**
 - Acerto crítico, como na ficha do Roll20: multiplica o golpe inteiro (dado, número escrito no Dano, metade do nível, atributo, talentos,
   Modificadores e bônus da arma mágica). O que está em Extra não multiplica. O Flagelo Encadeado não multiplica: ele prende.
@@ -369,6 +461,10 @@ Ajustes do primeiro teste em mesa.
 - **Só no texto, a mesa aplica:** Equações Taumatológicas, Truque das Equações, Autofagia, Peste Sanguínea, Luz e Trevas,
   Transfusão Mágica, os metamágicos grátis de Contos da Floresta e da Escola do Grifo, os PV do Lich e os custos de Zauber e
   Essência.
+- **Magias recebidas de um aliado** ainda são somadas à mão, em Modificadores. Também não entram sozinhos: voo, camuflagem, Campo de Energia, Visão Suprema, Elmo Glorioso, Levitação, Orientação, Instante de Presciência e as imunidades de Proteção contra a Morte, Proteção Contra Raios e Imunidade a Magia.
+- **Duração de magias:** magias em massa de arma valem para uma arma da ficha por vez. As rodadas do Espírito Tenaz também se gastam pelo botão.
+- **Monge:** Dança da Garça vale contra todos os adjacentes, mas a ficha faz uma rolagem só. Expelir a Dor e o limite por rodada precisam do combate iniciado no Foundry.
+- **Samurai, só no texto:** Princípios do Bushido, Faça o seu Pior, Vigia Serena, Aliança dos Clãs e Conhecimento do Clã. A Sombra do Relâmpago tira Agarrado e Enredado; a ficha não tem a condição Imobilizado.
 - **Armadura à mão:** Armadura Sagrada do Cruzado e as melhorias das armaduras comuns do compêndio mudam os números na própria linha da armadura. As
   armaduras da Forja (obra-prima, mitral e as outras) são automáticas.
 - **Itens mágicos criados pela mesa:** a Forja faz armas, armaduras, escudos, itens de poder e varinhas. Cajado com magias, só os do compêndio: o site não tem preço para os outros.

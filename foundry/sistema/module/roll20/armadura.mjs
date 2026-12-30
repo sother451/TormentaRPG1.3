@@ -75,11 +75,11 @@ export function defesaDaFicha(system) {
   const armadura = armaduraEmUso(system), escudo = escudoEmUso(system), casca = tem("casca-grossa");
   const notas = [];
   const penalidades = { armadura: 0, escudo: escudo ? Math.min(0, inteiro(system.escudo_penalidade)) : 0 };
+  const nivel = Object.values(system.rep_class ?? {}).filter((c) => slug(c.xclass_nome) === "guerreiro").reduce((s, c) => s + inteiro(c.xclasse_nivel), 0);
   let ca = 0, maxDes = null, reduz = 0, caEscudo = escudo ? inteiro(system.escudo_ca) : 0;
   if (armadura || livre) {
     ca = inteiro(system.armadura_ca);
     maxDes = inteiro(system.armadura_max_des);
-    const nivel = Object.values(system.rep_class ?? {}).filter((c) => slug(c.xclass_nome) === "guerreiro").reduce((s, c) => s + inteiro(c.xclasse_nivel), 0);
     const treino = concedida("guerreiro:treinamento-armadura") ? [3, 7, 11, 15, 19].filter((n) => nivel >= n).length : 0;
     if (treino) {
       ca += treino; maxDes += treino; reduz += treino;
@@ -108,6 +108,10 @@ export function defesaDaFicha(system) {
   if (escudo && escolheu("especializacao-em-escudo", tipoDoEscudo(system))) {
     caEscudo += 2;
     notas.push("Especialização em Escudo: +2 na CA do escudo");
+  }
+  if (escudo && nivel >= 16 && tem("vanguarda")) {
+    caEscudo += 2;
+    notas.push("Vanguarda: +2 na CA do escudo");
   }
   return { armadura, ca, maxDes, penalidade, penalidades, penalidadePericias, escudo: caEscudo, casca, notas };
 }

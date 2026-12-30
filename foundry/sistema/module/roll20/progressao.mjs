@@ -22,7 +22,7 @@
  * Puro (testável em Node).
  */
 
-import { cabeNaVaga, camposDaOpcao, camposDaReserva, LISTAS, opcaoPorId, vagasDeOpcoes } from "./opcoes-de-classe.mjs";
+import { cabeNaVaga, camposDaOpcao, camposDaReserva, LISTAS, opcaoPorId, opcoesDaLista, vagasDeOpcoes } from "./opcoes-de-classe.mjs";
 import { periciasDeClasse } from "./pericias.mjs";
 import { chaveDaRaca, racaDoIndice } from "./racas.mjs";
 import { devotosComObrigacoes } from "./reinos.mjs";
@@ -550,6 +550,12 @@ export function sincronizacaoDeHabilidades(system, catalogo, { novoId, apagar },
       }
     }
   }
+  // Ensinamentos do Monastério: o Monge conhece todos os que o nível permite
+  const monge = classesDoPersonagem(system, catalogo).find((c) => c.id === "monge" && c.dados);
+  for (const o of monge ? opcoesDaLista(catalogo, LISTAS.find((l) => l.id === "ensinamentos")) : []) {
+    const desde = Number(/^(\d+)/.exec(o.prerequisito)?.[1]) || 1;
+    if (monge.nivel >= desde) desejadas.set(o.id.slice(6), { nome: o.nome, descricao: o.descricao, nivel: desde, classe: monge.dados.nome, campos: { xtal_opcao: o.id.slice(6), xtal_custo: o.custo } });
+  }
   const update = {};
   // Energia, rodadas de fúria e usos por dia: o máximo acompanha o nível (opcoes-de-classe.mjs)
   const classes = classesDoPersonagem(system, catalogo);
@@ -569,6 +575,8 @@ export function sincronizacaoDeHabilidades(system, catalogo, { novoId, apagar },
     if (!t.xtal_concedido && !t.xtal_opcao) {
       for (const [campo, valor] of Object.entries(reserva(`talento:${slug(String(t.nome ?? "").replace(/\([^)]*\)/g, " "))}`, t))) update[`system.rep_talento.${id}.${campo}`] = valor;
     }
+    // Postura com rodadas por dia (Espírito Tenaz)
+    if (t.xtal_opcao) for (const [campo, valor] of Object.entries(reserva(t.xtal_opcao, t))) update[`system.rep_talento.${id}.${campo}`] = valor;
     // Técnicas do Samurai escolhidas antes de terem custo: todas custam 1
     if (/^samurai:tecnicas-do-bushido:/.test(t.xtal_opcao ?? "") && !Number(t.xtal_custo)) update[`system.rep_talento.${id}.xtal_custo`] = 1;
     if (!t.xtal_concedido || (!racas && t.xtal_concedido.startsWith("raca:"))) continue;
@@ -591,7 +599,7 @@ export function sincronizacaoDeHabilidades(system, catalogo, { novoId, apagar },
     if (existentes.has(chave)) continue;
     update[`system.rep_talento.${novoId()}`] = {
       nome: d.nome, tipo: d.tipo ?? "Classe", descricao: d.texto ?? `${d.classe}, ${d.nivel}º nível.\n${d.descricao}`,
-      xtal_concedido: chave, ordem: ++ordem, ...reserva(chave, {})
+      xtal_concedido: chave, ordem: ++ordem, ...d.campos, ...reserva(chave, {})
     };
   }
   return update;

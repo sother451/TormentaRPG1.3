@@ -5,13 +5,13 @@
  * O visual, a busca e os filtros são os da aba Magias (ligarAbaDeMagias).
  */
 import { FICHA } from "./campos.mjs";
+import { FURIA, duracaoDaFuria, furiaDe } from "./barbaro.mjs";
+import { curaTenaz, dadoHeroico } from "./guerreiro.mjs";
 import { custoEmPm } from "./ajustes-de-magia.mjs";
 
 const inteiro = (v) => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : 0; };
 const semAcento = (t) => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const CONTAGEM_NO_NOME = /\busos?\b|\/\s*dia\b/i;
-/** Sem usos na linha, mas usar faz algo além do chat: enche as rodadas de fúria (actor.usarLinha). */
-const FURIA = "barbaro:furia";
 
 function camposDaLinha(id, linha, { custo }) {
   const defs = FICHA.repetiveis.talento.salvos;
@@ -57,6 +57,12 @@ export function abaDeHabilidades(fonte, ficha, grupos, { catalogo = null, ui = {
         reservas.push({ ...reserva, id, de: nome, atual, maximo, campo: `system.rep_talento.${id}.usos_atual`,
           parte: maximo > 0 ? Math.max(0, Math.min(100, Math.round((atual / maximo) * 100))) : 0, pouco: maximo > 0 && atual <= maximo / 4 });
       }
+      const furia = concedido === FURIA ? furiaDe(fonte) : null;
+      // Em fúria: as rodadas no topo, ao lado das outras reservas
+      if (furia?.ativa) {
+        const dura = Math.max(furia.rodadas, furia.livre ? 1 : duracaoDaFuria(fonte, ficha.numero("con_mod")));
+        reservas.push({ id, nome: "Rodadas de fúria", de: nome, furia: true, atual: furia.rodadas, maximo: dura, campo: "", parte: Math.round((furia.rodadas / dura) * 100), pouco: furia.rodadas <= 1 });
+      }
       const contador = !reserva && (maximo > 0 || atual > 0) ? { atual, maximo, campo: `system.rep_talento.${id}.usos_atual` } : null;
       const pm = custoEmPm(fonte, v, { catalogo, numero: (c) => ficha.numero(c) });
       const temCusto = Boolean(uso?.usavel);
@@ -64,8 +70,8 @@ export function abaDeHabilidades(fonte, ficha, grupos, { catalogo = null, ui = {
       const gasto = temCusto ? uso.custo : pm?.minimo ?? 0;
       const doQue = temCusto ? uso.nomeDaReserva : "PM";
       const custo = temCusto ? `${gasto}${uso.variavel ? "+" : ""}` : pm ? `${gasto}${pm.maximo > pm.minimo ? "+" : ""} PM` : "";
-      const chave = uso?.postura ? "uma postura por vez" : lamina ? "golpes custam menos" : "";
-      const usavel = Boolean(contador || temCusto || pm || concedido === FURIA);
+      const chave = uso?.postura ? "uma postura por vez" : uso?.mantem ? "+4 na CA até a próxima rodada" : uso?.grito?.liga ? "até a fúria terminar" : uso?.investida ? "até o fim da próxima rodada" : lamina ? "golpes custam menos" : "";
+      const usavel = Boolean(contador || temCusto || pm || uso?.heroica || concedido === FURIA);
       const automatico = Boolean(usavel || chave || CONTAGEM_NO_NOME.test(nome));
       const escolha = String(v.xtal_jogo ?? "");
       const emJogo = escolha ? escolha === "sim" : automatico;
@@ -77,12 +83,13 @@ export function abaDeHabilidades(fonte, ficha, grupos, { catalogo = null, ui = {
       const falta = l.aviso ?? "";
       linhas.push({
         id, grupo: rotulo, nome: nome || "Sem nome", detalhe: [familia, nivel, escolhasFeitas(escolhas)].filter(Boolean).join(" · "),
-        falta, pendentes, escolhas, contador, acabou: Boolean(contador && atual <= 0), chave, ativa: Boolean(uso?.ativa || lamina?.ativa),
+        falta, pendentes, escolhas, contador, acabou: Boolean(contador && atual <= 0), chave, ativa: Boolean(uso?.ativa || fonte.rep_talento[id]?.xtal_ativa || lamina?.ativa || furia?.ativa),
         usavel, custo, semReserva: resta !== null && gasto > resta,
-        botao: "Usar",
+        botao: uso?.heroica ? `Rolar 1d${dadoHeroico(fonte.rep_talento[id])}` : uso?.tenaz || furia?.ativa ? "Passar rodada" : furia ? "Entrar em fúria" : uso?.prepara || uso?.grito?.prepara || uso?.tecnica?.prepara || uso?.ensinamento?.prepara ? "Preparar" : "Usar",
         // Cartão de Em jogo: sem a linha "Guerreiro, 8º nível."
         resumo: String(v.descricao ?? "").replace(/^[^\n]*?, \d+º nível\.?\s*\n/, "").trim(),
-        dicaDoBotao: custo ? `Desconta ${custo.replace(" PM", "")} de ${doQue}${resta === null ? "" : ` (restam ${resta})`} e manda o texto ao chat` : contador ? "Desconta um uso e manda o texto ao chat" : "Enche as rodadas de fúria e manda o texto ao chat",
+        dicaDoBotao: furia ? (furia.ativa ? "Conta a rodada e aplica a cura" : "Gasta um uso, liga os bônus e conta as rodadas") : uso?.tenaz ? `Gasta uma rodada e cura ${curaTenaz(ficha.numero("con_mod"))} PV` : uso?.heroica ? "No resultado máximo, ganha 1 ponto de ação e o dado aumenta"
+          : uso?.prepara ? `Gasta ${gasto} de ${doQue} e vale no próximo ataque` : custo ? `Desconta ${custo.replace(" PM", "")} de ${doQue}${resta === null ? "" : ` (restam ${resta})`} e manda o texto ao chat` : contador ? "Desconta um uso e manda o texto ao chat" : "Manda o texto ao chat",
         emJogo, texto: String(v.descricao ?? "").trim(), maximo, daRegra: Boolean(String(v.xtal_reserva ?? "").trim()),
         editar: camposDaLinha(id, v, { custo: temCusto }),
         lendo: Boolean(detalhes[`hab-jogo-${id}`]), aberta: Boolean(detalhes[`hab-${id}`] ?? !nome), editando: Boolean(detalhes[`hab-ed-${id}`] ?? !nome),

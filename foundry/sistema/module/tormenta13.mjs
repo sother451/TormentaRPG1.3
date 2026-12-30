@@ -1,3 +1,5 @@
+import { turnosQueComecaram } from "./roll20/turnos.mjs";
+import { ACOES } from "./roll20/condicoes.mjs";
 import { SYSTEM_ID } from "./config.mjs";
 import * as config from "./config.mjs";
 import { PersonagemData } from "./data/personagem.mjs";
@@ -52,7 +54,7 @@ Hooks.once("init", () => {
   });
 
   // Partes da ficha usadas como {{> ...}} dentro do template gerado
-  foundry.applications.handlebars.loadTemplates(["progressao", "magias", "estatisticas", "habilidades", "inventario", "personagem", "parametros", "ataques"].map((n) => `systems/${SYSTEM_ID}/templates/actor/${n}.hbs`));
+  foundry.applications.handlebars.loadTemplates(["progressao", "magias", "estatisticas", "habilidades", "inventario", "personagem", "parametros", "ataques", "regras"].map((n) => `systems/${SYSTEM_ID}/templates/actor/${n}.hbs`));
 
   game.tormenta13 = { importarDoRoll20 };
 });
@@ -93,12 +95,38 @@ Hooks.once("setup", async () => {
       ...(morto ? [morto] : []),
       ...condicoes.map((c) => ({
         id: c.id, name: c.name, img: ICONES_CONDICAO[c.id] ?? "icons/svg/aura.svg", description: c.description
-      }))
+      })),
+      // Ação Defender (botão da aba Ataques): o escudo no token mostra quem está se defendendo
+      { id: "defendendo", name: ACOES.defendendo.nome, img: "icons/svg/shield.svg", description: ACOES.defendendo.resumo }
     ];
     CONFIG.specialStatusEffects.BLIND = "cego";
   } catch (erro) {
     console.warn(`${SYSTEM_ID} | Não foi possível carregar as condições`, erro);
   }
+});
+
+/**
+ * Turnos do combate (module/roll20/turnos.mjs). O aviso chega a todos; só o mestre ativo conta, uma vez, no começo do turno de cada
+ * personagem: durações, curas por turno, Defender. Sem mestre conectado nada conta.
+ */
+let filaDeTurnos = Promise.resolve();
+const naFila = (tarefa) => { filaDeTurnos = filaDeTurnos.then(tarefa).catch((erro) => console.error(`${SYSTEM_ID} | turnos`, erro)); };
+const personagensDo = (combate) => [...new Set(combate.combatants.map((c) => c.actor))].filter((a) => a instanceof TormentaActor);
+/** O quadro de turnos da aba Ataques muda quando o combate começa e quando acaba. */
+const redesenhar = (combate) => { for (const a of personagensDo(combate)) if (a.sheet?.rendered) a.sheet.render(); };
+Hooks.on("combatTurnChange", (combate, antes, agora) => {
+  if (!antes?.round) redesenhar(combate);
+  if (!game.users.activeGM?.isSelf) return;
+  const ordem = combate.turns.map((c) => c.actor);
+  for (const { round, turn } of turnosQueComecaram(antes, agora, ordem.length)) {
+    const ator = ordem[turn];
+    if (ator instanceof TormentaActor) naFila(() => ator.comecarTurno(`${combate.id}:${round}`));
+  }
+});
+Hooks.on("deleteCombat", (combate) => {
+  if (!combate.round) return;
+  redesenhar(combate);
+  if (game.users.activeGM?.isSelf) for (const ator of personagensDo(combate)) naFila(() => ator.encerrarCombate());
 });
 
 /**

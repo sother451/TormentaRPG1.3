@@ -4,6 +4,7 @@
  * Custo, CD, ataque e dano de cada magia saem das mesmas contas do botão Lançar (actor.usarLinha): o que a lista mostra é
  * o que o chat rola, com o que já vem marcado na janela de lançar.
  */
+import { quadroDeMagiasAtivas } from "./magias-ativas.mjs";
 import { FICHA } from "./campos.mjs";
 import { avaliarAritmetica } from "./motor.mjs";
 import { ajustesDaMagia, cdDaRaca, contaDoLancamento, dadosDaMagia, macroAjustada, modNoDano } from "./ajustes-de-magia.mjs";
@@ -119,7 +120,7 @@ const NOME_DA_TRADICAO = { Arcana: "Magias arcanas", Divina: "Magias divinas" };
  * @param {import("./motor.mjs").FichaRoll20} ficha
  * @param {{catalogo?: object|null, ui?: {lista?: string}, detalhes?: object}} opcoes
  */
-export function abaDeMagias(fonte, ficha, { catalogo = null, ui = {}, detalhes = {} } = {}) {
+export function abaDeMagias(fonte, ficha, { catalogo = null, ui = {}, detalhes = {}, ativas = [], emCombate = false } = {}) {
   const conhecidas = catalogo ? magiasConhecidas(fonte, catalogo, modsPermanentes(fonte, ficha)) : { classes: [], devoto: null, amais: [] };
   const doDevoto = new Set((conhecidas.devoto?.escolhidas ?? []).map((m) => m.id));
   const classePorLugar = new Map(conhecidas.classes.flatMap((c) => c.grupos.flatMap((g) => g.escolhidas.map((m) => [m.id, c.id]))));
@@ -147,7 +148,7 @@ export function abaDeMagias(fonte, ficha, { catalogo = null, ui = {}, detalhes =
         usos: usos === null ? null : { restam: usos, total: USOS_DO_DEVOTO, campo: `system.rep_${secao}.${id}.xmagias_usos`, acabou: usos <= 0 },
         tipo: [tradicao, descritor].filter(Boolean).join(" · "), rotuloDoCiclo: ciclo ? `${ciclo}º ciclo` : "Truque",
         resistencia: numeros.cd === null ? "" : resistenciaDaMagia(linha) ?? "",
-        dados: [["Execução", d.tempo], ["Alcance", d.alcance], ["Alvo/Área", d.alvo || vale(linha.xmagias_efeito)], ["Duração", d.duracao]]
+        dados: [["Execução", d.tempo], ["Alcance", d.alcance], ["Alvo/Área", d.alvo || vale(linha.xmagias_efeito)], ["Duração", d.duracao], ["Duração original", d.duracaoOriginal === d.duracao ? "" : d.duracaoOriginal]]
           .filter(([, v]) => v).map(([rotulo, valor]) => ({ rotulo, valor })),
         tempo: d.tempo.replace(/^ação /i, "").replace(/^./, (l) => l.toUpperCase()), alcance: d.alcance,
         versoes: versoesNoTexto(linha), texto: textoDaMagia(linha, "todas"), editar: camposDaMagia(secao, id, linha),
@@ -183,7 +184,7 @@ export function abaDeMagias(fonte, ficha, { catalogo = null, ui = {}, detalhes =
     return { chave, rotulo, opcoes: valores.map((v) => ({ v, t: chave === "ciclo" ? nomeDoCiclo(Number(v)) : v })) };
   }).filter((f) => f.opcoes.length > 1);
 
-  return { lista: ui.lista ?? "preparadas", reservas, filtros, ciclos: Array.from({ length: 10 }, (_, n) => ({ secao: `magias${n}`, n, rotulo: n ? `${n}º ciclo` : "Truque" })),
+  return { lista: ui.lista ?? "preparadas", ativas: quadroDeMagiasAtivas(fonte, ativas, { emCombate }), reservas, filtros, ciclos: Array.from({ length: 10 }, (_, n) => ({ secao: `magias${n}`, n, rotulo: n ? `${n}º ciclo` : "Truque" })),
     preparadas: { total: preparadas.length, magias: preparadas }, conhecidas: { total: magias.length, grupos: porCiclo(magias) } };
 }
 

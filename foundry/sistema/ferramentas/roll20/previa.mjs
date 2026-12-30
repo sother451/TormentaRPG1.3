@@ -4,11 +4,15 @@
  *
  *   node ferramentas/roll20/previa.mjs <arquivo-de-saida.html> [aba]
  */
+import { magiasAtivasDe } from "../../module/roll20/bonus-de-magias.mjs";
+import { regrasDaWiki } from "../../module/roll20/ataques-por-turno.mjs";
+import { sincronizacaoDoDesarmado } from "../../module/roll20/monge.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import Handlebars from "handlebars";
 import { abaDeMagias, ligarAbaDeMagias } from "../../module/roll20/aba-magias.mjs";
 import { abaDeHabilidades } from "../../module/roll20/aba-habilidades.mjs";
+import { sincronizacaoDasAncestrais } from "../../module/roll20/samurai.mjs";
 import { abaDeAtaques } from "../../module/roll20/aba-ataques.mjs";
 import { abaDeParametros } from "../../module/roll20/aba-parametros.mjs";
 import { abaDeProgressao, irParaPasso, ligarAbaDeProgressao } from "../../module/roll20/aba-progressao.mjs";
@@ -31,7 +35,7 @@ import { itensDePrestigio } from "../../module/roll20/prestigio.mjs";
 import { contextoDaProgressao } from "../../module/roll20/contexto.mjs";
 import { contextoDaFicha, conferirPrerequisitos } from "../../module/roll20/prerequisitos.mjs";
 import { sincronizacaoDeModificadores } from "../../module/roll20/bonus-talentos.mjs";
-import { faixaDeCondicoes } from "../../module/roll20/condicoes.mjs";
+import { faixaDeCondicoes, listaDeCondicoes } from "../../module/roll20/condicoes.mjs";
 import { montarCatalogo, sincronizacaoDeHabilidades, regraDaLinha, talentoPorId, linhaDeTalento }
   from "../../module/roll20/progressao.mjs";
 
@@ -42,7 +46,7 @@ const aba = process.argv[3] ?? "personagem";
 // Mesmo comportamento do helper "eq" do Foundry.
 Handlebars.registerHelper("eq", (a, b) => a === b);
 Handlebars.registerHelper("or", (...x) => x.slice(0, -1).some(Boolean));
-for (const n of ["progressao", "magias", "estatisticas", "habilidades", "inventario", "personagem", "parametros", "ataques"]) Handlebars.registerPartial(`systems/tormenta13/templates/actor/${n}.hbs`,
+for (const n of ["progressao", "magias", "estatisticas", "habilidades", "inventario", "personagem", "parametros", "ataques", "regras"]) Handlebars.registerPartial(`systems/tormenta13/templates/actor/${n}.hbs`,
   fs.readFileSync(path.join(RAIZ, `templates/actor/${n}.hbs`), "utf8"));
 const lerDados = (arquivo) => JSON.parse(fs.readFileSync(path.join(RAIZ, "data", `${arquivo}.json`), "utf8"));
 
@@ -130,7 +134,7 @@ for (const [n, nome] of ["Raio de Frio", "Mísseis Mágicos", "Curar Ferimentos 
 if (process.env.CLASSE) {
   const [classe, nivel] = process.env.CLASSE.split(":");
   const dados = lerDados("classes-progressao").find((c) => c.id === classe);
-  fonte.rep_class = { a: { ordem: 1, xclass_nome: dados.nome, xclasse_nivel: Number(nivel), xclasse_bba: "1", xclasse_pv: "5" } };
+  fonte.rep_class = { a: { ordem: 1, xclass_nome: dados.nome, xclasse_nivel: Number(nivel), xclasse_bba: process.env.BBA || "1", xclasse_pv: "5" } };
 }
 // Habilidades de classe concedidas pelo nível (o que a ficha faz sozinha ao mudar o nível da classe)
 const catalogo = montarCatalogo(lerDados("talentos"), lerDados("classes-progressao"), lerDados("reinos"), lerDados("opcoes-de-classe"));
@@ -139,7 +143,7 @@ const racas = lerDados("racas-indice");
 let contadorIds = 0;
 // TALENTOS="Atraente,Comandar": talentos a mais na ficha
 for (const [n, nome] of (process.env.TALENTOS ?? "").split(",").filter(Boolean).entries()) {
-  fonte.rep_talento[`e${n}`] = { ordem: 200 + n, ...linhaDeTalento(catalogo.talentos.find((t) => t.nome === nome), "") };
+  fonte.rep_talento[`e${n}`] = { ordem: 200 + n, ...linhaDeTalento([...catalogo.talentos, ...catalogo.classes.flatMap((c) => c.talentos)].find((t) => t.nome === nome), "") };
 }
 aplicar(fonte, sincronizacaoDeHabilidades(fonte, catalogo, {
   novoId: () => `h${++contadorIds}`, apagar: (caminho, chave) => ({ [`${caminho}.-=${chave}`]: null })
@@ -161,6 +165,10 @@ for (const [n, x] of (process.env.OPCOES ?? "").split(";").filter(Boolean).entri
 }
 // ATIVA="o3": postura em uso
 if (process.env.ATIVA) fonte.rep_talento[process.env.ATIVA].xtal_ativa = true;
+// FURIA="7": em fúria, com 7 rodadas
+if (process.env.FURIA) Object.assign(Object.values(fonte.rep_talento).find((t) => t.xtal_concedido === "barbaro:furia"), { xtal_ativa: true, xtal_estado: process.env.FURIA });
+// ESTADO="o1=2/2": golpe preparado, trocas da Máquina de Guerra
+for (const x of (process.env.ESTADO ?? "").split(";").filter(Boolean)) { const [id, v] = x.split("="); fonte.rep_talento[id].xtal_estado = v; }
 // ITENS="Anel de proteção=3;Itens de Atributo +2/+4/+6=4/FOR;-Manto élfico": itens mágicos equipados (- = só no inventário)
 {
   const op = { novoId: () => `v${++contadorIds}`, apagar: (caminho, chave) => ({ [`${caminho}.-=${chave}`]: null }) };
@@ -194,6 +202,12 @@ aplicar(fonte, sincronizacaoDaRaca(fonte, { novoId: () => `n${++contadorIds}`, a
 // Escolhas da linha: Treinamento de Armas (dois grupos no 8º)
 const treino = Object.entries(fonte.rep_talento).find(([, t]) => t.xtal_concedido === "guerreiro:treinamento-arma")?.[0];
 if (treino) fonte.rep_talento[treino].xtal_escolhas = "Espadas de uma mão|Arcos";
+// TEXTOS="samurai:arma-ancestrai=Katana|Wakizashi": menus da linha; as Armas Ancestrais entram em Ataques
+for (const x of (process.env.TEXTOS ?? "").split(";").filter(Boolean)) { const [chave, v] = x.split("="); Object.values(fonte.rep_talento).find((t) => t.xtal_concedido === chave).xtal_textos = v; }
+{ const f = new FichaRoll20(structuredClone(fonte)); aplicar(fonte, sincronizacaoDoDesarmado(fonte, { novoId: () => `z${++contadorIds}`, apagar: (caminho, chave) => ({ [`${caminho}.-=${chave}`]: null }) }, { for: f.numero("for_mod"), des: f.numero("des_mod") })); }
+aplicar(fonte, sincronizacaoDasAncestrais(fonte, { novoId: () => `y${++contadorIds}`, apagar: (caminho, chave) => ({ [`${caminho}.-=${chave}`]: null }) }));
+// LIGAR="samurai:grito-kiai=1;o2=3;!monge:...:pontos-de-pressao=1/4": em uso, com as rodadas que restam; com "!", só preparado
+for (const x of (process.env.LIGAR ?? "").split(";").filter(Boolean)) { const [chave, v] = x.replace("!", "").split("="); Object.assign(fonte.rep_talento[chave] ?? Object.values(fonte.rep_talento).find((t) => t.xtal_concedido === chave), { xtal_ativa: !x.startsWith("!"), xtal_estado: v ?? "" }); }
 // Pré-requisitos dos talentos da ficha (o que TormentaActor.#marcarPrerequisitos faz, conferindo como mestre)
 {
   const ctx = contextoDaFicha(fonte, new FichaRoll20(structuredClone(fonte)), catalogo, racas, { mestre: true });
@@ -206,6 +220,8 @@ if (treino) fonte.rep_talento[treino].xtal_escolhas = "Espadas de uma mão|Arcos
 }
 // Condições no token da prévia: Abalado e Cego (que traz Desprevenido)
 const condicoes = (process.env.CONDICOES ?? "abalado,cego").split(",").filter(Boolean);
+// ATIVAS='[{"id":"a","base":"Escudo da Fé","nome":"Escudo da Fé","mim":true,...}]': magias ativas, com os bônus delas
+fonte.magias_ativas = process.env.ATIVAS ?? "";
 aplicar(fonte, sincronizacaoDeModificadores(fonte, {
   novoId: () => `b${++contadorIds}`, apagar: (caminho, chave) => ({ [`${caminho}.-=${chave}`]: null })
 }, condicoes, { classes: catalogo.classes, talentos: catalogo.talentos, opcoes: catalogo.opcoes }));
@@ -218,10 +234,11 @@ const compilar = (arquivo) => Handlebars.compile(fs.readFileSync(path.join(RAIZ,
 // O mesmo contexto da ficha (module/roll20/contexto.mjs); LISTA=conhecidas: a aba Habilidades ou Magias já nessa lista
 const extra = contextoDaProgressao(fonte, ficha, reps.talento, { catalogo, racas, mestre: process.env.MESTRE === "1" });
 const detalhes = Object.fromEntries((process.env.DETALHES ?? "").split(",").filter(Boolean).map((x) => [x, true]));
-const contexto = { actor: { name: "Valen" }, v, b, reps, ...extra, estatisticas: outrasEstatisticas(fonte, ficha, catalogo), mestre: process.env.MESTRE === "1", aba_magias: abaDeMagias(fonte, ficha, { catalogo, ui: { lista: process.env.LISTA } }),
+const contexto = { actor: { name: "Valen" }, v, b, reps, ...extra, estatisticas: outrasEstatisticas(fonte, ficha, catalogo), mestre: process.env.MESTRE === "1", aba_magias: abaDeMagias(fonte, ficha, { catalogo, ui: { lista: process.env.LISTA }, emCombate: process.env.COMBATE === "1", ativas: magiasAtivasDe(fonte) }),
   condicoes: [...extra.faixa_atributos, ...faixaDeCondicoes(condicoes)], editavel: true,
   aba_progressao: abaDeProgressao(extra.prog, extra.pericias_conta, { passo: process.env.PASSO }),
-  aba_ataques: abaDeAtaques(fonte, ficha, { detalhes, magias: abaDeMagias(fonte, ficha, { catalogo }) }),
+  aba_regras: regrasDaWiki(), condicoes_todas: listaDeCondicoes(condicoes),
+  aba_ataques: abaDeAtaques(fonte, ficha, { detalhes, catalogo, emCombate: process.env.COMBATE === "1", magias: abaDeMagias(fonte, ficha, { catalogo }) }),
   aba_parametros: abaDeParametros(fonte, ficha, { ...extra, ui: { lista: process.env.LISTA || undefined }, detalhes }),
   aba_personagem: abaDePersonagem(fonte, ficha, extra),
   aba_inventario: abaDeInventario(fonte, ficha, { ui: { lista: process.env.LISTA }, detalhes }),

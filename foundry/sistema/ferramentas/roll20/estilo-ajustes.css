@@ -250,6 +250,22 @@
 .tormenta13-r20 .charsheet .t13-mag-aviso { flex: 1 0 100%; margin: 0; color: var(--m-aviso); }
 .tormenta13-r20 .charsheet .t13-mag .t13-mag-escolher { padding: 4px 12px; }
 
+/* Magias ativas */
+.tormenta13-r20 .charsheet .t13-ativas { margin: 0 0 10px; padding: 7px 12px; border: 1px solid var(--m-borda); border-left: 3px solid var(--m-forte); border-radius: 6px; background: var(--m-cartao); }
+.tormenta13-r20 .charsheet .t13-ativas-topo { display: flex; align-items: center; gap: 12px; min-height: 26px; }
+.tormenta13-r20 .charsheet .t13-ativas-topo span { font-size: 12px; color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-ativas-topo button { margin-left: auto !important; }
+.tormenta13-r20 .charsheet .t13-ativa { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 10px; padding: 4px 0; border-top: 1px solid var(--m-borda); }
+.tormenta13-r20 .charsheet .t13-ativa-cd { font-size: 12px; }
+.tormenta13-r20 .charsheet .t13-ativa-bonus { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 12px; color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-ativa-bonus label { display: inline-flex; align-items: center; gap: 4px; width: auto; margin: 0; font-size: 12px; font-weight: normal; white-space: nowrap; }
+.tormenta13-r20 .charsheet .t13-mag .t13-ativa-bonus select { width: auto; height: 24px; font-size: 12px; }
+.tormenta13-r20 .charsheet .t13-ativa-bonus .falta { color: var(--m-aviso); font-weight: bold; }
+.tormenta13-r20 .charsheet .t13-ativa-marca { font-size: 11px; color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-ativa-falta { margin-left: auto; font-size: 12px; }
+.tormenta13-r20 .charsheet .t13-ativa-falta.acabando { color: var(--m-aviso); font-weight: bold; }
+.tormenta13-r20 .charsheet .t13-mag .t13-ativas button { padding: 3px 10px; font-size: 12px; }
+
 .tormenta13-r20 .charsheet .t13-mag-abas { display: flex; gap: 2px; margin-bottom: 10px; border-bottom: 1px solid var(--m-borda); }
 .tormenta13-r20 .charsheet .t13-mag .t13-mag-abas button { padding: 7px 16px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--m-suave); font-size: 14px; }
 .tormenta13-r20 .charsheet .t13-mag .t13-mag-abas button:hover { color: var(--m-texto); }
@@ -767,6 +783,61 @@
 .tormenta13-r20 .charsheet .t13-atq .t13-par-defesas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .tormenta13-r20 .charsheet .t13-atq-topo .t13-par-valor small { font-size: 12px; line-height: 1.2; color: var(--m-suave); }
 .tormenta13-r20 .charsheet .t13-atq-topo .t13-par-valor:hover small { color: inherit; }
+.tormenta13-r20 .charsheet .t13-atq-turno { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 8px 0 0; padding: 0 2px; font-size: 13px; }
+.tormenta13-r20 .charsheet .t13-atq-turno > span { cursor: help; }
+.tormenta13-r20 .charsheet .t13-atq-turno b { font-size: 16px; }
+.tormenta13-r20 .charsheet .t13-atq-turno > div { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.tormenta13-r20 .charsheet .t13-atq-turno small { color: var(--m-suave); cursor: help; }
+.tormenta13-r20 .charsheet .t13-atq-turno button { width: auto; padding: 3px 12px; border: 1px solid var(--m-borda); border-radius: 5px; background: none; color: var(--m-texto); }
+.tormenta13-r20 .charsheet .t13-atq-turno button:hover, .tormenta13-r20 .charsheet .t13-atq-turno button.ativo { background: var(--m-faixa); border-color: var(--m-texto); }
+.tormenta13-r20 .charsheet .t13-gue-lista { flex: 0 1 auto; }
+.tormenta13-r20 .charsheet .t13-gue-lista[open] { flex: 1 1 100%; }
+.tormenta13-r20 .charsheet .t13-gue-lista > summary { width: fit-content; font-size: 13px; }
+.tormenta13-r20 .charsheet .t13-gue-lista > summary span { color: var(--m-suave); font-size: 12px; }
+.tormenta13-r20 .charsheet .t13-gue-lista[open] > :not(summary) { margin-top: 5px; }
+.tormenta13-r20 .charsheet .t13-atq .t13-mag-cartao .t13-atq-outra { width: auto; margin-left: auto; padding: 6px 10px; border: 1px solid var(--m-borda); border-radius: 5px; background: none; color: var(--m-texto); font-size: 12px; white-space: nowrap; }
+.tormenta13-r20 .charsheet .t13-atq .t13-mag-cartao .t13-atq-outra:hover { background: var(--m-faixa); }
+.tormenta13-r20 .charsheet .t13-atq-abrir { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.tormenta13-r20 .charsheet .t13-atq-abrir > details[open] { flex: 1 1 100%; }
+.tormenta13-r20 .charsheet .t13-par-condicoes { margin-top: 14px; }
+.tormenta13-r20 .charsheet .t13-par-condicoes h4 span { font-weight: normal; font-size: 12px; color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-par-condicoes > div { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.tormenta13-r20 .charsheet .t13-par-condicoes button { width: auto; padding: 3px 10px; border: 1px solid var(--m-borda); border-radius: 12px; background: none; color: var(--m-texto); font-size: 12px; }
+.tormenta13-r20 .charsheet .t13-par-condicoes button:hover { background: var(--m-faixa); }
+.tormenta13-r20 .charsheet .t13-par .t13-par-condicoes button.via { border-style: dashed; border-color: #d84315; }
+.tormenta13-r20 .charsheet .t13-par .t13-par-condicoes button.ativa { background: #b93a12; border-color: #b93a12; color: #fff; }
+.tormenta13-r20 .charsheet .sheet-regra { display: none; }
+.tormenta13-r20 .charsheet .sheet-tabstoggle[value="regra"] ~ div.sheet-regra { display: block; }
+.tormenta13-r20 .charsheet .sheet-tabstoggle[value="regra"] ~ button.tab_button[name="act_regra"] { background: #a6bcf9 !important; }
+.tormenta13-r20 .charsheet .t13-regras-grupos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.tormenta13-r20 .charsheet .t13-regras-grupos section { padding: 9px 11px; background: var(--m-cartao); border: 1px solid var(--m-borda); border-radius: 6px; }
+.tormenta13-r20 .charsheet .t13-regras-grupos .largo { grid-column: 1 / -1; }
+.tormenta13-r20 .charsheet .t13-regras-grupos section > div { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; font-size: 14px; line-height: 1.6; }
+.tormenta13-r20 .charsheet .t13-regras-grupos a { color: var(--m-texto); text-decoration: underline; text-underline-offset: 3px; }
+.tormenta13-r20 .charsheet .t13-gue-aviso > span.t13-mon-reacao { flex: 0 0 auto; padding: 0; background: none; border: 0; }
+.tormenta13-r20 .charsheet .t13-gue { display: flex; flex-wrap: wrap; gap: 5px 22px; margin: 8px 0 0; }
+.tormenta13-r20 .charsheet .t13-gue > .t13-gue-aviso { flex: 1 1 100%; }
+.tormenta13-r20 .charsheet .t13-furia.ativa > .t13-gue-aviso:first-child { box-shadow: inset 3px 0 0 #c0392b; }
+.tormenta13-r20 .charsheet .t13-gue-aviso.t13-gue-preparados { display: block; }
+.tormenta13-r20 .charsheet .t13-gue-preparados ul { list-style: none; margin: 3px 0 0; padding: 0; display: grid; gap: 3px; }
+.tormenta13-r20 .charsheet .t13-gue .t13-gue-preparados li.repitem { display: flex; align-items: center; gap: 6px; padding: 0; background: none; border: 0; }
+.tormenta13-r20 .charsheet .t13-gue-preparados li > span { flex: 1; }
+.tormenta13-r20 .charsheet .t13-gue-golpes { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.tormenta13-r20 .charsheet .t13-gue-golpes h4 { margin: 0 6px 0 0; }
+.tormenta13-r20 .charsheet .t13-gue .repitem { width: auto; margin: 0; }
+.tormenta13-r20 .charsheet .t13-gue .t13-gue-golpes .repitem { padding: 0; }
+.tormenta13-r20 .charsheet .t13-gue button { width: auto; padding: 3px 9px; border: 1px solid var(--m-borda); border-radius: 5px; background: none; color: var(--m-texto); font-size: 12px; }
+.tormenta13-r20 .charsheet .t13-gue button:hover, .tormenta13-r20 .charsheet .t13-gue button.ativo { background: var(--m-faixa); border-color: var(--m-texto); }
+.tormenta13-r20 .charsheet .t13-gue button.falta { opacity: .5; }
+.tormenta13-r20 .charsheet .t13-gue-aviso { display: flex; align-items: center; gap: 6px; padding: 5px 2px 0; border-top: 1px solid var(--m-borda); font-size: 13px; }
+.tormenta13-r20 .charsheet .t13-gue-aviso > span { flex: 1; }
+.tormenta13-r20 .charsheet .t13-gue-aviso select { width: auto; max-width: 170px; }
+.tormenta13-r20 .charsheet .t13-gue .t13-sam-topo.repitem { display: flex; align-items: center; gap: 6px; padding: 0; background: none; border: 0; }
+.tormenta13-r20 .charsheet .t13-sam-topo > :first-child { flex: 1; }
+.tormenta13-r20 .charsheet .t13-sam-especial.vale { padding-left: 9px; }
+.tormenta13-r20 .charsheet .t13-sam-especial.vale { box-shadow: inset 3px 0 0 #c0392b; }
+.tormenta13-r20 .charsheet .t13-sam-especial p { margin: 2px 0 4px; }
+.tormenta13-r20 .charsheet .t13-sam-especial .t13-gue-golpes.repitem { background: none; border: 0; }
 .tormenta13-r20 .charsheet .t13-atq-titulo { display: flex; align-items: center; justify-content: space-between; margin: 10px 0 6px; }
 .tormenta13-r20 .charsheet .t13-atq-titulo h4 { margin: 0; }
 .tormenta13-r20 .charsheet .t13-atq .t13-atq-titulo button { padding: 4px 12px; border: 1px solid var(--m-borda); border-radius: 5px; background: none; color: var(--m-texto); }

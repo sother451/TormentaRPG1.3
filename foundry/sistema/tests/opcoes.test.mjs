@@ -17,7 +17,7 @@ const porId = Object.fromEntries(catalogo.classes.map((c) => [c.id, c]));
 
 /* ---------- Dados e chaves ---------- */
 const quantas = Object.fromEntries(LISTAS.map((l) => [l.id, opcoes[l.classe][l.lista].length]));
-assert.deepEqual(quantas, { golpes: 24, posturas: 11, escolas: 7, gritos: 19, tecnicas: 17, musicas: 25, orgulhos: 10 });
+assert.deepEqual(quantas, { golpes: 24, posturas: 11, ensinamentos: 10, escolas: 7, gritos: 19, tecnicas: 17, musicas: 25, orgulhos: 10 });
 const concedidos = new Set();
 for (const c of catalogo.classes) {
   const system = { rep_class: { a: { xclass_nome: c.nome, xclasse_nivel: 20 } }, rep_talento: {} };
@@ -25,7 +25,7 @@ for (const c of catalogo.classes) {
   const u = sincronizacaoDeHabilidades(system, catalogo, { novoId: () => `h${++n}`, apagar: () => ({}) });
   for (const v of Object.values(u)) if (v?.xtal_concedido) concedidos.add(v.xtal_concedido);
 }
-for (const chave of [...Object.keys(ESCOLHAS_DE_CLASSE), ...Object.keys(RESERVAS).filter((k) => !k.startsWith("talento:")), "guerreiro:morrer-pela-lamina", "barbaro:furia"]) {
+for (const chave of [...Object.keys(ESCOLHAS_DE_CLASSE), ...Object.keys(RESERVAS).filter((k) => !k.startsWith("talento:") && k.split(":").length === 2), "guerreiro:morrer-pela-lamina", "barbaro:furia"]) {
   assert.ok(concedidos.has(chave), `habilidade ${chave} existe na tabela da classe`);
 }
 const nomes = new Set(catalogo.talentos.map((t) => slug(t.nome.replace(/\([^)]*\)/g, " "))));
@@ -89,7 +89,8 @@ assert.deepEqual(camposDaReserva(golpes, { xtal_reserva: "3", usos_atual: 1 }, c
 assert.deepEqual(camposDaReserva(golpes, { xtal_reserva: "15", usos_atual: 1 }, ctx(17)), {});
 assert.equal(camposDaReserva(golpes, {}, ctx(17)).xtal_reserva, "15");
 assert.equal(camposDaReserva("samurai:mente-sobre-corpo", {}, ctx(20, ["uniao-do-corpo-e-espada"])).xtal_reserva, "40");
-assert.equal(camposDaReserva("barbaro:grito-poder", {}, ctx(3)).usos_atual, 5);
+assert.deepEqual([1, 4, 20].map((n) => camposDaReserva("barbaro:furia", {}, ctx(n)).usos_atual), [1, 2, 6]);
+assert.deepEqual(camposDaReserva("barbaro:grito-poder", { xtal_reserva: "max(0, 3+@{con_mod})", usos_atual: 4 }, ctx(3)), { xtal_reserva: "", usos_atual: 0 });
 assert.deepEqual(camposDaReserva(golpes, { usos_nivel: "@{nivel}" }, ctx(5)), {}, "fórmula feita à mão fica");
 {
   const sys = ficha("cavaleiro-nobre-vassalo", 5, { a: { nome: "Orgulho", xtal_reserva: "max(1, @{meio_nivel}+@{car_mod})" }, e: { nome: "Energia", xtal_reserva: "6" }, v: { nome: "x" } });

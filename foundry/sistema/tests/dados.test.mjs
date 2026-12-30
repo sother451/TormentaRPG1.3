@@ -6,7 +6,7 @@ const ESPERADO = {
   raca: { descricao: "string" },
   classe: { descricao: "string", nivel: "int", inicial: "boolean", bba: ["completo", "intermediario", "baixo"], pvInicial: "int", pvPorNivel: "int", pm: { base: "int?", porNivel: "int?", atual: "int" } },
   talento: { descricao: "string", grupo: "string", prerequisitos: "string", beneficio: "string", usos: { atual: "int", max: "int" } },
-  magia: { descricao: "string", ciclo: "int", procedencia: "string", escola: "string", tempo: "string", alcance: "string", alvo: "string", duracao: "string", resistencia: "string", custoPM: "int", dano: "string", cura: "boolean", aprimorar: "int", reserva: "string", preparada: "boolean" },
+  magia: { descricao: "string", ciclo: "int", procedencia: "string", escola: "string", tempo: "string", alcance: "string", alvo: "string", duracao: "string", duracaoOriginal: "string", resistencia: "string", custoPM: "int", dano: "string", cura: "boolean", aprimorar: "int", reserva: "string", preparada: "boolean" },
   arma: { descricao: "string", categoria: "string", propriedades: "string", tipoDano: "string", tipoAtaque: ["corpo", "distancia", "arremesso"], habilidadeAtaque: ["", "for", "des", "con", "int", "sab", "car"], dano: "string", critico: "string", bonusAtaque: "string", bonusDano: "string", municao: "int?", peso: "number", quantidade: "int", preco: "string", equipada: "boolean" },
   armadura: { descricao: "string", escudo: "boolean", categoria: "string", ca: "int", maxDex: "int?", penalidade: "int", peso: "number", quantidade: "int", preco: "string", equipada: "boolean" },
   equipamento: { descricao: "string", peso: "number", quantidade: "int", preco: "string" },

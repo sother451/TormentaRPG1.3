@@ -51,9 +51,9 @@ assert.deepEqual(montar({ raca: "Nimbus", tracos: { energia: ["Sônico"] } }).re
 
 // Classes: nível, escolha e armadura
 assert.deepEqual(montar({ classe: "barbaro", nivel: 5 }).rd, []);
-{ const f = montar({ classe: "barbaro", nivel: 14 }); assert.deepEqual([f.rd, f.re, f.im], [["3 RD/Mágica"], ["Todas as energias 3"], ["Encantamento", "Medo"]]); }
+{ const f = montar({ classe: "barbaro", nivel: 14 }); assert.deepEqual([f.rd, f.re, f.im], [["3 RD/Aço Rubi"], ["Todas as energias 3"], ["Encantamento", "Medo"]]); }
 assert.deepEqual(montar({ classe: "barbaro", nivel: 6, armadura_equipado: true, armadura_ca: 4, armadura_type: "Média" }).rd, [], "Pele de Aço não vale com armadura");
-assert.deepEqual(montar({ classe: "barbaro", nivel: 6, escudo_equip: true, escudo_ca: 1 }).rd, ["3 RD/Mágica"], "escudo não é armadura");
+assert.deepEqual(montar({ classe: "barbaro", nivel: 6, escudo_equip: true, escudo_ca: 1 }).rd, ["3 RD/Aço Rubi"], "escudo não é armadura");
 { const urso = { classe: "ranger", nivel: 8, escolhas: { "ranger:escola-ranger": "Escola do Urso" } };
   assert.deepEqual(montar(urso).rd, []);
   assert.deepEqual(montar({ ...urso, armadura_equipado: true, armadura_ca: 8, armadura_type: "Pesada" }).rd, ["2 RD/Mágica"]); }
@@ -78,11 +78,11 @@ const minha = (valor, tipo, nome, mais = {}) => ({ ordem: 1, xdef_ativo: true, x
   assert.deepEqual(f.re, ["Eletricidade 5", "Fogo 15", "Frio 5"]);
   assert.equal(f.o.grupos[1].linhas.find((l) => l.nome === "Fogo").conta, "Anel 10 + Sulfure 5");
   assert.equal(f.o.grupos[1].minhas.length, 5, "desligadas continuam na lista"); }
-// Toda RD é RD/Mágica, mesmo a que foi adicionada com outro tipo: uma linha só, na regra dos bônus
+// Toda RD é RD/Mágica, mesmo a que foi adicionada com outro tipo; só a Pele de Aço tem linha própria
 { const f = montar({ classe: "barbaro", nivel: 6, rep_rds: { a: minha(2, "", "Bordão", { xdef_fonte: "" }), b: minha(10, "adamante", "Forma Elemental", { xdef_fonte: "Classe" }) } });
   const l = f.o.grupos[0].linhas;
-  assert.deepEqual(l.map((x) => [x.nome, x.valor, x.conta]), [["RD/Mágica", 12, "Forma Elemental 10 + Bordão 2"]]);
-  assert.deepEqual(l[0].partes.map((p) => [p.texto, Boolean(p.fora)]), [["Forma Elemental 10", false], ["Bordão 2", false], ["Pele de Aço 3", true]]); }
+  assert.deepEqual(l.map((x) => [x.nome, x.valor, x.conta]), [["RD/Mágica", 12, "Forma Elemental 10 + Bordão 2"], ["RD/Aço Rubi", 3, "Pele de Aço"]]);
+  assert.deepEqual(l[0].partes.map((p) => [p.texto, Boolean(p.fora)]), [["Forma Elemental 10", false], ["Bordão 2", false]]); }
 // "Todas" entra na conta de cada energia; imune aparece na energia; a mesma imunidade não repete
 { const f = montar({ raca: "Sulfure", rep_res: { a: minha(10, "todas", "Absorção") } }); assert.deepEqual(f.re, ["Eletricidade 15", "Fogo 15", "Frio 15", "Ácido e sônico 10"].sort()); }
 { const f = montar({ raca: "Sulfure", talentos: [["Coragem Total"]], rep_imunidades: { a: { ordem: 1, xdef_ativo: true, xdef_tipo: "fogo", xdef_nome: "Anel" }, b: { ordem: 2, xdef_ativo: true, xdef_tipo: "Medo", xdef_nome: "Elmo" }, c: { ordem: 3, xdef_ativo: true, xdef_tipo: "", xdef_nome: "" } } });

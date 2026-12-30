@@ -8,6 +8,7 @@
  * - Condições que trazem outras: Agarrado, Atordoado, Cego e Surpreendido deixam Desprevenido;
  *   Inconsciente e Paralisado deixam Indefeso. A penalidade de uma condição não conta duas vezes.
  * - Apavorado substitui Abalado; Exausto substitui Fatigado.
+ * - Habilidade que livra de uma condição ("nunca fica desprevenido"): ela continua na faixa, sem penalidade.
  * Puro (testável em Node).
  */
 
@@ -43,41 +44,58 @@ export const CONDICOES = {
   surpreendido: { nome: "Surpreendido", mods: [], resumo: "não age na primeira rodada", implica: ["desprevenido"] }
 };
 
+/** Ações que duram até o próximo turno e também aparecem no token (não estão na lista de condições do site). */
+export const ACOES = { defendendo: { nome: "Defender", mods: [["CA", 4], ["Reflexo", 4]], resumo: "+4 na CA e em Reflexos até o início do seu próximo turno; sem ataques de oportunidade" } };
+const TODAS = { ...CONDICOES, ...ACOES };
+
 /**
  * Condições que valem, com as trazidas por outras.
  * @param {Iterable<string>} ids  efeitos de status do ator
  * @returns {{id, nome, resumo, via: string|null, substituida: boolean}[]}
  */
 export function condicoesEfetivas(ids) {
-  const ativos = new Set([...(ids ?? [])].filter((id) => CONDICOES[id]));
+  const ativos = new Set([...(ids ?? [])].filter((id) => TODAS[id]));
   const lista = [];
   const vistos = new Set();
   const incluir = (id, via) => {
     if (vistos.has(id)) return;
     vistos.add(id);
-    const c = CONDICOES[id];
+    const c = TODAS[id];
     const substituida = (c.substituidaPor ?? []).some((s) => ativos.has(s));
     lista.push({ id, nome: c.nome, resumo: c.resumo, via, substituida });
     for (const outra of c.implica ?? []) incluir(outra, c.nome);
   };
-  for (const id of Object.keys(CONDICOES)) if (ativos.has(id)) incluir(id, null);
+  for (const id of Object.keys(TODAS)) if (ativos.has(id)) incluir(id, null);
   // Uma condição trazida por outra que também está no token conta como do token.
   for (const c of lista) if (c.via && ativos.has(c.id)) c.via = null;
   return lista;
+}
+
+/** "Você nunca fica desprevenido" (textos do site): habilidade → condição. */
+const ANULAM = { "barbaro:esquiva-sobrenatural": "desprevenido", "ladino:esquiva-sobrenatural": "desprevenido", "samurai:clareza-batalha": "desprevenido" };
+/** Condições que as habilidades da ficha anulam: { id: nome da habilidade }. */
+export function condicoesAnuladas(system) {
+  const saida = {};
+  for (const t of Object.values(system?.rep_talento ?? {})) {
+    const id = ANULAM[t.xtal_concedido];
+    if (id) saida[id] ??= String(t.nome ?? "").trim();
+  }
+  return saida;
 }
 
 /**
  * Linhas de Modificadores que as condições pedem (mesmo formato de modificadoresDosTalentos).
  * @returns {Map<string, {origem, nome, tipo, hab, extra, situacional, escolha}>}
  */
-export function modificadoresDasCondicoes(ids) {
+export function modificadoresDasCondicoes(ids, system = null) {
+  const anuladas = condicoesAnuladas(system);
   const desejadas = new Map();
   for (const c of condicoesEfetivas(ids)) {
-    if (c.substituida) continue;
-    CONDICOES[c.id].mods.forEach(([tipo, extra], n) => {
+    if (c.substituida || anuladas[c.id]) continue;
+    TODAS[c.id].mods.forEach(([tipo, extra], n) => {
       const origem = `cond:${c.id}#${n}`;
       desejadas.set(origem, {
-        origem, nome: `Condição: ${c.nome}${c.via ? ` (por ${c.via})` : ""}`, tipo, hab: "0", extra,
+        origem, nome: `${ACOES[c.id] ? "Ação" : "Condição"}: ${c.nome}${c.via ? ` (por ${c.via})` : ""}`, tipo, hab: "0", extra,
         situacional: false, escolha: null
       });
     });
@@ -85,10 +103,17 @@ export function modificadoresDasCondicoes(ids) {
   return desejadas;
 }
 
+/** Todas as condições, para marcar na aba Parâmetros: ativa = marcada; via = trazida por outra. */
+export function listaDeCondicoes(ids) {
+  const marcadas = new Set(ids ?? []), valem = new Map(condicoesEfetivas(ids).map((c) => [c.id, c]));
+  return Object.entries(CONDICOES).map(([id, c]) => ({ id, nome: c.nome, resumo: c.resumo, ativa: marcadas.has(id), via: marcadas.has(id) ? "" : valem.get(id)?.via ?? "" }));
+}
+
 /** Faixa do topo da ficha: só as condições ativas, cada uma com o lembrete do que ela faz. */
-export function faixaDeCondicoes(ids) {
+export function faixaDeCondicoes(ids, system = null) {
+  const anuladas = condicoesAnuladas(system);
   return condicoesEfetivas(ids).map((c) => ({
     ...c,
-    texto: c.substituida ? `substituída por ${(CONDICOES[c.id].substituidaPor ?? []).map((s) => CONDICOES[s].nome).join(", ")}` : c.resumo
+    texto: anuladas[c.id] ? `não vale para você: ${anuladas[c.id]}` : c.substituida ? `substituída por ${(TODAS[c.id].substituidaPor ?? []).map((s) => CONDICOES[s].nome).join(", ")}` : c.resumo
   }));
 }

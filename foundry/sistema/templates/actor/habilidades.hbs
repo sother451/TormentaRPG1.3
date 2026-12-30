@@ -7,13 +7,13 @@
   <div class="t13-mag-reserva repitem" data-linha="{{id}}">
     <div class="t13-mag-reserva-nome"><b>{{nome}}</b><span>{{de}}</span></div>
     <div class="t13-mag-pm{{#if pouco}} pouco{{/if}}">
-      <label title="Quanto resta. Usar uma opção desconta sozinho"><input type="number" min="0" step="1" data-campo="{{campo}}" value="{{atual}}" aria-label="{{nome}}: quanto resta" /> <span>de {{maximo}}</span></label>
+      <label title="Quanto resta. Usar uma opção desconta sozinho"><input type="number" min="0" step="1" {{#if campo}}data-campo="{{campo}}"{{else}}readonly{{/if}} value="{{atual}}" aria-label="{{nome}}: quanto resta" /> <span>de {{maximo}}</span></label>
       <div class="t13-mag-barra"><i style="width:{{parte}}%"></i></div>
     </div>
     <div class="t13-hab-botoes">
       {{#if recupera}}<button type="button" data-action="mexerReserva" data-acao="recuperar" title="Ação completa">Recuperar {{recupera}} <small>(ação completa)</small></button>{{/if}}
-      {{#if furia}}<button type="button" data-action="mexerReserva" data-acao="encher">Entrar em fúria</button>
-      <button type="button" data-action="mexerReserva" data-acao="rodada">Passou 1 rodada</button>{{/if}}
+      {{#if furia}}<button type="button" data-action="mexerReserva" data-acao="rodada">Passar rodada</button>
+      <button type="button" data-action="mexerReserva" data-acao="encerrar">Encerrar</button>{{/if}}
     </div>
   </div>
   {{/each}}

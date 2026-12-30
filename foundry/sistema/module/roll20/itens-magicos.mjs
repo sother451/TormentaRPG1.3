@@ -34,7 +34,7 @@ export const EFEITOS_DE_ITENS = {
   "manto-da-resistencia": { valores: ate(5), bonus: [b("Resistencias", (c) => c.valor)] },
   "anel-de-protecao": { valores: ate(5), bonus: [b("CA", (c) => c.valor)] },
   "itens-de-atributo-2-4-6": { rotulo: "Item de Atributo", valores: [2, 4, 6], atributo: true, bonus: [b("atributo", (c) => c.valor)] },
-  "amuleto-dos-punhos-poderosos": { valores: ate(5), bonus: ["Ataque CaC", "Dano CaC"].map((a) => sit(a, (c) => c.valor, "ataques desarmados e armas naturais")) },
+  "amuleto-dos-punhos-poderosos": { valores: ate(5), bonus: ["Ataque CaC", "Dano CaC"].map((a) => sit(a, (c) => c.valor, "arma natural que a ficha não reconheceu: nas outras e no ataque desarmado já soma")) },
   "amuleto-do-conhecimento-arcano": { bonus: [sit("Conhecimento", 10, "arcano, um teste por dia")] },
   "manto-elfico": { bonus: [sit("Furtividade", 5, "com o capuz no rosto")] },
   "anel-da-graca-das-aguas": { bonus: [b("CA", 1), sit("Conhecimento", 5, "natureza, um teste por dia")] },
@@ -73,7 +73,7 @@ export const EFEITOS_DE_ITENS = {
 
 /** Acessórios com efeito que muda números, mas que o jogador resolve à mão. */
 const A_MAO = {
-  "cinto-do-monge": "conta como monge cinco níveis acima: ajuste à mão", "gema-bruta": "dobra os PM ganhos por nível: ajuste à mão",
+  "cinto-do-monge": "vale sozinho: dano desarmado e Sexto Sentido como monge cinco níveis acima (ou de 5º nível, se você não é monge)", "gema-bruta": "dobra os PM ganhos por nível: ajuste à mão",
   "manual-de-atributos": "depois de ler, some o bônus no valor do atributo", "anel-de-regeneracao": "cura acelerada 1",
   "calice-dos-deuses": "quem bebe escolhe os bônus: ajuste à mão", "caldeirao-da-vida-lena": "os bônus da refeição são à mão"
 };
@@ -249,6 +249,12 @@ function numeros(system, linha, regra) {
   const bonus = (regra.bonus ?? []).map((e) => ({ ...e, alvo: e.alvo === "atributo" ? linha.xitem_atributo : e.alvo, valor: typeof e.valor === "function" ? e.valor(c) : e.valor,
     fonte: e.fonte ?? "Item", classe: e.arcano ? reserva?.xpm_classe ?? "" : "" })).filter((e) => e.valor && (!e.arcano || reserva));
   return { bonus, defesa: typeof regra.defesa === "function" ? regra.defesa(c) : regra.defesa ?? [] };
+}
+
+/** Item equipado e dentro do limite, pela chave do nome: { nome, valor } ou null. */
+export function itemAtivo(system, chave) {
+  const [, linha] = magicosEquipados(system).find(([id, l]) => chaveDoItem(l) === chave && dentroDoLimite(system, id)) ?? [];
+  return linha ? { nome: rotuloDoItem(linha), valor: escolhido(linha, EFEITOS_DE_ITENS[chave]) } : null;
 }
 
 /** O jogador já soma este item numa linha ligada de Modificadores, com o nome dele. */

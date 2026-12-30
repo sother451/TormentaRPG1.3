@@ -10,6 +10,8 @@
  * - quantas/opcoes recebem c = { nivel, nivelClasse, tormenta, feitas, nome, system, opcoes (listas do site), tem(slug) }.
  * Puro (testável em Node).
  */
+import { GRUPOS_DE_ARMAS } from "./guerreiro.mjs";
+import { NOMES_DE_ARMAS } from "./samurai.mjs";
 import { slug } from "./texto.mjs";
 
 const marcos = (nivel, lista) => lista.filter((n) => nivel >= n).length;
@@ -76,7 +78,7 @@ export const ESCOLHAS_DE_CLASSE = {
   "samurai:principio-bushido": [{ rotulo: "Caminho", quantas: nosNiveis(4),
     opcoes: [{ nome: "Daimyo", texto: "Sacar as Armas Ancestrais é ação livre; o primeiro golpe depois de sacar ignora camuflagem" },
       { nome: "Ronin", texto: "Uma ação de movimento a mais no início de cada combate" }] }],
-  "samurai:arma-ancestrai": [{ rotulo: "Armas Ancestrais", modo: "texto", livre: true, quantas: () => 3, sugestoes: armas }],
+  "samurai:arma-ancestrai": [{ rotulo: "Armas Ancestrais (entram sozinhas na aba Ataques)", modo: "lista", quantas: (c) => (c.tem("um-com-os-ancestrais") ? 5 : 3), opcoes: NOMES_DE_ARMAS.map((nome) => ({ nome })) }],
   "cavaleiro-nobre-vassalo:entre-cruz-espada": [{ rotulo: "Caminho", quantas: nosNiveis(8),
     opcoes: [{ nome: "Lorde Guerreiro", texto: "PV de Guerreiro; no 12º, +¼ do nível em resistências",
       efeitos: [b("Resistencias", (c) => (c.nivelClasse >= 12 ? Math.floor(c.nivelClasse / 4) : 0))] },
@@ -120,8 +122,14 @@ export const ESCOLHAS_DE_CLASSE = {
 const caixas = (rotulo, lista, quantas = 1) => [{ rotulo, quantas: () => quantas, opcoes: nomes(lista) }];
 const texto = (rotulo, sugestoes = null, quantas = 1) => [{ rotulo, modo: "texto", quantas: () => quantas, sugestoes }];
 
+/** Golpes, posturas, gritos... (chave = xtal_opcao). */
+export const ESCOLHAS_DE_OPCAO = {
+  "guerreiro:posturas:halito-elemental": [{ rotulo: "Elemento", quantas: uma, livre: true, opcoes: nomes(["Frio", "Fogo", "Eletricidade", "Ácido"]) }]
+};
+
 /** Talentos (chave = nome em slug, sem parênteses). Se o nome já traz a escolha entre parênteses, vale a do nome. */
 export const ESCOLHAS_DE_TALENTO = {
+  "irmao-das-armas": caixas("Grupo de armas", GRUPOS_DE_ARMAS),
   "manobra-aprimorada": caixas("Manobra", ["Agarrar", "Atropelar", "Separar", "Derrubar", "Investida"]),
   "especializacao-em-armadura": caixas("Tipo de armadura", ["Leve", "Média", "Pesada"]),
   "especializacao-em-escudo": caixas("Tipo de escudo", ["Leve", "Pesado", "De corpo"]),

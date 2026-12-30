@@ -25,8 +25,8 @@ export function textoDeHtml(html) {
  */
 export function textoDaMagia(s) {
   const simples = /^(ação (padrão|completa|livre|de movimento)|nenhum[a]?|toque|pessoal|ilimitado|raio|fortitude|reflexos?|vontade|1 criatura|você)$/i;
-  const detalhes = [["Execução", s.tempo], ["Alcance", s.alcance], ["Alvo/Área", s.alvo], ["Resistência", s.resistencia], ["Duração", s.duracao]]
-    .filter(([rotulo, valor]) => valor && (rotulo === "Duração" || !simples.test(String(valor).trim())))
+  const detalhes = [["Execução", s.tempo], ["Alcance", s.alcance], ["Alvo/Área", s.alvo], ["Resistência", s.resistencia], ["Duração", s.duracao], ["Duração original", s.duracaoOriginal]]
+    .filter(([rotulo, valor]) => valor && (rotulo.startsWith("Duração") || !simples.test(String(valor).trim())))
     .map(([rotulo, valor]) => `${rotulo}: ${String(valor).trim()}`).join(" · ");
   return { texto: textoDeHtml(s.descricao).replace(/([^\n])\n(?=Aprimorar \()/g, "$1\n\n"), detalhes };
 }

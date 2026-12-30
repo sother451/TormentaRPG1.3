@@ -1,9 +1,18 @@
 import { FICHA } from "../roll20/campos.mjs";
-import { executarMacro, macroDeArma, macroDeItem } from "../roll20/macro.mjs";
-import { contaDaRolagem, htmlDaConta } from "../roll20/conta.mjs";
+import { executarMacro, macroDaOutraMao, macroDeArma, macroDeItem } from "../roll20/macro.mjs";
+import { comNome, contaDaRolagem, htmlDaConta } from "../roll20/conta.mjs";
 import { inteiro } from "../roll20/motor.mjs";
 import { atualizacaoDeEquipar, sincronizacaoDasDescricoes } from "../roll20/inventario.mjs";
-import { atualizacaoDePostura, recuperacao, RESERVAS, usoDaOpcao } from "../roll20/opcoes-de-classe.mjs";
+import { atualizacaoDePostura, ligarOpcao, recuperacao, RESERVAS, usoDaOpcao } from "../roll20/opcoes-de-classe.mjs";
+import { CHAT_DO_TALENTO, CONDICOES_DO_IMPARAVEL, curaDaRodada, duracaoDaFuria, emFuria, estadoDaFuria, FURIA, furiaDe, gritoPreparado, incansavel, quantasDoImparavel, somarPvTemporarios, terminamComAFuria, transeDeBatalha } from "../roll20/barbaro.mjs";
+import { curaTenaz, dadoHeroico, estadoDoGolpe, golpesPreparados, investidaDoTouro, maquinaDeGuerra, mantido, passoHeroico, regraDoGolpe, rolaAtaque, textoDoGolpe } from "../roll20/guerreiro.mjs";
+import { ANCESTRAIS, bonusAncestral, chatDoOlhar, comLaminaCega, CONDICOES_DA_SOMBRA, DECISAO, emKiai, ENERGIA, INTIMIDAR, KIAI, macroDeSeisAtaques, OLHAR, quantasDoFluir, rachaPedra, repousoDaLamina, rodadaDoSamurai, sincronizacaoDasAncestrais, SOMBRA,
+  tecnicaDa, tecnicasPorRodada, tecnicasPreparadas } from "../roll20/samurai.mjs";
+import { alcancesDoSentir, anotarCombate, atributosFeridos, bonusDaManobra, CHI, combateDoMonge, CONDICOES_DA_TOLERANCIA, curaDaDor, defendendo, descontoDoSol, ehDesarmado, ensinamentoDa, ensinamentosPorRodada, ensinamentosPreparados, estadoPreparado,
+  FORCA_INTERIOR, INTEGRIDADE, MEDITACAO, quantasDaTolerancia, rodadaDoMonge, SENTIR, sincronizacaoDoDesarmado, terminamComOCombate, vencidos } from "../roll20/monge.mjs";
+import { CONDICOES } from "../roll20/condicoes.mjs";
+import { jaContado } from "../roll20/turnos.mjs";
+import { slug } from "../roll20/texto.mjs";
 import { NIVEL_MAXIMO, podeEntrarNaClasse } from "../roll20/prestigio.mjs";
 import { linhaDeTalento, montarProgressao, regraDaLinha, sincronizacaoDeHabilidades, talentoPorId, vagaParaTalento } from "../roll20/progressao.mjs";
 import { conferenciaDaFicha, contextoDaFicha, conferirPrerequisitos } from "../roll20/prerequisitos.mjs";
@@ -17,13 +26,15 @@ import { linhaForjada } from "../roll20/forja.mjs";
 import { ajustesNoItem, atualizacaoDeRecarga, cdDoItem, fontesDeRecarga, gastoDoItem, magiasDoItem, pmDoItem, poderDaLinha, temAtivacaoMatematica, tipoDeCarga } from "../roll20/itens-de-poder.mjs";
 import { FichaRoll20 } from "../roll20/motor.mjs";
 import { itensDoInventario, sincronizacaoDasPecas, sincronizacaoDeVagas } from "../roll20/itens-magicos.mjs";
-import { acuidadeDaArma, atualizacaoDeEscolha, atualizacaoDeTexto, bonusDeArma, sincronizacaoDeModificadores } from "../roll20/bonus-talentos.mjs";
+import { acuidadeDaArma, atualizacaoDeEscolha, atualizacaoDeTexto, bonusDeArma, sincronizacaoDeModificadores, temArmaParaOGolpe } from "../roll20/bonus-talentos.mjs";
 import { NOMES as NOMES_DAS_PERICIAS, sincronizacaoDePericias } from "../roll20/pericias.mjs";
 import { ajustesDaMagia, ajustesDaVarinha, contaDoLancamento, custoEmPm, conteudoDosAjustes, lerLancamento, macroAjustada, temOpcoes } from "../roll20/ajustes-de-magia.mjs";
 import { emColunas, macroCurta, macroPadrao, textoDaMagia, textoRecolhido } from "../roll20/chat-da-magia.mjs";
 import { ajusteDePmAtual, atributoDoConjurador, camposDoLugar, cdDaMagia, magiasConhecidas, modsPermanentes, sincronizacaoDePm, USOS_DO_DEVOTO } from "../roll20/conjuracao.mjs";
 import { linhaDeItem } from "../roll20/do-item.mjs";
 import { descansoLongo, descansoRapido } from "../roll20/descanso.mjs";
+import { depoisDoDescanso, encaixar, novaMagiaAtiva, oQueFoiLancado, passarRodadaDasMagias, quebrarConcentracao } from "../roll20/magias-ativas.mjs";
+import { comecaEmMim, curaDasMagias, efeitoDaMagia, magiasAtivasDe } from "../roll20/bonus-de-magias.mjs";
 
 /** Rola uma fórmula com os dados do Foundry (para o interpretador de macros). */
 async function rolarNoFoundry(formula) {
@@ -276,7 +287,7 @@ export class TormentaActor extends foundry.documents.Actor {
       const catalogo = await carregarCatalogo();
       const racas = await carregarIndiceDeRacas().catch(() => null);
       const update = sincronizacaoDeHabilidades(this.system._source, catalogo, { novoId: () => foundry.utils.randomID(), apagar },
-        { racas, mods: { con: this.system.ficha?.numero("con_mod") ?? 0, car: this.system.ficha?.numero("car_mod") ?? 0 } });
+        { racas, mods: { con: this.system.ficha?.numero("con_mod") ?? 0, car: this.system.ficha?.numero("car_mod") ?? 0, sab: this.system.ficha?.numero("sab_mod") ?? 0 } });
       Object.assign(update, sincronizacaoDePericias(this.system._source, catalogo, { novoId: () => foundry.utils.randomID(), apagar }));
       // Classe conjuradora: reserva de PM e habilidade da CD (aba Magias)
       Object.assign(update, sincronizacaoDePm(this.system._source, catalogo, { novoId: () => foundry.utils.randomID(), apagar },
@@ -308,8 +319,10 @@ export class TormentaActor extends foundry.documents.Actor {
       Object.assign(update, sincronizacaoDeVagas(fonte, { novoId: () => foundry.utils.randomID(), apagar }));
       Object.assign(update, sincronizacaoDasPecas(fonte, { novoId: () => foundry.utils.randomID() }));
       Object.assign(update, sincronizacaoDaRaca(fonte, { novoId: () => foundry.utils.randomID(), apagar }));
+      Object.assign(update, sincronizacaoDasAncestrais(fonte, { novoId: () => foundry.utils.randomID(), apagar }));
+      Object.assign(update, sincronizacaoDoDesarmado(fonte, { novoId: () => foundry.utils.randomID(), apagar }, { for: this.system.ficha?.numero("for_mod") ?? 0, des: this.system.ficha?.numero("des_mod") ?? 0 }));
       Object.assign(update, sincronizacaoDeModificadores(fonte, { novoId: () => foundry.utils.randomID(), apagar },
-        this.condicoesAtivas(), { classes: catalogo?.classes ?? [], talentos: catalogo?.talentos ?? [], opcoes: catalogo?.opcoes ?? {} }));
+        this.condicoesAtivas(), { classes: catalogo?.classes ?? [], talentos: catalogo?.talentos ?? [], opcoes: catalogo?.opcoes ?? {}, pvMax: this.system.ficha?.numero("pv_max") ?? 0 }));
       if (Object.keys(update).length) await this.update(update, { tormenta13Sincronizacao: true });
       // PM atuais acompanham o máximo (Poder Mágico, nível, habilidade-chave...)
       const { ficha } = this.system;
@@ -369,26 +382,194 @@ export class TormentaActor extends foundry.documents.Actor {
     return this.update(atualizacaoDeTexto(this.system._source, id, indice, valor));
   }
 
-  /** Caixa "Em uso": postura (uma por vez) ou Morrer pela Lâmina. */
-  usarPostura(id, ativar) {
-    return this.update(this.system._source.rep_talento?.[id]?.xtal_opcao ? atualizacaoDePostura(this.system._source, id, ativar)
-      : { [`system.rep_talento.${id}.xtal_ativa`]: ativar });
+  /** Caixa "Em uso": postura (uma por vez), Bloqueio de Escudo ou Morrer pela Lâmina (ligar estes dois é usar: gasta). */
+  async usarPostura(id, ativar) {
+    const linha = this.system._source.rep_talento?.[id];
+    if (/^guerreiro:posturas:/.test(linha?.xtal_opcao ?? "")) return this.update(atualizacaoDePostura(this.system._source, id, ativar));
+    if (!ativar) return this.update(ligarOpcao(this.system._source, id, false));
+    await this.usarLinha("talento", id);
+    if (!this.system._source.rep_talento?.[id]?.xtal_ativa) this.sheet?.render(); // sem energia ou uso: a caixa volta
+    return null;
   }
 
-  /** Botões da reserva: recuperar energia (ação completa), entrar em fúria (enche) e passar uma rodada de fúria. */
+  /** Botões da reserva (recuperar energia, numa ação completa) e dos quadros do Guerreiro e do Bárbaro. */
   mexerReserva(id, acao) {
     const linha = this.system._source.rep_talento?.[id];
+    if (linha?.xtal_concedido === FURIA) return acao === "rodada" ? this.#rodadaDeFuria() : acao === "encerrar" ? this.#sairDaFuria() : acao === "critico" ? this.#maoDosTitas() : null;
+    if (linha?.xtal_concedido === ENERGIA && acao === "rodada") return this.#passarRodadaDoSamurai();
+    if (this.#ehDoMonge(linha) && acao && acao !== "recuperar") return this.#mexerNoMonge(id, linha, acao);
+    if (this.#ehDoSamurai(linha) && acao) return this.#mexerNoSamurai(id, linha, acao);
+    const grito = gritoPreparado(this.system._source);
+    if (acao === "cancelar" && grito?.id === id) {
+      const furia = furiaDe(this.system._source);
+      return this.update({ [`system.rep_talento.${id}.xtal_estado`]: "", ...this.#devolverUsoNaRodada("grito"), ...(furia ? { [`system.rep_talento.${furia.id}.xtal_estado`]: estadoDaFuria(furia.rodadas + grito.paga, furia.livre) } : {}) });
+    }
+    // Transe de Batalha: atacou o alvo, atacou outra criatura, recomeçar
+    if (["alvo", "outra"].includes(acao)) return this.update({ [`system.rep_talento.${id}.xtal_estado`]: acao === "outra" ? "outra" : String(Math.min(4, inteiro(linha.xtal_estado) + 1)) });
+    // Quadro da aba Ataques (guerreiro.mjs)
+    if (acao === "cancelar") {
+      const golpe = [...golpesPreparados(this.system._source), investidaDoTouro(this.system._source)].find((g) => g?.id === id), energia = usoDaOpcao(this.system._source, id)?.reserva;
+      return !golpe ? null : this.update({ [`system.rep_talento.${id}.xtal_estado`]: "", ...(linha.xtal_ativa ? { [`system.rep_talento.${id}.xtal_ativa`]: false } : this.#devolverUsoNaRodada(id)), ...(energia ? { [`system.rep_talento.${energia.id}.usos_atual`]: energia.atual + golpe.paga } : {}) });
+    }
+    if (acao === "encerrar") return this.update({ ...ligarOpcao(this.system._source, id, false), [`system.rep_talento.${id}.xtal_estado`]: "" });
+    if (acao === "investir") {
+      const { marcada, paga } = investidaDoTouro(this.system._source) ?? {};
+      return this.update({ [`system.rep_talento.${id}.xtal_estado`]: marcada ? "" : estadoDoGolpe(1, paga ?? 0) });
+    }
+    if (acao === "trocar" || acao === "zerar") return this.update({ [`system.rep_talento.${id}.xtal_estado`]: acao === "zerar" ? "" : String(inteiro(linha.xtal_estado) + 1) });
     const maximo = this.system.ficha.numero("max_usos", this.linha("talento", id));
     const atual = inteiro(linha.usos_atual);
-    const novo = acao === "encher" ? maximo : acao === "rodada" ? Math.max(0, atual - 1)
-      : Math.max(atual, Math.min(maximo, atual + recuperacao(this.system._source, linha.xtal_concedido)));
+    const novo = Math.max(atual, Math.min(maximo, atual + recuperacao(this.system._source, linha.xtal_concedido)));
     return novo === atual ? null : this.update({ [`system.rep_talento.${id}.usos_atual`]: novo });
+  }
+
+  /* ------------------------------------------------------------------------------------------ */
+  /*  Fúria (module/roll20/barbaro.mjs)                                                           */
+  /* ------------------------------------------------------------------------------------------ */
+
+  /** Entra em fúria. livre: a rodada de Mão dos Titãs, que não gasta uso, dura 1 e não cansa. */
+  async #entrarEmFuria({ livre = false } = {}) {
+    const fonte = this.system._source, furia = furiaDe(fonte), dados = fonte.rep_talento[furia.id], combate = this.#rodadaDeCombate().split(":")[0];
+    if (!livre) {
+      if (furia.porDia && furia.usos <= 0) {
+        ui.notifications.warn(`${dados.nome}: os usos de hoje acabaram. Voltam no descanso longo.`);
+        return null;
+      }
+      if (combate && !incansavel(fonte) && this.flags?.tormenta13?.furiaDoCombate === combate) {
+        ui.notifications.warn(`${dados.nome}: só uma vez por encontro até o 17º nível.`);
+        return null;
+      }
+    }
+    const usos = furia.porDia && !livre ? furia.usos - 1 : null;
+    await this.update({ ...ligarOpcao(fonte, furia.id, true), [`system.rep_talento.${furia.id}.xtal_estado`]: estadoDaFuria(1, livre),
+      ...(usos === null ? {} : { [`system.rep_talento.${furia.id}.usos_atual`]: usos }), ...(livre ? {} : { "flags.tormenta13.furiaDoCombate": combate }) });
+    // A duração usa a Constituição já aumentada: só depois de ligar os bônus
+    const rodadas = livre ? 1 : duracaoDaFuria(this.system._source, this.system.ficha.numero("con_mod"));
+    if (!livre) await this.update({ [`system.rep_talento.${furia.id}.xtal_estado`]: estadoDaFuria(rodadas) });
+    return this.executarMacro(`&{template:default} {{name=${livre ? "Mão dos Titãs: fúria" : "Entra em fúria!"}}} {{Duração=${rodadas} rodada${rodadas === 1 ? "" : "s"}}}${usos === null ? "" : ` {{Usos hoje=${usos === 1 ? "resta" : "restam"} ${usos}}}`} {{Sem magias, Furtividade nem outra ação que exija paciência ou concentração}}`, this.linha("talento", furia.id));
+  }
+
+  /** Começo do turno: cura (Regeneração Raivosa, Cicatrizar) e uma rodada a menos; sem rodadas, a fúria termina. */
+  async #rodadaDeFuria() {
+    const fonte = this.system._source, furia = furiaDe(fonte);
+    if (!furia?.ativa) return null;
+    const cura = curaDaRodada(fonte), resta = furia.rodadas - 1, partes = [];
+    const pv = inteiro(fonte.pv), novo = Math.max(pv, Math.min(this.system.ficha.numero("pv_max"), pv + cura.total));
+    if (cura.total) partes.push(`{{Cura acelerada=${cura.partes.map(([n, v]) => `${n} ${v}`).join(" + ")} (PV ${pv} → ${novo})}}`);
+    await this.update({ "system.pv": novo, [`system.rep_talento.${furia.id}.xtal_estado`]: estadoDaFuria(resta, furia.livre) });
+    if (resta <= 0) return this.#sairDaFuria(partes.join(" "));
+    return this.executarMacro(`&{template:default} {{name=Fúria}} ${partes.join(" ")} {{Duração=${resta === 1 ? "resta 1 rodada" : `restam ${resta} rodadas`}}}`, this.linha("talento", furia.id));
+  }
+
+  /** Termina a fúria: desliga os bônus e os gritos e, até o 16º nível, deixa fatigado. */
+  async #sairDaFuria(antes = "") {
+    const fonte = this.system._source, furia = furiaDe(fonte);
+    if (!furia?.ativa) return null;
+    const { ids, pvTemp } = terminamComAFuria(fonte), update = { ...ligarOpcao(fonte, furia.id, false), [`system.rep_talento.${furia.id}.xtal_estado`]: "" };
+    for (const id of ids) Object.assign(update, ligarOpcao(fonte, id, false), { [`system.rep_talento.${id}.xtal_estado`]: "" });
+    if (pvTemp) update["system.pv_temp"] = Math.max(0, inteiro(fonte.pv_temp) - pvTemp);
+    await this.update(update);
+    await this.#cortarPv();
+    const cansa = !furia.livre && !incansavel(fonte);
+    if (cansa) await this.toggleStatusEffect?.("fatigado", { active: true });
+    return this.executarMacro(`&{template:default} {{name=A fúria terminou}} ${antes} {{${cansa ? "Fatigado por um minuto (a condição já está no personagem; tire depois)" : "Sem fadiga"}}}`, this.linha("talento", furia.id));
+  }
+
+  /** Sem a Constituição a mais (fúria, Explosão de Chi) o máximo cai: PV e PV temporários vão junto. */
+  async #cortarPv() {
+    const maximo = this.system.ficha.numero("pv_max"), metade = Math.floor(maximo / 2), pv = inteiro(this.system._source.pv), corte = {};
+    if (pv > maximo) corte["system.pv"] = maximo;
+    if (inteiro(this.system._source.pv_temp) > metade) corte["system.pv_temp"] = metade;
+    if (Object.keys(corte).length) await this.update(corte);
+  }
+
+  /** Mão dos Titãs, acerto crítico com duas mãos: mais uma rodada de fúria, ou uma fúria de uma rodada. */
+  #maoDosTitas() {
+    const furia = furiaDe(this.system._source);
+    return furia.ativa ? this.update({ [`system.rep_talento.${furia.id}.xtal_estado`]: estadoDaFuria(furia.rodadas + 1, furia.livre) }) : this.#entrarEmFuria({ livre: true });
+  }
+
+  /** Grito de poder: só em fúria, um por rodada (menos Desdém e Vingança, que são reações), pago com rodadas da fúria. */
+  async #usarGrito(id, dados, uso) {
+    const fonte = this.system._source, furia = furiaDe(fonte), { grito, custo } = uso, caminho = `system.rep_talento.${id}`;
+    const recusar = (motivo) => { ui.notifications.warn(`${dados.nome}: ${motivo}`); return null; };
+    if (!furia?.ativa) return recusar("só dá para usar em fúria.");
+    if ((grito.liga && dados.xtal_ativa) || (grito.prepara && dados.xtal_estado)) return recusar("já está valendo.");
+    const naRodada = grito.reacao ? {} : this.#usoNaRodada("grito");
+    if (naRodada.jaUsou) return recusar("você já usou um grito nesta rodada.");
+    if (custo > furia.rodadas) return recusar(`custa ${custo} rodada(s) e a fúria só tem ${furia.rodadas}.`);
+    // Com que arma, antes de gastar; a marcada como secundária não pergunta
+    let arma = null;
+    if (grito.arma) {
+      const marcada = grito.arma === "secundaria" ? Object.entries(this.system.rep_arma ?? {}).find(([, a]) => a.xarma_secundaria) : null;
+      arma = marcada ? { id: marcada[0], dados: marcada[1] } : await this.#armaDaReacao(dados.nome);
+      if (arma === false) return null;
+      if (!arma) return recusar("não há arma corpo a corpo na aba Ataques.");
+    }
+    const partes = [], update = { [`system.rep_talento.${furia.id}.xtal_estado`]: estadoDaFuria(furia.rodadas - custo, furia.livre), ...naRodada.marca };
+    if (grito.liga) Object.assign(update, ligarOpcao(fonte, id, true));
+    if (grito.prepara) { update[`${caminho}.xtal_estado`] = estadoDoGolpe(1, custo); partes.push("{{Preparado=vale no próximo ataque}}"); }
+    if (grito.pvTemp) {
+      const tinha = inteiro(fonte.pv_temp), dela = inteiro(dados.xtal_estado), novo = somarPvTemporarios(tinha, grito.pvTemp(this.system.ficha.numero("con_mod")), this.system.ficha.numero("pv_max"));
+      update["system.pv_temp"] = novo; update[`${caminho}.xtal_estado`] = String(dela + novo - tinha);
+      partes.push(`{{PV temporários=+${novo - tinha}, até a fúria terminar (total ${novo}, no máximo metade dos PV)}}`);
+    }
+    if (grito.critico && this._ultimoGolpe?.critico) partes.push(`{{Dano a mais=${this._ultimoGolpe.dano} (${this._ultimoGolpe.arma}, uma vez a mais o dano do golpe)}}`);
+    const resta = furia.rodadas - custo;
+    await this.update(update);
+    const texto = (mais, linha) => this.executarMacro(`&{template:default} {{name=${dados.nome}}} {{Rodadas de fúria=${custo ? `gastou ${custo}, ` : ""}${resta === 1 ? "resta" : "restam"} ${resta}}} ${partes.join(" ")} ${grito.chat ?? ""} ${mais}`, linha);
+    if (grito.arma === "secundaria") {
+      const dano = "{{Dano adicional=[[@{xarma_dano} + @{meio_nivel} + @{xarma_habilidade}]] (@{xarma_nome})}}";
+      return texto(macroDeArma(dano, arma.dados.xarma_tipo, this.#ajusteDaArma(arma.dados, { semGolpe: true })), this.linha("arma", arma.id));
+    }
+    const mensagem = await texto("{{@{descricao}}}", this.linha("talento", id));
+    return grito.arma === "ataca" ? this.usarLinha("arma", arma.id) : mensagem;
+  }
+
+  /** Imparável, Fluir as Emoções e Alta Tolerância (que não pedem fúria): livra das condições escolhidas; null = não usou. */
+  async #imparavel(nome, { quantas = quantasDoImparavel(this.system._source), foraDaFuria = false, lista = CONDICOES_DO_IMPARAVEL } = {}) {
+    const ativas = [...this.condicoesAtivas()].filter((c) => lista.includes(c));
+    if (!foraDaFuria && !emFuria(this.system._source)) { ui.notifications.warn(`${nome}: só dá para usar em fúria.`); return null; }
+    if (!ativas.length) { ui.notifications.warn(`${nome}: o personagem não tem nenhuma condição da lista.`); return null; }
+    let tirar = ativas;
+    if (ativas.length > quantas) {
+      try {
+        tirar = await foundry.applications.api.DialogV2.prompt({ window: { title: nome },
+          content: `<p>Escolha ${quantas === 1 ? "uma" : `até ${quantas}`}:</p>${ativas.map((c, n) => `<label><input type="checkbox" name="c_${c}"${n < quantas ? " checked" : ""}> ${escapar(CONDICOES[c].nome)}</label>`).join("<br>")}`,
+          ok: { label: "Livrar-se", callback: (_evento, botao) => ativas.filter((c) => botao.form.elements[`c_${c}`]?.checked) }, rejectClose: true });
+      } catch {
+        return null;
+      }
+      if (!tirar.length || tirar.length > quantas) { ui.notifications.warn(`${nome}: escolha ${quantas === 1 ? "uma condição" : `até ${quantas} condições`}.`); return null; }
+    }
+    for (const c of tirar) await this.toggleStatusEffect(c, { active: false });
+    return `{{Livre de=${tirar.map((c) => CONDICOES[c].nome).join(", ")}}}`;
   }
 
   /** Usa um golpe, grito, técnica, música ou orgulho: desconta o custo da reserva e manda o texto ao chat. */
   async #usarOpcao(id, dados) {
     const catalogo = await carregarCatalogo().catch(() => null);
     const uso = usoDaOpcao(this.system._source, id, catalogo);
+    if (uso.grito) return this.#usarGrito(id, dados, uso);
+    if (uso.tecnica) return this.#usarTecnica(id, dados, uso);
+    if (uso.ensinamento) return this.#usarEnsinamento(id);
+    if (uso.tenaz) return this.#rodadaTenaz(id, dados, uso);
+    if (uso.heroica) return this.#rolarBaseHeroica(id, dados);
+    // Quantos golpes diferentes a energia pagar, desde que a arma sirva; cada golpe, uma vez por turno
+    const naRodada = this.#usoNaRodada(id);
+    const motivo = !uso.prepara ? "" : dados.xtal_estado ? "já está preparado." : naRodada.jaUsou ? "você já usou este golpe nesta rodada."
+      : temArmaParaOGolpe(this.system._source, dados.xtal_opcao) ? "" : `pede ${regraDoGolpe(dados.xtal_opcao).com}, e nenhuma arma da aba Ataques serve.`;
+    if (motivo) {
+      ui.notifications.warn(`${dados.nome}: ${motivo}`);
+      return null;
+    }
+    if (uso.investida && dados.xtal_ativa) {
+      ui.notifications.warn(`${dados.nome} já está em uso.`);
+      return null;
+    }
+    // Aparar e Ripostar: com que arma (antes de gastar)
+    const arma = rolaAtaque(dados.xtal_opcao) ? await this.#armaDaReacao(dados.nome) : null;
+    if (arma === false) return null;
     let custo = uso.custo;
     if (uso.variavel) {
       custo = await this.#perguntarCusto(dados.nome, uso);
@@ -401,10 +582,657 @@ export class TormentaActor extends foundry.documents.Actor {
         return null;
       }
       const restante = uso.reserva.atual - custo;
-      await this.update({ [`system.rep_talento.${uso.reserva.id}.usos_atual`]: restante });
+      await this.update({ [`system.rep_talento.${uso.reserva.id}.usos_atual`]: restante,
+        // O desconto de Morrer pela Lâmina não diminui o efeito de Tudo ou Nada
+        ...(uso.prepara ? { [`system.rep_talento.${id}.xtal_estado`]: estadoDoGolpe(custo + uso.custoBase - uso.custo, custo), ...naRodada.marca } : {}),
+        ...(uso.investida ? { [`system.rep_talento.${id}.xtal_ativa`]: true, [`system.rep_talento.${id}.xtal_estado`]: estadoDoGolpe(1, custo), "flags.tormenta13.investida": "" } : {}),
+        ...(uso.mantem ? ligarOpcao(this.system._source, id, true) : {}) });
       partes.push(`{{${uso.reserva.nome}=gastou ${custo}, ${restante === 1 ? "resta" : "restam"} ${restante}}}`);
     }
+    if (uso.prepara) partes.push("{{Preparado=vale no próximo ataque}}");
+    if (arma) return this.#jogadaDaReacao(arma, partes, dados);
     return this.executarMacro(`&{template:default} ${partes.join(" ")} {{@{descricao}}}`, this.linha("talento", id));
+  }
+
+  /** Só a jogada de ataque, com o texto da habilidade (Aparar, Ripostar, Respingos no Lago). */
+  #jogadaDaReacao(arma, partes, dados) {
+    const ataque = "{{Jogada de ataque=[[1d20cs>@{xarma_critico} + @{xarma_tipo} + @{xarma_ataque}]] (@{xarma_nome})}}";
+    return this.executarMacro(`&{template:default} ${partes.join(" ")} ${macroDeArma(ataque, arma.dados.xarma_tipo, this.#ajusteDaArma(arma.dados, { semGolpe: true }))} {{${String(dados.descricao ?? "").replace(/[{}]/g, "")}}}`,
+      this.linha("arma", arma.id));
+  }
+
+  /**
+   * Ataque com uma arma: gasta munição e o que estava preparado e rola a macro da linha.
+   * texto: linhas a mais no chat; sempreCritico: Ataque do Vácuo; vezes: o dano final multiplicado depois do crítico (Andorinha Reversa).
+   */
+  async #atacar(id, { texto = "", sempreCritico = false, vezes = 1 } = {}) {
+    await this.#acertarMonge();
+    const dados = this.system.rep_arma[id], caminho = `system.rep_arma.${id}`, atual = inteiro(dados.xarma_municao);
+    if (atual !== 0 && dados.xarma_tipo === "@{ataque_dis}") await this.update({ [`${caminho}.xarma_municao`]: String(atual - 1) });
+    const ajuste = { ...this.#ajusteDaArma(dados), sempreCritico };
+    // O dano três vezes precisa da macro da ficha: nela a sexta rolagem é o golpe e a sétima, o Extra
+    const base = vezes > 1 ? FICHA.repetiveis.arma.salvos.macro_texto.inicial : dados.macro_texto ?? "";
+    const final = vezes > 1 ? `{{Dano final: ${vezes} vezes=[[${vezes} * ($[[5]] + $[[6]])]]}}` : "";
+    const macro = macroDeArma(base, dados.xarma_tipo, ajuste) + final + ajuste.golpes.map((g) => textoDoGolpe(g, dados)).join("") + ajuste.texto + texto;
+    // Os golpes preparados que servem para esta arma valem neste ataque; os outros continuam esperando
+    const usados = [...ajuste.golpes, ajuste.grito].filter(Boolean).map((g) => [`system.rep_talento.${g.id}.xtal_estado`, ""]);
+    // Técnicas que dependem de acertar perguntam na aba Ataques
+    for (const t of ajuste.tecnicas) usados.push([`system.rep_talento.${t.id}.xtal_estado`, t.acertar ? "?" : ""]);
+    // Ensinamentos que só valem se causar dano perguntam na aba Ataques; os outros se gastam aqui
+    for (const p of ajuste.ensinamentos) usados.push([`system.rep_talento.${p.id}.xtal_estado`, p.regra.causou ? estadoPreparado({ ...p, fase: "?" }) : ""]);
+    if (usados.length) await this.update(Object.fromEntries(usados));
+    const mensagem = await this.executarMacro(macro, this.linha("arma", id));
+    // Transe de Batalha: cada ataque corpo a corpo soma +1 para os seguintes
+    const transe = transeDeBatalha(this.system._source);
+    if (transe && !transe.errou && transe.bonus < 4 && dados.xarma_tipo === "@{ataque_cac}") await this.update({ [`system.rep_talento.${transe.id}.xtal_estado`]: String(transe.bonus + 1) });
+    return mensagem;
+  }
+
+  /* ------------------------------------------------------------------------------------------ */
+  /*  Samurai (module/roll20/samurai.mjs)                                                         */
+  /* ------------------------------------------------------------------------------------------ */
+
+  #ehDoSamurai(linha) {
+    return Boolean(tecnicaDa(linha?.xtal_opcao)) || [ANCESTRAIS, KIAI, DECISAO].includes(linha?.xtal_concedido)
+      || (!linha?.xtal_opcao && !linha?.xtal_concedido && ["golpe-racha-pedra", "julgamento-de-honra"].includes(slug(String(linha?.nome ?? "").replace(/\([^)]*\)/g, " "))));
+  }
+
+  /** Botões do quadro do Samurai na aba Ataques. */
+  #mexerNoSamurai(id, linha, acao) {
+    const fonte = this.system._source, caminho = `system.rep_talento.${id}`, tecnica = tecnicaDa(linha.xtal_opcao);
+    if (acao.startsWith("arma:")) return tecnica?.especial ? this.#ataqueEspecial(id, linha, tecnica, acao.slice(5)) : null;
+    if (acao === "acertou") return this.update({ ...ligarOpcao(fonte, id, true), [`${caminho}.xtal_estado`]: String(tecnica.acertar) });
+    if (acao === "errou") return this.update({ [`${caminho}.xtal_estado`]: "" });
+    if (acao === "honra") {
+      const tinha = inteiro(fonte.pv_temp), novo = somarPvTemporarios(tinha, this.system.ficha.numero("sab_mod"), this.system.ficha.numero("pv_max"));
+      if (!emKiai(fonte)) return null;
+      return this.update({ "system.pv_temp": novo }).then(() => this.executarMacro(`&{template:default} {{name=${linha.nome}}} {{PV temporários=+${novo - tinha} (total ${novo}, no máximo metade dos PV)}}`, this.linha("talento", id)));
+    }
+    if (acao === "cancelar") {
+      const preparada = tecnicasPreparadas(fonte).find((t) => t.id === id), energia = usoDaOpcao(fonte, id)?.reserva;
+      // Decisão dos Ancestrais ainda não rolou: o uso volta
+      if (linha.xtal_concedido === DECISAO && linha.xtal_ativa) return this.update({ ...ligarOpcao(fonte, id, false), [`${caminho}.usos_atual`]: inteiro(linha.usos_atual) + 1 });
+      if (!preparada) return rachaPedra(fonte)?.id === id ? this.update({ [`${caminho}.xtal_estado`]: "" }) : null;
+      return this.update({ [`${caminho}.xtal_estado`]: "", ...this.#devolverUsoNaRodada(`tecnica:${id}`), ...(energia ? { [`system.rep_talento.${energia.id}.usos_atual`]: energia.atual + preparada.paga } : {}),
+        ...(preparada.curou ? { "system.pv": inteiro(fonte.pv) - preparada.curou } : {}) });
+    }
+    if (acao === "encerrar") return this.update({ ...ligarOpcao(fonte, id, false), [`${caminho}.xtal_estado`]: "" });
+    return null;
+  }
+
+  /**
+   * Começo do turno do personagem: conta uma rodada em tudo o que tem duração. No combate do Foundry quem chama é o gancho
+   * combatTurnChange (tormenta13.mjs), com a chave "<combate>:<rodada>"; fora dele, o botão Passar turno da aba Ataques.
+   */
+  async comecarTurno(chave = "") {
+    if (chave) {
+      if (jaContado(this.flags?.tormenta13?.turnoContado, chave)) return;
+      await this.update({ "flags.tormenta13.turnoContado": chave });
+    }
+    const terminou = [];
+    if (furiaDe(this.system._source)?.ativa) await this.#rodadaDeFuria();
+    await this.#passarRodadaDoGuerreiro(terminou);
+    await this.#passarRodadaDoSamurai(terminou);
+    await this.#passarRodadaDoMonge(terminou);
+    if (this.magiasAtivas.length) {
+      await this.#curaDasMagias();
+      const { ativas, terminaram } = passarRodadaDasMagias(this.magiasAtivas);
+      await this.#guardarMagiasAtivas(ativas);
+      terminou.push(...terminaram);
+    }
+    if (terminou.length) await this.#mensagem(`${this.name}: novo turno`, [`Terminou: ${terminou.map(escapar).join(", ")}.`]);
+  }
+
+  /** Magias que estão durando (module/roll20/magias-ativas.mjs). */
+  get magiasAtivas() {
+    return magiasAtivasDe(this.system._source);
+  }
+
+  /** Update com a lista nova e os PV temporários das magias: entram com ela e "desaparecem quando a magia termina" (site). */
+  #updateDasAtivas(lista) {
+    const fonte = this.system._source, antes = this.magiasAtivas, tinha = Math.max(0, inteiro(fonte.pv_temp));
+    let temp = tinha;
+    for (const a of antes) if (a.pvTemp && !lista.some((x) => x.id === a.id && x.mim)) temp = Math.max(0, temp - a.pvTemp);
+    const ativas = lista.map((a) => {
+      if (!a.pv) return a;
+      if (!a.mim) return { ...a, pvTemp: 0, pvDado: false };
+      if (a.pvDado) return a;
+      const novo = somarPvTemporarios(temp, a.pv, this.system.ficha.numero("pv_max")), ganho = novo - temp;
+      temp = novo;
+      return { ...a, pvTemp: ganho, pvDado: true };
+    });
+    return { "system.magias_ativas": ativas.length ? JSON.stringify(ativas) : "", ...(temp === tinha ? {} : { "system.pv_temp": temp }) };
+  }
+
+  async #guardarMagiasAtivas(lista) {
+    const saem = this.magiasAtivas.filter((a) => a.mim && !lista.some((x) => x.id === a.id && x.mim));
+    const con = saem.some((a) => (efeitoDaMagia(a, this.system._source).mods ?? []).some((x) => x.alvo === "CON"));
+    await this.update(this.#updateDasAtivas(lista));
+    // Sem a Constituição a mais, o máximo de PV cai
+    if (con) { await this.sincronizarBonusDeTalentos(); await this.#cortarPv(); }
+  }
+
+  /** Quadro das magias ativas: "Em mim", a arma, o atributo ou o elemento, e a imagem perdida (Reflexos). */
+  mudarMagiaAtiva(id, campo, valor) {
+    if (!["mim", "arma", "escolha", "perdeu"].includes(campo)) return null;
+    return this.#guardarMagiasAtivas(this.magiasAtivas.map((a) => (a.id === id ? { ...a, [campo]: campo === "perdeu" ? inteiro(a.perdeu) + 1 : valor } : a)));
+  }
+
+  /** Antes de gastar os PM: onde a magia entra. Sem vaga de concentração, pergunta; null = desistiu de lançar. */
+  async #vagaDaMagia(nova) {
+    const lugar = encaixar(this.system._source, this.magiasAtivas, nova);
+    if (!lugar.cheia) return lugar;
+    const botoes = [...lugar.ocupam.map((a) => ({ action: `sai:${a.id}`, label: `Encerrar ${a.nome}` })),
+      ...lugar.limitadas.map((v) => ({ action: `vaga:${v.id}`, label: `Usar ${v.nome} (${v.quando})` })), { action: "nao", label: "Não lançar" }];
+    const escolha = await foundry.applications.api.DialogV2.wait({ window: { title: `Concentração: ${nova.nome}` }, buttons: botoes, rejectClose: false,
+      content: `<p>Você já está concentrado em <strong>${lugar.ocupam.map((a) => escapar(a.nome)).join("</strong> e <strong>")}</strong>. Lançar ${escapar(nova.nome)} encerra ${lugar.ocupam.length > 1 ? "uma delas" : "essa magia"}.</p>` });
+    const [tipo, id] = String(escolha ?? "nao").split(":");
+    return tipo === "sai" ? { vaga: "", sai: [id] } : tipo === "vaga" ? { vaga: id, sai: [] } : null;
+  }
+
+  /** Encerra uma magia ativa. */
+  async encerrarMagia(id) {
+    const magia = this.magiasAtivas.find((a) => a.id === id);
+    if (!magia) return null;
+    // "Concentração + 1 minuto": o primeiro clique larga a concentração e a sobra continua contando
+    await this.#guardarMagiasAtivas(quebrarConcentracao(this.magiasAtivas, id));
+    const sobra = this.magiasAtivas.find((a) => a.id === id);
+    return this.#mensagem(`${this.name}: ${magia.nome}`, [sobra ? `Largou a concentração. Ainda dura ${sobra.rodadas} rodadas.` : "A magia terminou."]);
+  }
+
+  /** Cura acelerada, no início do turno. Não acumula com a da fúria: só entra o que passar dela. */
+  async #curaDasMagias() {
+    const fonte = this.system._source, cura = curaDasMagias(fonte);
+    if (!cura) return;
+    const daFuria = furiaDe(fonte)?.ativa ? curaDaRodada(fonte).total : 0, pv = inteiro(fonte.pv);
+    const novo = Math.max(pv, Math.min(this.system.ficha.numero("pv_max"), pv + Math.max(0, cura.valor - daFuria)));
+    if (novo === pv) return;
+    await this.update({ "system.pv": novo });
+    await this.#mensagem(`${this.name}: ${cura.nome}`, [`Cura acelerada ${cura.valor}: PV ${pv} → ${novo}.`]);
+  }
+
+  /** O combate acabou: termina o que vale "até o fim do combate" e o que valia até o próximo turno. */
+  async encerrarCombate() {
+    const fonte = this.system._source, maquina = maquinaDeGuerra(fonte), preparados = ensinamentosPreparados(fonte), terminou = [];
+    const update = Object.fromEntries(preparados.map((p) => [`system.rep_talento.${p.id}.xtal_estado`, ""]));
+    if (maquina?.trocas) { update[`system.rep_talento.${maquina.id}.xtal_estado`] = ""; terminou.push("Máquina de Guerra"); }
+    if (Object.keys(update).length) await this.update(update);
+    if (this.#chi()?.linha.xtal_estado || terminamComOCombate(fonte).length) terminou.push(...await this.#fimDoCombateDoMonge());
+    if (this.condicoesAtivas().has("defendendo")) { await this.toggleStatusEffect("defendendo", { active: false }); terminou.push("Defender"); }
+    return terminou.length ? this.#mensagem(`${this.name}: fim do combate`, [`Terminou: ${terminou.map(escapar).join(", ")}.`]) : null;
+  }
+
+  /** Está num combate iniciado no Foundry? (a ficha conta os turnos sozinha) */
+  get emCombate() {
+    return Boolean(this.#rodadaDeCombate());
+  }
+
+  /** Bloqueio de Escudo acaba no turno seguinte; Investida do Touro dura mais um. */
+  async #passarRodadaDoGuerreiro(terminou) {
+    const fonte = this.system._source, update = {}, investida = investidaDoTouro(fonte);
+    for (const [id, t] of Object.entries(fonte.rep_talento ?? {})) {
+      if (!mantido(t.xtal_opcao) || !t.xtal_ativa) continue;
+      Object.assign(update, ligarOpcao(fonte, id, false));
+      terminou.push(t.nome);
+    }
+    if (investida && this.flags?.tormenta13?.investida === investida.id) {
+      Object.assign(update, ligarOpcao(fonte, investida.id, false), { [`system.rep_talento.${investida.id}.xtal_estado`]: "", "flags.tormenta13.investida": "" });
+      terminou.push(investida.nome);
+    } else if (investida) update["flags.tormenta13.investida"] = investida.id;
+    if (Object.keys(update).length) await this.update(update);
+  }
+
+  /** Uma rodada a menos em cada técnica com duração, e o Kiai acaba. `juntar`: lista que recebe o que terminou, no lugar da mensagem. */
+  async #passarRodadaDoSamurai(juntar = null) {
+    const fonte = this.system._source, { mudar, terminam } = rodadaDoSamurai(fonte), update = {};
+    for (const [id, resta] of Object.entries(mudar)) update[`system.rep_talento.${id}.xtal_estado`] = resta;
+    for (const [id] of terminam) Object.assign(update, ligarOpcao(fonte, id, false), { [`system.rep_talento.${id}.xtal_estado`]: "" });
+    if (Object.keys(update).length) await this.update(update);
+    if (juntar) return void juntar.push(...terminam.map(([, nome]) => nome));
+    return terminam.length ? this.#mensagem(`${this.name}: fim da rodada`, [`Terminou: ${terminam.map(([, nome]) => escapar(nome)).join(", ")}.`]) : null;
+  }
+
+  /** Paga uma técnica: energia, limite da rodada e a cura do Repouso da Lâmina. null = não pode; senão { update, partes, curou }. */
+  #pagarTecnica(id, dados, uso) {
+    const fonte = this.system._source, limite = tecnicasPorRodada(fonte), rodada = this.#usoNaRodada(`tecnica:${id}`);
+    const recusar = (motivo) => { ui.notifications.warn(`${dados.nome}: ${motivo}`); return null; };
+    if (rodada.jaUsou) return recusar("você já usou esta técnica nesta rodada.");
+    if (rodada.usados.filter((x) => x.startsWith("tecnica:")).length >= limite) return recusar(limite === 1 ? "você já usou uma técnica nesta rodada." : `você já usou ${limite} técnicas nesta rodada.`);
+    if (!uso.reserva || uso.reserva.atual < uso.custo) return recusar(`custa ${uso.custo} de energia e só há ${uso.reserva?.atual ?? 0}.`);
+    const resta = uso.reserva.atual - uso.custo, update = { [`system.rep_talento.${uso.reserva.id}.usos_atual`]: resta, ...rodada.marca }, partes = [`{{Energia=gastou ${uso.custo}, ${resta === 1 ? "resta" : "restam"} ${resta}}}`];
+    let curou = 0;
+    if (repousoDaLamina(fonte) && this.#rodadaDeCombate()) {
+      const pv = inteiro(fonte.pv), novo = Math.max(pv, Math.min(this.system.ficha.numero("pv_max"), pv + repousoDaLamina(fonte)));
+      curou = novo - pv;
+      update["system.pv"] = novo;
+      partes.push(`{{Repouso da Lâmina=cura ${repousoDaLamina(fonte)} (PV ${pv} → ${novo})}}`);
+    }
+    return { update, partes, curou };
+  }
+
+  /** Técnica do Bushido: prepara, liga, ataca com a arma escolhida ou rola Intimidação. */
+  async #usarTecnica(id, dados, uso) {
+    const d = uso.tecnica, caminho = `system.rep_talento.${id}`, estado = String(dados.xtal_estado ?? "");
+    if (d.especial) {
+      const arma = await this.#armaDaReacao(dados.nome, { todas: true });
+      if (arma === null) ui.notifications.warn(`${dados.nome}: não há arma na aba Ataques.`);
+      return arma ? this.#ataqueEspecial(id, dados, d, arma.id) : null;
+    }
+    if (dados.xtal_ativa || estado) {
+      ui.notifications.warn(`${dados.nome}: ${estado === "?" ? "diga antes, na aba Ataques, se o último ataque acertou." : d.prepara && !dados.xtal_ativa ? "já está preparada." : "já está valendo."}`);
+      return null;
+    }
+    // Com que arma, antes de gastar
+    const arma = d.ataca ? await this.#armaDaReacao(dados.nome, { todas: true, pergunta: d.alvo ? "O alvo está abaixo de 50% dos PV" : "" }) : null;
+    if (arma === false) return null;
+    if (d.ataca && !arma) { ui.notifications.warn(`${dados.nome}: não há arma na aba Ataques.`); return null; }
+    const pago = this.#pagarTecnica(id, dados, uso);
+    if (!pago) return null;
+    const { update, partes } = pago;
+    if (d.prepara) { update[`${caminho}.xtal_estado`] = `1/${uso.custo}/${pago.curou}`; partes.push("{{Preparada=vale no próximo ataque}}"); }
+    if (d.dura) { Object.assign(update, ligarOpcao(this.system._source, id, true), { [`${caminho}.xtal_estado`]: String(d.dura) }); partes.push(`{{Duração=${d.dura === 10 ? "1 minuto (10 rodadas)" : `${d.dura} rodadas`}}}`); }
+    await this.update(update);
+    if (arma) {
+      return this.#atacar(arma.id, { sempreCritico: Boolean(arma.sim),
+        texto: `{{Técnica=${dados.nome}}}${arma.sim ? "{{Alvo abaixo de 50% dos PV=se acertar, é crítico}}" : ""}${d.chat ?? ""}${partes.join("")}` });
+    }
+    const mensagem = await this.executarMacro(`&{template:default} {{name=${dados.nome}}} ${partes.join(" ")} ${d.intimida ? INTIMIDAR : ""} ${d.chat ?? ""} {{@{descricao}}}`, this.linha("talento", id));
+    if (d.intimida) await this.#gastarDecisao();
+    return mensagem;
+  }
+
+  /** Andorinha Reversa e O Tempo Fica Parado: uma vez por dia. O primeiro clique paga; Andorinha fica valendo até acertar, e o Tempo dá mais seis ataques. */
+  async #ataqueEspecial(id, dados, d, idArma) {
+    const arma = this.system.rep_arma?.[idArma], caminho = `system.rep_talento.${id}`, nova = !dados.xtal_ativa;
+    if (!arma) return null;
+    let partes = [];
+    if (nova) {
+      if (inteiro(dados.usos_atual) <= 0) { ui.notifications.warn(`${dados.nome}: o uso de hoje acabou. Volta no descanso longo.`); return null; }
+      const pago = this.#pagarTecnica(id, dados, usoDaOpcao(this.system._source, id));
+      if (!pago) return null;
+      partes = pago.partes;
+      await this.update({ ...pago.update, [`${caminho}.usos_atual`]: inteiro(dados.usos_atual) - 1, [`${caminho}.xtal_ativa`]: true });
+    } else if (d.ataques) await this.update({ [`${caminho}.xtal_ativa`]: false });
+    if (d.vezes) return this.#atacar(idArma, { vezes: d.vezes, texto: `{{Técnica=${dados.nome}: se acertar, o dano final vale ${d.vezes} vezes}}${partes.join("")}` });
+    const municao = inteiro(arma.xarma_municao), ajuste = this.#ajusteDaArma(arma, { semGolpe: true });
+    if (municao !== 0 && arma.xarma_tipo === "@{ataque_dis}") await this.update({ [`system.rep_arma.${idArma}.xarma_municao`]: String(Math.max(0, municao - d.ataques)) });
+    const conta = macroDeArma(FICHA.repetiveis.arma.salvos.macro_texto.inicial, arma.xarma_tipo, ajuste);
+    return this.executarMacro(`${macroDeSeisAtaques(conta, `${dados.nome}, ${nova ? "primeiros" : "outros"} ${d.ataques} ataques`, "@{xarma_nome}", { vezes: d.ataques, extraDaArma: arma.xarma_extra })}${ajuste.texto}${partes.join("")}`, this.linha("arma", idArma));
+  }
+
+  /** Decisão dos Ancestrais valeu neste teste de perícia: desliga. */
+  async #gastarDecisao() {
+    const [id, linha] = Object.entries(this.system._source.rep_talento ?? {}).find(([, t]) => t.xtal_concedido === DECISAO) ?? [];
+    if (linha?.xtal_ativa) await this.update(ligarOpcao(this.system._source, id, false));
+  }
+
+  /** Habilidades e talentos do Samurai com botão. undefined = não é daqui; null = não usou. */
+  async #usarDoSamurai(id, dados, chave) {
+    const fonte = this.system._source, caminho = `system.rep_talento.${id}`, concedido = dados.xtal_concedido, usos = inteiro(dados.usos_atual);
+    const recusar = (motivo) => { ui.notifications.warn(`${dados.nome}: ${motivo}`); return null; };
+    const contar = (mais = "") => this.executarMacro(`&{template:default} {{name=${dados.nome}}} {{Usos hoje=${usos === 2 ? "resta" : "restam"} ${usos - 1}}} ${mais} {{@{descricao}}}`, this.linha("talento", id));
+    if ([ANCESTRAIS, KIAI, DECISAO].includes(concedido)) {
+      if (dados.xtal_ativa) return recusar("já está valendo.");
+      await this.update({ ...ligarOpcao(fonte, id, true), [`${caminho}.usos_atual`]: usos - 1, ...(concedido === KIAI ? { [`${caminho}.xtal_estado`]: "1" } : {}) });
+      return contar(concedido === KIAI ? "{{Vale=em tudo o que fizer nesta rodada}}" : concedido === DECISAO ? "{{Vale=no próximo teste de perícia}}" : `{{Armas Ancestrais +${bonusAncestral(fonte)}=[[@{sab_mod}]] nas resistências e perícias contra uma criatura do combate}}`);
+    }
+    if (concedido === OLHAR) {
+      const mensagem = await this.executarMacro(`&{template:default} {{name=${dados.nome}}} ${chatDoOlhar(fonte)}`, this.linha("talento", id));
+      await this.#gastarDecisao();
+      return mensagem;
+    }
+    if (concedido === SOMBRA || chave === "respingos-no-lago") {
+      const rodada = this.#usoNaRodada(concedido === SOMBRA ? "sombra" : "respingos");
+      if (rodada.jaUsou) return recusar("só uma vez por rodada.");
+      if (chave) {
+        const arma = await this.#armaDaReacao(dados.nome);
+        if (arma === null) return recusar("não há arma corpo a corpo na aba Ataques.");
+        if (!arma) return null;
+        if (Object.keys(rodada.marca).length) await this.update(rodada.marca);
+        return this.#jogadaDaReacao(arma, [`{{name=${dados.nome}}}`], dados);
+      }
+      const livres = CONDICOES_DA_SOMBRA.filter((c) => this.condicoesAtivas().has(c));
+      await this.update({ ...rodada.marca, [`${caminho}.usos_atual`]: usos - 1 });
+      for (const c of livres) await this.toggleStatusEffect(c, { active: false });
+      return contar(livres.length ? `{{Livre de=${livres.map((c) => CONDICOES[c].nome).join(", ")}}}` : "");
+    }
+    if (chave === "golpe-racha-pedra") {
+      if (String(dados.xtal_estado ?? "")) return recusar("o resultado já está guardado para o próximo ataque corpo a corpo.");
+      // Só 1d20 + Força, como na ficha do Roll20 (usuário, 29/12/2026)
+      const mensagem = await this.executarMacro(`&{template:default} {{name=${dados.nome}}} {{Teste de Força=[[1d20 + @{for_mod}]]}} {{Vale=soma no dano do próximo ataque corpo a corpo}}`, this.linha("talento", id));
+      if (mensagem) await this.update({ [`${caminho}.xtal_estado`]: String(Math.max(0, this._rolagens[0].total)) });
+      return mensagem;
+    }
+    if (chave === "fluir-as-emocoes") {
+      const livrou = await this.#imparavel(dados.nome, { quantas: quantasDoFluir(fonte), foraDaFuria: true });
+      if (!livrou) return null;
+      await this.update({ [`${caminho}.usos_atual`]: usos - 1 });
+      return contar(livrou);
+    }
+    return undefined;
+  }
+
+  /* ------------------------------------------------------------------------------------------ */
+  /*  Monge (module/roll20/monge.mjs) e a ação Defender                                           */
+  /* ------------------------------------------------------------------------------------------ */
+
+  /** Defender (qualquer personagem): +4 na CA e em Reflexos, com o escudo no token, até o próximo turno. */
+  async defender() {
+    const ligar = !this.condicoesAtivas().has("defendendo");
+    await this.toggleStatusEffect("defendendo", { active: ligar });
+    return ligar ? this.#mensagem(`${this.name}: Defender`, ["+4 na CA e em Reflexos até o início do próximo turno.", "Sem ataques de oportunidade enquanto se defende."]) : null;
+  }
+
+  #chi() {
+    const [id, linha] = Object.entries(this.system._source.rep_talento ?? {}).find(([, t]) => t.xtal_concedido === CHI) ?? [];
+    return id ? { id, linha, atual: inteiro(linha.usos_atual), maximo: this.system.ficha.numero("max_usos", this.linha("talento", id)) } : null;
+  }
+
+  #ehDoMonge(linha) {
+    return Boolean(ensinamentoDa(linha?.xtal_opcao)) || String(linha?.xtal_concedido ?? "").startsWith("monge:")
+      || (!linha?.xtal_opcao && ["ao-chao", "lutador-elusivo", "ferroe-como-abelha", "auto-perfeicao", "ataque-atordoante", "armamentos-da-ordem", "imobilizacao"].includes(slug(String(linha?.nome ?? "").replace(/\([^)]*\)/g, " "))));
+  }
+
+  /** Linha do ataque desarmado em Ataques: o id, ou "" (com aviso). */
+  #desarmado(nome) {
+    const armas = Object.entries(this.system._source.rep_arma ?? {}), [id] = armas.find(([, a]) => a.xarma_origem === "desarmado") ?? armas.find(([, a]) => ehDesarmado(a)) ?? [];
+    if (!id) ui.notifications.warn(`${nome}: não há ataque desarmado na aba Ataques.`);
+    return id ?? "";
+  }
+
+  /** Antes de atacar ou usar um ensinamento: perde o que era de outra rodada e, em outro combate, recomeça a conta. */
+  async #acertarMonge() {
+    const fonte = this.system._source, agora = this.#rodadaDeCombate(), combate = agora.split(":")[0], conta = combateDoMonge(fonte), chi = this.#chi();
+    const perdidos = vencidos(fonte, agora);
+    if (perdidos.length) await this.update(Object.fromEntries(perdidos.map((p) => [`system.rep_talento.${p.id}.xtal_estado`, ""])));
+    if (chi && conta.combate && conta.combate !== combate) await this.#fimDoCombateDoMonge();
+  }
+
+  /** Garras do Dragão e Explosão de Chi terminam; Movimentos Contínuos, Expelir a Dor e "uma vez por combate" recomeçam. Devolve o que terminou. */
+  async #fimDoCombateDoMonge() {
+    const fonte = this.system._source, chi = this.#chi(), terminam = terminamComOCombate(fonte), update = chi ? { [`system.rep_talento.${chi.id}.xtal_estado`]: "" } : {};
+    for (const [id] of terminam) Object.assign(update, ligarOpcao(fonte, id, false));
+    if (Object.keys(update).length) await this.update(update);
+    if (terminam.length) await this.#cortarPv();
+    return terminam.map(([, nome]) => nome);
+  }
+
+  /** Paga Chi: { update, partes, curou } ou null (não há o bastante). usado: ensinamento que entra na conta do combate. */
+  #pagarChi(nome, custo, usado = "") {
+    const fonte = this.system._source, chi = this.#chi(), conta = combateDoMonge(fonte), rodada = this.#rodadaDeCombate();
+    if (!chi || chi.atual < custo) { ui.notifications.warn(`${nome}: custa ${custo} de Chi e só há ${chi?.atual ?? 0}.`); return null; }
+    const resta = chi.atual - custo, caminho = `system.rep_talento.${chi.id}`, partes = [`{{Chi=gastou ${custo}, ${resta === 1 ? "resta" : "restam"} ${resta}}}`];
+    const cura = rodada ? curaDaDor(fonte, conta.gasto, custo, { sab: this.system.ficha.numero("sab_mod"), metade: this.system.ficha.numero("meio_nivel") }) : 0, pv = inteiro(fonte.pv), novo = cura ? this.#pvCom(cura) : pv;
+    if (cura) partes.push(`{{Expelir a Dor=cura ${cura} (PV ${pv} → ${novo})}}`);
+    return { partes, curou: novo - pv, update: { [`${caminho}.usos_atual`]: resta, ...(cura ? { "system.pv": novo } : {}),
+      [`${caminho}.xtal_estado`]: anotarCombate({ gasto: conta.gasto + (rodada ? custo : 0), combate: rodada.split(":")[0], usados: usado ? [...conta.usados, usado] : conta.usados }) } };
+  }
+
+  /** PV depois de uma cura, até o máximo. */
+  #pvCom(cura) {
+    const pv = inteiro(this.system._source.pv);
+    return Math.max(pv, Math.min(this.system.ficha.numero("pv_max"), pv + cura));
+  }
+
+  /** Ensinamento do Monastério: ação livre, um por rodada (dois diferentes com Armamentos da Ordem). */
+  async #usarEnsinamento(id) {
+    await this.#acertarMonge();
+    const fonte = this.system._source, dados = fonte.rep_talento[id], uso = usoDaOpcao(fonte, id), d = uso.ensinamento, chave = dados.xtal_opcao.split(":")[2], caminho = `system.rep_talento.${id}`;
+    const recusar = (motivo) => { ui.notifications.warn(`${dados.nome}: ${motivo}`); return null; };
+    const pendente = ensinamentosPreparados(fonte).find((p) => p.id === id);
+    if (pendente) return recusar(pendente.esperando ? "diga antes, na aba Ataques, se o último ataque causou dano." : "já está preparado.");
+    if (d.liga && dados.xtal_ativa) return recusar("já está valendo.");
+    if (d.liga && combateDoMonge(fonte).usados.includes(chave)) return recusar("só uma vez por combate. Se o combate acabou, use Fim do combate na aba Ataques.");
+    const limite = ensinamentosPorRodada(fonte), rodada = this.#usoNaRodada(`ensino:${id}`);
+    if (rodada.jaUsou) return recusar("você já usou este Ensinamento nesta rodada.");
+    if (rodada.usados.filter((x) => x.startsWith("ensino:")).length >= limite) return recusar(limite === 1 ? "você já usou um Ensinamento nesta rodada." : "você já usou dois Ensinamentos nesta rodada.");
+    const arma = d.ataca ? this.#desarmado(dados.nome) : "";
+    if (d.ataca && !arma) return null;
+    const pago = this.#pagarChi(dados.nome, uso.custo, chave);
+    if (!pago) return null;
+    const { update, partes } = pago, sol = descontoDoSol(fonte);
+    Object.assign(update, rodada.marca);
+    if (sol) update[`system.rep_talento.${sol}.xtal_ativa`] = false;
+    if (d.prepara) { update[`${caminho}.xtal_estado`] = estadoPreparado({ paga: uso.custo, curou: pago.curou, sol: Boolean(sol), rodada: this.#rodadaDeCombate() }); partes.push("{{Preparado=vale no próximo ataque desarmado desta rodada}}"); }
+    if (d.liga) { Object.assign(update, ligarOpcao(fonte, id, true)); partes.push("{{Duração=até o fim do combate}}"); }
+    const forca = this.#linhaDaForcaInterior();
+    if (forca) { update[`system.rep_talento.${forca}.xtal_ativa`] = true; partes.push(`{{Força Interior=RE [[${this.#temTalento("ascencao") ? 3 : 1} * @{sab_mod}]] até o início do seu próximo turno}}`); }
+    await this.update(update);
+    if (arma) return this.#atacar(arma, { texto: `{{Ensinamento=${dados.nome}: ataque adicional}}${partes.join("")}` });
+    return this.executarMacro(`&{template:default} {{name=${dados.nome}}} ${partes.join(" ")} {{@{descricao}}}`, this.linha("talento", id));
+  }
+
+  #linhaDaForcaInterior() {
+    return Object.entries(this.system._source.rep_talento ?? {}).find(([, t]) => t.xtal_concedido === FORCA_INTERIOR)?.[0] ?? "";
+  }
+
+  #temTalento(chave) {
+    return Object.values(this.system._source.rep_talento ?? {}).some((t) => !t.xtal_opcao && !String(t.xtal_semprereq ?? "").trim() && slug(String(t.nome ?? "").replace(/\([^)]*\)/g, " ")) === chave);
+  }
+
+  /** Teste de manobra com o ataque desarmado: tamanho, Ao Chão e Manobra Aprimorada somam. */
+  #manobra(nome, texto = "") {
+    const id = this.#desarmado(nome);
+    if (!id) return null;
+    const arma = this.system.rep_arma[id], bonus = bonusDaManobra(this.system._source, nome).map(([rotulo, n]) => `+${comNome(rotulo, n)}`).join("");
+    const jogada = `{{Jogada de manobra=[[1d20 + @{xarma_tipo} + @{xarma_ataque}${bonus}]]}}`;
+    return this.executarMacro(`&{template:default} {{name=${nome}}} ${macroDeArma(jogada, arma.xarma_tipo, this.#ajusteDaArma(arma, { semGolpe: true }))} {{Contra=a jogada de manobra do alvo}} ${texto}`, this.linha("arma", id));
+  }
+
+  /** Botões do quadro do Monge na aba Ataques. */
+  async #mexerNoMonge(id, linha, acao) {
+    const fonte = this.system._source, caminho = `system.rep_talento.${id}`, [tipo, qual] = acao.split(":"), regra = ensinamentoDa(linha.xtal_opcao);
+    if (tipo === "manobra") return this.#manobra(qual);
+    if (tipo === "quinze") return this.executarMacro(`&{template:default} {{name=${{ fortitude: "Fortitude", reflexo: "Reflexos", vontade: "Vontade" }[qual]}}} {{Auto-Perfeição, 15 no lugar do dado=[[15 + @{${qual}}]]}}`);
+    if (acao === "contra") return this.#contraAtacar(linha.nome);
+    if (acao === "atingido") {
+      const chi = this.#chi();
+      if (!chi || !defendendo(fonte)) return null;
+      if (chi.atual >= chi.maximo) return ui.notifications.warn(`${linha.nome}: o Chi já está no máximo (${chi.maximo}).`);
+      return this.update({ [`system.rep_talento.${chi.id}.usos_atual`]: chi.atual + 1 });
+    }
+    if (acao === "rodada") return this.#passarRodadaDoMonge();
+    if (acao === "fim-combate") return this.encerrarCombate();
+    const preparado = ensinamentosPreparados(fonte).find((p) => p.id === id);
+    if (acao === "nao-causou") return preparado ? this.update({ [`${caminho}.xtal_estado`]: estadoPreparado({ ...preparado, fase: "1" }) }) : null;
+    if (acao === "causou") return preparado?.esperando ? this.#causouDano(preparado) : null;
+    if (acao === "cancelar" && preparado) return this.#cancelarPreparado(preparado);
+    if (acao === "encerrar") {
+      await this.update({ ...ligarOpcao(fonte, id, false), ...(regra || linha.xtal_concedido === MEDITACAO ? {} : { [`${caminho}.xtal_estado`]: "" }) });
+      return regra?.liga ? this.#cortarPv() : null;
+    }
+    return null;
+  }
+
+  /** Devolve o Chi, a cura de Expelir a Dor, o desconto usado e a vez na rodada. */
+  #cancelarPreparado(p) {
+    const fonte = this.system._source, caminho = `system.rep_talento.${p.id}.xtal_estado`;
+    if (p.regra.atordoa) return this.update({ [caminho]: "", [`system.rep_talento.${p.id}.usos_atual`]: inteiro(fonte.rep_talento[p.id].usos_atual) + 1 });
+    const chi = this.#chi(), conta = combateDoMonge(fonte), n = conta.usados.lastIndexOf(p.chave), sol = Object.entries(fonte.rep_talento).find(([, t]) => /:chute-do-sol-nascente$/.test(t.xtal_opcao ?? ""))?.[0];
+    const forca = ensinamentosPorRodada(fonte) === 1 ? this.#linhaDaForcaInterior() : "";
+    return this.update({ ...this.#devolverUsoNaRodada(`ensino:${p.id}`), ...(p.sol && sol ? { [`system.rep_talento.${sol}.xtal_ativa`]: true } : {}), ...(forca ? { [`system.rep_talento.${forca}.xtal_ativa`]: false } : {}), [caminho]: "",
+      ...(p.curou ? { "system.pv": inteiro(fonte.pv) - p.curou } : {}),
+      ...(chi ? { [`system.rep_talento.${chi.id}.usos_atual`]: Math.min(chi.maximo, chi.atual + p.paga), [`system.rep_talento.${chi.id}.xtal_estado`]: anotarCombate({ ...conta, gasto: Math.max(0, conta.gasto - (p.rodada ? p.paga : 0)), usados: conta.usados.filter((_, i) => i !== n) }) } : {}) });
+  }
+
+  /** O ataque com o ensinamento causou dano: derruba, desconta, cura PV ou cura uma habilidade. */
+  async #causouDano({ id, nome, regra }) {
+    const fonte = this.system._source, caminho = `system.rep_talento.${id}`, linha = this.linha("talento", id);
+    if (regra.causou === "derruba") {
+      await this.update({ [`${caminho}.xtal_estado`]: "" });
+      return this.#manobra("Derrubar", this.#temTalento("ao-chao") ? "{{Ao Chão=se derrubar, pode começar a manobra de agarrar}}" : "");
+    }
+    if (regra.causou === "desconto") return this.update({ [`${caminho}.xtal_estado`]: "", [`${caminho}.xtal_ativa`]: true });
+    if (regra.causou === "cura") {
+      const cura = Math.max(0, this.system.ficha.numero("meio_nivel") + this.system.ficha.numero("sab_mod")), pv = inteiro(fonte.pv), novo = this.#pvCom(cura);
+      await this.update({ [`${caminho}.xtal_estado`]: "", "system.pv": novo });
+      return this.executarMacro(`&{template:default} {{name=${nome}}} {{Cura=${cura} (PV ${pv} → ${novo})}}`, linha);
+    }
+    if (regra.causou === "habilidade") {
+      const feridos = atributosFeridos(fonte);
+      let alvo = feridos[0] ?? null;
+      if (feridos.length > 1) {
+        const escolha = await this.#escolher(nome, "Curar", feridos.map((x) => [x.a, `${x.nome} (perdeu ${x.perda})`]));
+        if (escolha === null) return null;
+        alvo = feridos.find((x) => x.a === escolha);
+      }
+      await this.update({ [`${caminho}.xtal_estado`]: "" });
+      if (!alvo) return this.#mensagem(`${this.name}: ${nome}`, ["Nenhuma habilidade com dano para curar."]);
+      const mensagem = await this.executarMacro(`&{template:default} {{name=${nome}}} {{Pontos de habilidade=[[1d6]]}} {{Cura=${alvo.nome}, que tinha perdido ${alvo.perda}}}`, linha);
+      if (mensagem) await this.update({ [`system.${alvo.a}_temp`]: Math.min(0, this._rolagens[0].total - alvo.perda) });
+      return mensagem;
+    }
+    return this.update({ [`${caminho}.xtal_estado`]: "" });
+  }
+
+  /** Janela com um menu: o valor escolhido ou null (cancelou). */
+  async #escolher(titulo, rotulo, pares) {
+    try {
+      return await foundry.applications.api.DialogV2.prompt({ window: { title: titulo },
+        content: `<label>${escapar(rotulo)}: <select name="escolha" autofocus>${pares.map(([v, t]) => `<option value="${escapar(v)}">${escapar(t)}</option>`).join("")}</select></label>`,
+        ok: { label: "Usar", callback: (_evento, botao) => botao.form.elements.escolha.value }, rejectClose: true });
+    } catch {
+      return null;
+    }
+  }
+
+  /** Início do turno: Defender e Força Interior acabam, o preparado se perde, Meditação e Armamentos contam uma rodada. */
+  async #passarRodadaDoMonge(juntar = null) {
+    const fonte = this.system._source, { limpar, desligar, mudar, terminou } = rodadaDoMonge(fonte), update = {};
+    for (const id of limpar) update[`system.rep_talento.${id}.xtal_estado`] = "";
+    for (const [id, campos] of Object.entries(mudar)) for (const [c, v] of Object.entries(campos)) update[`system.rep_talento.${id}.${c}`] = v;
+    for (const [id] of desligar) Object.assign(update, ligarOpcao(fonte, id, false), { [`system.rep_talento.${id}.xtal_estado`]: "" });
+    if (Object.keys(update).length) await this.update(update);
+    if (this.condicoesAtivas().has("defendendo")) { await this.toggleStatusEffect("defendendo", { active: false }); terminou.push("Defender"); }
+    if (juntar) return void juntar.push(...terminou);
+    return terminou.length ? this.#mensagem(`${this.name}: nova rodada`, [`Terminou: ${terminou.map(escapar).join(", ")}.`]) : null;
+  }
+
+  /** Lutador Elusivo: reação enquanto se defende. */
+  #contraAtacar(nome) {
+    if (!defendendo(this.system._source)) { ui.notifications.warn(`${nome}: só depois de usar Defender, até o início do seu próximo turno.`); return null; }
+    const arma = this.#desarmado(nome);
+    return arma ? this.#atacar(arma, { texto: `{{Reação=${nome}}}` }) : null;
+  }
+
+  /** Habilidades e talentos do Monge com botão. undefined = não é daqui; null = não usou. */
+  async #usarDoMonge(id, dados, chave) {
+    const fonte = this.system._source, caminho = `system.rep_talento.${id}`, concedido = dados.xtal_concedido, usos = inteiro(dados.usos_atual), linha = () => this.linha("talento", id);
+    const recusar = (motivo) => { ui.notifications.warn(`${dados.nome}: ${motivo}`); return null; };
+    const contar = (partes) => this.executarMacro(`&{template:default} {{name=${dados.nome}}} ${partes} {{@{descricao}}}`, linha());
+    if (concedido === SENTIR) {
+      const alcances = alcancesDoSentir(fonte), pena = alcances.length > 1 ? await this.#escolher(dados.nome, "Penalidade", alcances.map(([n], k) => [n, `−${n}: ${alcances.slice(0, k + 1).map(([, t]) => t).join(", ")}`])) : "10";
+      if (pena === null) return null;
+      const n = inteiro(pena), mostra = alcances.filter(([x]) => x <= n).map(([, t]) => t).join(", ");
+      const mensagem = await this.executarMacro(`&{template:default} {{name=${dados.nome}}} {{Percepção com −${n}=[[1d20 + @{percepcao} - ${n}]]}} {{A até 18m=criaturas com nível ou ND menor que o resultado}} {{Percebe=${mostra}}}`, linha());
+      await this.#gastarDecisao();
+      return mensagem;
+    }
+    if (concedido === INTEGRIDADE) {
+      const cura = Math.max(1, this.system.ficha.numero("sab_mod")) * this.system.ficha.numero("nivel"), pv = inteiro(fonte.pv), novo = this.#pvCom(cura);
+      if (novo === pv) return recusar("os PV já estão no máximo.");
+      await this.update({ "system.pv": novo, [`${caminho}.usos_atual`]: usos - 1 });
+      return contar(`{{Cura=${cura} (PV ${pv} → ${novo})}}`);
+    }
+    if (concedido === MEDITACAO || chave === "armamentos-da-ordem") {
+      if (dados.xtal_ativa) return recusar("já está valendo.");
+      await this.update({ [`${caminho}.xtal_ativa`]: true, ...(concedido ? {} : { [`${caminho}.xtal_estado`]: "10", [`${caminho}.usos_atual`]: usos - 1 }) });
+      return contar(`{{Duração=${concedido ? `até ${usos} ${usos === 1 ? "rodada" : "rodadas"} hoje` : "1 minuto (10 rodadas)"}}}`);
+    }
+    if (chave === "ataque-atordoante") {
+      if (String(dados.xtal_estado ?? "")) return recusar("já está preparado.");
+      if (!this.#desarmado(dados.nome)) return null;
+      await this.update({ [`${caminho}.usos_atual`]: usos - 1, [`${caminho}.xtal_estado`]: estadoPreparado({}) });
+      return contar(`{{Preparado=vale no próximo ataque desarmado}} {{Usos hoje=${usos === 2 ? "resta" : "restam"} ${usos - 1}}}`);
+    }
+    if (chave === "karma-bom" || chave === "alta-tolerancia") {
+      const chi = this.#chi();
+      if (!chi) return recusar("não há reserva de Chi na ficha.");
+      if (chave === "karma-bom") {
+        const novo = Math.max(chi.atual, Math.min(chi.maximo, chi.atual + 5));
+        if (novo === chi.atual) return recusar(`o Chi já está no máximo (${chi.maximo}).`);
+        await this.update({ [`system.rep_talento.${chi.id}.usos_atual`]: novo, [`${caminho}.usos_atual`]: usos - 1 });
+        return contar(`{{Chi=${chi.atual} → ${novo}}}`);
+      }
+      if (chi.atual < 1) return recusar("custa 1 de Chi e não há nenhum.");
+      const livrou = await this.#imparavel(dados.nome, { quantas: quantasDaTolerancia(fonte), foraDaFuria: true, lista: CONDICOES_DA_TOLERANCIA });
+      if (!livrou) return null;
+      const pago = this.#pagarChi(dados.nome, 1);
+      await this.update({ ...pago.update, [`${caminho}.usos_atual`]: usos - 1 });
+      return contar(`${livrou}${pago.partes.join("")}`);
+    }
+    if (chave === "imobilizacao") return this.#manobra("Imobilizar", "{{Se vencer=quem você agarra fica imobilizado: indefeso, e só pode tentar se soltar}}");
+    if (chave === "lutador-elusivo") return this.#contraAtacar(dados.nome);
+    return undefined;
+  }
+
+  /** Ataque da outra mão (Combater com Duas Armas, sem o talento Aprimorado): o dano é só o dado da arma; nada preparado se gasta. */
+  async atacarComOutraMao(id) {
+    const dados = this.system.rep_arma?.[id];
+    if (!dados) return null;
+    const ajuste = this.#ajusteDaArma(dados, { semGolpe: true });
+    return this.executarMacro(macroDeArma(macroDaOutraMao(ajuste.dado || dados.xarma_dano), dados.xarma_tipo, ajuste), this.linha("arma", id));
+  }
+
+  /** "<combate>:<rodada>" do combate em andamento com este personagem ("" = fora de combate, a ficha não conta rodadas). */
+  #rodadaDeCombate() {
+    const combate = game.combats?.find((c) => c.started && c.combatants.some((x) => x.actorId === this.id));
+    return combate ? `${combate.id}:${combate.round}` : "";
+  }
+
+  /** Uma vez por rodada do combate: cada golpe (o id da linha) e um grito qualquer ("grito"). marca = o que gravar ao usar ("<rodada>|<id>|<id>"). */
+  #usoNaRodada(id) {
+    const rodada = this.#rodadaDeCombate(), [de, ...linhas] = String(this.flags?.tormenta13?.usadosNaRodada ?? "").split("|");
+    const usados = rodada && de === rodada ? linhas : [];
+    return { jaUsou: usados.includes(id), usados, marca: rodada ? { "flags.tormenta13.usadosNaRodada": [rodada, ...usados, id].join("|") } : {} };
+  }
+
+  /** Cancelar libera o uso para a mesma rodada. */
+  #devolverUsoNaRodada(id) {
+    return { "flags.tormenta13.usadosNaRodada": String(this.flags?.tormenta13?.usadosNaRodada ?? "").split("|").filter((x) => x !== id).join("|") };
+  }
+
+  /** Bônus de talentos, itens e golpes preparados na rolagem de uma arma. */
+  #ajusteDaArma(dados, mais = {}) {
+    const fonte = this.system._source, { ficha } = this.system;
+    return { ...bonusDeArma(fonte, dados, (h) => ficha?.numero(`${h}_mod`) ?? 0, { pvMax: ficha?.numero("pv_max") ?? 0, ...mais }), comDestreza: acuidadeDaArma(fonte, dados).comDestreza,
+      habilidade: dados.xarma_habilidade, critico: inteiro(dados.xarma_critico) || 20, multiplicador: inteiro(dados.xarma_multiplicador) || 1, danoDaArma: dados.xarma_dano };
+  }
+
+  /** Arma corpo a corpo (ou qualquer uma, com `todas`): a única, a escolhida, null (nenhuma na ficha) ou false (cancelou). `pergunta`: caixa a mais, em `sim`. */
+  async #armaDaReacao(nome, { todas = false, pergunta = "" } = {}) {
+    const armas = Object.entries(this.system.rep_arma ?? {}).filter(([, a]) => todas || a.xarma_tipo === "@{ataque_cac}").sort(([, a], [, b]) => (a.ordem ?? 0) - (b.ordem ?? 0));
+    if (!armas.length) return null;
+    let id = armas[0][0], sim = false;
+    if (armas.length > 1 || pergunta) {
+      try {
+        ({ id, sim } = await foundry.applications.api.DialogV2.prompt({ window: { title: nome },
+          content: `<label>Arma: <select name="arma" autofocus>${armas.map(([k, a]) => `<option value="${escapar(k)}">${escapar(a.xarma_nome || "Arma sem nome")}</option>`).join("")}</select></label>${pergunta ? `<label><input type="checkbox" name="sim"> ${escapar(pergunta)}</label>` : ""}`,
+          ok: { label: "Rolar", callback: (_evento, botao) => ({ id: botao.form.elements.arma.value, sim: Boolean(botao.form.elements.sim?.checked) }) }, rejectClose: true }));
+      } catch {
+        return false;
+      }
+    }
+    return { id, sim, dados: this.system.rep_arma[id] };
+  }
+
+  /** Espírito Tenaz: gasta uma rodada do dia, entra na postura e cura (cura acelerada = Constituição, mínimo 1). */
+  async #rodadaTenaz(id, dados) {
+    const fonte = this.system._source, resta = inteiro(dados.usos_atual) - 1;
+    if (resta < 0) {
+      ui.notifications.warn(`${dados.nome}: as rodadas de hoje acabaram. Voltam no descanso longo.`);
+      return null;
+    }
+    const cura = curaTenaz(this.system.ficha.numero("con_mod")), pv = inteiro(fonte.pv), novo = Math.max(pv, Math.min(this.system.ficha.numero("pv_max"), pv + cura));
+    await this.update({ ...(dados.xtal_ativa ? {} : atualizacaoDePostura(fonte, id, true)), [`system.rep_talento.${id}.usos_atual`]: resta, "system.pv": novo });
+    return this.executarMacro(`&{template:default} {{name=${dados.nome}}} {{Cura acelerada=${cura} (PV ${pv} → ${novo})}} {{Rodadas hoje=${resta === 1 ? "resta" : "restam"} ${resta}}}`, this.linha("talento", id));
+  }
+
+  /** Base Heroica: rola o dado; no máximo ganha 1 ponto de ação e o dado aumenta. */
+  async #rolarBaseHeroica(id, dados) {
+    const faces = dadoHeroico(dados), { total } = await rolarNoFoundry(`1d${faces}`), ganhou = total === faces;
+    if (ganhou) await this.update({ [`system.rep_talento.${id}.xtal_estado`]: passoHeroico(dados, 1) });
+    return this.executarMacro(`&{template:default} {{name=${dados.nome}}} {{1d${faces}=${total}}} {{${ganhou ? `Ganhou 1 ponto de ação, até o fim do combate. Próximo dado: 1d${dadoHeroico({ xtal_estado: passoHeroico(dados, 1) })}` : "Sem ponto de ação nesta rodada"}}}`, this.linha("talento", id));
   }
 
   /** Custo "no mínimo 3" (Tudo ou Nada): pergunta quanto gastar; null = cancelou. */
@@ -524,6 +1352,8 @@ export class TormentaActor extends foundry.documents.Actor {
   async descansoLongo() {
     const { update, partes } = descansoLongo(this.system._source, this.system.ficha);
     if (Object.keys(update).length) await this.update(update);
+    const ficam = depoisDoDescanso(this.magiasAtivas), acabam = this.magiasAtivas.filter((a) => !ficam.includes(a));
+    if (acabam.length) { await this.#guardarMagiasAtivas(ficam); partes.push(`magias que terminaram: ${acabam.map((a) => a.nome).join(", ")}`); }
     return this.#mensagem(`${this.name}: descanso longo`,
       partes.length ? ["Recupera:", ...partes.map((p) => `• ${escapar(p)}`)] : ["Nada a recuperar: tudo já estava no máximo."]);
   }
@@ -541,7 +1371,9 @@ export class TormentaActor extends foundry.documents.Actor {
     const mudouPre = !options.tormenta13Sincronizacao && chaves.some((k) => /^(raca|tamanho|tendencia|divindade)$|^(armadura|escudo)|_hab$|_valor$|_temp$|_nulo$|_treinada$|^rep_(mods|pms|magias|atuacao|oficio|conhecimento)|^xprog_/.test(k));
     const mudouPericia = chaves.some((k) => /_treinada$/.test(k)); // também as marcadas pela classe
     const mudouItem = chaves.some((k) => /^rep_itens\.(.*xitem_(equipado|valor|atributo|base|nome|vaga|qtd|aplicado|forja)$|.*-=)|^rep_itens\.[^.]+$|^rep_arma\..*xarma_forma$/.test(k));
-    if (mudouClasse || mudouTalento || mudouPre || mudouPericia || mudouItem) this.sincronizarBonusDeTalentos();
+    // Revanche liga e desliga ao passar da metade dos PV
+    const mudouPv = chaves.includes("pv") && Object.values(this.system._source.rep_mods ?? {}).some((m) => String(m.xmod_nome ?? "").includes("(liga sozinho:"));
+    if (mudouClasse || mudouTalento || mudouPre || mudouPericia || mudouItem || mudouPv || chaves.includes("magias_ativas")) this.sincronizarBonusDeTalentos();
     if (options.tormenta13Sincronizacao) return;
     // Talentos que mudam a energia, os usos ou as formas da classe (União do Corpo e Espada, Deus Grego...)
     if (!mudouClasse && chaves.some((k) => /^rep_talento\.([^.]+|.*(\.nome|\.-=.*|-=[^.]*))$/.test(k))) this.sincronizarHabilidadesDeClasse();
@@ -581,11 +1413,17 @@ export class TormentaActor extends foundry.documents.Actor {
   async executarMacro(texto, linha = null, fim = "") {
     let resultado;
     try {
-      resultado = await executarMacro(texto, this.system.ficha, linha, rolarNoFoundry);
+      resultado = await executarMacro(texto, this.system.ficha, linha, linha?.secao === "arma" || /@\{(ataque|toque)_(cac|dis)\}/.test(texto) ? comLaminaCega(this.system._source, rolarNoFoundry) : rolarNoFoundry);
     } catch (erro) {
       console.error(erro);
       ui.notifications.error(`Não foi possível rolar a macro: ${erro.message}`);
       return null;
+    }
+    this._rolagens = resultado.rolagens;
+    // Dano do golpe sem o multiplicador, para o grito Sanguinolência (só a macro de arma da ficha tem estas seis rolagens)
+    if (linha?.secao === "arma" && /Dano do Golpe/.test(texto) && resultado.rolagens.length >= 6) {
+      const [vezes, total] = [resultado.rolagens[4].total, resultado.rolagens[5].total];
+      this._ultimoGolpe = { arma: String(linha.dados?.xarma_nome ?? "arma"), critico: vezes > 1, dano: vezes ? total / vezes : 0 };
     }
     const rolls = resultado.rolagens.map((r) => r.roll).filter((r) => r?.dice?.length);
     const html = resultado.emote
@@ -612,7 +1450,7 @@ export class TormentaActor extends foundry.documents.Actor {
   }
 
   /** Botão de rolagem fixo da ficha (testes, resistências, perícias, ataques básicos). */
-  rolarBotao(chave, idLinha = null) {
+  async rolarBotao(chave, idLinha = null) {
     const texto = FICHA.macros[chave];
     if (!texto) return ui.notifications.warn(`Macro "${chave}" não encontrada.`);
     const secao = chave.split(":")[0];
@@ -623,7 +1461,9 @@ export class TormentaActor extends foundry.documents.Actor {
       return this.#mensagem(`${this.name}: ${NOMES_DAS_PERICIAS[pericia.replace(/_/g, "-")] ?? pericia}${especialidade ? ` (${especialidade})` : ""}`,
         ["<strong>Falha automática</strong>: Carisma nulo (Anticarisma)."]);
     }
-    return this.executarMacro(texto, secao ? this.linha(secao, idLinha) : null);
+    const mensagem = await this.executarMacro(texto, secao ? this.linha(secao, idLinha) : null);
+    if (NOMES_DAS_PERICIAS[pericia.replace(/_/g, "-")]) await this.#gastarDecisao();
+    return mensagem;
   }
 
   /** Botão de texto da magia: manda a descrição inteira ao chat, sem rolar nem gastar PM. */
@@ -645,22 +1485,30 @@ export class TormentaActor extends foundry.documents.Actor {
     const caminho = `system.rep_${secao}.${id}`;
 
     if (secao === "arma") {
-      const atual = inteiro(dados.xarma_municao);
-      if (atual !== 0 && dados.xarma_tipo === "@{ataque_dis}") await this.update({ [`${caminho}.xarma_municao`]: String(atual - 1) });
-      const ajuste = { ...bonusDeArma(this.system._source, dados, (h) => this.system.ficha?.numero(`${h}_mod`) ?? 0), comDestreza: acuidadeDaArma(this.system._source, dados).comDestreza, critico: inteiro(dados.xarma_critico) || 20 };
-      return this.executarMacro(macroDeArma(dados.macro_texto ?? "", dados.xarma_tipo, ajuste), this.linha(secao, id));
+      return this.#atacar(id);
     }
     if (secao === "talento" && dados.xtal_opcao) return this.#usarOpcao(id, dados);
     if (secao === "talento") {
-      // Entrar em fúria: as rodadas da fúria voltam ao máximo (os gritos gastam delas)
-      if (dados.xtal_concedido === "barbaro:furia") {
-        const gritos = Object.entries(this.system._source.rep_talento).find(([, t]) => RESERVAS[t.xtal_concedido]?.furia)?.[0];
-        if (gritos) await this.mexerReserva(gritos, "encher");
-      }
-      // Energia e rodadas de fúria só são gastas ao usar um golpe, técnica ou grito
+      if (dados.xtal_concedido === FURIA) return dados.xtal_ativa ? this.#rodadaDeFuria() : this.#entrarEmFuria();
+      // Energia só é gasta ao usar um golpe ou técnica
       if (RESERVAS[dados.xtal_concedido] && !RESERVAS[dados.xtal_concedido].porDia && dados.xtal_reserva) return this.executarMacro(dados.macro ?? "", this.linha(secao, id));
-      const gastos = {};
+      const gastos = {}, chave = dados.xtal_concedido ? "" : slug(String(dados.nome ?? "").replace(/\([^)]*\)/g, " "));
       let macro = dados.macro ?? "";
+      if (dados.xtal_reserva && RESERVAS[dados.xtal_concedido || `talento:${chave}`]?.porDia && inteiro(dados.usos_atual) <= 0) {
+        ui.notifications.warn(`${dados.nome}: o uso de hoje acabou. Volta no descanso longo.`);
+        return null;
+      }
+      const doMonge = await this.#usarDoMonge(id, dados, chave);
+      if (doMonge !== undefined) return doMonge;
+      const doSamurai = await this.#usarDoSamurai(id, dados, chave);
+      if (doSamurai !== undefined) return doSamurai;
+      if (dados.xtal_concedido === "guerreiro:morrer-pela-lamina") gastos[`${caminho}.xtal_ativa`] = true;
+      macro += CHAT_DO_TALENTO[chave] ?? "";
+      if (chave === "imparavel") {
+        const livrou = await this.#imparavel(dados.nome);
+        if (!livrou) return null;
+        macro += livrou;
+      }
       // Habilidade que custa PM (Piscadela, Forma Pura, Conjurar Arma...): sai da reserva da classe
       const custo = custoEmPm(this.system._source, dados, { catalogo: await carregarCatalogo().catch(() => null), numero: (c) => this.system.ficha?.numero(c) ?? 0 });
       if (custo) {
@@ -719,6 +1567,11 @@ export class TormentaActor extends foundry.documents.Actor {
       const rolado = ajustes.opcoes.find((o) => o.rola && escolha?.marcados[o.id]);
       const conta = contaDoLancamento(custo, ajustes, escolha, { system: fonte, dado: rolado ? (await rolarNoFoundry(rolado.rola)).total : 0 });
       const { gasto } = conta;
+      // Magias ativas: a vaga de concentração se resolve antes de gastar os PM
+      const ativa = novaMagiaAtiva(fonte, id, dados, oQueFoiLancado(dados, inteiro(secao.slice(6)), versao, opcoes),
+        { infusao: fonte.rep_pms?.[reserva]?.xpm_classe === "artifice", estendida: Boolean(escolha?.marcados["estender-magia"]) });
+      const lugar = ativa ? await this.#vagaDaMagia(ativa) : null;
+      if (ativa && !lugar) return null;
       let restante = null;
       const gastos = Object.fromEntries(conta.usos.map((id) => [`system.rep_talento.${id}.usos_atual`, Math.max(0, inteiro(fonte.rep_talento[id]?.usos_atual) - 1)]));
       if (reserva && gasto > 0) {
@@ -726,7 +1579,26 @@ export class TormentaActor extends foundry.documents.Actor {
         gastos[`system.rep_pms.${reserva}.xpm_atual`] = restante;
       }
       if (usos !== null) gastos[`${caminho}.xmagias_usos`] = usos - 1;
+      let encerrou = "", lista = null;
+      if (ativa) {
+        const { dado, vezes, ...magia } = ativa, saem = this.magiasAtivas.filter((a) => lugar.sai.includes(a.id));
+        if (dado) magia.rodadas = (await rolarNoFoundry(dado)).total * vezes;
+        encerrou = saem.filter((a) => a.nome !== magia.nome).map((a) => a.nome).join(", ");
+        const ficam = lugar.sai.reduce((l, sai) => quebrarConcentracao(l, sai).filter((a) => a.id !== sai || a.nome !== magia.nome), this.magiasAtivas);
+        const mim = comecaEmMim(magia), armas = Object.keys(fonte.rep_arma ?? {});
+        if (mim !== null) {
+          Object.assign(magia, { mim }, armas.length === 1 ? { arma: armas[0] } : {});
+          const renovada = saem.find((a) => a.base === magia.base);
+          if (magia.base === "Galã") magia.car = renovada?.car ?? this.system.ficha.numero("car");
+          if (magia.base === "Em Chamas!" && renovada) magia.vezes = Math.min(3, (renovada.vezes ?? 1) + 1);
+          if (magia.base === "Vitalidade Ilusória") magia.mdc = this.system.ficha.numero(/\w+_mod/.exec(atributoDoConjurador(fonte, dados, reserva, catalogo ?? {}) ?? "")?.[0] ?? "int_mod");
+          const { pv } = efeitoDaMagia(magia, fonte);
+          if (pv) magia.pv = (await rolarNoFoundry(pv)).total;
+        }
+        lista = [...ficam, { ...magia, id: foundry.utils.randomID(), vaga: lugar.vaga }];
+      }
       if (Object.keys(gastos).length) await this.update(gastos);
+      if (lista) await this.#guardarMagiasAtivas(lista);
       // Mensagem curta: só rolagens, CD e lembretes; o texto vai recolhido (module/roll20/chat-da-magia.mjs)
       const curta = macroPadrao(dados);
       const macro = macroDeMagia(curta ? macroCurta(dados, { versao, conhecida: Boolean(ref) }) : dados.macro_texto, {
@@ -737,7 +1609,8 @@ export class TormentaActor extends foundry.documents.Actor {
       const cd = catalogo ? cdDaMagia(this.system._source, dados, reserva, catalogo) : "";
       const atributo = catalogo ? atributoDoConjurador(this.system._source, dados, reserva, catalogo) : "";
       const pronta = macroAjustada(macro, conta, { dano: versao?.dano || dados.xmagias_dano, cd, atributo, nomes: true, critico: curta })
-        + (usos === null ? "" : `{{Devoto=${usos === 1 ? "último uso de hoje" : `${usos === 2 ? "resta" : "restam"} ${usos - 1} de 3 hoje`}}}`);
+        + (usos === null ? "" : `{{Devoto=${usos === 1 ? "último uso de hoje" : `${usos === 2 ? "resta" : "restam"} ${usos - 1} de 3 hoje`}}}`)
+        + (encerrou ? `{{Concentração=encerrou ${encerrou}}}` : "");
       return this.executarMacro(curta ? emColunas(pronta) : pronta, this.linha(secao, id), curta ? textoRecolhido(dados, versao) : "");
     }
     if (secao === "itens") {

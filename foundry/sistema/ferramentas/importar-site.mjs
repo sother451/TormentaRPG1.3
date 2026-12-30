@@ -18,7 +18,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { aprimorarDaMagia, danoDaMagia } from "./enriquecer-magias.mjs";
-import { textoDaMagia } from "../module/roll20/do-item.mjs";
+import { linhaDeItem, textoDaMagia } from "../module/roll20/do-item.mjs";
 
 const RAIZ = path.resolve(import.meta.dirname, "..");
 const ref = process.argv[2] ?? "origin/main";
@@ -123,7 +123,7 @@ const inteiro = (t, padrao) => (/^[+-]?\d+$/.test(String(t ?? "").trim()) ? Numb
 const NOME_DA_LISTA = { arcana: "Arcana", divina: "Divina" };
 const rotuloDaClasse = new Map(spellClasses.map((c) => [c.value, c.label]));
 const DE_UMA_LISTA = { arcana: ["mago", "feiticeiro"], divina: ["clerigo", "abencoado", "druida", "paladino", "ranger"] };
-const NO_CAMPO = new Set(["Tempo de Execução", "Alcance", "Duração", "Teste de Resistência"]);
+const NO_CAMPO = new Set(["Tempo de Execução", "Alcance", "Duração", "Duração original", "Teste de Resistência"]);
 const ehAlvo = (nome) => /^(Alvo|Área|Efeito)/.test(nome);
 
 /**
@@ -228,6 +228,19 @@ function descricaoDaMagia(m, listas) {
   ].join("");
 }
 
+/**
+ * O que a versão 0.8.8 punha na linha da ficha, nas magias que o site corrigiu depois: { sourceId: { campo: valor } }.
+ * O índice leva [antes, agora], e a ficha troca só o que o jogador não editou (atualizacaoDeMagias).
+ */
+const linhasDa088 = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "magias-0.8.8.json"), "utf8"));
+function trocasDaMagia(item) {
+  const antes = linhasDa088[item.flags.tormenta13.sourceId];
+  if (!antes) return {};
+  const agora = linhaDeItem(item).dados;
+  const trocas = Object.entries(antes).filter(([campo, v]) => v !== agora[campo]).map(([campo, v]) => [campo, [v, agora[campo]]]);
+  return trocas.length ? { trocas: Object.fromEntries(trocas) } : {};
+}
+
 const magias = [];
 const textosDeMagias = {};
 const indiceDeMagias = {};
@@ -252,7 +265,7 @@ for (const m of spellViews) {
         procedencia: classes.length ? `${lista} (${classes.map((c) => rotuloDaClasse.get(c)).join(", ")})` : lista,
         escola: m.schoolText, tempo: fato["Tempo de Execução"] ?? "", alcance: fato.Alcance ?? "",
         alvo: m.facts.filter(([n]) => ehAlvo(n)).map(([, valor]) => valor).join("; "),
-        duracao: fato["Duração"] ?? "", resistencia: fato["Teste de Resistência"] ?? "",
+        duracao: fato["Duração"] ?? "", duracaoOriginal: fato["Duração original"] ?? "", resistencia: fato["Teste de Resistência"] ?? "",
         custoPM: circulo, dano, reserva: "", preparada: false, cura, aprimorar
       },
       pasta: `${circulo}º ciclo`,
@@ -260,7 +273,7 @@ for (const m of spellViews) {
     });
     const versoes = versoesDaMagia(m, listas, circulo);
     const entrada = { pm: circulo, dano, cura, ...(porPM ? { efeito: porPM.efeito, danoAntigo: lido.dano } : {}),
-      ...(m.upgrade && !temTabelaDeVersoes(m) ? { regra: `Aprimorar (${m.upgrade.cost}): ${m.upgrade.text}` } : {}), ...(versoes.length ? { versoes } : {}) };
+      ...(m.upgrade && !temTabelaDeVersoes(m) ? { regra: `Aprimorar (${m.upgrade.cost}): ${m.upgrade.text}` } : {}), ...(versoes.length ? { versoes } : {}), ...trocasDaMagia(magias.at(-1)) };
     textosDeMagias[nome] = textoDaMagia(magias.at(-1).system);
     textosDeMagias[m.name] ??= textosDeMagias[nome];
     for (const u of m.upgrades) textosDeMagias[u.name] ??= { ...textosDeMagias[nome], texto: juntarPartidos(u.paragraphs).join("\n"), detalhes: u.facts.map(([n, valor]) => `${n}: ${valor}`).join(" · ") };
@@ -409,6 +422,8 @@ for (const c of progressao) {
     if (texto !== antes) { alvo.descricao = texto; corrigidos++; }
   };
   habilidadeMagias(c, secoes);
+  // "Movimento Rápido 1,5m" vinha cortado na vírgula
+  for (const l of c.tabela) l.habilidades = l.habilidades.reduce((r, h) => (/^\d+m$/.test(h) && /\d$/.test(r.at(-1) ?? "") ? [...r.slice(0, -1), `${r.at(-1)},${h}`] : [...r, h]), []);
   for (const h of c.habilidades) {
     const secao = secoes.get(slug(h.nome)) ?? secoes.get(TITULO_NO_SITE[slug(h.nome)]);
     if (secao) trocar(h, secao.paragraphs);

@@ -157,7 +157,7 @@ export const ARMAS_MAGICAS = {
     nota: c.devoto("Traição") && c.nivel >= 11 ? "veneno: 2d12, Fort CD 20 metade" : "veneno: 1d12, Fort CD 15 anula" }),
   "bordao-sabichao-tanna-toh": (c) => ({ base: BORDAO, bonus: doReino(c, "Conhecimento", 2, 4), itens: c.devoto("Conhecimento") ? [b("Conhecimento", 4)] : [],
     nota: c.devoto("Conhecimento") ? "o dano pode ser não letal" : "" }),
-  "machado-glorioso-tauron": (c) => ({ base: "Machado Grande", bonus: doReino(c, "Força", 1, 3), dado: "2d8",
+  "machado-glorioso-tauron": (c) => ({ base: "Machado Grande", bonus: doReino(c, "Força", 1, 3), extras: [["Adamante", "1d4"]],
     nota: c.devoto("Força") ? "Ataque Poderoso sem penalidade no ataque e investida sem penalidade na CA: à mão" : "" }),
   "shuriken-noturno-tenebra": (c) => ({ base: "Shuriken", bonus: doReino(c, "Trevas", 2, 5), nota: c.devoto("Trevas") ? `volta à mão; alcance ${c.nivel >= 11 ? 9 : 6}m` : "" }),
   "espada-imaculada-thyatis": (c) => ({ base: LONGA, bonus: doReino(c, "Ressurreição", 2, 4) }),
@@ -305,6 +305,16 @@ export function ataqueMagico(system, arma, mod) {
     mods: [...(valorDoMod ? [[`${NOME[r.danoMod]} (${linha.xitem_nome})`, valorDoMod]] : []), ...(r.mods ?? [])],
     formas: regra.formas ? [["", regra.base && Object.values(regra.formas).some((f) => f.base) ? regra.base : "Normal"], ...Object.entries(regra.formas).map(([k, f]) => [k, f.rotulo])]
       .map(([valor, texto]) => ({ valor, texto, marcada: valor === forma })) : null, situacoes, nota: r.nota ?? "" };
+}
+
+/** Bônus mágico do escudo em uso: o da peça equipada ou o do nome ("Escudo Pesado +3"). */
+export function bonusDoEscudo(system) {
+  for (const l of Object.values(system.rep_itens ?? {})) {
+    if (l.xitem_tipo !== "itemMagico" || !l.xitem_equipado) continue;
+    const peca = pecaMagica(system, l);
+    if (peca?.tipo === "escudo" && !faltaBase(peca) && String(system.escudo ?? "").startsWith(String(l.xitem_nome ?? "").trim())) return peca.magico === false ? 0 : peca.bonus ?? 0;
+  }
+  return inteiro(/\+(\d)/.exec(String(system.escudo ?? ""))?.[1]);
 }
 
 /** Texto do inventário: "CA +5, Máx DES +5, penalidade 0, leve" ou "Espada Longa: ataque +1, dano +1, 1d6 de fogo". */

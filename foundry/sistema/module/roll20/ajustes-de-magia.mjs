@@ -31,6 +31,8 @@ export function dadosDaMagia(linha, nivel) {
   const ou = (a, b) => a || (["Nenhum", "Nenhuma", "0"].includes(String(b ?? "")) ? "" : String(b ?? ""));
   const alcance = ou(d.alcance, linha.xmagias_alcance);
   return { nome: String(linha.xmagias_nome ?? ""), nivel, tempo: ou(d.execucao, linha.xmagias_tempo_execucao), alcance, alvo: d["alvo-area"] ?? "", duracao: d.duracao ?? "",
+    // A regra de Concentração do 1.3 mudou a duração: Estender Magia e o Artífice olham a original
+    duracaoOriginal: d["duracao-original"] || (d.duracao ?? ""),
     resistencia: ou(d.resistencia, linha.xmagias_resistencia), escola: String(linha.xmagias_descritor ?? ""), cura: Boolean(linha.xmagias_cura),
     tradicao: String(linha.xmagias_procedencia ?? ""), dados: /\d+d\d+/.test(String(linha.xmagias_dano ?? "")), numeros: !["", "0"].includes(String(linha.xmagias_dano ?? "").trim()),
     toque: /^toque/i.test(alcance) || /ataques? de toque/i.test(String(linha.xmagias_descricao ?? "")) };
@@ -46,7 +48,7 @@ const METAMAGICOS = {
   "ampliar-magia": { serve: (m) => !m.alvo || AREA.test(m.alvo), nota: "área dobrada" },
   "aumentar-magia": { serve: (m) => !m.alcance || /metro|\dm\b|km/i.test(m.alcance), nota: "alcance dobrado" },
   "esculpir-magia": { serve: (m) => !m.alvo || AREA.test(m.alvo), nota: "área trocada" },
-  "estender-magia": { serve: (m) => !/instant|permanente|concentra/i.test(m.duracao), nota: "duração dobrada" },
+  "estender-magia": { serve: (m) => !/instant|permanente|concentra/i.test(m.duracaoOriginal), nota: "duração dobrada" },
   "invocacao-aberrante": { serve: (m) => !m.escola || /invoca/i.test(m.escola), nota: "invocados com o modelo criatura da Tormenta" },
   "magia-camuflada": { serve: () => true, niveis: { 1: "sem gestos", 2: "sem gestos nem palavras", 3: "difícil saber quem conjurou" } },
   "magia-celestial": { serve: causaDano, nota: "dano sagrado" },

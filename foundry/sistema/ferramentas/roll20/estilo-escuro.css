@@ -61,6 +61,7 @@
 .tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="inventario"] ~ button.tab_button[name="act_inventario"],
 .tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="nota"] ~ button.tab_button[name="act_nota"],
 .tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="progressao"] ~ button.tab_button[name="act_progressao"] { color: #14161c; }
+.tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="regra"] ~ button.tab_button[name="act_regra"] { color: #14161c; }
 .tormenta13-r20.t13-escuro .charsheet button:not(.tab_button, .repcontrol_del, .t13-vaga-liberar, .xmagia_preparada, .t13-ganho, .t13-mag-abas button, .t13-mag-lancar) { border: 1px solid #6b7080; border-radius: 4px; }
 
 /* Textos de apoio */

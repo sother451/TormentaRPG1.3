@@ -7,6 +7,7 @@
  * Nunca recupera acima do máximo. Puro (testável em Node): recebe a FichaRoll20 para ler os valores calculados.
  */
 import { USOS_DO_DEVOTO } from "./conjuracao.mjs";
+import { BASE_HEROICA, passoHeroico } from "./guerreiro.mjs";
 import { inteiro } from "./motor.mjs";
 
 const ATRIBUTOS = ["for", "des", "con", "int", "sab", "car"];
@@ -48,6 +49,8 @@ export function descansoLongo(system, ficha) {
   let usos = 0, magias = 0;
   for (const [id, linha] of Object.entries(system.rep_talento ?? {})) {
     const max = ficha.numero("max_usos", ficha.linha("talento", id));
+    // Base Heroica: o dado diminui uma categoria
+    if (linha.xtal_opcao === BASE_HEROICA && inteiro(linha.xtal_estado) > 0) { update[`system.rep_talento.${id}.xtal_estado`] = passoHeroico(linha, -1); partes.push("dado da Base Heroica uma categoria menor"); }
     if (max > 0 && inteiro(linha.usos_atual) < max) { update[`system.rep_talento.${id}.usos_atual`] = max; usos++; }
   }
   // Magias do talento Devoto: três usos por dia cada

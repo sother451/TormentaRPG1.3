@@ -80,7 +80,7 @@ export function contextoDaProgressao(fonte, ficha, linhasDeTalento, { catalogo =
     }
     l.uso = usoDaOpcao(fonte, l.id, catalogo);
     const reserva = RESERVAS[l.v.xtal_concedido];
-    if (reserva && !reserva.porDia && l.v.xtal_reserva) l.reserva = { nome: reserva.nome, furia: Boolean(reserva.furia), recupera: recuperacao(fonte, l.v.xtal_concedido) };
+    if (reserva && !reserva.porDia && l.v.xtal_reserva) l.reserva = { nome: reserva.nome, recupera: recuperacao(fonte, l.v.xtal_concedido) };
     if (l.v.xtal_concedido === "guerreiro:morrer-pela-lamina") l.lamina = { ativa: Boolean(fonte.rep_talento[l.id].xtal_ativa) };
   }
   // Topo da ficha: os primeiros avisos por extenso, o resto contado

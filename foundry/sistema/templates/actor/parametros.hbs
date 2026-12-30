@@ -6,7 +6,7 @@
     <div class="t13-par-pv">
       <label>PV<input type="number" name="system.pv" value="{{vida.valor}}" /></label>
       <span class="t13-par-de">de <b>{{vida.maximo}}</b></span>
-      <label>Temp.<input type="number" min="0" name="system.pv_temp" value="{{vida.temp}}" title="PV temporários" /></label>
+      <label>Temp.<input type="number" min="0" name="system.pv_temp" value="{{vida.temp}}" title="PV temporários: são os primeiros a serem perdidos e se acumulam até metade dos PV máximos ({{vida.tetoTemp}})" /></label>
       {{#if @root.editavel}}<div class="t13-descanso">
         <button type="button" data-action="descansoRapido" aria-label="Descanso rápido" title="Descanso rápido. Teste de Constituição: recupera o resultado em PV (dobro no 5º nível, triplo no 10º, quádruplo no 15º)"><i class="fa-solid fa-mug-hot"></i> Rápido</button>
         <button type="button" data-action="descansoLongo" aria-label="Descanso longo" title="Descanso longo. Recupera todos os PV e PM, os usos diários e 1 ponto de dano de habilidade"><i class="fa-solid fa-bed"></i> Longo</button>
@@ -100,6 +100,10 @@
     {{/each}}
   </section>
   </div>
+  {{#if @root.condicoes_todas.length}}<section class="t13-par-condicoes">
+    <h4>Condições <span>marcar já soma as penalidades e mostra no token</span></h4>
+    <div>{{#each @root.condicoes_todas}}<button type="button" class="{{#if ativa}}ativa{{/if}}{{#if via}} via{{/if}}" data-action="condicao" data-condicao="{{id}}" aria-pressed="{{ativa}}"{{#unless @root.editavel}} disabled{{/unless}} title="{{resumo}}{{#if via}}&#10;Trazida por {{via}}{{/if}}">{{nome}}</button>{{/each}}</div>
+  </section>{{/if}}
   </div>
 
   <div class="t13-mag-conhecidas repcontainer" data-secao="mods">

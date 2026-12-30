@@ -24,14 +24,99 @@
     </details>
   </section>
 
+  {{#with turno}}
+  <section class="t13-atq-turno">
+    <span title="{{conta}}">Ataques por turno <b>{{base}}</b></span>
+    {{#each variantes}}<span title="{{dica}}">{{nome}} <b>{{total}}</b></span>{{/each}}
+    <div>
+      {{#if emCombate}}<small title="O Foundry avisa a troca de turno e a ficha conta as rodadas no começo do seu">turnos automáticos</small>{{/if}}
+      {{#if passar}}<button type="button" data-action="passarTurno" title="Sem combate no Foundry, clique no começo do seu turno: conta uma rodada no que tem duração, aplica a cura por turno e encerra o que valia até agora">Passar turno</button>{{/if}}
+      {{#if fim}}<button type="button" data-action="fimDoCombate" title="Termina o que dura até o fim do combate e libera o que é uma vez por combate">Fim do combate</button>{{/if}}
+      <button type="button" class="{{#if defendendo}}ativo{{/if}}" data-action="defender" title="Ação padrão: +4 na CA e em Reflexos até o início do seu próximo turno, sem ataques de oportunidade">{{#if defendendo}}Defendendo{{else}}Defender{{/if}}</button>
+    </div>
+  </section>
+  {{/with}}
+
+  {{#with furia}}
+  <section class="t13-gue t13-furia{{#if ativa}} ativa{{/if}} repcontainer" data-secao="talento">
+    <div class="t13-gue-aviso repitem" data-linha="{{id}}">
+      {{#if ativa}}<span><b>Em fúria:</b> {{#if uma}}resta 1 rodada{{else}}restam {{rodadas}} rodadas{{/if}}{{#if cura}} <small>(cura {{cura}} PV por rodada)</small>{{/if}}</span>
+      {{#if titas}}<button type="button" data-action="mexerReserva" data-acao="critico" title="Mão dos Titãs: acerto crítico com duas mãos">Crítico: +1 rodada</button>{{/if}}<button type="button" data-action="mexerReserva" data-acao="encerrar">Encerrar</button>
+      {{else}}<span><b>Fúria</b>{{#if porDia}} <small>{{usos}} {{#if (eq usos 1)}}uso{{else}}usos{{/if}} hoje</small>{{/if}}</span>
+      <button type="button" class="{{#if semUsos}}falta{{/if}}" data-action="repRolar">Entrar em fúria</button>{{#if titas}}<button type="button" data-action="mexerReserva" data-acao="critico" title="Mão dos Titãs: acerto crítico com duas mãos fora da fúria">Crítico: fúria de 1 rodada</button>{{/if}}{{/if}}
+    </div>
+    {{#if gritos.length}}<details class="t13-gue-lista" data-detalhe="atq-gritos"{{#if @root.aba_ataques.abertas.gritos}} open{{/if}}><summary>Gritos <b>{{gritos.length}}</b> <span>custam rodadas</span></summary><div class="t13-gue-golpes">
+      {{#each gritos}}<span class="repitem" data-linha="{{id}}"><button type="button" class="{{#if ativo}}ativo{{/if}}{{#if falta}} falta{{/if}}" data-action="repRolar" title="{{dica}}">{{nome}} <b>{{custo}}</b></button></span>{{/each}}
+    </div></details>{{/if}}
+    {{#with preparado}}<div class="t13-gue-aviso repitem" data-linha="{{id}}"><span><b>{{nome}} preparado:</b> margem de ameaça +{{margem}}. Vale no próximo Atacar.</span><button type="button" data-action="mexerReserva" data-acao="cancelar">Cancelar{{#if paga}} (devolve {{paga}}){{/if}}</button></div>{{/with}}
+    {{#with transe}}<div class="t13-gue-aviso repitem" data-linha="{{id}}"><span><b>Transe de Batalha:</b> {{#if errou}}−2 no ataque e no dano, por ter atacado outra criatura{{else}}+{{bonus}} corpo a corpo contra o alvo escolhido{{#unless cheio}} <small>(sobe 1 a cada Atacar)</small>{{/unless}}{{/if}}</span>
+      {{#unless errou}}<button type="button" data-action="mexerReserva" data-acao="outra">Ataquei outra criatura</button>{{/unless}}<button type="button" data-action="mexerReserva" data-acao="zerar">Recomeçar</button></div>{{/with}}
+  </section>
+  {{/with}}
+
+  {{#with combate}}
+  <section class="t13-gue repcontainer" data-secao="talento">
+    {{#if golpes.length}}<details class="t13-gue-lista" data-detalhe="atq-golpes"{{#if @root.aba_ataques.abertas.golpes}} open{{/if}}><summary>Golpes <b>{{golpes.length}}</b> <span>{{#if energia}}{{energia}} de energia{{/if}}</span></summary><div class="t13-gue-golpes">
+      {{#each golpes}}<span class="repitem" data-linha="{{id}}"><button type="button" class="{{#if ativo}}ativo{{/if}}{{#if falta}} falta{{/if}}" data-action="repRolar" title="{{dica}}">{{nome}} <b>{{custo}}</b></button></span>{{/each}}
+    </div></details>{{/if}}
+    {{#if preparados.length}}<div class="t13-gue-aviso t13-gue-preparados"><b>Valem no próximo Atacar:</b>
+      <ul>{{#each preparados}}<li class="repitem" data-linha="{{id}}"><span><b>{{nome}}:</b> {{resumo}}{{#if com}} <small>({{com}})</small>{{/if}}</span><button type="button" data-action="mexerReserva" data-acao="cancelar">Cancelar{{#if paga}} (devolve {{paga}}){{/if}}</button></li>{{/each}}</ul></div>{{/if}}
+    {{#with bloqueio}}<div class="t13-gue-aviso repitem" data-linha="{{id}}"><span><b>{{nome}}:</b> +4 na CA até a próxima rodada</span><button type="button" data-action="mexerReserva" data-acao="encerrar">Encerrar</button></div>{{/with}}
+    {{#with investida}}<div class="t13-gue-aviso repitem" data-linha="{{id}}"><span><b>{{nome}}:</b> {{#if marcada}}o próximo Atacar é uma investida, com mais 2d6{{else}}ativa; marque quando o ataque for uma investida{{/if}} <small>(até o fim da próxima rodada)</small></span>
+      <button type="button" data-action="mexerReserva" data-acao="investir">{{#if marcada}}Não é investida{{else}}É investida{{/if}}</button>
+      <button type="button" data-action="mexerReserva" data-acao="{{#if paga}}cancelar{{else}}encerrar{{/if}}">{{#if paga}}Cancelar (devolve {{paga}}){{else}}Encerrar{{/if}}</button></div>{{/with}}
+    {{#with maquina}}<div class="t13-gue-aviso repitem" data-linha="{{id}}"><span><b>Máquina de Guerra:</b> +{{bonus}} no ataque e no dano</span>
+      <button type="button" data-action="mexerReserva" data-acao="trocar" title="Atacou e trocou para uma arma de outro grupo">Troquei de arma</button><button type="button" data-action="mexerReserva" data-acao="zerar" title="Repetiu um grupo ou o combate acabou">Zerar</button></div>{{/with}}
+  </section>
+  {{/with}}
+
+  {{#with samurai}}
+  <section class="t13-gue t13-sam repcontainer" data-secao="talento">
+    {{#with escolher}}<div class="t13-gue-aviso repitem" data-linha="{{id}}"><span><b>Escolha as Armas Ancestrais:</b> entram aqui embaixo, mágicas +{{bonus}}</span>
+      {{#each campos}}<select data-escolha-indice="{{indice}}" aria-label="Arma Ancestral {{numero}}"{{#unless @root.editavel}} disabled{{/unless}}><option value="">Arma {{numero}}</option>{{#each opcoes}}<option value="{{this}}">{{this}}</option>{{/each}}</select>{{/each}}</div>{{/with}}
+    {{#if habilidades.length}}<details class="t13-gue-lista" data-detalhe="atq-samurai"{{#if @root.aba_ataques.abertas.samurai}} open{{/if}}><summary>Habilidades <b>{{habilidades.length}}</b></summary><div class="t13-gue-golpes">
+      {{#each habilidades}}<span class="repitem" data-linha="{{id}}"><button type="button" class="{{#if ativo}}ativo{{/if}}{{#if falta}} falta{{/if}}" data-action="repRolar" title="{{dica}}">{{nome}}{{#if resta}} <b>{{resta}}</b>{{/if}}</button></span>{{/each}}
+    </div></details>{{/if}}
+    {{#if tecnicas.length}}<details class="t13-gue-lista" data-detalhe="atq-tecnicas"{{#if @root.aba_ataques.abertas.tecnicas}} open{{/if}}><summary>Técnicas <b>{{tecnicas.length}}</b> <span>{{energia}} de energia</span></summary><div class="t13-gue-golpes">
+      {{#each tecnicas}}<span class="repitem" data-linha="{{id}}"><button type="button" class="{{#if ativo}}ativo{{/if}}{{#if falta}} falta{{/if}}" data-action="repRolar" title="{{dica}}">{{nome}} <b>{{custo}}</b></button></span>{{/each}}
+    </div></details>{{/if}}
+    {{#if preparadas.length}}<div class="t13-gue-aviso t13-gue-preparados"><b>Valem no próximo Atacar:</b>
+      <ul>{{#each preparadas}}<li class="repitem" data-linha="{{id}}"><span><b>{{nome}}:</b> {{resumo}}</span><button type="button" data-action="mexerReserva" data-acao="cancelar">Cancelar{{#if paga}} (devolve {{paga}}){{/if}}</button></li>{{/each}}</ul></div>{{/if}}
+    {{#each acertou}}<div class="t13-gue-aviso repitem" data-linha="{{id}}"><span><b>{{nome}}:</b> o ataque acertou?</span><button type="button" data-action="mexerReserva" data-acao="acertou">Acertou</button><button type="button" data-action="mexerReserva" data-acao="errou">Errou</button></div>{{/each}}
+    {{#if ativos.length}}<div class="t13-gue-aviso t13-gue-preparados"><div class="t13-sam-topo repitem" data-linha="{{reserva}}"><b>Em uso</b></div>
+      <ul>{{#each ativos}}<li class="repitem" data-linha="{{id}}"><span><b>{{nome}}:</b> {{resumo}}{{#if rodadas}} <small>({{#if (eq rodadas 1)}}última rodada{{else}}restam {{rodadas}} rodadas{{/if}})</small>{{/if}}</span><button type="button" data-action="mexerReserva" data-acao="{{#if devolve}}cancelar{{else}}encerrar{{/if}}">{{#if devolve}}Cancelar (devolve o uso){{else}}Encerrar{{/if}}</button></li>{{/each}}</ul></div>{{/if}}
+    {{#with honra}}<div class="t13-gue-aviso repitem" data-linha="{{id}}"><span><b>Julgamento de Honra:</b> golpe com o Kiai que causou dano dá SAB em PV temporários</span><button type="button" data-action="mexerReserva" data-acao="honra">Causei dano</button></div>{{/with}}
+    {{#each especiais}}<details class="t13-gue-lista t13-sam-especial{{#if vale}} vale{{/if}}"{{#if vale}} open{{/if}}><summary>{{nome}} <span>{{#if vale}}{{#if andorinha}}valendo até acertar: errou, ataque de novo sem gastar{{else}}faltam os outros 6 ataques{{/if}}{{else}}{{#if usado}}já usada hoje{{else}}1 por dia, custa {{custo}} de energia{{/if}}{{/if}}</span></summary>
+      <p class="t13-dica">{{resumo}}</p>
+      {{#unless usado}}<div class="t13-gue-golpes repitem" data-linha="{{id}}">{{#each armas}}<button type="button" class="{{#if ../falta}}falta{{/if}}" data-action="mexerReserva" data-acao="arma:{{id}}">{{nome}} <b>{{numeros}}</b></button>{{/each}}{{#if vale}}<button type="button" data-action="mexerReserva" data-acao="encerrar">{{#if andorinha}}Acertou: encerrar{{else}}Encerrar{{/if}}</button>{{/if}}</div>{{/unless}}</details>{{/each}}
+  </section>
+  {{/with}}
+
+  {{#with monge}}
+  <section class="t13-gue t13-sam repcontainer" data-secao="talento">
+    {{#if ensinamentos.length}}<details class="t13-gue-lista" data-detalhe="atq-ensinamentos"{{#if @root.aba_ataques.abertas.ensinamentos}} open{{/if}}><summary>Ensinamentos <b>{{ensinamentos.length}}</b> <span>{{chi}} de {{maximo}} de Chi</span></summary><div class="t13-gue-golpes">
+      {{#each ensinamentos}}<span class="repitem" data-linha="{{id}}"><button type="button" class="{{#if ativo}}ativo{{/if}}{{#if falta}} falta{{/if}}" data-action="repRolar" title="{{dica}}">{{nome}} <b>{{custo}}</b></button></span>{{/each}}
+    </div></details>{{/if}}
+    {{#if habilidades.length}}<details class="t13-gue-lista" data-detalhe="atq-monge"{{#if @root.aba_ataques.abertas.monge}} open{{/if}}><summary>Habilidades <b>{{habilidades.length}}</b></summary><div class="t13-gue-golpes">
+      {{#each habilidades}}<span class="repitem" data-linha="{{id}}"><button type="button" class="{{#if ativo}}ativo{{/if}}{{#if falta}} falta{{/if}}" {{#if acao}}data-action="mexerReserva" data-acao="{{acao}}"{{else}}data-action="repRolar"{{/if}} title="{{dica}}">{{nome}}{{#if resta}} <b>{{resta}}</b>{{/if}}</button></span>{{/each}}
+    </div></details>{{/if}}
+    {{#if reacoes.length}}<div class="t13-gue-aviso"><span><b>Enquanto se defende:</b></span>{{#each reacoes}}<span class="repitem t13-mon-reacao" data-linha="{{id}}"><button type="button" class="{{#if falta}}falta{{/if}}" data-action="mexerReserva" data-acao="{{acao}}" title="{{dica}}">{{nome}}</button></span>{{/each}}</div>{{/if}}
+    {{#if preparados.length}}<div class="t13-gue-aviso t13-gue-preparados"><b>Valem no próximo ataque desarmado:</b>
+      <ul>{{#each preparados}}<li class="repitem" data-linha="{{id}}"><span><b>{{nome}}:</b> {{resumo}}</span><button type="button" data-action="mexerReserva" data-acao="cancelar">Cancelar{{#if paga}} (devolve {{paga}}){{/if}}</button></li>{{/each}}</ul></div>{{/if}}
+    {{#each causou}}<div class="t13-gue-aviso repitem" data-linha="{{id}}"><span><b>{{nome}}:</b> o ataque causou dano?</span><button type="button" data-action="mexerReserva" data-acao="causou">{{sim}}</button><button type="button" data-action="mexerReserva" data-acao="nao-causou" title="Continua valendo nos outros ataques desarmados desta rodada">Não: vale no próximo</button></div>{{/each}}
+    {{#if ativos.length}}<div class="t13-gue-aviso t13-gue-preparados"><b>Em uso</b>
+      <ul>{{#each ativos}}<li class="repitem" data-linha="{{id}}"><span><b>{{nome}}:</b> {{resumo}}{{#if rodadas}} <small>({{#if (eq rodadas 1)}}última rodada{{else}}restam {{rodadas}} rodadas{{/if}})</small>{{/if}}</span><button type="button" data-action="mexerReserva" data-acao="encerrar">Encerrar</button></li>{{/each}}</ul></div>{{/if}}
+  </section>
+  {{/with}}
+
   <div class="repcontainer" data-secao="arma">
     <div class="t13-atq-titulo"><h4>Armas <span>{{armas.length}}</span></h4><button type="button" data-action="repAdicionar" data-secao="arma" title="Arma escrita à mão. As do Inventário entram ao equipar">+ Adicionar</button></div>
     <div class="t13-mag-cartoes">
       {{#each armas}}
       <div class="t13-mag-cartao repitem" data-linha="{{id}}">
         <div class="t13-mag-cartao-topo">
-          <div><b class="t13-mag-nome">{{nome}}</b><small>{{tipo}}{{#if doInventario}} · do Inventário{{/if}}</small></div>
-          <button type="button" class="t13-mag-lancar" data-action="repRolar" title="Rolar ataque e dano de {{nome}}">Atacar</button>
+          <div><b class="t13-mag-nome">{{nome}}</b><small>{{tipo}}{{#if doInventario}} · do Inventário{{/if}}{{#if ancestral}} · ancestral{{/if}}{{#if desarmado}} · entra sozinho{{/if}}</small></div>
+          {{#if outraMao}}<button type="button" class="t13-atq-outra" data-action="outraMao" title="Ataque da outra mão (Combater com Duas Armas): o dano é só o dado da arma, sem bônus nem o que estiver preparado">2ª mão</button>{{/if}}<button type="button" class="t13-mag-lancar" data-action="repRolar" title="Rolar ataque e dano de {{nome}}{{#if golpe}} com {{golpe}}{{/if}}">Atacar{{#if noBotao}} <b>+ {{noBotao}}</b>{{/if}}</button>
         </div>
         <div class="t13-atq-numeros">
           <div title="{{contaDoAtaque}}"><span>Ataque</span><b>{{ataque}}</b></div>
@@ -44,16 +129,15 @@
           {{#with formas}}<label>Forma <select name="{{campo}}">{{#each opcoes}}<option value="{{valor}}"{{#if marcada}} selected{{/if}}>{{texto}}</option>{{/each}}</select></label>{{/with}}
           {{#each situacoes}}<label><input type="checkbox" name="{{campo}}"{{#if marcada}} checked{{/if}} /> {{rotulo}}</label>{{/each}}
         </div>{{/if}}
-        {{#if fontes}}<p class="t13-dica">Já somado: {{fontes}}</p>{{/if}}
+        {{#if golpesFora}}<p class="t13-dica">Continua preparado, não entra nesta arma: {{golpesFora}}</p>{{/if}}
         {{#if nota}}<p class="t13-dica">{{nota}}</p>{{/if}}
-        {{#if falta}}<p class="t13-atq-falta">Você tem talento de arma: se vale nesta, marque em Editar.</p>{{/if}}
-        <details data-detalhe="{{chaveConta}}"{{#if contaAberta}} open{{/if}}>
-          <summary>Conta</summary>
+        <div class="t13-atq-abrir"><details data-detalhe="{{chaveConta}}"{{#if contaAberta}} open{{/if}}>
+          <summary>Conta</summary>{{#if fontes}}<p class="t13-dica">Já somado: {{fontes}}</p>{{/if}}
           <div class="t13-atq-conta"><div><h5>Ataque <b>{{ataque}}</b></h5>{{> t13AtqParcelas parcelas.ataque}}</div><div><h5>Dano <b>{{dano}}</b></h5>{{> t13AtqParcelas parcelas.dano}}</div></div>
         </details>
         <details data-detalhe="{{chaveEditar}}"{{#if editando}} open{{/if}}>
-          <summary>Editar{{#if talentos.length}} e talentos{{/if}}</summary>
-          {{#if talentos.length}}<div class="t13-atq-hora">{{#each talentos}}<label><input type="checkbox" name="{{campo}}"{{#if marcada}} checked{{/if}} /> {{rotulo}}</label>{{/each}}</div>{{/if}}
+          <summary>Editar{{#if talentos.length}} e talentos{{/if}}{{#if falta}} <b class="t13-atq-falta" title="Você tem talento de arma: se vale nesta, marque aqui">!</b>{{/if}}</summary>
+          {{#if talentos.length}}<div class="t13-atq-hora">{{#each talentos}}{{#if auto}}<span title="Grupo escolhido na aba Habilidades">{{rotulo}}: pelo grupo {{auto}}</span>{{else}}<label><input type="checkbox" name="{{campo}}"{{#if marcada}} checked{{/if}} /> {{rotulo}}</label>{{/if}}{{/each}}</div>{{/if}}
           {{#with acuidade}}<div class="t13-atq-hora">
             {{#if peloNome}}<span title="Pela tabela de armas">Arma com Acuidade.</span>{{else}}<label title="A arma tem a propriedade Acuidade"><input type="checkbox" name="{{campo}}"{{#if marcada}} checked{{/if}} /> Acuidade</label>{{/if}}
             {{#if acuidade}}<label>Ataca com <select name="{{campoHab}}"><option value="">{{padrao}}</option><option value="@{des_mod}"{{#if comDestreza}} selected{{/if}}>DES</option></select></label>{{/if}}
@@ -70,8 +154,9 @@
           {{/with}}</div>
           <label>Texto da macro{{#if macroPropria}} (alterado: a rolagem pode ser diferente dos números do cartão){{/if}}<textarea name="{{editar.macro}}">{{editar.macroValor}}</textarea></label>
           {{#if doInventario}}<p class="t13-dica">Veio do Inventário: para tirar daqui, use Guardar no item.</p>{{/if}}
-          <button type="button" class="t13-mag-apagar" data-action="repApagar">Apagar</button>
-        </details>
+          {{#if ancestral}}<p class="t13-dica">Arma Ancestral: o nome pode mudar aqui; a arma se escolhe na aba Habilidades, em Armas Ancestrais.</p>{{else if desarmado}}<p class="t13-dica">O dado sobe com o nível. O que você mudar aqui fica.</p>{{else}}
+          <button type="button" class="t13-mag-apagar" data-action="repApagar">Apagar</button>{{/if}}
+        </details></div>
       </div>
       {{else}}
       <p class="t13-vazio">Nenhuma arma ainda. Equipe uma no Inventário ou use + Adicionar.</p>

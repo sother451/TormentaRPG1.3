@@ -1,0 +1,12 @@
+{{!-- Aba Regras: atalhos para a Wiki. Contexto: aba_regras (module/roll20/ataques-por-turno.mjs → regrasDaWiki). --}}
+<div class="t13-mag t13-par t13-regras">
+  <p class="t13-dica">Cada nome abre a regra na Wiki.</p>
+  <div class="t13-regras-grupos">
+    {{#each @root.aba_regras}}
+    <section{{#if largo}} class="largo"{{/if}}>
+      <h4>{{titulo}}</h4>
+      <div>{{#each links}}<a href="{{url}}" target="_blank" rel="noopener noreferrer"{{#if dica}} title="{{dica}}"{{/if}}>{{nome}}</a>{{/each}}</div>
+    </section>
+    {{/each}}
+  </div>
+</div>

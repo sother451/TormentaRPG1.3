@@ -1153,6 +1153,11 @@ export const FICHA = {
    "tipo": "texto",
    "inicial": ""
   },
+  "magias_ativas": {
+   "original": "(foundry)",
+   "tipo": "texto",
+   "inicial": ""
+  },
   "xcd_auto": {
    "original": "(foundry)",
    "tipo": "texto",
@@ -1451,6 +1456,12 @@ export const FICHA = {
      "valorMarcado": "1"
     },
     "xarma_treinamento": {
+     "original": "(foundry)",
+     "tipo": "marcado",
+     "inicial": false,
+     "valorMarcado": "1"
+    },
+    "xarma_secundaria": {
      "original": "(foundry)",
      "tipo": "marcado",
      "inicial": false,
@@ -3781,7 +3792,9 @@ export const FICHA = {
       "Talento da Tormenta",
       "Talento Racial",
       "Talento Moreau",
-      "Talento de Classe"
+      "Talento de Classe",
+      "Postura",
+      "Golpe"
      ]
     },
     "xmod_classe": {
@@ -3949,7 +3962,9 @@ export const FICHA = {
       "Talento da Tormenta",
       "Talento Racial",
       "Talento Moreau",
-      "Talento de Classe"
+      "Talento de Classe",
+      "Postura",
+      "Golpe"
      ]
     }
    },
@@ -3996,7 +4011,9 @@ export const FICHA = {
       "Talento da Tormenta",
       "Talento Racial",
       "Talento Moreau",
-      "Talento de Classe"
+      "Talento de Classe",
+      "Postura",
+      "Golpe"
      ]
     }
    },
@@ -4123,6 +4140,11 @@ export const FICHA = {
      "tipo": "marcado",
      "inicial": false,
      "valorMarcado": "1"
+    },
+    "xtal_estado": {
+     "original": "(foundry)",
+     "tipo": "texto",
+     "inicial": ""
     },
     "xtal_jogo": {
      "original": "(foundry)",

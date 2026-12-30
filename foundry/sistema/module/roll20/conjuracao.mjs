@@ -234,9 +234,9 @@ export function itensDeMagia(lugar, compendio, system, catalogo, { mestre = fals
     if (s.ciclo < lugar.min || s.ciclo > lugar.max || tenho.has(slug(m.name))) return [];
     if (lugar.tradicao && !tradicoesDaMagia(m).includes(lugar.tradicao)) return [];
     if (escolas.some((e) => lugar.proibidas.includes(e)) || (lugar.escolas && !escolas.some((e) => lugar.escolas.includes(e)))) return [];
-    if (lugar.duracao?.test(s.duracao ?? "")) return [];
+    if (lugar.duracao?.test(s.duracaoOriginal || (s.duracao ?? ""))) return [];
     const falta = restricaoDaMagia(s.descricao, quem);
-    const detalhes = [["PM", s.custoPM], ["Execução", s.tempo], ["Alcance", s.alcance], ["Alvo/Área", s.alvo], ["Duração", s.duracao], ["Resistência", s.resistencia]];
+    const detalhes = [["PM", s.custoPM], ["Execução", s.tempo], ["Alcance", s.alcance], ["Alvo/Área", s.alvo], ["Duração", s.duracao], ["Duração original", s.duracaoOriginal], ["Resistência", s.resistencia]];
     return [{ id: m._id ?? m.id ?? m.flags?.tormenta13?.sourceId, nome: m.name, grupo: nomeDoCiclo(s.ciclo), ciclo: s.ciclo, marcas: escolas, info: escolas.join(", "),
       detalhes: detalhes.filter(([, v]) => v !== "" && v !== null && v !== undefined).map(([k, v]) => `${k}: ${v}`).join(" · "),
       prerequisito: "", falta, confira: "", bloqueado: Boolean(falta), travado: Boolean(falta) && !mestre, texto: texto(s.descricao) }];

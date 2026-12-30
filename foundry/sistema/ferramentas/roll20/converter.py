@@ -438,7 +438,7 @@ ESPECIALIZAVEIS = ["atuacao", "conhecimento", "oficio"]
 
 FONTES_DE_BONUS = ["Classe", "Raça", "Magia", "Item", "Talento de Combate", "Talento de Perícia", "Talento de Magia",
                    "Talento de Destino", "Poder Concedido", "Talento da Tormenta", "Talento Racial", "Talento Moreau",
-                   "Talento de Classe"]
+                   "Talento de Classe", "Postura", "Golpe"]
 
 
 # Campos que não existem na ficha do Roll20 (só do Foundry):
@@ -469,6 +469,7 @@ CAMPOS_EXTRAS = {
         "xarma_mestre": {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"},
         "xarma_racial": {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"},
         "xarma_treinamento": {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"},
+        "xarma_secundaria": {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"},  # Voracidade e Dilacerar (barbaro.mjs)
         # Acuidade: a arma tem a propriedade; "" = ataca com a habilidade da tabela Ataques (Força), "@{des_mod}" = Destreza
         "xarma_acuidade": {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"},
         "xarma_hab_ataque": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
@@ -499,6 +500,8 @@ CAMPOS_EXTRAS = {
         "xtal_opcao": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
         "xtal_custo": {"original": "(foundry)", "tipo": "numero", "inicial": 0},
         "xtal_ativa": {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"},
+        # Golpe preparado ("energia/paga"), rodadas de fúria (barbaro.mjs), trocas da Máquina de Guerra e passo do dado da Base Heroica (module/roll20/guerreiro.mjs)
+        "xtal_estado": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
         # Estrela da aba Habilidades: "sim" ou "nao" em "Em jogo"; "" = a ficha decide
         "xtal_jogo": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
         # Energia, rodadas de fúria e usos por dia que a regra dá (fórmula): soma no máximo de usos
@@ -507,6 +510,7 @@ CAMPOS_EXTRAS = {
     # Progressão: atributo escolhido em cada nível par (JSON {"2": "FOR", ...})
     "": {
         "xprog_atributos": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
+        "magias_ativas": {"original": "(foundry)", "tipo": "texto", "inicial": ""},  # JSON (module/roll20/magias-ativas.mjs)
         "xcd_auto": {"original": "(foundry)", "tipo": "texto", "inicial": ""},  # habilidade da CD posta pela classe
         "xprog_pericias": {"original": "(foundry)", "tipo": "texto", "inicial": ""},  # perícias marcadas pela classe
         # Progressão: escolhas da raça (JSON {raca, pacote: "4/2/-2", atributos: [...], tamanho}; module/roll20/racas.mjs)
@@ -554,7 +558,7 @@ for _secao in ("rds", "res", "imunidades"):
 CAMPOS_EXTRAS["magias0"]["xmagias_usos"] = {"original": "(foundry)", "tipo": "numero", "inicial": 3}
 
 # Abas só do Foundry (depois das do Roll20): botão na barra e conteúdo vindo de um template próprio.
-ABAS_FOUNDRY = [("progressao", "Progressão", "systems/tormenta13/templates/actor/progressao.hbs")]
+ABAS_FOUNDRY = [("progressao", "Progressão", "systems/tormenta13/templates/actor/progressao.hbs"), ("regra", "Regras", "systems/tormenta13/templates/actor/regras.hbs")]
 
 
 def fim_do_div(template, inicio):
@@ -652,10 +656,11 @@ def aba_de_habilidades(template):
 
 
 def abas_do_foundry(abas, template):
+    contagem = "{{#if @root.prog.pendentes}} ({{@root.prog.pendentes}}){{/if}}"
     for aba, rotulo, parcial in ABAS_FOUNDRY:
         fim = abas.rindex("</div>")
         abas = (abas[:fim] + f'    <button class="tab_button" type="button" data-action="aba" data-aba="{aba}" '
-                f'name="act_{aba}">{rotulo}{{{{#if @root.prog.pendentes}}}} ({{{{@root.prog.pendentes}}}}){{{{/if}}}}</button>\n' + abas[fim:])
+                f'name="act_{aba}">{rotulo}{contagem if aba == "progressao" else ""}</button>\n' + abas[fim:])
         inicio = template.index('<div class="sheet-nota">')
         fim = fim_do_div(template, inicio)
         template = template[:fim] + f'\n<div class="sheet-{aba}">{{{{> "{parcial}"}}}}</div>\n' + template[fim:]

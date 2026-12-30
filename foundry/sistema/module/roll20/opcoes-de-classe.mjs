@@ -8,6 +8,10 @@
  * o custo dela (xtal_custo) da reserva da mesma classe.
  * Puro (testável em Node).
  */
+import { FURIA, furiaDe, gritoDa, usosDaFuria } from "./barbaro.mjs";
+import { BASE_HEROICA, ehInvestida, ESPIRITO_TENAZ, mantido, preparavel } from "./guerreiro.mjs";
+import { ANCESTRAIS, ANDORINHA, DECISAO, KIAI, SOMBRA, TEMPO_PARADO, tecnicaDa, usosDeRefletir } from "./samurai.mjs";
+import { CHI, custoDoEnsinamento, ensinamentoDa, INTEGRIDADE, MEDITACAO, TALENTOS_DO_DIA } from "./monge.mjs";
 import { slug } from "./texto.mjs";
 
 const inteiro = (v) => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : 0; };
@@ -27,9 +31,11 @@ export const LISTAS = [
   // "Tantas escolas quanto quiser, desde que cumpra os pré-requisitos": uma vaga opcional sempre aberta
   { id: "escolas", classe: "guerreiro", lista: "escolas-de-combate", titulo: "Escolas de Combate", um: "escola", varios: "escolas", livre: 12, niveis: [] },
   { id: "gritos", classe: "barbaro", lista: "gritos-de-poder", titulo: "Gritos de Poder", um: "grito", varios: "gritos",
-    niveis: cada([3, 6, 9, 12, 15, 18], 2), reserva: "barbaro:grito-poder" },
+    niveis: cada([3, 6, 9, 12, 15, 18], 2), reserva: FURIA },
   { id: "tecnicas", classe: "samurai", lista: "tecnicas-do-bushido", titulo: "Técnicas do Bushido", um: "técnica", varios: "técnicas",
     niveis: [...cada([1, 5, 9, 13, 17], 2), [20, 1]], final: 20, reserva: "samurai:mente-sobre-corpo", custo: 1 },
+  // O Monge conhece todos: as linhas entram pelo nível (sincronizacaoDeHabilidades), sem vaga na Progressão
+  { id: "ensinamentos", classe: "monge", lista: "ensinamentos-do-monasterio", titulo: "Ensinamentos do Monastério", um: "ensinamento", varios: "ensinamentos", niveis: [], reserva: CHI },
   { id: "musicas", classe: "bardo", lista: "musicas-de-bardo", titulo: "Músicas de Bardo", um: "música", varios: "músicas",
     niveis: [[1, 2], ...cada(impares.slice(1), 1)], extras: [[9, 4, NOVE_E_DEZESSEIS], [16, 4, NOVE_E_DEZESSEIS]], reserva: "bardo:musica-bardo", custo: 1 },
   { id: "orgulhos", classe: "cavaleiro-nobre-vassalo", lista: "orgulho-do-cavaleiro", titulo: "Orgulho do Cavaleiro", um: "efeito", varios: "efeitos",
@@ -47,17 +53,34 @@ export const RESERVAS = {
   "guerreiro:conhecimento-golpe": { nome: "Energia", recupera: 3, regra: (c) => conta(3 * marcos(c.nivelClasse, [1, 5, 9, 13, 17])) },
   "samurai:mente-sobre-corpo": { nome: "Energia", recupera: 3,
     regra: (c) => conta(c.tem("uniao-do-corpo-e-espada") ? 2 * c.nivel : 3 * marcos(c.nivelClasse, [1, 5, 9, 13, 17])) },
-  "barbaro:grito-poder": { nome: "Rodadas de fúria", furia: true, regra: (c) => ({ maximo: "max(0, 3+@{con_mod})", inicial: Math.max(0, 3 + c.mods.con) }) },
+  // Os gritos gastam as rodadas da fúria em andamento (barbaro.mjs), não os usos por dia
+  [FURIA]: { nome: "Usos por dia", porDia: true, regra: (c) => conta(usosDaFuria(c)) },
   "bardo:musica-bardo": { nome: "Músicas por dia", regra: (c) => {
     const base = c.tem("deus-grego") ? 20 : 10;
     return { maximo: `${base}+@{nivel}+@{car_mod}`, inicial: base + c.nivel + c.mods.car };
   } },
   "cavaleiro-nobre-vassalo:orgulho-cavaleiro": { nome: "Usos por dia",
     regra: (c) => ({ maximo: "max(1, @{meio_nivel}+@{car_mod})", inicial: Math.max(1, Math.floor(c.nivel / 2) + c.mods.car) }) },
+  "guerreiro:morrer-pela-lamina": { nome: "Usos por dia", porDia: true, regra: () => conta(1) },
+  // Postura com rodadas por dia (chave = xtal_opcao)
+  [ESPIRITO_TENAZ]: { nome: "Rodadas por dia", porDia: true, regra: (c) => conta(c.nivel) },
   // porDia: só a conta de usos por dia (a janela Lançar desconta; ajustes-de-magia.mjs)
   ...Object.fromEntries(["clerigo:simbolo-sagrado", "cronomante:item-poder", "necromante:item-poder", "numeromante:item-poder"]
     .map((k) => [k, { nome: "Usos por dia", porDia: true, regra: () => conta(1) }])),
   "numeromante:dado-numeromantico": { nome: "Usos por dia", porDia: true, regra: (c) => conta(c.nivelClasse >= 5 ? 2 : 1) },
+  // Samurai (as duas técnicas de 20º nível: chave = xtal_opcao)
+  [ANCESTRAIS]: { nome: "Usos por dia", porDia: true, regra: (c) => conta(usosDeRefletir(c.nivelClasse)) },
+  [KIAI]: { nome: "Usos por dia", porDia: true, regra: (c) => ({ maximo: "max(0, 1+@{sab_mod})", inicial: Math.max(0, 1 + (c.mods.sab ?? 0)) }) },
+  ...Object.fromEntries([DECISAO, SOMBRA].map((k) => [k, { nome: "Usos por dia", porDia: true, regra: () => conta(3) }])),
+  ...Object.fromEntries([ANDORINHA, TEMPO_PARADO, "talento:fluir-as-emocoes"].map((k) => [k, { nome: "Usos por dia", porDia: true, regra: () => conta(1) }])),
+  // Monge: o Chi dura até o fim do dia; Meditação Guiada, um minuto (10 rodadas) por dia
+  [CHI]: { nome: "Chi", regra: (c) => conta(c.nivelClasse * (c.tem("ascencao") ? 2 : 1)) },
+  [INTEGRIDADE]: { nome: "Usos por dia", porDia: true, regra: () => conta(1) },
+  [MEDITACAO]: { nome: "Rodadas por dia", porDia: true, regra: () => conta(10) },
+  ...Object.fromEntries(TALENTOS_DO_DIA.map((k) => [`talento:${k}`, { nome: "Usos por dia", porDia: true, regra: () => conta(1) }])),
+  "talento:ataque-atordoante": { nome: "Usos por dia", porDia: true, regra: (c) => ({ maximo: "max(0, 1+@{sab_mod})", inicial: Math.max(0, 1 + (c.mods.sab ?? 0)) }) },
+  // Bárbaro
+  ...Object.fromEntries(["imparavel", "banner-do-conquistador", "brado-de-batalha", "liderar-o-bando"].map((k) => [`talento:${k}`, { nome: "Usos por dia", porDia: true, regra: () => conta(1) }])),
   "talento:dominio-da-magia": { nome: "Usos por dia", porDia: true, regra: (c) => conta(c.nivel >= 12 ? 2 : 1) }
 };
 
@@ -66,6 +89,8 @@ const usosManuais = (l) => [l.usos_nivel, l.usos_habilidade].some((v) => v && St
 
 /** Campos novos (xtal_reserva, usos_atual) da linha de uma habilidade com reserva; {} = nada muda. */
 export function camposDaReserva(concedido, linha, ctx) {
+  // Até a 0.8.8 as rodadas de fúria ficavam nesta linha
+  if (concedido === "barbaro:grito-poder" && linha.xtal_reserva) return { xtal_reserva: "", usos_atual: 0 };
   const def = RESERVAS[concedido];
   if (!def || usosManuais(linha)) return {};
   const { maximo, inicial } = def.regra(ctx);
@@ -175,10 +200,13 @@ export function usoDaOpcao(system, id, catalogo = null) {
   const lamina = def.id === "golpes" ? linhaConcedida(system, "guerreiro:morrer-pela-lamina")?.[1] : null;
   if (lamina?.xtal_ativa && custo > 0) custo = Math.max(1, custo - (nivelNoNome(lamina.nome) || 1));
   if (def.id === "gritos" && temTalento(system, "gritar-aos-ceus")) custo = 0;
+  const ensinamento = ensinamentoDa(linha.xtal_opcao);
+  if (ensinamento) custo = custoDoEnsinamento(system, linha);
+  const grito = gritoDa(linha.xtal_opcao), furia = grito ? furiaDe(system) : null;
   const reserva = def.reserva ? linhaConcedida(system, def.reserva) : null;
-  const nome = RESERVAS[def.reserva]?.nome ?? "";
-  return { def, custo, custoBase: inteiro(linha.xtal_custo), variavel: Boolean(opcaoPorId(catalogo, linha.xtal_opcao)?.variavel), postura: Boolean(def.postura), ativa: Boolean(linha.xtal_ativa),
-    usavel: Boolean(def.reserva), nomeDaReserva: nome, reserva: reserva ? { id: reserva[0], nome, atual: inteiro(reserva[1].usos_atual) } : null };
+  const nome = grito ? "Rodadas de fúria" : RESERVAS[def.reserva]?.nome ?? "";
+  return { def, grito, ensinamento, tecnica: tecnicaDa(linha.xtal_opcao), custo, custoBase: inteiro(linha.xtal_custo), variavel: Boolean(opcaoPorId(catalogo, linha.xtal_opcao)?.variavel), postura: Boolean(def.postura), mantem: mantido(linha.xtal_opcao), prepara: preparavel(linha.xtal_opcao) && !ehInvestida(linha.xtal_opcao), investida: ehInvestida(linha.xtal_opcao), heroica: linha.xtal_opcao === BASE_HEROICA, tenaz: linha.xtal_opcao === ESPIRITO_TENAZ, ativa: Boolean(linha.xtal_ativa),
+    usavel: Boolean(def.reserva), nomeDaReserva: nome, reserva: reserva ? { id: reserva[0], nome, atual: furia ? (furia.ativa ? furia.rodadas : 0) : inteiro(reserva[1].usos_atual) } : null };
 }
 
 /** Pontos que uma ação completa recupera (Fôlego de Tauron em uso: o dobro). */
@@ -190,15 +218,20 @@ export function recuperacao(system, concedido) {
   return def.recupera * (tauron ? 2 : 1);
 }
 
+/** Liga ou desliga uma opção "Em uso" e os bônus dela em Modificadores (os situacionais só desligam). */
+export function ligarOpcao(system, id, ativa) {
+  const update = { [`system.rep_talento.${id}.xtal_ativa`]: ativa };
+  for (const [m, mod] of Object.entries(system.rep_mods ?? {})) {
+    if (!String(mod.xmod_origem ?? "").startsWith(`${id}#`) || (ativa && String(mod.xmod_nome ?? "").includes("(situacional:"))) continue;
+    if (Boolean(mod.xmod_equip) !== ativa) update[`system.rep_mods.${m}.xmod_equip`] = ativa;
+  }
+  return update;
+}
+
 /** Entra numa postura (ou sai): só uma por vez; os bônus dela em Modificadores ligam e desligam junto. */
 export function atualizacaoDePostura(system, id, ativar) {
   const update = {};
-  const mudar = (linha, ativa) => {
-    update[`system.rep_talento.${linha}.xtal_ativa`] = ativa;
-    for (const [m, mod] of Object.entries(system.rep_mods ?? {})) {
-      if (String(mod.xmod_origem ?? "").startsWith(`${linha}#`) && Boolean(mod.xmod_equip) !== ativa) update[`system.rep_mods.${m}.xmod_equip`] = ativa;
-    }
-  };
+  const mudar = (linha, ativa) => Object.assign(update, ligarOpcao(system, linha, ativa));
   for (const [linha, t] of Object.entries(system.rep_talento ?? {})) {
     if (linha !== id && t.xtal_ativa && String(t.xtal_opcao ?? "").startsWith("guerreiro:posturas:")) mudar(linha, false);
   }
@@ -211,6 +244,8 @@ export function atualizacaoDePostura(system, id, ativar) {
 /* -------------------------------------------------------------------------------------------- */
 
 const p = (alvo, valor) => ({ alvo, valor, postura: true });
+/** Liga e desliga com a linha (xtal_ativa). */
+const ligada = (alvo, valor, mais = {}) => ({ alvo, valor, emUso: true, situacional: true, nota: "em uso", ...mais });
 const s = (alvo, valor, nota) => ({ alvo, valor, situacional: true, nota });
 const orgulho = (c) => 1 + marcos(c.nivelClasse, [6, 12, 18]);
 
@@ -222,11 +257,16 @@ export const BONUS_DE_OPCOES = {
   "guerreiro:posturas:halito-elemental": [p("Dano CaC", 1)],
   "guerreiro:posturas:passo-do-touro": [p("Ataques", 1), p("CA", 1), p("Deslocamento", -3)],
   "guerreiro:posturas:pata-do-leopardo": [p("Ataques", 2), p("Resistencias", -2)],
-  "guerreiro:golpes-marciais:bloqueio-de-escudo": [s("CA", 4, "usando escudo, até a próxima rodada")],
-  "barbaro:gritos-de-poder:alcancar-os-ceus": [s("Atletismo", 8, "com o grito ativo")],
-  "barbaro:gritos-de-poder:suplica-de-protecao": [s("CA", 4, "com o grito ativo")],
-  "samurai:tecnicas-do-bushido:fluir-dos-rios": [s("Deslocamento", 6, "por um minuto")],
-  "samurai:tecnicas-do-bushido:ouvir-o-ar": [s("Percepçao", 4, "por um minuto")],
+  "guerreiro:posturas:base-selvagem": [s("Dano CaC", 2, "Base Selvagem e arma natural, contra quem feriu você na rodada anterior")],
+  "guerreiro:golpes-marciais:bloqueio-de-escudo": [p("CA", 4)],
+  "barbaro:gritos-de-poder:alcancar-os-ceus": [p("Atletismo", 8)],
+  "barbaro:gritos-de-poder:suplica-de-protecao": [p("CA", 4)],
+  "barbaro:gritos-de-poder:amuleto": [s("Resistencias", 2, "contra magias, com o grito ativo")],
+  "barbaro:gritos-de-poder:quebrar": [s("Ataques", 8, "para destruir objetos, com o grito ativo")],
+  "samurai:tecnicas-do-bushido:fluir-dos-rios": [ligada("Deslocamento", 6)],
+  "samurai:tecnicas-do-bushido:ouvir-o-ar": [ligada("Percepçao", 4)],
+  "samurai:tecnicas-do-bushido:sabedoria-das-eras": [ligada("CA", 0, { hab: "@{sab_mod}", teto: () => 99, fonte: "" })],
+  "monge:ensinamentos-do-monasterio:explosao-de-chi": ["FOR", "DES", "CON", "INT", "SAB", "CAR"].map((a) => ligada(a, 6)),
   "cavaleiro-nobre-vassalo:orgulho-do-cavaleiro:duelo": [s("Ataques", orgulho, "contra o inimigo escolhido"), s("Dano CaC", orgulho, "contra o inimigo escolhido"),
     s("Dano Dis", orgulho, "contra o inimigo escolhido")],
   "cavaleiro-nobre-vassalo:orgulho-do-cavaleiro:integridade": [s("CA", orgulho, "enquanto o inimigo escolhido viver"), s("Resistencias", orgulho, "enquanto o inimigo escolhido viver")]

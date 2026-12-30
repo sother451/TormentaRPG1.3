@@ -25,6 +25,28 @@
   {{/each}}
 </div>
 
+{{#if ativas}}
+<div class="t13-ativas">
+  <div class="t13-ativas-topo"><b>Magias ativas</b>{{#if ativas.concentracao}}<span>{{ativas.concentracao}}</span>{{/if}}
+    {{#if ativas.passar}}<button type="button" data-action="passarTurno" title="Sem combate no Foundry, clique no começo do seu turno: conta uma rodada em tudo o que tem duração">Passar turno</button>{{/if}}</div>
+  {{#each ativas.magias}}
+  <div class="t13-ativa{{#if conc}} conc{{/if}}">
+    <b>{{nome}}</b>
+    {{#if conc}}<span class="t13-ativa-marca"{{#if vaga}} title="Na vaga de {{vaga}}"{{/if}}>Concentração{{#if vaga}} ({{vaga}}){{/if}}</span>
+    <span class="t13-ativa-cd" title="Ao sofrer dano ou uma manobra (Agarrar, Derrubar, Atropelar): 10 + 2 × o ciclo da magia">Vontade CD {{cd}} para manter</span>{{/if}}
+    <span class="t13-ativa-falta{{#if acabando}} acabando{{/if}}">{{falta}}</span>
+    <button type="button" data-action="encerrarMagia" data-magia="{{id}}" aria-label="Encerrar {{nome}}">Encerrar</button>
+    {{#with bonus}}<div class="t13-ativa-bonus">
+      {{#unless fixa}}<label title="Marcado: os bônus entram na sua ficha. Desmarque se lançou em outra pessoa"><input type="checkbox" data-ativa="{{../id}}" data-ativa-campo="mim"{{#if mim}} checked{{/if}} /> Em mim</label>{{/unless}}
+      {{#each escolhas}}<label{{#if falta}} class="falta"{{/if}}>{{rotulo}} <select data-ativa="{{../../id}}" data-ativa-campo="{{campo}}"><option value="">Escolha</option>{{#each opcoes}}<option value="{{v}}"{{#if sel}} selected{{/if}}>{{t}}</option>{{/each}}</select></label>{{/each}}
+      {{#if mim}}<span>{{texto}}{{#if aviso}}{{#if texto}}. {{/if}}{{aviso}}{{/if}}</span>
+      {{#if gasta}}<button type="button" data-action="perderImagem" data-magia="{{../id}}" title="Um ataque contra você errou: uma imagem some e a CA cai 2">{{gasta}}</button>{{/if}}{{/if}}
+    </div>{{/with}}
+  </div>
+  {{/each}}
+</div>
+{{/if}}
+
 <div class="t13-mag-abas">
   <button type="button" data-mag-lista="preparadas" aria-pressed="{{eq lista "preparadas"}}">Preparadas <b>{{preparadas.total}}</b></button>
   <button type="button" data-mag-lista="conhecidas" aria-pressed="{{eq lista "conhecidas"}}">Conhecidas <b>{{conhecidas.total}}</b></button>

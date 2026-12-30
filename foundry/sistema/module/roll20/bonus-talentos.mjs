@@ -22,11 +22,16 @@
 import { defesaDaFicha, impedidaPelaArmadura, PERICIAS_COM_PENALIDADE, sabeUsarArmadura, sabeUsarEscudo } from "./armadura.mjs";
 import { slug } from "./progressao.mjs";
 import { modificadoresDosItens } from "./itens-magicos.mjs";
+import { efeitosDasMagiasNaArma, modificadoresDasMagias } from "./bonus-de-magias.mjs";
 import { ataqueMagico } from "./pecas-magicas.mjs";
 import { modificadoresDasCondicoes } from "./condicoes.mjs";
 import { armasDaRaca, bonusDosTracos, carismaPorTalentoDaTormenta, semPenalidadeDeCarisma } from "./tracos-raciais.mjs";
 import { BONUS_DE_OPCOES } from "./opcoes-de-classe.mjs";
-import { ESCOLHAS_DE_CLASSE, ESCOLHAS_DE_TALENTO } from "./escolhas.mjs";
+import { bonusDaFuria, efeitosDoBarbaro, emFuria, gritoPreparado, usaSecundaria } from "./barbaro.mjs";
+import { efeitosNaArma, ferido, golpesPreparados, grupoDaArma, GRUPOS_DE_ARMAS, gruposEscolhidos, investidaDoTouro, maquinaDeGuerra, regraDoGolpe, serveParaOGolpe } from "./guerreiro.mjs";
+import { baseAncestral, efeitosDoSamurai } from "./samurai.mjs";
+import { efeitosDoMonge, ehDesarmado, ehNatural, nivelDeMonge, temCinto } from "./monge.mjs";
+import { ESCOLHAS_DE_CLASSE, ESCOLHAS_DE_OPCAO, ESCOLHAS_DE_TALENTO } from "./escolhas.mjs";
 import { SIGO_AS_OBRIGACOES, devotoDeClasse, reinoDe } from "./reinos.mjs";
 
 const inteiro = (v) => {
@@ -61,6 +66,8 @@ const ESCOLHAS = { resistencia: RESISTENCIAS, atributo: ATRIBUTOS, pericia: PERI
 
 /* Atalhos para a tabela */
 const b = (alvo, valor, extra = {}) => ({ alvo, valor, ...extra });
+/** Modificador de Sabedoria inteiro, somado a tudo (atributo não disputa fonte). */
+const SAB_INTEIRA = { hab: "@{sab_mod}", teto: () => 99, fonte: "" };
 const sit = (alvo, valor, nota) => ({ alvo, valor, situacional: true, nota });
 /** Jogadas de dano com armas: Dano CaC e Dano Dis ("Danos" somaria também no dano de magia). */
 const danoArmas = (valor, extra = {}) => [b("Dano CaC", valor, extra), b("Dano Dis", valor, extra)];
@@ -154,6 +161,8 @@ const passosDeslocamento = (c) => 3 * marcos(c.nivelClasse, [2, 8, 14, 20]);
  * ctx.nivelClasse = nível do personagem naquela classe.
  */
 export const BONUS_DE_HABILIDADES = {
+  // "Soma seu bônus de Força e Constituição em Fortitude ao invés de apenas um deles": entra o que o teste ainda não usa; atributo não disputa fonte
+  "guerreiro:soldado-veterano": ["for", "con"].map((a) => b("Fortitude", 0, { hab: (s) => ((s.fortitude_mod ?? "@{con_mod}") === `@{${a}_mod}` ? "" : `@{${a}_mod}`), teto: () => 99, fonte: "" })),
   "barbaro:instinto-selvagem": ["Iniciativa", "Reflexo", "Vontade"].map((a) => b(a, (c) => marcos(c.nivelClasse, [3, 9, 15]))),
   // Convite Rubro: a parte de Testes vem do talento Identidade Fraca
   "bruxa-da-tormenta:convite-rubro": [sit("Magia CD", (c) => Math.min(c.nivelClasse, 1 + porOutrosDaTormenta(c, 3)), "companheiro a até 18m; mais longe, vira penalidade")],
@@ -162,10 +171,11 @@ export const BONUS_DE_HABILIDADES = {
   // "Modificador ou nível nesta classe, o que for menor"; a armadura ou o escudo desligam (sem: regra de armadura.mjs)
   "bardo:autoconfianca": [b("CA", 0, { hab: "@{car_mod}", teto: (c) => c.nivelClasse, sem: "tudo" })],
   "cavaleiro-nobre-vassalo:autoconfianca": [b("CA", 0, { hab: "@{car_mod}", teto: (c) => c.nivelClasse + c.nivelEm("bardo") })],
-  "monge:sexto-sentido": [b("CA", 0, { hab: "@{sab_mod}", teto: (c) => c.nivelClasse, sem: "media" })],
+  "monge:sexto-sentido": [b("CA", 0, { hab: "@{sab_mod}", teto: (c) => c.nivelClasse + (temCinto(c.system) ? 5 : 0), sem: "media" })],
   "monge:setimo-sentido": ["Iniciativa", "Percepçao"].map((a) => b(a, 0, { hab: "@{sab_mod}", teto: (c) => c.nivelClasse, sem: "media" })),
   "metamorfo:forma-bestial": [b("CON", (c) => 2 * marcos(c.nivelClasse, [8, 16]))],
-  "barbaro:furia": [sit("FOR", 4, "em fúria"), sit("CON", 4, "em fúria"), sit("CA", -2, "em fúria")],
+  // Liga ao entrar em fúria e desliga ao sair (barbaro.mjs)
+  "barbaro:furia": [["FOR", bonusDaFuria], ["CON", bonusDaFuria], ["CA", -2]].map(([a, v]) => ({ ...sit(a, v, "em fúria"), emUso: true })),
   "ninja:passo-ninja": [b("Acrobacia", passos), b("Furtividade", passos), b("Deslocamento", passosDeslocamento)],
   "monge:andar-na-nuven": [b("Atletismo", passos), b("Acrobacia", passos), b("Deslocamento", passosDeslocamento)],
   "barbaro:movimento-rapido": [b("Deslocamento", (c) => 1.5 * (1 + marcos(c.nivelClasse, [5, 10, 15, 20])))],
@@ -173,7 +183,11 @@ export const BONUS_DE_HABILIDADES = {
   "cruzado:passo-vanguarda": [sit("Deslocamento", 3, "com a Consagração ativa")],
   "artifice:chave-sonica": [b("Oficio", (c) => 2 + 2 * marcos(c.nivelClasse, [5, 10, 15, 20])),
     sit("Ladinagem", (c) => 2 + 2 * marcos(c.nivelClasse, [5, 10, 15, 20]), "abrir fechaduras e operar mecanismos")],
-  "samurai:grito-kiai": ataqueEDano((c) => 2 + 2 * marcos(c.nivelClasse, [10, 18]), "Grito de Kiai (uma rodada)"),
+  "samurai:grito-kiai": ataqueEDano((c) => 2 + 2 * marcos(c.nivelClasse, [10, 18]), "nesta rodada").map((e) => ({ ...e, emUso: true })),
+  "samurai:arma-ancestrai": ["Resistencias", "Pericias"].map((a) => ({ ...sit(a, 0, "contra a criatura escolhida"), ...SAB_INTEIRA, emUso: true })),
+  "samurai:decisao-ancestrai": [{ ...sit("Pericias", 0, "no próximo teste"), ...SAB_INTEIRA, emUso: true }],
+  "samurai:olhar-assustador": [b("Intimidaçao", 0, SAB_INTEIRA)],
+  "samurai:clareza-batalha": [b("Iniciativa", 0, SAB_INTEIRA)],
   "paladino:armamento-fe": [b("CA", (c) => (c.nivelClasse >= 8 ? 2 : 0)),
     ...ataqueEDano((c) => (c.nivelClasse >= 12 ? 4 : 0), "Poder Sagrado (um minuto)")],
   "ranger:caminho-cacador": sitVarios(["CA", "Resistencias"], (c) => 2 + 2 * marcos(c.nivelClasse, [10, 16]), "no terreno escolhido")
@@ -190,17 +204,17 @@ export const BONUS_DE_TALENTOS_DE_CLASSE = {
   "contos-da-floresta": [b("SAB", 4)],
   "ritual-do-lich": [b("INT", 2), b("SAB", 2), b("CAR", 2), b("CA", 5), b("Resistencias", 4), ...["Furtividade", "Intuiçao", "Percepçao"].map((p) => b(p, 8))],
   "auto-perfeicao": [b("SAB", 4)],
+  "um-com-os-ancestrais": [b("SAB", 4)],
   "cacada-incansavel": [b("CA", 10), b("Resistencias", 10)],
   "golpe-do-flagelo": [b("Ataque CaC", 3), b("Dano CaC", 3)],
   /* Situacionais */
-  "revanche": ataqueEDano(3, "com metade dos PV ou menos"),
+  "revanche": ataqueEDano(3, "com metade dos PV ou menos").map((e) => ({ ...e, pelosPv: true })), // liga e desliga sozinho
   "sentenca-de-morte": ataqueEDano(2, "contra alvo com menos da metade dos PV"),
   "oportunista": ataqueEDano(3, "contra inimigo já ferido por outros nesta rodada"),
   "protecao-da-magia": [sit("Resistencias", 4, "contra magias arcanas")],
   "desalmado": [sit("Magia CD", 3, "por 1 minuto depois de recuperar PE com Glutão")],
   "roubar-segundos": [sit("CA", (c) => Math.min(1, Math.floor(c.nivelClasse / 2)), "depois de afetar outros com magia"),
     sit("Iniciativa", (c) => Math.min(2, Math.floor(c.nivelClasse / 2)), "depois de afetar outros com magia")],
-  "movimentos-continuos": ataqueEDano(3, "ataques desarmados sem repetir técnica"),
   "selvageria": ataqueEDano(3, "ataques naturais em Forma Selvagem"),
   "selvageria-do-lobo": ataqueEDano(3, "ataques naturais até o fim da próxima rodada"),
   "soar-de-sinos": ataqueEDano(3, "contra a criatura marcada"),
@@ -243,10 +257,9 @@ export const ESCOLHAS_NA_LINHA = {
   "ranger:tecnica-ranger": { rotulo: "Técnicas", quantas: (c) => marcos(c.nivelClasse, [9, 13, 17]),
     opcoes: [{ nome: "Movimento Rápido", efeitos: [b("Deslocamento", 6)] }, { nome: "Armadilhas" }, { nome: "Uso de Ervas" },
       { nome: "Alquimia Secreta" }, { nome: "Marca do Caçador" }] },
-  "guerreiro:treinamento-arma": { rotulo: "Grupos de armas (o bônus entra pela caixa na linha da arma)",
+  "guerreiro:treinamento-arma": { rotulo: "Grupos de armas (as armas do grupo recebem o bônus sozinhas)",
     quantas: (c) => (c.nivelClasse >= 5 ? 2 + marcos(c.nivelClasse, [9, 13, 17]) : 0),
-    opcoes: ["Machados", "Armas de haste", "Espadas de uma mão", "Espadas de duas mãos", "Maças", "Duplas", "Bestas", "Arcos"]
-      .map((nome) => ({ nome })) }
+    opcoes: GRUPOS_DE_ARMAS.map((nome) => ({ nome })) }
 };
 
 /** Efeitos de uma opção escrita no texto ("+4 em testes de Percepção.", "Deslocamento +3m."). */
@@ -284,7 +297,7 @@ function escolhasDoTexto(descricao) {
 function definicoesDeEscolhas(linha, system = null, reinos = []) {
   const concedido = String(linha.xtal_concedido ?? "");
   if (concedido) return [ESCOLHAS_NA_LINHA[concedido], ...(ESCOLHAS_DE_CLASSE[concedido] ?? [])].filter(Boolean);
-  if (linha.xtal_opcao) return [];
+  if (linha.xtal_opcao) return ESCOLHAS_DE_OPCAO[linha.xtal_opcao] ?? [];
   const { chave, escolhas } = identificarTalento(linha.nome);
   return [caixaDoTalento(linha, system, reinos), ...(escolhas.length ? [] : ESCOLHAS_DE_TALENTO[chave] ?? [])].filter(Boolean);
 }
@@ -429,9 +442,12 @@ function escolhaPorTexto(lista, texto) {
  * Linhas de Modificadores que os talentos da ficha pedem.
  * @returns {Map<string, {origem, nome, tipo, hab, extra, situacional, escolha}>} chave = xmod_origem
  */
-export function modificadoresDosTalentos(system, { classes = [], talentos: gerais = [], opcoes = {} } = {}) {
+export function modificadoresDosTalentos(system, { classes = [], talentos: gerais = [], opcoes = {}, pvMax = 0 } = {}) {
   const grupoDe = new Map(gerais.filter((t) => t.categoria !== "classe").map((t) => [slug(t.nome), FONTE_DO_GRUPO[t.grupo] ?? ""]));
   const fonteDe = (t) => {
+    // Posturas e golpes são fontes próprias: somam com o Treinamento de Armas e entre si
+    if (t.opcao.startsWith("guerreiro:posturas:")) return "Postura";
+    if (t.opcao.startsWith("guerreiro:golpes-marciais:")) return "Golpe";
     if (t.concedido || t.opcao) return "Classe";
     if (ACUMULAM.has(t.chave)) return "";
     if (BONUS_DE_TALENTOS_DE_CLASSE[t.chave]) return "Talento de Classe";
@@ -439,7 +455,8 @@ export function modificadoresDosTalentos(system, { classes = [], talentos: gerai
   };
   const talentos = ordenadas(system.rep_talento).map(([id, t]) => ({ id, chave: t.xtal_opcao ? "" : identificarTalento(t.nome).chave, escolhas: escolhasDaLinhaEmSlug(t), opcao: String(t.xtal_opcao ?? ""), nome: String(t.nome ?? "").trim(),
     concedido: String(t.xtal_concedido ?? ""), semPre: String(t.xtal_semprereq ?? "").trim(), linha: t }));
-  const ctx = { nivel: nivelDoPersonagem(system), tormenta: talentos.filter((t) => TORMENTA.has(t.chave)).length,
+  const validos = new Set(talentos.filter((t) => !t.concedido && !t.semPre).map((t) => t.chave)), raivoso = emFuria(system);
+  const ctx = { system, nivel: nivelDoPersonagem(system), tem: (chave) => validos.has(chave), tormenta: talentos.filter((t) => TORMENTA.has(t.chave)).length,
     nivelEm: (id) => nivelNaClasse(system, id),
     vinculoDivino: talentos.some((t) => t.concedido === "druida:sitio-sagrado" && t.escolhas.includes("divindade")) };
   const desejadas = new Map();
@@ -472,8 +489,10 @@ export function modificadoresDosTalentos(system, { classes = [], talentos: gerai
       }
     }
     // Sem o pré-requisito: as linhas continuam (com as escolhas do jogador), mas desligadas.
-    const desligado = Boolean(t.semPre);
-    const sufixoPre = desligado ? " (desligado: sem pré-requisito)" : "";
+    // Fúria Guerreira não acumula com a Fúria do Bárbaro (usuário, 29/12/2026)
+    const outraFuria = raivoso && t.chave === "furia-guerreira";
+    const desligado = Boolean(t.semPre) || outraFuria;
+    const sufixoPre = t.semPre ? " (desligado: sem pré-requisito)" : outraFuria ? " (desligado: não acumula com a Fúria do Bárbaro)" : "";
     for (const { e, k, nome, ctxE } of extras) {
       const valor = typeof e.valor === "function" ? e.valor(ctxE) : e.valor;
       if (!valor) continue;
@@ -488,7 +507,8 @@ export function modificadoresDosTalentos(system, { classes = [], talentos: gerai
     efeitos.forEach((e, n) => {
       if (e.nivel && ctxT.nivel < e.nivel) return;
       const valor = typeof e.valor === "function" ? e.valor(ctxT) : e.valor;
-      if (!valor && !e.hab) return;
+      const hab = typeof e.hab === "function" ? e.hab(system) : e.hab;
+      if (!valor && !hab) return;
       let tipo = e.alvo;
       let escolha = null;
       if (tipo.startsWith("escolha:")) {
@@ -499,16 +519,22 @@ export function modificadoresDosTalentos(system, { classes = [], talentos: gerai
         usadas[escolha] = (usadas[escolha] ?? -1) + 1;
         tipo = validas[usadas[escolha]] ?? null;
       }
-      const sufixo = (e.postura ? " (postura)" : e.situacional ? ` (situacional: ${e.nota})` : (escolha && !tipo ? " (escolha o parâmetro)" : "")) + sufixoPre;
+      const sufixo = (e.postura ? (fonteDe(t) === "Golpe" ? " (golpe)" : t.opcao.startsWith("barbaro:") ? " (grito)" : " (postura)") : e.emUso ? ` (${e.nota})` : e.pelosPv ? ` (liga sozinho: ${e.nota})` : e.situacional ? ` (situacional: ${e.nota})` : (escolha && !tipo ? " (escolha o parâmetro)" : "")) + sufixoPre;
       const impedida = !desligado && e.sem ? impedidaPelaArmadura(system, e.sem) : "";
       desejadas.set(`${t.id}#${n}`, {
-        origem: `${t.id}#${n}`, nome: `${t.nome}${sufixo}${impedida ? ` (desligado: ${impedida})` : ""}`, tipo, hab: e.hab ?? "0", extra: valor, teto: e.teto ? e.teto(ctxT) : 0,
-        situacional: Boolean(e.situacional), escolha, desligado: desligado || Boolean(impedida), fonte: fonteDe(t), classe: e.porClasse ? ctxT.classe ?? "" : ""
+        origem: `${t.id}#${n}`, nome: `${t.nome}${sufixo}${impedida ? ` (desligado: ${impedida})` : ""}`, tipo, hab: hab || "0", extra: valor, teto: e.teto ? e.teto(ctxT) : 0,
+        situacional: Boolean(e.situacional), escolha, desligado: desligado || Boolean(impedida), ligado: e.emUso ? Boolean(t.linha.xtal_ativa) : e.pelosPv ? ferido(system, pvMax) : null, fonte: e.fonte ?? fonteDe(t), classe: e.porClasse ? ctxT.classe ?? "" : ""
       });
     });
   }
   for (const [k, d] of resistenciasDaClasse(system, classes, talentos)) desejadas.set(k, d);
   for (const [k, d] of armaduraSemTreino(system, classes)) desejadas.set(k, d);
+  // Cinto do monge em quem não é monge: Sexto Sentido de 5º nível
+  if (temCinto(system) && !nivelDeMonge(system)) {
+    const impedida = impedidaPelaArmadura(system, "media");
+    desejadas.set("cinto-do-monge:sexto-sentido", { origem: "cinto-do-monge:sexto-sentido", nome: `Cinto do monge: Sexto Sentido${impedida ? ` (desligado: ${impedida})` : ""}`, tipo: "CA", hab: "@{sab_mod}", extra: 0, teto: 5,
+      situacional: false, escolha: null, desligado: Boolean(impedida), fonte: "Classe" });
+  }
   for (const e of bonusDosTracos(system)) {
     desejadas.set(e.origem, { origem: e.origem, nome: e.nome, tipo: e.tipo, hab: "0", extra: e.valor, situacional: e.situacional, escolha: null, fonte: "Raça" });
   }
@@ -606,10 +632,11 @@ const TORMENTA = new Set(["anatomia-insana", "anular-individuo", "armamento-da-t
  * @param {Iterable<string>|null} condicoes  efeitos de status do ator (condicoes.mjs); null = não mexe nas
  *   linhas de condição
  */
-export function sincronizacaoDeModificadores(system, { novoId, apagar }, condicoes = null, { classes = [], talentos = [], opcoes = {} } = {}) {
-  const desejadas = modificadoresDosTalentos(system, { classes, talentos, opcoes });
-  if (condicoes) for (const [k, d] of modificadoresDasCondicoes(condicoes)) desejadas.set(k, d);
+export function sincronizacaoDeModificadores(system, { novoId, apagar }, condicoes = null, { classes = [], talentos = [], opcoes = {}, pvMax = 0 } = {}) {
+  const desejadas = modificadoresDosTalentos(system, { classes, talentos, opcoes, pvMax });
+  if (condicoes) for (const [k, d] of modificadoresDasCondicoes(condicoes, system)) desejadas.set(k, d);
   for (const [k, d] of modificadoresDosItens(system)) desejadas.set(k, d);
+  for (const [k, d] of modificadoresDasMagias(system)) desejadas.set(k, d);
   const update = {};
   const existentes = new Set();
   for (const [id, m] of Object.entries(system.rep_mods ?? {})) {
@@ -625,7 +652,8 @@ export function sincronizacaoDeModificadores(system, { novoId, apagar }, condico
     // Pré-requisito (ou armadura que impede): some → desliga; volta → religa (as situacionais voltam desligadas).
     const estavaDesligado = String(m.xmod_nome ?? "").includes("(desligado: ");
     if (d.desligado && m.xmod_equip) update[`${caminho}.xmod_equip`] = false;
-    else if (!d.desligado && estavaDesligado) update[`${caminho}.xmod_equip`] = !d.situacional;
+    else if (!d.desligado && estavaDesligado) update[`${caminho}.xmod_equip`] = d.ligado ?? !d.situacional;
+    else if (!d.desligado && typeof d.ligado === "boolean" && Boolean(m.xmod_equip) !== d.ligado) update[`${caminho}.xmod_equip`] = d.ligado;
     if (m.xmod_nome !== d.nome) update[`${caminho}.xmod_nome`] = d.nome;
     if ((Number(m.xmod_extra) || 0) !== d.extra) update[`${caminho}.xmod_extra`] = d.extra;
     if ((m.xmod_habilidade ?? "0") !== d.hab) update[`${caminho}.xmod_habilidade`] = d.hab;
@@ -640,7 +668,7 @@ export function sincronizacaoDeModificadores(system, { novoId, apagar }, condico
     if (existentes.has(origem)) continue;
     update[`system.rep_mods.${novoId()}`] = {
       xmod_origem: origem, xmod_nome: d.nome, xmod_tipo: d.tipo ?? "Nenhum", xmod_habilidade: d.hab,
-      xmod_extra: d.extra, xmod_fonte: d.fonte ?? "", xmod_classe: d.classe ?? "", xmod_teto: d.teto ?? 0, xmod_equip: !d.situacional && !d.desligado, ordem: ++ordem
+      xmod_extra: d.extra, xmod_fonte: d.fonte ?? "", xmod_classe: d.classe ?? "", xmod_teto: d.teto ?? 0, xmod_equip: (d.ligado ?? !d.situacional) && !d.desligado, ordem: ++ordem
     };
   }
   return update;
@@ -691,13 +719,15 @@ export function maiorAtivo(system, fonte, tipos, menos = null) {
  * - Arma mágica (pecas-magicas.mjs): bônus da fonte Item (entre itens vale o maior). No crítico multiplica com o golpe, como no Roll20. Os dados
  *   de material e encantamento, em `extras`.
  * @param {(hab: string) => number} [mod]  modificador de habilidade da ficha ("car")
- * @returns {{ataque, dano, margem, partes: {nome, ataque, dano}[], extras: [string, string][], magica, fontes: string[], disponiveis: {xarma_especializada, xarma_mestre, xarma_racial}}}
+ * - Guerreiro (guerreiro.mjs): grupos de armas, talentos, escolas e os golpes preparados (golpesFora = a arma não serve para eles).
+ * @param {{pvMax?: number, semGolpe?: boolean}} [mais]  semGolpe: jogada que não gasta os golpes preparados (Aparar, Ripostar)
+ * @returns {{mult, dados, dado, golpes, golpesFora, grupo, peloGrupo, ataque, dano, margem, partes: {nome, ataque, dano}[], extras: [string, string][], magica, fontes: string[], disponiveis: {xarma_especializada, xarma_mestre, xarma_racial}}}
  */
-export function bonusDeArma(system, arma = {}, mod = undefined) {
+export function bonusDeArma(system, arma = {}, mod = undefined, { pvMax = 0, semGolpe = false } = {}) {
   const linhas = Object.values(system.rep_talento ?? {});
   // Talento sem o pré-requisito (xtal_semprereq) não dá bônus.
   const tem = new Set(linhas.filter((t) => !String(t.xtal_semprereq ?? "").trim()).map((t) => identificarTalento(t.nome).chave));
-  const disponiveis = { xarma_especializada: false, xarma_mestre: false, xarma_racial: false, xarma_treinamento: false };
+  const disponiveis = { xarma_especializada: false, xarma_mestre: false, xarma_racial: false, xarma_treinamento: false, xarma_secundaria: usaSecundaria(system) };
   for (const [chave, campo] of Object.entries(TALENTOS_DE_ARMA)) if (tem.has(chave)) disponiveis[campo] = true;
   // Treinamento de Armas (Guerreiro): +1 no 5º nível, +1 a cada 4 níveis, em ataque e dano
   const treino = linhas.some((t) => t.xtal_concedido === "guerreiro:treinamento-arma")
@@ -720,14 +750,16 @@ export function bonusDeArma(system, arma = {}, mod = undefined) {
   // Talentos de combate: Especialização e Mestre em Arma (cumulativo com ela)
   const nomes = [];
   let espAtaque = 0, espDano = 0;
-  const especializada = arma.xarma_especializada && disponiveis.xarma_especializada;
+  const magica = ataqueMagico(system, arma, mod);
+  const base = magica?.base || baseAncestral(arma), grupo = grupoDaArma(base, arma.xarma_nome), escolhidos = gruposEscolhidos(system, treino ? treino + 1 : 0);
+  const peloGrupo = { xarma_treinamento: escolhidos.treino.includes(grupo), xarma_especializada: disponiveis.xarma_especializada && escolhidos.irmao.includes(grupo) };
+  const especializada = (arma.xarma_especializada || peloGrupo.xarma_especializada) && disponiveis.xarma_especializada;
   if (especializada && tem.has("especializacao-em-arma-aprimorada")) { espAtaque = 2; espDano = 4; nomes.push("Especialização em Arma Aprimorada"); }
   else if (especializada && tem.has("especializacao-em-arma")) { espAtaque = 1; espDano = 2; nomes.push("Especialização em Arma"); }
   const temEspecializacao = espDano > 0;
   if (arma.xarma_mestre && tem.has("mestre-em-arma")) { espAtaque += 1; espDano += 1; margem += 1; nomes.push("Mestre em Arma"); }
   if (nomes.length) somar("Talento de Combate", espAtaque, espDano, nomes.join(", "));
   if (arma.xarma_racial && tem.has("especializacao-em-arma-racial")) somar("Talento Racial", 1, 2, "Especialização em Arma Racial");
-  const magica = ataqueMagico(system, arma, mod);
   if (especializada && tem.has("acerto-critico-aprimorado")) {
     margem += Math.max(0, 2 - (magica?.afiado ?? 0));
     fontes.push(magica?.afiado ? "Acerto Crítico Aprimorado e Afiado (não somam: vale o maior)" : "Acerto Crítico Aprimorado");
@@ -742,10 +774,10 @@ export function bonusDeArma(system, arma = {}, mod = undefined) {
     fontes.push(parte.ataque < magica.ataque || parte.dano < magica.dano ? `${magica.nome} (entre itens vale o maior)` : magica.nome);
     for (const [nome, valor] of magica.mods) { dano += valor; partes.push({ nome, ataque: 0, dano: valor }); fontes.push(nome); }
   }
-  const nomeDaArma = magica?.base ? `${arma.xarma_nome} ${magica.base}` : arma.xarma_nome;
+  const nomeDaArma = base ? `${arma.xarma_nome} ${base}` : arma.xarma_nome;
   const daRaca = armasDaRaca(system).find((n) => contem(nomeDaArma, n === "Arco Composto" ? "composto" : n));
   if (daRaca) somar("Raça", 1, 0, `Arma da raça (${daRaca})`);
-  if (arma.xarma_treinamento && treino) somar("Classe", treino, treino, `Treinamento de Armas +${treino}`);
+  if ((arma.xarma_treinamento || peloGrupo.xarma_treinamento) && treino) somar("Classe", treino, treino, `Treinamento de Armas +${treino}`);
   if (temEspecializacao && tem.has("arma-de-valkaria")) {
     const com = ativo("Poder Concedido");
     const sem = ativo("Poder Concedido", /^Arma de Valkaria/);
@@ -755,7 +787,38 @@ export function bonusDeArma(system, arma = {}, mod = undefined) {
       fontes.push("sem Arma de Valkaria (não acumula)");
     }
   }
-  return { ataque, dano, margem, partes, extras: magica?.extras ?? [], magica, fontes, disponiveis };
+  const maquina = maquinaDeGuerra(system);
+  if (maquina?.bonus) somar("Talento de Classe", maquina.bonus, maquina.bonus, `Máquina de Guerra +${maquina.bonus}`);
+  const preparados = semGolpe ? [] : golpesPreparados(system), golpes = preparados.filter((g) => serveParaOGolpe(g.efeito, arma, base));
+  const emInvestida = semGolpe || distancia ? null : investidaDoTouro(system), investida = emInvestida?.marcada ? emInvestida : null;
+  for (const g of golpes) { const n = g.efeito.bonus?.(g.energia); if (n) somar("Golpe", n, n, g.nome); else fontes.push(`golpe ${g.nome}`); }
+  if (investida) { golpes.push(investida); fontes.push(investida.nome); }
+  const classe = efeitosNaArma(system, arma, { distancia, especializada: temEspecializacao, mod, ferido: ferido(system, pvMax), golpes });
+  const barbaro = efeitosDoBarbaro(system, arma, { distancia, grito: semGolpe ? null : gritoPreparado(system) });
+  if (barbaro.transe?.errou) { ataque -= 2; dano -= 2; partes.push({ nome: "Transe de Batalha: outra criatura", ataque: -2, dano: -2 }); fontes.push("Transe de Batalha −2"); }
+  else if (barbaro.transe) somar("Talento de Classe", barbaro.transe.bonus, barbaro.transe.bonus, `Transe de Batalha +${barbaro.transe.bonus}`);
+  const samurai = efeitosDoSamurai(system, arma, { distancia, grupo, dado: barbaro.dado || classe.dado || arma.xarma_dano, semGolpe, mod });
+  if (samurai.ancestral) somar("Item", samurai.ancestral, samurai.ancestral, `Arma Ancestral +${samurai.ancestral}`);
+  const monge = efeitosDoMonge(system, arma, { base, dado: samurai.dado || classe.dado || barbaro.dado || arma.xarma_dano, semGolpe });
+  for (const [fonte, a, d, nome] of monge.somas) somar(fonte, a, d, nome);
+  if (tem.has("golpes-da-tempestade") && (ehDesarmado(arma, base) || ehNatural(arma))) {
+    const outros = [...tem].filter((t) => TORMENTA.has(t)).length - 1;
+    somar("Talento da Tormenta", 0, 1 + Math.floor(outros / 2), "Golpes da Tempestade");
+  }
+  const magias = efeitosDasMagiasNaArma(system, { ...arma, xarma_dano: monge.dado || samurai.dado || classe.dado || barbaro.dado || arma.xarma_dano });
+  for (const [fonte, a, d, nome] of magias.somas) somar(fonte, a, d, nome);
+  if (magias.encantamento) { ataque += magias.encantamento; dano += magias.encantamento; partes.push({ nome: "Arma Gloriosa", ataque: magias.encantamento, dano: magias.encantamento }); }
+  fontes.push(...magias.fontes);
+  margem += classe.margem + barbaro.margem + samurai.margem + monge.margem + magias.margem;
+  for (const [nome, valor] of [...classe.danos, ...samurai.danos]) { dano += valor; partes.push({ nome, ataque: 0, dano: valor }); }
+  fontes.push(...classe.fontes, ...barbaro.fontes, ...samurai.fontes, ...monge.fontes);
+  return { ataque, dano, margem, mult: classe.mult + barbaro.mult + samurai.mult + monge.mult, dados: classe.dados, dado: magias.dado || monge.dado || samurai.dado || classe.dado || barbaro.dado, foco: samurai.foco, tecnicas: samurai.preparadas, ensinamentos: monge.preparados, texto: samurai.texto + monge.texto, rerola: barbaro.rerola, grito: semGolpe ? null : gritoPreparado(system), golpes, golpesFora: preparados.filter((g) => !golpes.includes(g)), grupo, peloGrupo, partes, extras: [...(magica?.extras ?? []), ...classe.extras, ...magias.extras], magica, fontes, disponiveis };
+}
+
+/** Alguma arma da ficha serve para este golpe? (sem armas na aba Ataques, sim) */
+export function temArmaParaOGolpe(system, opcao) {
+  const armas = Object.values(system.rep_arma ?? {});
+  return !armas.length || armas.some((a) => serveParaOGolpe(regraDoGolpe(opcao), a, ataqueMagico(system, a)?.base));
 }
 
 /** Texto curto para a linha da arma: "+1 ataque, +2 dano, margem +2". */
