@@ -39,20 +39,20 @@ const t = (a, id) => a.fonte.rep_talento[id], chi = (a) => t(a, "chi").usos_atua
 const combate = { id: "c", round: 1, started: true, combatants: [{ actorId: "ator" }] };
 globalThis.game.combats = [];
 
-// Preparado: errou, continua valendo; causou dano, cura e se gasta
+// Preparado: continua valendo na rodada; o botão do efeito cura e gasta; Encerrar só gasta
 let a = novo(8); await usar(a, "tigre"); assert.equal(chi(a), 5); await usar(a, "tigre"); assert.match(avisos.at(-1), /já está preparado/);
-await a.usarLinha("arma", "p"); assert.match(mensagens.at(-1), /Punho do Tigre Branco/); assert.match(estado(a, "tigre"), /^\?/); await usar(a, "tigre"); assert.match(avisos.at(-1), /se o último ataque causou dano/);
-await a.mexerReserva("tigre", "nao-causou"); assert.match(estado(a, "tigre"), /^1/); await a.usarLinha("arma", "p"); a.fonte.pv = 10; a.montar(); await a.mexerReserva("tigre", "causou"); assert.deepEqual([a.fonte.pv, estado(a, "tigre"), chi(a)], [19, "", 5], "metade do nível 4 + SAB 5");
+await a.usarLinha("arma", "p"); assert.match(mensagens.at(-1), /Punho do Tigre Branco/); assert.match(estado(a, "tigre"), /^\?/); await usar(a, "tigre"); assert.match(avisos.at(-1), /já está valendo nesta rodada/);
+await a.usarLinha("arma", "p"); assert.match(mensagens.at(-1), /Punho do Tigre Branco/); a.fonte.pv = 10; a.montar(); await a.mexerReserva("tigre", "causou"); assert.deepEqual([a.fonte.pv, estado(a, "tigre"), chi(a)], [19, "", 5], "metade do nível 4 + SAB 5");
 // Garça: gasta no primeiro ataque; Touro: causou, rola a manobra; Serpente: só o texto
 await usar(a, "garca"); await a.usarLinha("arma", "p"); assert.match(mensagens.at(-1), /todas as criaturas adjacentes/); assert.equal(estado(a, "garca"), "");
 a = novo(8, { ao: talento("Ao Chão") }); await usar(a, "touro"); await a.usarLinha("arma", "p"); formulas.length = 0; await a.mexerReserva("touro", "causou"); assert.match(mensagens.at(-1), /Derrubar/); assert.match(mensagens.at(-1), /começar a manobra de agarrar/); assert.ok(formulas.some((f) => /^1d20/.test(f) && /\+ ?4\b/.test(f)), formulas.join(" | "));
 await a.mexerReserva("ao", "manobra:Agarrar"); assert.match(mensagens.at(-1), /Agarrar/); await usar(a, "serp"); assert.match(mensagens.at(-1), /Texto de Rastejar/); assert.equal(chi(a), 5);
 // Sol: o desconto espera o próximo ensinamento; cancelar devolve tudo
-await usar(a, "sol"); await a.usarLinha("arma", "p"); await a.mexerReserva("sol", "causou"); assert.deepEqual([t(a, "sol").xtal_ativa, estado(a, "sol"), chi(a)], [true, "", 4]); await usar(a, "tigre"); assert.deepEqual([chi(a), t(a, "sol").xtal_ativa], [2, false]);
+await usar(a, "sol"); await a.usarLinha("arma", "p"); assert.deepEqual([t(a, "sol").xtal_ativa, estado(a, "sol"), chi(a)], [true, "", 4]); await usar(a, "tigre"); assert.deepEqual([chi(a), t(a, "sol").xtal_ativa], [2, false]);
 await a.mexerReserva("tigre", "cancelar"); assert.deepEqual([chi(a), t(a, "sol").xtal_ativa, estado(a, "tigre")], [4, true, ""]);
 await usar(a, "rajada"); assert.equal(chi(a), 3); assert.match(mensagens.at(-1), /ataque adicional/); await usar(a, "pontos"); assert.match(avisos.at(-1), /custa 4 de Chi e só há 3/);
 // Pontos de Pressão: margem e multiplicador entram na rolagem
-a = novo(12); formulas.length = 0; await usar(a, "pontos"); await a.usarLinha("arma", "p"); assert.match(mensagens.at(-1), /margem de ameaça e multiplicador \+2/); await a.mexerReserva("pontos", "causou"); assert.equal(estado(a, "pontos"), "");
+a = novo(12); formulas.length = 0; await usar(a, "pontos"); await a.usarLinha("arma", "p"); assert.match(mensagens.at(-1), /margem de ameaça e multiplicador \+2/); await a.mexerReserva("pontos", "nao-causou"); assert.equal(estado(a, "pontos"), "");
 // Olho do Tigre: uma habilidade só, nunca passa do que perdeu
 a = novo(12); a.fonte.for_temp = -2; a.fonte.con_temp = -5; a.montar(); await usar(a, "olho"); await a.usarLinha("arma", "p"); escolhido = "con"; resultado = 4; await a.mexerReserva("olho", "causou"); assert.deepEqual([a.fonte.con_temp, a.fonte.for_temp], [-1, -2]);
 a.fonte.con_temp = 0; a.montar(); await usar(a, "olho"); await a.usarLinha("arma", "p"); await a.mexerReserva("olho", "causou"); assert.equal(a.fonte.for_temp, 0); resultado = 1;

@@ -73,7 +73,7 @@ assert.equal(dadoDesarmado(montar(1, ["Ataque Desarmado Aprimorado"], { rep_clas
   chi.xtal_estado = "3||rajada-de-golpes,rastejar-da-serpente"; assert.equal(punho(s).atq - punho(sem).atq, 3); chi.xtal_estado = "3||rajada-de-golpes,rajada-de-golpes"; assert.equal(punho(s).atq, punho(sem).atq, "repetiu: perde");
   sem.rep_talento[ens(sem, "garras-do-dragao")].xtal_ativa = true; assert.equal(punho(sem).dado, "2d10", "1d12 duas categorias acima");
   sem.rep_talento[ens(sem, "pontos-de-pressao")].xtal_estado = "1/4/0/0/"; assert.equal(punho(sem).critico, "18-20/x4"); assert.match(punho(sem).noBotao, /Pontos de Pressão/);
-  sem.rep_talento[ens(sem, "pontos-de-pressao")].xtal_estado = "?/4/0/0/"; assert.equal(punho(sem).critico, "20/x2", "à espera da resposta não soma");
+  sem.rep_talento[ens(sem, "pontos-de-pressao")].xtal_estado = "?/4/0/0/"; assert.equal(punho(sem).critico, "18-20/x4", "continua valendo até encerrar");
 }
 { // Explosão de Chi: +6 nos seis atributos
   const s = montar(16), antes = ["for", "des", "con", "int", "sab", "car"].map((a) => num(s, `${a}_mod`)); ligar(s, ens(s, "explosao-de-chi")); assert.deepEqual(["for", "des", "con", "int", "sab", "car"].map((a) => num(s, `${a}_mod`) - antes[["for", "des", "con", "int", "sab", "car"].indexOf(a)]), [3, 3, 3, 3, 3, 3]);

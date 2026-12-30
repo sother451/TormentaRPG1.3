@@ -63,7 +63,7 @@ assert.deepEqual([abaDeHabilidades({}, new FichaRoll20({}), {}).todas.total, aba
 // Template: cada campo uma vez só no formulário, e todos os da linha editáveis
 Handlebars.registerHelper("eq", (x, y) => x === y);
 Handlebars.registerHelper("or", (...x) => x.slice(0, -1).some(Boolean));
-for (const n of ["progressao", "magias", "estatisticas", "habilidades", "inventario", "personagem", "parametros", "ataques", "regras"]) Handlebars.registerPartial(`systems/tormenta13/templates/actor/${n}.hbs`, n === "habilidades" ? fs.readFileSync(path.join(raiz, "templates/actor/habilidades.hbs"), "utf8") : "");
+for (const n of ["progressao", "magias", "estatisticas", "habilidades", "inventario", "personagem", "parametros", "ataques", "companheiro", "regras"]) Handlebars.registerPartial(`systems/tormenta13/templates/actor/${n}.hbs`, n === "habilidades" ? fs.readFileSync(path.join(raiz, "templates/actor/habilidades.hbs"), "utf8") : "");
 const html = Handlebars.compile(fs.readFileSync(path.join(raiz, "templates/actor/ficha-roll20.hbs"), "utf8"))({ ...t, ...prog, aba_habilidades: aba, editavel: true, ui: { aba: "habilidade", detalhes: {} } });
 const nomes = [...html.matchAll(/ name="(system\.rep_talento[^"]*)"/g)].map((m) => m[1]);
 assert.equal(new Set(nomes).size, nomes.length, "campo repetido no formulário");

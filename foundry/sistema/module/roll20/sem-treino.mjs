@@ -20,6 +20,7 @@ const temTalento = (system, chave) => Object.values(system.rep_talento ?? {})
 
 /** De onde vem o "qualquer Conhecimento como se fosse treinado" ("" = não tem). */
 export function conhecimentoGeral(system) {
+  if (temTalento(system, "o-mestre-de-tudo")) return ""; // já é treinado em todas
   if (nivelEm(system, "bardo") >= 1) return "Conhecimentos de Bardo";
   return temTalento(system, "dominio-do-conhecimento") ? "Domínio do Conhecimento" : "";
 }
@@ -27,7 +28,7 @@ export function conhecimentoGeral(system) {
 /** Perícias que exigem treino e este personagem usa sem ele: { campo: de onde vem }. */
 export function periciasLiberadas(system) {
   const livres = {};
-  const todas = nivelEm(system, "bardo") >= 4 ? "Jack of All Trades" : nivelEm(system, "ladino") >= 4 ? "Maestria em Perícia"
+  const todas = temTalento(system, "o-mestre-de-tudo") ? "O Mestre de Tudo" : nivelEm(system, "bardo") >= 4 ? "Jack of All Trades" : nivelEm(system, "ladino") >= 4 ? "Maestria em Perícia"
     : temTalento(system, "homem-dos-sete-instrumentos") ? "Homem dos Sete Instrumentos" : "";
   if (todas) for (const p of TODAS) livres[p] = todas;
   if (conhecimentoGeral(system)) livres.conhecimento = conhecimentoGeral(system);
@@ -37,6 +38,11 @@ export function periciasLiberadas(system) {
 
 /** +1 "em testes de perícias nas quais não é treinado". Já somado à mão em Modificadores, com o mesmo nome, não conta de novo. */
 export function bonusSemTreino(system) {
+  // O Mestre de Tudo (Ladino 20): "treinado em todas as perícias"; os +1 de quem não é treinado deixam de valer
+  if (temTalento(system, "o-mestre-de-tudo")) {
+    const nivel = Object.values(system.rep_class ?? {}).reduce((s, c) => s + (parseInt(c.xclasse_nivel, 10) || 0), 0);
+    return [{ nome: "O Mestre de Tudo (treinado em todas)", fonte: "", valor: 3 + Math.ceil(nivel / 2) }];
+  }
   return [
     ...(nivelEm(system, "bardo") >= 4 ? [{ nome: "Jack of All Trades", fonte: "Classe", valor: 1 }] : []),
     ...(temTalento(system, "homem-dos-sete-instrumentos") ? [{ nome: "Homem dos Sete Instrumentos", fonte: "Talento de Perícia", valor: 1 }] : [])

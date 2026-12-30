@@ -42,10 +42,12 @@ export function ataquesPorTurno(system, bba) {
   }
   // Outra mão: uma arma Leve da tabela ou o punho (o ataque desarmado é Leve; dois punhos também servem, usuário 29/12/2026)
   const deUmaMao = armas.filter((a) => !ehNatural(a) && a.xarma_tipo !== "@{ataque_dis}").map((a) => daTabela(system, a)).filter((a) => a && a.tipoAtaque === "corpo" && !tem(a, "Duas mãos"));
-  if (deUmaMao.some((a) => tem(a, "Leve")) || armas.some((a) => ehDesarmado(a))) {
+  // Escola de Duas Armas (Guerreiro): "você pode utilizar duas Armas de Uma Mão"
+  const escola = Object.values(system.rep_talento ?? {}).some((t) => /^guerreiro:escolas-de-combate:escola-de-duas-armas/.test(t.xtal_opcao ?? "") && !String(t.xtal_semprereq ?? "").trim());
+  if (deUmaMao.some((a) => tem(a, "Leve")) || armas.some((a) => ehDesarmado(a)) || (escola && deUmaMao.length > 1)) {
     const completo = temTalento(system, "combater-com-duas-armas-aprimorado");
     variantes.push({ nome: "com duas armas", total: base + 1, soDado: !completo,
-      dica: `A arma da outra mão precisa ser Leve. ${completo ? "Combater com Duas Armas Aprimorado: o dano dela é completo" : "O dano dela é só o dado da arma, sem bônus: use o botão 2ª mão na arma"}. Não vale na mesma rodada que Armas Naturais` });
+      dica: `${escola ? "Escola de Duas Armas: valem duas armas de uma mão" : "A arma da outra mão precisa ser Leve"}. ${completo ? "Combater com Duas Armas Aprimorado: o dano dela é completo, use o botão Atacar normal" : "O dano dela é só o dado da arma, sem bônus: use o botão 2ª mão na arma"}. Não vale na mesma rodada que Armas Naturais` });
   }
   return { base, variantes, conta: `1 da ação de atacar${adicionais ? ` + ${adicionais} pelo BBA ${bba}` : ""}. A cada 6 de BBA, mais um: o próximo vem no BBA ${6 * (adicionais + 1)}.\nÀ distância, só com arma que recarrega com ação livre` };
 }

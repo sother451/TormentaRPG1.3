@@ -18,6 +18,7 @@ import { bonusDoEscudo } from "./pecas-magicas.mjs";
 import { bonusAncestral, ehAncestral } from "./samurai.mjs";
 import { defendendo, FORCA_INTERIOR } from "./monge.mjs";
 import { slug } from "./texto.mjs";
+import { alvoDoRanger, estadoDoRanger, IMUNIDADES_DA_FORMA } from "./ranger.mjs";
 import { racaDoIndice } from "./racas.mjs";
 import { aprimorada, opcoesMarcadas, tracosDaRaca } from "./tracos-raciais.mjs";
 
@@ -79,6 +80,8 @@ const DE_CLASSE = {
   "paladino:saude-divina": aPartir(3, imune("doenças mundanas")),
   "paladino:armamento-fe": aPartir(18, quando("Campeão dos Deuses, 1 minuto", rd(20))),
   "ranger:escola-ranger": (c) => (c.escolhas.includes("escola-do-urso") && c.armadura?.tipo === "pesada" ? [rd(c.mod("sab"))] : []),
+  // Marcado no quadro da aba Ataques; contra presa riscada o bônus dobra
+  "ranger:trofeu-cacador": (c) => { const e = estadoDoRanger(c.system), riscada = alvoDoRanger(c.system) === "r", n = riscada ? 10 : 5; return !e.tro || !e.trv ? [] : [rd(n), ...re(n, TODAS), ...imune(`encantamento (${e.tro})`, ...(riscada ? [`ilusão (${e.tro})`] : []))]; },
   "algoz-da-tormenta:aspecto-corrupcao": aspectoDaCorrupcao,
   "bruxa-da-tormenta:aspecto-corrupcao": aspectoDaCorrupcao,
   "bruxa-da-tormenta:lar-rubro": aPartir(10, imune("dano de matéria vermelha", "fenômenos da Tormenta")),
@@ -100,6 +103,9 @@ const DE_TALENTO = {
   "ignorar-a-dor": (c) => quando("por ataque; o dano reduzido volta na rodada seguinte", { ...rd(Math.max(0, c.mod("for")) * (c.nivelClasse >= 16 ? 5 : 1)), rotulo: "do dano" }),
   "voe-como-uma-borboleta": (c) => { const efeito = re(Math.floor(c.nivelClasse / 2), TODAS); return defendendo(c.system) ? efeito : quando("ao usar Defender, até o próximo turno", efeito); },
   "virtude-de-honra": (c) => (Object.values(c.system.rep_arma ?? {}).some(ehAncestral) ? re(bonusAncestral(c.system), TODAS) : []),
+  "coracao-de-cavaleiro": () => imune("medo", "Fascinado"),
+  "protecao-do-cavaleiro": () => imune("dano de habilidade", "acertos críticos", "golpes de misericórdia", "dominação", "possessão"),
+  "forma-de-sangue": (c) => { const efeitos = [...re(20, TODAS), ...imune(...IMUNIDADES_DA_FORMA)].map((e) => ({ ...e, categoria: "Talento de Classe" })); return estadoDoRanger(c.system).san ? efeitos : quando("Forma de Sangue, 1 minuto", efeitos); },
   "coragem-total": () => imune("medo"),
   "alma-do-dragao": (c) => (c.nivel >= 4 ? re(2, TODAS) : []),
   "imunidade-contra-ilusoes": () => imune("magias de ilusão"),
@@ -254,6 +260,7 @@ export function deslocamentos(system, terraTotal) {
     if (t.xtal_concedido || t.xtal_opcao) continue;
     const { chave } = identificarTalento(t.nome);
     const ganha = (tipo, valor) => { if (valor > 0) ganhos[tipo].push({ valor, fonte: semParenteses(t.nome) }); };
+    if (chave === "cacada-incansavel" && estadoDoRanger(system).ven) ganha("voo", 180);
     if (chave === "heranca-extraplanar" && nivel >= 10) ganha("voo", 2 * base);
     if (chave === "alma-do-dragao" && nivel >= 16) ganha("voo", 18);
     if (chave === "dominio-do-ar" && nivel >= 16) ganha("voo", terraTotal);

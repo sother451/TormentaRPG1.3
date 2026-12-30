@@ -14,6 +14,7 @@ import { abaDeMagias, ligarAbaDeMagias } from "../../module/roll20/aba-magias.mj
 import { abaDeHabilidades } from "../../module/roll20/aba-habilidades.mjs";
 import { sincronizacaoDasAncestrais } from "../../module/roll20/samurai.mjs";
 import { abaDeAtaques } from "../../module/roll20/aba-ataques.mjs";
+import { abaDosCompanheiros } from "../../module/roll20/companheiro.mjs";
 import { abaDeParametros } from "../../module/roll20/aba-parametros.mjs";
 import { abaDeProgressao, irParaPasso, ligarAbaDeProgressao } from "../../module/roll20/aba-progressao.mjs";
 import { abaDePersonagem } from "../../module/roll20/aba-personagem.mjs";
@@ -46,7 +47,7 @@ const aba = process.argv[3] ?? "personagem";
 // Mesmo comportamento do helper "eq" do Foundry.
 Handlebars.registerHelper("eq", (a, b) => a === b);
 Handlebars.registerHelper("or", (...x) => x.slice(0, -1).some(Boolean));
-for (const n of ["progressao", "magias", "estatisticas", "habilidades", "inventario", "personagem", "parametros", "ataques", "regras"]) Handlebars.registerPartial(`systems/tormenta13/templates/actor/${n}.hbs`,
+for (const n of ["progressao", "magias", "estatisticas", "habilidades", "inventario", "personagem", "parametros", "ataques", "companheiro", "regras"]) Handlebars.registerPartial(`systems/tormenta13/templates/actor/${n}.hbs`,
   fs.readFileSync(path.join(RAIZ, `templates/actor/${n}.hbs`), "utf8"));
 const lerDados = (arquivo) => JSON.parse(fs.readFileSync(path.join(RAIZ, "data", `${arquivo}.json`), "utf8"));
 
@@ -202,6 +203,8 @@ aplicar(fonte, sincronizacaoDaRaca(fonte, { novoId: () => `n${++contadorIds}`, a
 // Escolhas da linha: Treinamento de Armas (dois grupos no 8º)
 const treino = Object.entries(fonte.rep_talento).find(([, t]) => t.xtal_concedido === "guerreiro:treinamento-arma")?.[0];
 if (treino) fonte.rep_talento[treino].xtal_escolhas = "Espadas de uma mão|Arcos";
+// ESCOLHAS="ranger:escola-ranger=Escola do Lobo|Escola do Gato": caixas marcadas na linha
+for (const x of (process.env.ESCOLHAS ?? "").split(";").filter(Boolean)) { const [chave, v] = x.split("="); Object.values(fonte.rep_talento).find((t) => t.xtal_concedido === chave).xtal_escolhas = v; }
 // TEXTOS="samurai:arma-ancestrai=Katana|Wakizashi": menus da linha; as Armas Ancestrais entram em Ataques
 for (const x of (process.env.TEXTOS ?? "").split(";").filter(Boolean)) { const [chave, v] = x.split("="); Object.values(fonte.rep_talento).find((t) => t.xtal_concedido === chave).xtal_textos = v; }
 { const f = new FichaRoll20(structuredClone(fonte)); aplicar(fonte, sincronizacaoDoDesarmado(fonte, { novoId: () => `z${++contadorIds}`, apagar: (caminho, chave) => ({ [`${caminho}.-=${chave}`]: null }) }, { for: f.numero("for_mod"), des: f.numero("des_mod") })); }
@@ -239,6 +242,7 @@ const contexto = { actor: { name: "Valen" }, v, b, reps, ...extra, estatisticas:
   aba_progressao: abaDeProgressao(extra.prog, extra.pericias_conta, { passo: process.env.PASSO }),
   aba_regras: regrasDaWiki(), condicoes_todas: listaDeCondicoes(condicoes),
   aba_ataques: abaDeAtaques(fonte, ficha, { detalhes, catalogo, emCombate: process.env.COMBATE === "1", magias: abaDeMagias(fonte, ficha, { catalogo }) }),
+  aba_companheiro: abaDosCompanheiros(fonte, { sab: ficha.numero("sab_mod"), pvMax: ficha.numero("pv_max") }, { catalogo, detalhes }),
   aba_parametros: abaDeParametros(fonte, ficha, { ...extra, ui: { lista: process.env.LISTA || undefined }, detalhes }),
   aba_personagem: abaDePersonagem(fonte, ficha, extra),
   aba_inventario: abaDeInventario(fonte, ficha, { ui: { lista: process.env.LISTA }, detalhes }),

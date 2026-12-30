@@ -39,13 +39,13 @@ const novo = (nivel = 8, mais = {}) => new TormentaActor({ for_valor: 18, des_va
     vacuo: tec("ataque-do-vacuo", "Ataque do Vácuo"), garra: tec("garra-do-dragao", "Garra do Dragão"), vulcao: tec("olhar-do-vulcao", "Olhar do Vulcão"), mente: tec("aperfeicoar-a-mente", "Aperfeiçoar a Mente"), ...mais } });
 const t = (a, id) => a.fonte.rep_talento[id], energia = (a) => t(a, "energia").usos_atual;
 
-// Fora de combate não há limite por rodada nem cura; Ossos preparada, atacou, acertou: três rodadas
+// Fora de combate não há limite por rodada nem cura; Ossos preparada, atacou: três rodadas em uso, sem perguntar
 let a = novo(); await a.usarLinha("talento", "ossos"); assert.deepEqual([energia(a), t(a, "ossos").xtal_estado, a.fonte.pv], [5, "1/1/0", 10]); assert.doesNotMatch(mensagens.at(-1), /Repouso da Lâmina=|cura 8/);
-await a.usarLinha("talento", "ossos"); assert.match(avisos.at(-1), /já está preparada/); await a.usarLinha("arma", "k"); assert.match(mensagens.at(-1), /Ossos da Montanha/); assert.equal(t(a, "ossos").xtal_estado, "?");
-await a.usarLinha("talento", "ossos"); assert.match(avisos.at(-1), /se o último ataque acertou/); await a.mexerReserva("ossos", "acertou"); assert.deepEqual([t(a, "ossos").xtal_ativa, t(a, "ossos").xtal_estado], [true, "3"]);
-await a.usarLinha("talento", "eras"); await a.usarLinha("talento", "ventos"); await a.usarLinha("arma", "k"); assert.deepEqual([t(a, "eras").xtal_estado, t(a, "ventos").xtal_estado], ["?", ""]); await a.mexerReserva("eras", "acertou"); assert.ok(a.fonte.rep_mods.s.xmod_equip);
+await a.usarLinha("talento", "ossos"); assert.match(avisos.at(-1), /já está preparada/); await a.usarLinha("arma", "k"); assert.match(mensagens.at(-1), /Ossos da Montanha/); 
+await a.usarLinha("talento", "ossos"); assert.match(avisos.at(-1), /já está valendo/); assert.deepEqual([t(a, "ossos").xtal_ativa, t(a, "ossos").xtal_estado], [true, "3"]);
+await a.usarLinha("talento", "eras"); await a.usarLinha("talento", "ventos"); await a.usarLinha("arma", "k"); assert.deepEqual([t(a, "eras").xtal_estado, t(a, "ventos").xtal_estado], ["3", ""]); assert.ok(a.fonte.rep_mods.s.xmod_equip);
 for (let i = 0; i < 3; i++) await a.mexerReserva("energia", "rodada"); assert.deepEqual([t(a, "ossos").xtal_ativa, t(a, "eras").xtal_ativa, a.fonte.rep_mods.s.xmod_equip], [false, false, false]); assert.match(mensagens.at(-1), /Ossos da Montanha, Sabedoria das Eras/);
-await a.usarLinha("talento", "eras"); await a.usarLinha("arma", "k"); await a.mexerReserva("eras", "errou"); assert.deepEqual([t(a, "eras").xtal_estado, Boolean(t(a, "eras").xtal_ativa)], ["", false]);
+await a.usarLinha("talento", "eras"); await a.usarLinha("arma", "k"); await a.mexerReserva("eras", "encerrar"); assert.deepEqual([t(a, "eras").xtal_estado, Boolean(t(a, "eras").xtal_ativa)], ["", false]);
 await a.usarLinha("talento", "rios"); assert.deepEqual([energia(a), t(a, "rios").xtal_estado], [1, "10"]); await a.mexerReserva("rios", "encerrar"); assert.equal(t(a, "rios").xtal_ativa, false); await a.usarLinha("talento", "mente"); assert.equal(energia(a), 0); await a.usarLinha("talento", "ventos"); assert.match(avisos.at(-1), /custa 1 de energia e só há 0/);
 await a.mexerReserva("energia"); assert.equal(energia(a), 3, "ação completa recupera 3");
 

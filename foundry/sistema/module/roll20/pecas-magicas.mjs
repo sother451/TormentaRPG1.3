@@ -284,13 +284,15 @@ export function ataqueMagico(system, arma, mod) {
   if (!regra) return null;
   const forma = regra.formas?.[arma.xarma_forma] ? arma.xarma_forma : "";
   const r = naForma(regra, forma);
+  // Ataque Furtivo marcado no quadro do Ladino liga a situação "ataque furtivo" sozinho
+  const ligada = (s, i) => Boolean(arma[`xarma_sit${i + 1}`]) || Boolean(arma.furtivo && s.rotulo === "ataque furtivo");
   // Situação com `bonus`: toma o lugar do bônus da arma (Espada da Sutileza: o +1 vira +4)
-  const bonus = r.situacoes?.find((s, i) => s.bonus && arma[`xarma_sit${i + 1}`])?.bonus ?? r.bonus ?? 0;
+  const bonus = r.situacoes?.find((s, i) => s.bonus && ligada(s, i))?.bonus ?? r.bonus ?? 0;
   let ataque = r.ataque ?? Math.max(bonus, 1), dano = r.dano ?? bonus, margem = 0;
   let extras = [...(r.extras ?? [])];
   const nomes = [`${regra.nome ?? linha.xitem_nome}${bonus ? ` ${sinal(bonus)}` : ataque ? (ataque > 1 && r.refino === 2 ? " (magistral)" : " (obra-prima)") : ""}`];
   const situacoes = (r.situacoes ?? []).map((s, i) => {
-    const marcada = Boolean(arma[`xarma_sit${i + 1}`]);
+    const marcada = ligada(s, i);
     if (marcada) {
       ataque += s.ataque ?? 0; dano += s.dano ?? 0; margem += s.margem ?? 0;
       extras.push(...(s.extras ?? [])); nomes.push(s.rotulo);

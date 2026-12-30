@@ -5,6 +5,7 @@
     <button class="tab_button" type="button" data-action="aba" data-aba="personagem" name="act_personagem">Personagem</button>
     <button class="tab_button" type="button" data-action="aba" data-aba="parametro" name="act_parametro">Parametros</button>
     <button class="tab_button" type="button" data-action="aba" data-aba="ataque" name="act_ataque">Ataques</button>
+    {{#if @root.aba_companheiro}}<button class="tab_button" type="button" data-action="aba" data-aba="companheiro" name="act_companheiro">{{@root.aba_companheiro.rotulo}}{{#if @root.aba_companheiro.faltam}} ({{@root.aba_companheiro.faltam}}){{/if}}</button>{{/if}}
 	<button class="tab_button" type="button" data-action="aba" data-aba="habilidade" name="act_habilidade">Habilidades</button>
     <button class="tab_button" type="button" data-action="aba" data-aba="magia" name="act_magia">Magias</button>
     <button class="tab_button" type="button" data-action="aba" data-aba="inventario" name="act_inventario">Inventario</button>

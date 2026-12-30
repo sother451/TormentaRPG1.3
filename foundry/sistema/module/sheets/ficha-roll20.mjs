@@ -3,6 +3,8 @@
  * O template (templates/actor/ficha-roll20.hbs) e o CSS são gerados pelo conversor a partir do
  * HTML/CSS originais; aqui ficam só os comportamentos (abas, botões, seções repetíveis).
  */
+import { itensDoLorde, itensDoSubmundo } from "../roll20/conjuracao.mjs";
+import { SUBMUNDO, usosDe } from "../roll20/ladino.mjs";
 import { SYSTEM_ID } from "../config.mjs";
 import { FichaRoll20 } from "../roll20/motor.mjs";
 import { linhaDeItem } from "../roll20/do-item.mjs";
@@ -24,6 +26,8 @@ import { ligarForja } from "../roll20/janela-forja.mjs";
 import { contexto as contextoDaPeca } from "../roll20/pecas-magicas.mjs";
 import { abaDeInventario } from "../roll20/aba-inventario.mjs";
 import { abaDeAtaques } from "../roll20/aba-ataques.mjs";
+import { estadoDoCavaleiro, restamAoLorde } from "../roll20/cavaleiro.mjs";
+import { abaDosCompanheiros } from "../roll20/companheiro.mjs";
 import { abaDeParametros } from "../roll20/aba-parametros.mjs";
 import { abaDeProgressao, irParaPasso, ligarAbaDeProgressao } from "../roll20/aba-progressao.mjs";
 import { abaDePersonagem } from "../roll20/aba-personagem.mjs";
@@ -119,7 +123,11 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const progressao = contextoDaProgressao(fonte, ficha, reps.talento, { catalogo, racas, mestre: game.user.isGM });
     this._prog = progressao.prog;
     const magias = abaDeMagias(fonte, ficha, { catalogo, ui: this.ui.magias, detalhes: this.ui.detalhes, ativas: this.actor.magiasNoQuadro, emCombate: this.actor.emCombate });
+    const companheiro = abaDosCompanheiros(fonte, { sab: ficha.numero("sab_mod"), pvMax: ficha.numero("pv_max") }, { catalogo, detalhes: this.ui.detalhes });
+    // A aba some com o companheiro: quem estava nela volta para Ataques
+    if (!companheiro && this.ui.aba === "companheiro") this.ui.aba = "ataque";
     return Object.assign(contexto, {
+      aba_companheiro: companheiro,
       actor: this.actor, v, b, ...progressao,
       estatisticas: outrasEstatisticas(fonte, ficha, catalogo),
       mestre: game.user.isGM,
@@ -173,6 +181,20 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       campo.addEventListener("change", (event) => {
         event.stopPropagation();
         if (this.isEditable) this.actor.mudarMagiaAtiva(campo.dataset.ativa, campo.dataset.ativaCampo, campo.type === "checkbox" ? campo.checked : campo.value);
+      });
+    }
+    // Cavaleiro: aliados no combate e os da Alta Ordem
+    for (const campo of this.element.querySelectorAll("[data-cavaleiro]")) {
+      campo.addEventListener("change", (event) => {
+        event.stopPropagation();
+        if (this.isEditable) this.actor.mudarCavaleiro(campo.dataset.cavaleiro, campo.value);
+      });
+    }
+    // Companheiro animal e montaria: nome, PV e escolhas
+    for (const campo of this.element.querySelectorAll("[data-companheiro]")) {
+      campo.addEventListener("change", (event) => {
+        event.stopPropagation();
+        if (this.isEditable) this.actor.mudarCompanheiro(campo.dataset.companheiro, campo.value, campo.closest(".repitem")?.dataset.linha);
       });
     }
     // Aba Progressão: +1 em atributo por nível par
@@ -280,12 +302,42 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   static #rolar(event, alvo) {
     const { id } = FichaRoll20Sheet.#linhaDe(alvo);
-    return this.actor.rolarBotao(alvo.dataset.macro, id);
+    return this.actor.rolarBotao(alvo.dataset.macro, id, { fixo: Number(alvo.dataset.fixo) || 0 });
   }
 
   static #repRolar(event, alvo) {
     const { secao, id } = FichaRoll20Sheet.#linhaDe(alvo);
+    if (secao === "talento" && this.actor.system._source.rep_talento?.[id]?.xtal_concedido === SUBMUNDO) return this.#negociosDoSubmundo();
     return this.actor.usarLinha(secao, id);
+  }
+
+  /** Negócios do Submundo (Ladino 8): escolhe a magia numa janela com busca; o ator faz o resto. */
+  async #negociosDoSubmundo() {
+    if (!this.isEditable) return null;
+    const uso = usosDe(this.actor.system._source, SUBMUNDO);
+    if (!uso) return null;
+    if (uso.atual <= 0) return ui.notifications.warn("Negócios do Submundo: os usos de hoje acabaram. Voltam no descanso longo.");
+    const compendio = await game.packs.get("tormenta13.magias").getDocuments();
+    return this.#abrirEscolha(`Negócios do Submundo (${uso.atual === 1 ? "resta 1 uso" : `restam ${uso.atual} usos`} hoje)`, itensDoSubmundo(this.actor.system._source, compendio, textoCorrido), async (opcao, janela) => {
+      await janela.close();
+      await this.actor.usarSubmundo(compendio.find((m) => m.id === opcao));
+      return null;
+    });
+  }
+
+  /** Lorde Governante (Cavaleiro 16): escolhe a magia divina uma vez; depois, o botão a lança. */
+  async #magiaDoLorde(trocar) {
+    const compendio = await game.packs.get("tormenta13.magias").getDocuments(), { mag } = estadoDoCavaleiro(this.actor.system._source);
+    if (mag && !trocar) {
+      if (!restamAoLorde(this.actor.system._source, "mag")) return ui.notifications.warn(`${mag}: o uso de hoje acabou. Volta no descanso longo.`);
+      const item = compendio.find((m) => m.name === mag);
+      return item ? this.actor.lancarMagiaDoLorde(item) : ui.notifications.warn(`${mag}: não está mais no compêndio. Escolha de novo.`);
+    }
+    return this.#abrirEscolha("Magia divina do Lorde Governante (até 5º ciclo)", itensDoLorde(compendio, textoCorrido), async (opcao, janela) => {
+      await janela.close();
+      await this.actor.mudarCavaleiro("mag", compendio.find((m) => m.id === opcao)?.name ?? "");
+      return null;
+    });
   }
 
   static #textoDaMagia(event, alvo) {
@@ -295,6 +347,8 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   static #mexerReserva(event, alvo) {
     if (!this.isEditable) return;
+    if (alvo.dataset.acao === "submundo") return this.#negociosDoSubmundo();
+    if (["magia-lorde", "trocar-magia"].includes(alvo.dataset.acao)) return this.#magiaDoLorde(alvo.dataset.acao === "trocar-magia");
     return this.actor.mexerReserva(FichaRoll20Sheet.#linhaDe(alvo).id, alvo.dataset.acao);
   }
 

@@ -8,6 +8,10 @@
  * o custo dela (xtal_custo) da reserva da mesma classe.
  * Puro (testável em Node).
  */
+import { RESERVAS_DO_LADINO } from "./ladino.mjs";
+import { bonusDaIntegridade, bonusDoDuelo, RESERVAS_DO_CAVALEIRO } from "./cavaleiro.mjs";
+import { RESERVAS_DO_NINJA } from "./ninja.mjs";
+import { RESERVAS_DO_RANGER } from "./ranger.mjs";
 import { FURIA, furiaDe, gritoDa, usosDaFuria } from "./barbaro.mjs";
 import { BASE_HEROICA, ehInvestida, ESPIRITO_TENAZ, mantido, preparavel } from "./guerreiro.mjs";
 import { ANCESTRAIS, ANDORINHA, DECISAO, KIAI, SOMBRA, TEMPO_PARADO, tecnicaDa, usosDeRefletir } from "./samurai.mjs";
@@ -79,6 +83,10 @@ export const RESERVAS = {
   [MEDITACAO]: { nome: "Rodadas por dia", porDia: true, regra: () => conta(10) },
   ...Object.fromEntries(TALENTOS_DO_DIA.map((k) => [`talento:${k}`, { nome: "Usos por dia", porDia: true, regra: () => conta(1) }])),
   "talento:ataque-atordoante": { nome: "Usos por dia", porDia: true, regra: (c) => ({ maximo: "max(0, 1+@{sab_mod})", inicial: Math.max(0, 1 + (c.mods.sab ?? 0)) }) },
+  ...RESERVAS_DO_LADINO,
+  ...RESERVAS_DO_NINJA,
+  ...RESERVAS_DO_RANGER,
+  ...RESERVAS_DO_CAVALEIRO,
   // Bárbaro
   ...Object.fromEntries(["imparavel", "banner-do-conquistador", "brado-de-batalha", "liderar-o-bando"].map((k) => [`talento:${k}`, { nome: "Usos por dia", porDia: true, regra: () => conta(1) }])),
   "talento:dominio-da-magia": { nome: "Usos por dia", porDia: true, regra: (c) => conta(c.nivel >= 12 ? 2 : 1) }
@@ -247,7 +255,6 @@ const p = (alvo, valor) => ({ alvo, valor, postura: true });
 /** Liga e desliga com a linha (xtal_ativa). */
 const ligada = (alvo, valor, mais = {}) => ({ alvo, valor, emUso: true, situacional: true, nota: "em uso", ...mais });
 const s = (alvo, valor, nota) => ({ alvo, valor, situacional: true, nota });
-const orgulho = (c) => 1 + marcos(c.nivelClasse, [6, 12, 18]);
 
 /** Posturas ligam com a caixa "Em uso"; os demais entram desligados em Modificadores. */
 export const BONUS_DE_OPCOES = {
@@ -267,7 +274,7 @@ export const BONUS_DE_OPCOES = {
   "samurai:tecnicas-do-bushido:ouvir-o-ar": [ligada("Percepçao", 4)],
   "samurai:tecnicas-do-bushido:sabedoria-das-eras": [ligada("CA", 0, { hab: "@{sab_mod}", teto: () => 99, fonte: "" })],
   "monge:ensinamentos-do-monasterio:explosao-de-chi": ["FOR", "DES", "CON", "INT", "SAB", "CAR"].map((a) => ligada(a, 6)),
-  "cavaleiro-nobre-vassalo:orgulho-do-cavaleiro:duelo": [s("Ataques", orgulho, "contra o inimigo escolhido"), s("Dano CaC", orgulho, "contra o inimigo escolhido"),
-    s("Dano Dis", orgulho, "contra o inimigo escolhido")],
-  "cavaleiro-nobre-vassalo:orgulho-do-cavaleiro:integridade": [s("CA", orgulho, "enquanto o inimigo escolhido viver"), s("Resistencias", orgulho, "enquanto o inimigo escolhido viver")]
+  // Ligam pelo botão do quadro (cavaleiro.mjs). Integridade soma com as outras da classe (usuário, 30/12/2026)
+  "cavaleiro-nobre-vassalo:orgulho-do-cavaleiro:duelo": ["Ataques", "Toques", "Dano CaC", "Dano Dis"].map((alvo) => ({ alvo, valor: (c) => bonusDoDuelo(c.system) })),
+  "cavaleiro-nobre-vassalo:orgulho-do-cavaleiro:integridade": ["CA", "Resistencias"].map((alvo) => ({ alvo, valor: (c) => bonusDaIntegridade(c.system), fonte: "" }))
 };

@@ -3,6 +3,59 @@
 Da versão mais nova para a mais antiga. Cada versão traz o que mudou para quem joga; no fim ficam as
 [regras decididas pela mesa](#regras-decididas-pela-mesa) e o que [ainda está na mão ou em aberto](#ainda-na-mão-ou-em-aberto).
 
+## 0.8.11 — 30/12/2026
+- **A ficha não pergunta mais se o ataque acertou**, em nenhuma classe. Você liga um botão, os bônus entram e ficam até você desligar.
+  - **Samurai:** Ossos da Montanha e Sabedoria das Eras já entram em uso por 3 rodadas depois do ataque. Errou? Clique em Encerrar.
+  - **Monge:** os Ensinamentos que valem "se causar dano" ficam à mão até o fim da rodada, com um botão para o efeito (Derrubar, Curar PV, Curar habilidade). O desconto do Chute do Sol Nascente já entra.
+- **Ladino revisado inteiro**, com um quadro próprio na aba Ataques.
+  - **Ataque Furtivo:** ligue no quadro e ataque. Continua ligado até você desligar ou o combate acabar. Os dados entram no Extra e não multiplicam no crítico; o nível somado a partir do 11º entra no golpe e multiplica.
+  - **Limite por rodada:** um furtivo, dois no 11º, quatro com Assassino Frontal. O quadro e o chat mostram o limite; quem conta é você.
+  - **Golpe Incapacitante:** você escolhe o efeito ao ligar o furtivo e o chat mostra a penalidade e a duração.
+  - **Furtivo Improvisado:** 3 por dia (6 com Assassino Frontal). O uso se gasta ao atacar.
+  - **Negócios do Submundo:** escolha a magia numa lista com busca. Ela entra em Magias ativas com os bônus, na versão básica, sem concentração e com a duração original. Trapaceiro Arcano troca a lista e mostra a CD; Campeão do Submundo leva o efeito aos aliados marcados no mapa, uma vez por dia para cada um.
+  - **Rolar os Dados:** rola de novo o último ataque, perícia ou resistência e mostra os dois. Se o crítico mudar, mostra também o novo dano do golpe.
+  - **Fintar** e **Truque do Chapéu** têm botão, e o efeito já entra; se falhar, clique em Encerrar. Sorria e Faça sua Sorte valem até o fim da próxima rodada.
+  - **Perícias:** botão **10** ao lado das 6 perícias da Maestria. O Mestre de Tudo dá INT +4, treino em todas, o nível inteiro e o botão **15**.
+  - **Sentir Armadilhas** entra desligado em Modificadores (+2 até +10, como na tabela da classe).
+  - **Outros talentos que passaram a funcionar:** Rolamento Defensivo, Dados Marcados, Sombra, Ácido como meu Humor, Sanguinário e Sobre o véu da Noite. Oportunista virou um botão só no quadro, no lugar das três linhas em Modificadores.
+  - **Espada da Sutileza:** o +1 vira +4 sozinho no ataque furtivo.
+- **Ninja revisado inteiro**, com um quadro próprio na aba Ataques.
+  - **Instrumentos Mortais:** com arma simples e com as nove da lista, a Inteligência entra sozinha no ataque quando for maior. O dano não muda.
+  - **Esquiva Engenhosa** soma na CA (Inteligência ou nível, o menor) e desliga com armadura média ou pesada.
+  - **Truques:** escolha os do dia na aba Habilidades e use no quadro. A ficha conta os usos, mostra a ação que gastam e, no combate do Foundry, só deixa usar um por rodada. Os 15 truques têm rolagem ou efeito: a Rajada faz os três ataques, a Ilusão dos Espelhos dá CA +8 até três erros, a Pipa dá voo, e assim por diante.
+  - **Golpe Ninja:** marque e ataque: +4 no ataque e +1 de dano por nível. Derrubou o inimigo? O botão Derrubei devolve um uso de truque.
+  - **Demônio Ninja:** com 0 PV ou menos aparece o botão: fica com 1 PV e libera dois truques diferentes, que gastam usos.
+  - **Sentir Armadilhas** entra desligado em Modificadores: +2 no 7º, +4 no 11º, +6 no 15º e +8 no 19º, como no texto.
+  - **Premeditado** liga sozinho depois de um truque, no lugar das linhas em Modificadores: +2, ou +4 com Instrumento Mortal, no próximo ataque corpo a corpo da rodada.
+  - **Táticas do Clã** e **Kyudan** entram na ficha dos aliados marcados no mapa.
+  - **Outros talentos que passaram a funcionar:** Truque do Tronco, Manto das Sombras, Elusivo, Técnicas Sombrias, Símbolos da Morte, Tempestade de Shurikens, Encontrar Fraqueza, Truque das Facas, Espelhos e Fumaça, Mestre Arsenal, Mestre das Sombras e Hierarquia do Clã.
+- **Ranger revisado inteiro**, com um quadro próprio na aba Ataques.
+  - **Alvo:** marque Fora da lista, Presa ou Presa riscada. Sentidos Aguçados, Benção da Caça, Temido, Conjurador Selvagem e o Troféu se ajustam sozinhos.
+  - **No meu terreno:** liga o Caminho do Caçador na CA e nas resistências, a cura da Provisão e o desconto de Revisar Recursos.
+  - **Lista de Presas:** dez vagas. Riscar uma presa abre a vaga para outra criatura, e a riscada continua valendo para sempre.
+  - **Escolas:** Lobo e Gato têm botão com 2 usos por dia; no Gato, o ataque que acertar o alvo estudado é crítico. Os três metamágicos do Grifo aparecem na janela de Lançar, sem custo de PM, 2 vezes por dia. A ficha confere a armadura que cada escola pede.
+  - **Armadilhas** e **Uso de Ervas** têm botão, com os usos do dia.
+  - **Mordida do Mangusto:** 1d8 no primeiro ataque do combate contra uma presa. Depois rola 1d8 a cada turno até você marcar que ela parou. Se errou o ataque, o botão Vale no próximo acerto recomeça.
+  - **Forma de Sangue:** um botão liga tudo por 1 minuto, com Anti-Criatura V. Quando acaba, você fica inconsciente até o seu próximo turno.
+  - **Caçada Incansável:** +10 na CA e nas resistências em qualquer terreno. Caminhar no Vento liga e desliga quando quiser.
+  - **Regras de Combate**, para quem focou nas presas: a margem da Benção da Caça dobra, e a margem e o multiplicador do Temido também.
+  - **Outros que passaram a funcionar:** Lista de Vítimas, Resistência Natural, Grupo de Caça (entra na ficha dos aliados marcados no mapa), Tocado pela Caça, Riscar as Presas e Troféu do Caçador.
+- **Aba Companheiro**, entre Ataques e Habilidades, só para quem tem um companheiro. O número ao lado do nome da aba mostra quantas escolhas faltam. Por enquanto serve ao Ranger com o vínculo com a natureza: PV, CA, ataques, atributos, resistências, perícias, habilidades com o texto da regra e a evolução nível a nível. Ele sobe junto com você e volta com todos os PV no descanso longo.
+- **Cavaleiro revisado inteiro**, com um quadro próprio na aba Ataques.
+  - **Montado, Flanqueando e 2 aliados adjacentes:** marque o que está valendo e os bônus se ajustam. Flanquear dá +2 corpo a corpo, ou +4 com Sem Trégua.
+  - **Sem Trégua:** um botão soma 1d6, 2d6 ou 3d6 ao seu dano corpo a corpo enquanto estiver ligado. Valem no primeiro acerto da rodada. Avise o aliado que flanqueia com você: ele rola os dados dele.
+  - **Orgulho do Cavaleiro:** cada efeito tem botão, gasta o uso do dia e mostra a CD. Duelo e Integridade somam sozinhos; Confiança e Glória entram na ficha dos aliados marcados no mapa; Sangue Azul cura; Resolução rola de novo a resistência que falhou, com +4, uma vez por dia para cada um.
+  - **Em Formação:** só o efeito chamado Orgulho vira ação livre, uma vez por rodada.
+  - **Debaixo da mesma Bandeira:** a Iniciativa soma os aliados no combate, até o seu bônus de Carisma. No combate do Foundry a ficha conta sozinha, e você pode corrigir.
+  - **Entre a Cruz e a Espada:** o Lorde Guerreiro recebe os PV de Guerreiro desde o 1º nível. O Lorde Governante repete a perícia e lança a magia divina escolhida sem gastar PM. Os 6 pontos do 20º nível são escolhidos na aba Habilidades.
+  - **Aliados** (Alta Ordem e Grupo de Apoio): escolha os cinco Veteranos e o Mestre, e chame quem está ajudando. O limite é pelo Carisma: 1 aliado com 10 a 15, 2 com 16 a 19 e 3 com 20 ou mais. Com 9 ou menos, nenhum.
+  - **Talentos que passaram a funcionar:** todos os 15. Formação Inquebrável conta o uso do dia; a soma dos PV fica com vocês.
+- **Aba Montaria**, a mesma da aba Companheiro, para a Montaria Real do Cavaleiro. Ela tem o seu nível de Cavaleiro e o seu tamanho, como a do Paladino, e ganha metade dos seus PV a partir do 10º nível. A segunda montaria do Campeão Equestre tem os PV à parte.
+- **Corrigido:** arma com dois dados na tabela, como a Kusari-gama (1d6/1d4), dividia um dado pelo outro. Agora rola o primeiro.
+- **Evasão** (Ladino, Ninja e Monge): o teste de Reflexos lembra dela no chat, menos com armadura média ou pesada.
+- **Duas armas:** com a Escola de Duas Armas, do Guerreiro, a conta de ataques por turno aceita duas armas de uma mão. A outra mão, sem o talento Aprimorado, não leva o furtivo.
+- **Corrigido:** habilidades com o nome parecido tomavam o lugar uma da outra. O Ladino perdia a linha Ataque Furtivo ou a do Improvisado do 12º nível em diante; o Bárbaro perdia Fúria e Esquiva Sobrenatural em alguns níveis.
+
 ## 0.8.10 — 30/12/2026
 - **Magias em aliados:** marque os personagens no mapa (tecla T) e lance. A magia entra sozinha na ficha deles, com os bônus, e o chat avisa quem recebeu.
   - A concentração, o teste para manter e as rodadas ficam só com quem lançou. Quando a magia acaba ou é encerrada, sai de todas as fichas.
@@ -394,6 +447,16 @@ Ajustes do primeiro teste em mesa.
 
 ## Regras decididas pela mesa
 
+**Cavaleiro**
+- A montaria segue a regra da Montaria Sagrada do Paladino: mesmo tamanho do dono. O nível dela é o nível de Cavaleiro.
+- Sem Trégua só vale flanqueando, para o Cavaleiro e para quem flanqueia com ele.
+- Nenhuma classe pergunta se o ataque acertou: o jogador liga e desliga o bônus, e avisa o aliado quando o efeito vale para ele também.
+- O limite de aliados é pelo Carisma: 1 com 10 a 15, 2 com 16 a 19, 3 com 20 ou mais; nenhum com 9 ou menos.
+- Em Formação vale só para o efeito Orgulho. Integridade soma com Autoconfiança e com o Lorde Guerreiro.
+- Confiança (ataque e dano) e Glória são só para os aliados.
+- A velocidade da Proteção do Cavaleiro é efeito mágico, não magia: soma com outros bônus, menos com a própria magia Velocidade.
+- Formação Inquebrável: uma vez por dia, sem gastar ação, e pode começar fora de combate.
+
 **Bárbaro**
 - A duração da Fúria usa a Constituição já aumentada por ela. Fúria Guerreira não acumula: fica desligada enquanto a Fúria do Bárbaro durar.
 - Frenesi vale sempre, dentro ou fora da fúria. Um grito por rodada; Desdém e Vingança, por serem reações, não contam.
@@ -472,11 +535,17 @@ Ajustes do primeiro teste em mesa.
 ## Ainda na mão ou em aberto
 
 - **Só no texto, a mesa aplica:** Equações Taumatológicas, Truque das Equações, Autofagia, Peste Sanguínea, Luz e Trevas,
-  Transfusão Mágica, os metamágicos grátis de Contos da Floresta e da Escola do Grifo, os PV do Lich e os custos de Zauber e
+  Transfusão Mágica, os metamágicos grátis de Contos da Floresta, os PV do Lich e os custos de Zauber e
   Essência.
 - **Magias em aliados:** só para fichas de personagem ligadas ao token. Camuflagem (Nublar, Deslocamento, Escudo Entrópico) e as duas magias de Imunidade a Magia aparecem só como lembrete. Com outras magias gloriosas ativas, Elmo Glorioso guarda só a primeira habilidade.
 - **Duração de magias:** magias em massa de arma valem para uma arma da ficha por vez. As rodadas do Espírito Tenaz também se gastam pelo botão.
 - **Monge:** Dança da Garça vale contra todos os adjacentes, mas a ficha faz uma rolagem só. Expelir a Dor e o limite por rodada precisam do combate iniciado no Foundry.
+- **Ladino:** a ficha não confere se o alvo está desprevenido, flanqueado, a até 9m ou imune. Linguagem das Ruas, Esquadrão de Fuga, Mimetismo, Encontrar Armadilhas e Ladinagem a Distância são só texto. Rolar os Dados esquece o último teste se a página for recarregada.
+- **Ninja:** a ficha não confere sombras, paredes, céu aberto nem se o alvo está desprevenido. O clone da Dança das Sombras e os seguidores da Hierarquia do Clã não têm ficha. A Shuriken continua como corpo a corpo porque arremesso usa Força, mas não vale no que pede ataque corpo a corpo. Na arma dupla, a segunda ponta fica no texto.
+- **Ranger:** a ficha não confere se a criatura está na lista: quem marca o alvo é você. Os aliados do Grupo de Caça ligam o bônus em Modificadores. Terreno difícil, rastreio, Marca do Caçador, Alquimia Secreta, Guia das Matas e Meditação em Grupo são só texto.
+- **Cavaleiro:** a ficha não confere distância, quem está adjacente nem se o inimigo falhou em Vontade: Altivez, Opressão, Orgulho e Nobreza mostram a CD, e a condição do inimigo é na mão. Escolher aliados novos, idiomas, o Feudo e o Carisma emprestado do Grupo de Apoio são só texto. A soma dos PV da Formação Inquebrável é na mão.
+- **Montaria:** fica na aba Montaria, sem token próprio. Equipamento, condições e magias dela são na mão.
+- **Companheiro animal:** fica na aba Companheiro da ficha do Ranger, sem ficha nem token próprios. Condições, magias e manobras dele são na mão.
 - **Samurai, só no texto:** Princípios do Bushido, Faça o seu Pior, Vigia Serena, Aliança dos Clãs e Conhecimento do Clã. A Sombra do Relâmpago tira Agarrado e Enredado; a ficha não tem a condição Imobilizado.
 - **Armadura à mão:** Armadura Sagrada do Cruzado e as melhorias das armaduras comuns do compêndio mudam os números na própria linha da armadura. As
   armaduras da Forja (obra-prima, mitral e as outras) são automáticas.
@@ -484,4 +553,4 @@ Ajustes do primeiro teste em mesa.
 - **Escudos mágicos prontos do compêndio:** dão a CA, mas não criam o ataque com o escudo; os da Forja criam.
 - **Poderes ativados dos itens** (voo uma vez por dia, medo, desintegrar): a ficha mostra o lembrete, mas não conta os usos nem rola o efeito.
 - **Metamágicos de lembrete:** área, alcance e duração não são reescritos na magia, e Germinar rola o dano uma vez só.
-- **Para depois:** ficha simples de NPC; fichas de companheiro animal, autômato e montaria; peso e preço dos itens do compêndio.
+- **Para depois:** ficha simples de NPC; fichas próprias de companheiro animal, autômato e montaria; peso e preço dos itens do compêndio.

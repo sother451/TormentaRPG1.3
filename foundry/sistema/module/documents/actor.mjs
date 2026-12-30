@@ -10,6 +10,16 @@ import { ANCESTRAIS, bonusAncestral, chatDoOlhar, comLaminaCega, CONDICOES_DA_SO
   tecnicaDa, tecnicasPorRodada, tecnicasPreparadas } from "../roll20/samurai.mjs";
 import { alcancesDoSentir, anotarCombate, atributosFeridos, bonusDaManobra, CHI, combateDoMonge, CONDICOES_DA_TOLERANCIA, curaDaDor, defendendo, descontoDoSol, ehDesarmado, ensinamentoDa, ensinamentosPorRodada, ensinamentosPreparados, estadoPreparado,
   FORCA_INTERIOR, INTEGRIDADE, MEDITACAO, quantasDaTolerancia, rodadaDoMonge, SENTIR, sincronizacaoDoDesarmado, terminamComOCombate, vencidos } from "../roll20/monge.mjs";
+import { dadoMarcado, dadosDoFurtivo, DADOS, depoisDeAtacar, doTalento, EFEITOS, escreverEstado, estadoDoLadino, FURTIVO, impedeFurtivo, IMPROVISADO, linhaDoFurtivo, rodadaDoLadino, SUBMUNDO, temEvasao, temIncapacitante,
+  temTalentoDeLadino, usosDe } from "../roll20/ladino.mjs";
+import { fichaDoCompanheiro, linhaDoCompanheiro, linhasDosCompanheiros, montariaDe, mudarCompanheiro } from "../roll20/companheiro.mjs";
+import { aliadosAtivos, bonusParaAliados, CONDICOES_DO_CAVALEIRO, curaDoAliado, curaDoSangueAzul, EFEITOS_DO_ORGULHO, estadoDoCavaleiro, fimDoCombateCavaleiro, gastarDoLorde, limiteDeAliados, linhaDoOrgulho,
+  nivelDeCavaleiro, ORGULHO, quantasDoCavaleiro, restamAoLorde, rodadaDoCavaleiro } from "../roll20/cavaleiro.mjs";
+import { alvoDoRanger, CONDICOES_DO_RANGER, curaDaProvisao, depoisDoAtaqueRanger, estadoDoRanger, fimDoCombateRanger, gastarHoje, impedeEscola, linhaDasPresas, MINUTO, presasDo, PRESAS, quantasDoRanger, QUANTAS_PRESAS, restamHoje, RISCAR,
+  rodadaDoRanger, temTalentoDeRanger, TIPOS_DE_CRIATURA, TROFEU } from "../roll20/ranger.mjs";
+import { acaoDoTruque, armasDeShuriken, CONDICOES_DO_MANTO, DEMONIO, depoisDoAtaqueNinja, depoisDoTruque, estadoDoNinja, fimDoCombateNinja, GOLPE_NINJA, impedeTruque, linhaDosTruques, nivelDeNinja, quantasDoManto,
+  rodadaDoNinja, troncosPorCombate, TRUQUES, TRUQUES_NINJA } from "../roll20/ninja.mjs";
+import { impedidaPelaArmadura } from "../roll20/armadura.mjs";
 import { CONDICOES } from "../roll20/condicoes.mjs";
 import { jaContado } from "../roll20/turnos.mjs";
 import { slug } from "../roll20/texto.mjs";
@@ -288,7 +298,7 @@ export class TormentaActor extends foundry.documents.Actor {
       const catalogo = await carregarCatalogo();
       const racas = await carregarIndiceDeRacas().catch(() => null);
       const update = sincronizacaoDeHabilidades(this.system._source, catalogo, { novoId: () => foundry.utils.randomID(), apagar },
-        { racas, mods: { con: this.system.ficha?.numero("con_mod") ?? 0, car: this.system.ficha?.numero("car_mod") ?? 0, sab: this.system.ficha?.numero("sab_mod") ?? 0 } });
+        { racas, mods: { con: this.system.ficha?.numero("con_mod") ?? 0, car: this.system.ficha?.numero("car_mod") ?? 0, sab: this.system.ficha?.numero("sab_mod") ?? 0, int: this.system.ficha?.numero("int_mod") ?? 0 } });
       Object.assign(update, sincronizacaoDePericias(this.system._source, catalogo, { novoId: () => foundry.utils.randomID(), apagar }));
       // Classe conjuradora: reserva de PM e habilidade da CD (aba Magias)
       Object.assign(update, sincronizacaoDePm(this.system._source, catalogo, { novoId: () => foundry.utils.randomID(), apagar },
@@ -396,10 +406,15 @@ export class TormentaActor extends foundry.documents.Actor {
   /** Botões da reserva (recuperar energia, numa ação completa) e dos quadros do Guerreiro e do Bárbaro. */
   mexerReserva(id, acao) {
     const linha = this.system._source.rep_talento?.[id];
+    if (String(acao).startsWith("comp-")) return this.#rolarCompanheiro(id, acao);
     if (linha?.xtal_concedido === FURIA) return acao === "rodada" ? this.#rodadaDeFuria() : acao === "encerrar" ? this.#sairDaFuria() : acao === "critico" ? this.#maoDosTitas() : null;
     if (linha?.xtal_concedido === ENERGIA && acao === "rodada") return this.#passarRodadaDoSamurai();
     if (this.#ehDoMonge(linha) && acao && acao !== "recuperar") return this.#mexerNoMonge(id, linha, acao);
     if (this.#ehDoSamurai(linha) && acao) return this.#mexerNoSamurai(id, linha, acao);
+    if (linha?.xtal_concedido === FURTIVO && acao) return this.#mexerNoLadino(acao);
+    if (linha?.xtal_concedido === TRUQUES_NINJA && acao) return this.#mexerNoNinja(acao);
+    if (linha?.xtal_concedido === PRESAS && acao) return this.#mexerNoRanger(acao);
+    if (linha?.xtal_concedido === ORGULHO && acao) return this.#mexerNoCavaleiro(acao);
     const grito = gritoPreparado(this.system._source);
     if (acao === "cancelar" && grito?.id === id) {
       const furia = furiaDe(this.system._source);
@@ -556,6 +571,7 @@ export class TormentaActor extends foundry.documents.Actor {
     if (uso.ensinamento) return this.#usarEnsinamento(id);
     if (uso.tenaz) return this.#rodadaTenaz(id, dados, uso);
     if (uso.heroica) return this.#rolarBaseHeroica(id, dados);
+    if (String(dados.xtal_opcao).startsWith(EFEITOS_DO_ORGULHO)) return this.#usarOrgulho(id, dados, uso);
     // Quantos golpes diferentes a energia pagar, desde que a arma sirva; cada golpe, uma vez por turno
     const naRodada = this.#usoNaRodada(id);
     const motivo = !uso.prepara ? "" : dados.xtal_estado ? "já está preparado." : naRodada.jaUsou ? "você já usou este golpe nesta rodada."
@@ -604,25 +620,42 @@ export class TormentaActor extends foundry.documents.Actor {
 
   /**
    * Ataque com uma arma: gasta munição e o que estava preparado e rola a macro da linha.
-   * texto: linhas a mais no chat; sempreCritico: Ataque do Vácuo; vezes: o dano final multiplicado depois do crítico (Andorinha Reversa).
+   * ninja: ataque da Rajada ou de reação (ninja.mjs, efeitosDoNinja). texto: linhas a mais no chat; sempreCritico: Ataque do Vácuo; vezes: o dano final multiplicado depois do crítico (Andorinha Reversa).
    */
-  async #atacar(id, { texto = "", sempreCritico = false, vezes = 1 } = {}) {
+  async #atacar(id, { texto = "", sempreCritico = false, vezes = 1, ninja = {} } = {}) {
     await this.#acertarMonge();
     const dados = this.system.rep_arma[id], caminho = `system.rep_arma.${id}`, atual = inteiro(dados.xarma_municao);
     if (atual !== 0 && dados.xarma_tipo === "@{ataque_dis}") await this.update({ [`${caminho}.xarma_municao`]: String(atual - 1) });
-    const ajuste = { ...this.#ajusteDaArma(dados), sempreCritico };
+    const ajuste = this.#ajusteDaArma(dados, { ninja });
+    ajuste.sempreCritico = sempreCritico || Boolean(ajuste.ninja.fraqueza || ajuste.ranger.gato);
     // O dano três vezes precisa da macro da ficha: nela a sexta rolagem é o golpe e a sétima, o Extra
-    const base = vezes > 1 ? FICHA.repetiveis.arma.salvos.macro_texto.inicial : dados.macro_texto ?? "";
+    const base = ajuste.ninja.toque ? this.#toqueDaMorte() : vezes > 1 ? FICHA.repetiveis.arma.salvos.macro_texto.inicial : dados.macro_texto ?? "";
     const final = vezes > 1 ? `{{Dano final: ${vezes} vezes=[[${vezes} * ($[[5]] + $[[6]])]]}}` : "";
     const macro = macroDeArma(base, dados.xarma_tipo, ajuste) + final + ajuste.golpes.map((g) => textoDoGolpe(g, dados)).join("") + ajuste.texto + texto;
     // Os golpes preparados que servem para esta arma valem neste ataque; os outros continuam esperando
     const usados = [...ajuste.golpes, ajuste.grito].filter(Boolean).map((g) => [`system.rep_talento.${g.id}.xtal_estado`, ""]);
-    // Técnicas que dependem de acertar perguntam na aba Ataques
-    for (const t of ajuste.tecnicas) usados.push([`system.rep_talento.${t.id}.xtal_estado`, t.acertar ? "?" : ""]);
-    // Ensinamentos que só valem se causar dano perguntam na aba Ataques; os outros se gastam aqui
-    for (const p of ajuste.ensinamentos) usados.push([`system.rep_talento.${p.id}.xtal_estado`, p.regra.causou ? estadoPreparado({ ...p, fase: "?" }) : ""]);
+    // As que duram depois de acertar já entram em uso; se errou, o jogador encerra
+    for (const t of ajuste.tecnicas) usados.push(...(t.acertar ? Object.entries({ ...ligarOpcao(this.system._source, t.id, true), [`system.rep_talento.${t.id}.xtal_estado`]: String(t.acertar) }) : [[`system.rep_talento.${t.id}.xtal_estado`, ""]]));
+    // Ensinamentos que valem "se causar dano" continuam na rodada, com o efeito num botão; o desconto do Sol já entra; os outros se gastam aqui
+    for (const p of ajuste.ensinamentos) {
+      const fica = p.regra.causou && p.regra.causou !== "desconto";
+      usados.push([`system.rep_talento.${p.id}.xtal_estado`, fica ? estadoPreparado({ ...p, fase: "?" }) : ""]);
+      if (p.regra.causou === "desconto") usados.push([`system.rep_talento.${p.id}.xtal_ativa`, true]);
+    }
+    // Ataque Furtivo: o improvisado gasta o uso do dia ao atacar
+    const furtivo = linhaDoFurtivo(this.system._source);
+    if (furtivo) {
+      const novo = escreverEstado(depoisDeAtacar(this.system._source)), improvisado = ajuste.furtivo?.tipo === "i" ? usosDe(this.system._source, IMPROVISADO) : null;
+      if (novo !== escreverEstado(estadoDoLadino(this.system._source))) usados.push([`system.rep_talento.${furtivo[0]}.xtal_estado`, novo]);
+      if (improvisado) usados.push([`system.rep_talento.${improvisado.id}.usos_atual`, Math.max(0, improvisado.atual - 1)]);
+    }
+    // Ninja: sai o que valeu neste ataque
+    if (Object.keys(ajuste.ninja).length) usados.push([`system.rep_talento.${linhaDosTruques(this.system._source)[0]}.xtal_estado`, escreverEstado(depoisDoAtaqueNinja(this.system._source, ajuste.ninja))]);
+    // Ranger: a Mordida do Mangusto começa
+    if (Object.keys(ajuste.ranger).length) usados.push([`system.rep_talento.${linhaDasPresas(this.system._source)[0]}.xtal_estado`, escreverEstado(depoisDoAtaqueRanger(this.system._source, ajuste.ranger))]);
     if (usados.length) await this.update(Object.fromEntries(usados));
     const mensagem = await this.executarMacro(macro, this.linha("arma", id));
+    if (mensagem) this.#lembrarTeste(`Ataque com ${dados.xarma_nome || "a arma"}`, { golpe: this._ultimoGolpe?.dano ?? 0, mult: ajuste.multiplicador + (ajuste.mult ?? 0) });
     // Transe de Batalha: cada ataque corpo a corpo soma +1 para os seguintes
     const transe = transeDeBatalha(this.system._source);
     if (transe && !transe.errou && transe.bonus < 4 && dados.xarma_tipo === "@{ataque_cac}") await this.update({ [`system.rep_talento.${transe.id}.xtal_estado`]: String(transe.bonus + 1) });
@@ -642,8 +675,6 @@ export class TormentaActor extends foundry.documents.Actor {
   #mexerNoSamurai(id, linha, acao) {
     const fonte = this.system._source, caminho = `system.rep_talento.${id}`, tecnica = tecnicaDa(linha.xtal_opcao);
     if (acao.startsWith("arma:")) return tecnica?.especial ? this.#ataqueEspecial(id, linha, tecnica, acao.slice(5)) : null;
-    if (acao === "acertou") return this.update({ ...ligarOpcao(fonte, id, true), [`${caminho}.xtal_estado`]: String(tecnica.acertar) });
-    if (acao === "errou") return this.update({ [`${caminho}.xtal_estado`]: "" });
     if (acao === "honra") {
       const tinha = inteiro(fonte.pv_temp), novo = somarPvTemporarios(tinha, this.system.ficha.numero("sab_mod"), this.system.ficha.numero("pv_max"));
       if (!emKiai(fonte)) return null;
@@ -675,8 +706,12 @@ export class TormentaActor extends foundry.documents.Actor {
     await this.#passarRodadaDoGuerreiro(terminou);
     await this.#passarRodadaDoSamurai(terminou);
     await this.#passarRodadaDoMonge(terminou);
+    await this.#passarRodadaDoLadino(terminou);
+    await this.#passarRodadaDoNinja(terminou);
+    await this.#passarRodadaDoRanger(terminou);
+    await this.#passarRodadaDoCavaleiro(terminou);
+    await this.#curaDasMagias();
     if (this.magiasAtivas.length) {
-      await this.#curaDasMagias();
       const { ativas, terminaram } = passarRodadaDasMagias(this.magiasAtivas);
       await this.#guardarMagiasAtivas(ativas);
       terminou.push(...terminaram);
@@ -783,7 +818,7 @@ export class TormentaActor extends foundry.documents.Actor {
 
   /** Cura acelerada, no início do turno. Não acumula com a da fúria: só entra o que passar dela. */
   async #curaDasMagias() {
-    const fonte = this.system._source, cura = curaDasMagias(fonte);
+    const fonte = this.system._source, cura = [curaDasMagias(fonte), curaDaProvisao(fonte), curaDoAliado(fonte)].filter(Boolean).sort((x, y) => y.valor - x.valor)[0];
     if (!cura) return;
     const daFuria = furiaDe(fonte)?.ativa ? curaDaRodada(fonte).total : 0, pv = inteiro(fonte.pv);
     const novo = Math.max(pv, Math.min(this.system.ficha.numero("pv_max"), pv + Math.max(0, cura.valor - daFuria)));
@@ -797,6 +832,28 @@ export class TormentaActor extends foundry.documents.Actor {
     const fonte = this.system._source, maquina = maquinaDeGuerra(fonte), preparados = ensinamentosPreparados(fonte), terminou = [];
     const update = Object.fromEntries(preparados.map((p) => [`system.rep_talento.${p.id}.xtal_estado`, ""]));
     if (maquina?.trocas) { update[`system.rep_talento.${maquina.id}.xtal_estado`] = ""; terminou.push("Máquina de Guerra"); }
+    // Sombra: "não mais de uma vez no mesmo combate"
+    const furtivo = linhaDoFurtivo(fonte);
+    if (furtivo && (estadoDoLadino(fonte).som || estadoDoLadino(fonte).m)) update[`system.rep_talento.${furtivo[0]}.xtal_estado`] = escreverEstado({ ...estadoDoLadino(fonte), som: false, m: "", ef: "", ven: false });
+    // Truque do Tronco recomeça e a Ilusão dos Espelhos acaba
+    const truques = linhaDosTruques(fonte);
+    if (truques?.[1].xtal_estado) {
+      const { estado, terminou: acabou } = fimDoCombateNinja(fonte);
+      update[`system.rep_talento.${truques[0]}.xtal_estado`] = escreverEstado(estado);
+      terminou.push(...acabou);
+    }
+    const presas = linhaDasPresas(fonte);
+    if (presas?.[1].xtal_estado) {
+      const { estado, terminou: acabou } = fimDoCombateRanger(fonte);
+      update[`system.rep_talento.${presas[0]}.xtal_estado`] = escreverEstado(estado);
+      terminou.push(...acabou);
+    }
+    const orgulho = linhaDoOrgulho(fonte);
+    if (orgulho?.[1].xtal_estado) {
+      const { estado, terminou: acabou } = fimDoCombateCavaleiro(fonte);
+      update[`system.rep_talento.${orgulho[0]}.xtal_estado`] = escreverEstado(estado);
+      terminou.push(...acabou);
+    }
     if (Object.keys(update).length) await this.update(update);
     if (this.#chi()?.linha.xtal_estado || terminamComOCombate(fonte).length) terminou.push(...await this.#fimDoCombateDoMonge());
     if (this.condicoesAtivas().has("defendendo")) { await this.toggleStatusEffect("defendendo", { active: false }); terminou.push("Defender"); }
@@ -859,8 +916,8 @@ export class TormentaActor extends foundry.documents.Actor {
       if (arma === null) ui.notifications.warn(`${dados.nome}: não há arma na aba Ataques.`);
       return arma ? this.#ataqueEspecial(id, dados, d, arma.id) : null;
     }
-    if (dados.xtal_ativa || estado) {
-      ui.notifications.warn(`${dados.nome}: ${estado === "?" ? "diga antes, na aba Ataques, se o último ataque acertou." : d.prepara && !dados.xtal_ativa ? "já está preparada." : "já está valendo."}`);
+    if (dados.xtal_ativa || (estado && estado !== "?")) {
+      ui.notifications.warn(`${dados.nome}: ${d.prepara && !dados.xtal_ativa ? "já está preparada." : "já está valendo."}`);
       return null;
     }
     // Com que arma, antes de gastar
@@ -1021,7 +1078,7 @@ export class TormentaActor extends foundry.documents.Actor {
     const fonte = this.system._source, dados = fonte.rep_talento[id], uso = usoDaOpcao(fonte, id), d = uso.ensinamento, chave = dados.xtal_opcao.split(":")[2], caminho = `system.rep_talento.${id}`;
     const recusar = (motivo) => { ui.notifications.warn(`${dados.nome}: ${motivo}`); return null; };
     const pendente = ensinamentosPreparados(fonte).find((p) => p.id === id);
-    if (pendente) return recusar(pendente.esperando ? "diga antes, na aba Ataques, se o último ataque causou dano." : "já está preparado.");
+    if (pendente) return recusar(pendente.esperando ? "já está valendo nesta rodada." : "já está preparado.");
     if (d.liga && dados.xtal_ativa) return recusar("já está valendo.");
     if (d.liga && combateDoMonge(fonte).usados.includes(chave)) return recusar("só uma vez por combate. Se o combate acabou, use Fim do combate na aba Ataques.");
     const limite = ensinamentosPorRodada(fonte), rodada = this.#usoNaRodada(`ensino:${id}`);
@@ -1075,7 +1132,7 @@ export class TormentaActor extends foundry.documents.Actor {
     if (acao === "rodada") return this.#passarRodadaDoMonge();
     if (acao === "fim-combate") return this.encerrarCombate();
     const preparado = ensinamentosPreparados(fonte).find((p) => p.id === id);
-    if (acao === "nao-causou") return preparado ? this.update({ [`${caminho}.xtal_estado`]: estadoPreparado({ ...preparado, fase: "1" }) }) : null;
+    if (acao === "nao-causou") return preparado ? this.update({ [`${caminho}.xtal_estado`]: "" }) : null;
     if (acao === "causou") return preparado?.esperando ? this.#causouDano(preparado) : null;
     if (acao === "cancelar" && preparado) return this.#cancelarPreparado(preparado);
     if (acao === "encerrar") {
@@ -1205,6 +1262,677 @@ export class TormentaActor extends foundry.documents.Actor {
     if (chave === "imobilizacao") return this.#manobra("Imobilizar", "{{Se vencer=quem você agarra fica imobilizado: indefeso, e só pode tentar se soltar}}");
     if (chave === "lutador-elusivo") return this.#contraAtacar(dados.nome);
     return undefined;
+  }
+
+  /* ------------------------------------------------------------------------------------------ */
+  /*  Ladino (module/roll20/ladino.mjs)                                                           */
+  /* ------------------------------------------------------------------------------------------ */
+
+  /** Guarda o último teste rolado: Rolar os Dados repete só o d20 dele. */
+  #lembrarTeste(nome, mais = {}) {
+    const r = this._rolagens?.find((x) => /\bd?\d*d20/.test(x.formula));
+    this._ultimoTeste = r ? { nome, formula: r.formula, total: r.total, critico: r.critico, saiuCritico: r.critico !== null && r.naturais?.[0] >= r.critico, ...mais } : null;
+  }
+
+  /** Gasta um uso do dia: o update, ou null (acabou; avisa). */
+  #gastarDoDia(chave, nome) {
+    const uso = usosDe(this.system._source, chave);
+    if (uso && uso.atual > 0) return { [`system.rep_talento.${uso.id}.usos_atual`]: uso.atual - 1 };
+    ui.notifications.warn(`${nome}: os usos de hoje acabaram. Voltam no descanso longo.`);
+    return null;
+  }
+
+  /** Botões do quadro do Ladino na aba Ataques. */
+  async #mexerNoLadino(acao) {
+    const fonte = this.system._source, [linha] = linhaDoFurtivo(fonte), e = estadoDoLadino(fonte), [tipo, qual = ""] = acao.split(":");
+    const gravar = (novo, mais = {}) => this.update({ [`system.rep_talento.${linha}.xtal_estado`]: escreverEstado(novo), ...mais });
+    const impedido = (improvisado) => {
+      const motivo = impedeFurtivo(fonte, improvisado);
+      if (motivo) ui.notifications.warn(`${improvisado ? "Ataque Furtivo Improvisado" : "Ataque Furtivo"}: ${motivo}`);
+      return Boolean(motivo);
+    };
+    // Fica ligado até clicar de novo
+    if (tipo === "furtivo") return gravar(e.m === "n" && (e.ef ?? "") === qual ? { ...e, m: "", ef: "", ven: false } : { ...e, m: "n", ef: qual });
+    if (tipo === "improviso") {
+      if (e.m === "i") return gravar({ ...e, m: "n" });
+      if (impedido(true)) return null;
+      let efeito = e.ef;
+      if (!e.m && temIncapacitante(fonte)) efeito = await this.#escolher("Ataque Furtivo Improvisado", "Golpe Incapacitante", Object.entries(EFEITOS).map(([k, x]) => [k, x.nome]));
+      return efeito === null ? null : gravar({ ...e, m: "i", ef: efeito });
+    }
+    if (tipo === "veneno") return gravar({ ...e, ven: !e.ven });
+    if (tipo === "cancelar") return gravar({ ...e, m: "", ef: "", ven: false });
+    if (tipo === "oportunista") return gravar({ ...e, op: !e.op });
+    if (tipo === "veu") return gravar({ ...e, vis: e.vis ? "" : "eu" });
+    if (tipo === "fintar") return this.#fintar(qual === "chapeu", gravar, e);
+    if (tipo === "fim-finta") return gravar({ ...e, fin: 0, des: false });
+    if (tipo === "dados") return this.#rolarOsDados();
+    if (tipo === "rolamento") return this.#rolamentoDefensivo();
+    if (tipo === "marcados") {
+      const uso = usosDe(fonte, "talento:dados-marcados");
+      if (e.dm) return gravar({ ...e, dm: false }, uso ? { [`system.rep_talento.${uso.id}.usos_atual`]: uso.atual + 1 } : {});
+      const gasto = this.#gastarDoDia("talento:dados-marcados", "Dados Marcados");
+      return gasto ? gravar({ ...e, dm: true }, gasto) : null;
+    }
+    if (tipo === "sombra") {
+      if (e.som) return ui.notifications.warn("Sombra: você já ignorou um efeito neste combate.");
+      const rolagem = await rolarNoFoundry("1d6"), saiu = rolagem.total === 1;
+      if (saiu) await gravar({ ...e, som: true });
+      return this.#mensagem(`${this.name}: Sombra`, [`1d6: <span class="t13-rolagem">${rolagem.total}</span>`, saiu ? "<strong>Ignora o efeito</strong>. Não vale de novo neste combate." : "Não ignora o efeito."], [rolagem.roll]);
+    }
+    return null;
+  }
+
+  /** Finta: Enganação contra a Iniciativa do alvo. O efeito já entra; se falhou, o jogador encerra. */
+  async #fintar(chapeu, gravar, e) {
+    const vale = [temTalentoDeLadino(this.system._source, "sorria") ? "alvo desprevenido contra todos os seus ataques até o fim da próxima rodada" : "alvo desprevenido contra o seu próximo ataque",
+      temTalentoDeLadino(this.system._source, "faca-sua-sorte") ? "margem de ameaça e multiplicador +1 contra ele até o fim da próxima rodada" : ""].filter(Boolean).join("; ");
+    const mensagem = await this.executarMacro(`&{template:default} {{name=${chapeu ? "Truque do Chapéu" : "Finta"}}} {{Enganação=[[1d20 + @{enganacao}]]}} {{Contra=a Iniciativa do alvo${chapeu ? ", Pequeno a Enorme, a até 9m; uma vez por oponente por combate" : ""}}} {{Se vencer=${vale}${chapeu ? ". Pode testar Furtividade contra ele ou atacar, com ataque furtivo" : ""}}}`);
+    if (!mensagem) return null;
+    this.#lembrarTeste("Finta (Enganação)");
+    await gravar({ ...e, fin: 2, des: true });
+    return mensagem;
+  }
+
+  /** Rolar os Dados: repete o d20 do último ataque, perícia ou resistência e mostra os dois. */
+  async #rolarOsDados() {
+    const t = this._ultimoTeste, nome = "Rolar os Dados", rodada = this.#usoNaRodada("ladino:dados");
+    if (!t) return ui.notifications.warn(`${nome}: role antes um ataque, uma perícia ou uma resistência.`);
+    if (rodada.jaUsou) return ui.notifications.warn(`${nome}: só uma vez por rodada.`);
+    const gasto = this.#gastarDoDia(DADOS, nome);
+    if (!gasto) return null;
+    const r = await rolarNoFoundry(t.formula), critico = t.critico !== null && t.critico !== undefined && r.naturais[0] >= t.critico;
+    await this.update({ ...gasto, ...rodada.marca });
+    const linhas = [`${escapar(t.nome)}: antes <span class="t13-rolagem${t.saiuCritico ? " critico" : ""}">${t.total}</span>, agora <span class="t13-rolagem${critico ? " critico" : ""}">${r.total}</span>`, "Fique com o resultado que preferir."];
+    if (t.golpe && critico !== t.saiuCritico) linhas.push(`Com o novo resultado, o dano do golpe é <strong>${t.golpe * (critico ? t.mult : 1)}</strong>${critico ? " (crítico)" : " (sem crítico)"}. O Extra não muda.`);
+    this._ultimoTeste = null; // o mesmo teste não se repete duas vezes
+    return this.#mensagem(`${this.name}: ${nome}`, linhas, [r.roll]);
+  }
+
+  /** Rolamento Defensivo: "teste de Reflexo (CD = metade do dano sofrido). Se for bem-sucedido, sofre apenas metade". */
+  async #rolamentoDefensivo() {
+    const nome = "Rolamento Defensivo", gasto = this.#gastarDoDia("talento:rolamento-defensivo", nome);
+    if (!gasto) return null;
+    let dano = 0;
+    try {
+      dano = inteiro(await foundry.applications.api.DialogV2.prompt({ window: { title: nome }, content: '<label>Dano sofrido do ataque: <input type="number" name="dano" min="1" autofocus></label>',
+        ok: { label: "Rolar Reflexos", callback: (_evento, botao) => botao.form.elements.dano.value }, rejectClose: true }));
+    } catch { return null; }
+    if (dano <= 0) return null;
+    await this.update(gasto);
+    const dado = await this.#usarDadoMarcado(), metade = Math.floor(dano / 2);
+    const mensagem = await this.executarMacro(`&{template:default} {{name=${nome}}} {{Reflexos=[[1d20 + @{reflexo}${dado}]]}} {{CD=${metade}}} {{Se passar=sofre ${metade} de dano no lugar de ${dano}}}`);
+    if (mensagem) this.#lembrarTeste("Reflexos");
+    return mensagem;
+  }
+
+  /** Dados Marcados: o pedaço da fórmula ("" = não está marcado) e desmarca. */
+  async #usarDadoMarcado() {
+    const fonte = this.system._source, e = estadoDoLadino(fonte);
+    if (!e.dm) return "";
+    await this.update({ [`system.rep_talento.${linhaDoFurtivo(fonte)[0]}.xtal_estado`]: escreverEstado({ ...e, dm: false }) });
+    return ` + ${comNome("Dados Marcados", dadoMarcado(fonte))}`;
+  }
+
+  /** Início do turno: os furtivos da rodada recomeçam, a finta conta e o véu da Noite volta. */
+  async #passarRodadaDoLadino(terminou) {
+    const fonte = this.system._source, linha = linhaDoFurtivo(fonte);
+    if (!linha || !linha[1].xtal_estado) return;
+    const { estado, terminou: acabou } = rodadaDoLadino(fonte);
+    await this.update({ [`system.rep_talento.${linha[0]}.xtal_estado`]: escreverEstado(estado) });
+    terminou.push(...acabou);
+  }
+
+  /** Aba Habilidades: os mesmos botões do quadro. undefined = não é daqui. */
+  #usarDoLadino(dados, chave) {
+    if (!linhaDoFurtivo(this.system._source)) return undefined;
+    const acao = { [IMPROVISADO]: "improviso", [DADOS]: "dados" }[dados.xtal_concedido]
+      ?? { "rolamento-defensivo": "rolamento", "dados-marcados": "marcados", sombra: "sombra", "truque-do-chapeu": "fintar:chapeu" }[chave];
+    return acao ? this.#mexerNoLadino(acao) : undefined;
+  }
+
+  /** Negócios do Submundo: o efeito de uma magia do compêndio, na versão básica, sem concentração e com a duração original. */
+  async usarSubmundo(item) {
+    const fonte = this.system._source, nome = "Negócios do Submundo", uso = usosDe(fonte, SUBMUNDO), rodada = this.#usoNaRodada("ladino:submundo");
+    if (!uso) return null;
+    if (rodada.jaUsou) return ui.notifications.warn(`${nome}: só uma vez por rodada.`);
+    const gasto = this.#gastarDoDia(SUBMUNDO, nome);
+    if (!gasto) return null;
+    const { secao, dados } = linhaDeItem(item), ciclo = inteiro(item.system.ciclo), arcano = temTalentoDeLadino(fonte, "trapaceiro-arcano"), numero = (c) => this.system.ficha?.numero(c) ?? 0;
+    // Campeão do Submundo: os aliados marcados no mapa recebem, cada um uma vez por dia
+    const marcados = temTalentoDeLadino(fonte, "campeao-do-submundo") ? this.#alvosNoMapa() : null, hoje = String(uso.linha.xtal_estado ?? "").split("|").filter(Boolean);
+    const aliados = marcados?.outros.filter((a) => !hoje.includes(a.uuid)) ?? [], jaReceberam = marcados?.outros.filter((a) => hoje.includes(a.uuid)) ?? [];
+    if (jaReceberam.length) ui.notifications.warn(`Campeão do Submundo: ${jaReceberam.map((a) => a.nome).join(", ")} já recebeu hoje.`);
+    if (marcados && !marcados.eu && !aliados.length) return null;
+    const lancada = oQueFoiLancado(dados, ciclo), nova = novaMagiaAtiva(fonte, `submundo:${slug(item.name)}`, dados, lancada, { infusao: true });
+    const partes = [];
+    if (nova) {
+      const { dado, vezes, ...magia } = { ...nova, conc: false, sobra: 0, submundo: true, ...(marcados ? { campeao: true } : {}) };
+      if (dado) magia.rodadas = (await rolarNoFoundry(dado)).total * vezes;
+      if (aliados.length && podeIrParaOutros(magia)) magia.alvos = aliados;
+      const antes = this.magiasAtivas.filter((a) => a.linha === magia.linha && a.nome === magia.nome);
+      await this.#comecarEmMim(magia, { eu: marcados ? marcados.eu : null, antes, mdc: () => numero("int_mod") });
+      await this.#guardarMagiasAtivas([...this.magiasAtivas.filter((a) => !antes.some((x) => x.id === a.id)), { ...magia, id: foundry.utils.randomID(), vaga: "" }]);
+      partes.push(`{{Duração=${magia.duracao}, sem concentração}}`);
+    }
+    if (aliados.length) partes.push(`{{Recebem=${[...(marcados.eu ? [this.name] : []), ...aliados.map((a) => a.nome)].join(", ").replace(/[{}=]/g, "")}}}`);
+    await this.update({ ...gasto, ...rodada.marca, ...(aliados.length ? { [`system.rep_talento.${uso.id}.xtal_estado`]: [...hoje, ...aliados.map((a) => a.uuid)].join("|") } : {}) });
+    const macro = macroDeMagia(macroCurta(dados, { versao: null, conhecida: true }), { cura: Boolean(dados.xmagias_cura), acelerada: curaAcelerada(dados), semDano: semDano(dados), gasto: 0, restante: null, versao: null,
+      efeito: "", dano: dados.xmagias_dano, dadosExtras: 0 });
+    const conta = contaDoLancamento(0, ajustesNoItem(ajustesDaMagia({}, dados, { reserva: null, nivel: ciclo, numero: () => 0 }), { proprios: [], cajado: false, metamagia: false }), null, { system: fonte });
+    const pronta = macroAjustada(macro, conta, { dano: dados.xmagias_dano, cd: arcano ? `(10 + @{meio_nivel} + @{int_mod})` : "", atributo: arcano ? "@{int_mod}" : "", nomes: true, critico: true });
+    const virtual = new FichaRoll20({ [`rep_${secao}`]: { submundo: dados } }).linha(secao, "submundo");
+    return this.executarMacro(emColunas(`${pronta}${partes.join("")}{{${nome}=não é mágico: não pode ser dissipado. ${uso.atual - 1 === 1 ? "Resta 1 uso" : `Restam ${uso.atual - 1} usos`} hoje}}`), virtual, textoRecolhido(dados, null));
+  }
+
+  /* ------------------------------------------------------------------------------------------ */
+  /*  Ninja (module/roll20/ninja.mjs)                                                             */
+  /* ------------------------------------------------------------------------------------------ */
+
+  /** Botões do quadro do Ninja na aba Ataques. */
+  async #mexerNoNinja(acao) {
+    const fonte = this.system._source, [linha, dados] = linhaDosTruques(fonte), e = estadoDoNinja(fonte), [tipo, qual = ""] = acao.split(":");
+    const gravar = (novo, mais = {}) => this.update({ [`system.rep_talento.${linha}.xtal_estado`]: escreverEstado(novo), ...mais });
+    const furtividade = (nome, texto) => this.executarMacro(`&{template:default} {{name=${nome}}} {{Furtividade=[[1d20 + @{Furtividade}]]}} ${texto}`);
+    if (tipo === "truque") return this.#usarTruque(qual);
+    if (tipo === "golpe") return gravar({ ...e, go: !e.go });
+    if (tipo === "derrubou") {
+      const maximo = this.system.ficha.numero("max_usos", this.linha("talento", linha)), atual = inteiro(dados.usos_atual);
+      return this.update({ [`system.rep_talento.${linha}.usos_atual`]: Math.max(atual, Math.min(maximo, atual + 1)) });
+    }
+    if (tipo === "fim") {
+      if (qual === "inv") await this.toggleStatusEffect("invisivel", { active: false });
+      return gravar({ ...e, [qual]: 0 });
+    }
+    if (tipo === "errou") return gravar({ ...e, esp: Math.max(0, inteiro(e.esp) - 1) });
+    if (tipo === "desprevenido") return gravar({ ...e, des: !e.des });
+    if (tipo === "fraqueza") {
+      const mensagem = await this.executarMacro("&{template:default} {{name=Encontrar Fraqueza}} {{Percepção=[[1d20 + @{percepcao}]]}} {{CD=10 + nível da criatura}} {{Se passar=o próximo ataque corpo a corpo é um acerto crítico garantido}}");
+      if (mensagem) await gravar({ ...e, fq: "s" });
+      return mensagem;
+    }
+    if (tipo === "tempestade") {
+      if (e.tem) return ui.notifications.warn("Tempestade de Shurikens: só uma vez por rodada.");
+      const arma = await this.#escolherShuriken("Tempestade de Shurikens");
+      if (!arma) return null;
+      await gravar({ ...e, tem: true });
+      return this.#atacar(arma, { ninja: { reacao: true }, texto: "{{Tempestade de Shurikens=Shuriken adicional}}" });
+    }
+    if (tipo === "tronco") {
+      if (inteiro(e.tro) >= troncosPorCombate(fonte)) return ui.notifications.warn("Truque do Tronco: os usos deste combate acabaram.");
+      await gravar({ ...e, tro: inteiro(e.tro) + 1 });
+      return furtividade("Truque do Tronco", "{{Contra=a jogada de ataque que acertou você}} {{Se passar=evita o ataque e ressurge a 1,5m, em qualquer direção}}");
+    }
+    if (tipo === "fraco") {
+      const arma = await this.#armaDaReacao("Atacar os Fracos");
+      return arma ? this.#atacar(arma.id, { ninja: { reacao: true }, texto: "{{Atacar os Fracos=reação, ataque de oportunidade}}" }) : arma === null ? ui.notifications.warn("Atacar os Fracos: nenhuma arma corpo a corpo na aba Ataques.") : null;
+    }
+    if (tipo === "sombras") return furtividade("Mestre das Sombras", "{{Transporte=até 30m, de uma área de sombras para outra}} {{Contra=a Percepção de quem possa perceber você. Quem passar vê para onde você foi}}");
+    if (tipo === "demonio") {
+      if (inteiro(fonte.pv) > 0) return ui.notifications.warn("Demônio Ninja: só quando você chega a 0 ou menos PV.");
+      const gasto = this.#gastarDoDia(DEMONIO, "Demônio Ninja");
+      if (!gasto) return null;
+      await gravar({ ...e, dem: 2, du: "" }, { ...gasto, "system.pv": 1 });
+      return this.#mensagem(`${this.name}: Demônio Ninja`, ["Fica com <strong>1 PV</strong> e pode usar, como reação, 2 truques diferentes que tenha preparado."]);
+    }
+    if (tipo === "manto") {
+      const nome = "Manto das Sombras", uso = usosDe(fonte, "talento:manto-das-sombras");
+      if (uso?.atual <= 0 || inteiro(dados.usos_atual) <= 0) return ui.notifications.warn(`${nome}: ${uso?.atual <= 0 ? "o uso de hoje acabou" : "não há mais usos de Truque Ninja hoje"}.`);
+      const livrou = await this.#imparavel(nome, { quantas: quantasDoManto(fonte), foraDaFuria: true, lista: CONDICOES_DO_MANTO });
+      if (!livrou) return null;
+      await this.update({ [`system.rep_talento.${uso.id}.usos_atual`]: uso.atual - 1, [`system.rep_talento.${linha}.usos_atual`]: inteiro(dados.usos_atual) - 1 });
+      return this.executarMacro(`&{template:default} {{name=${nome}}} ${livrou} {{Truques Ninja=gastou 1 uso}}`);
+    }
+    if (tipo === "taticas" || tipo === "kyudan") {
+      const nome = tipo === "kyudan" ? "Kyudan" : "Táticas do Clã", alvos = this.#alvosNoMapa(), int = this.system.ficha.numero("int_mod"), quantos = Math.max(0, 1 + int);
+      if (!alvos?.outros.length) return ui.notifications.warn(`${nome}: marque no mapa os aliados que recebem (tecla T sobre o token) e clique de novo.`);
+      if (alvos.outros.length > quantos) return ui.notifications.warn(`${nome}: no máximo ${quantos} aliado(s) (1 + INT).`);
+      const gasto = this.#gastarDoDia(`talento:${slug(nome)}`, nome);
+      if (!gasto) return null;
+      await this.update(gasto);
+      await this.#efeitoDoNinja(nome, tipo === "kyudan" ? { rodadas: 3, duracao: "3 rodadas", mdi: int } : { rodadas: 10, duracao: "1 minuto" }, alvos);
+      return this.#mensagem(`${this.name}: ${nome}`, [tipo === "kyudan" ? `Atacam com INT ${int >= 0 ? "+" : ""}${int}, com armas simples e Instrumentos Mortais, por 3 rodadas.` : "Deslocamento +3m, Acrobacia e Furtividade +4 por 1 minuto.", `Recebem: ${alvos.outros.map((a) => escapar(a.nome)).join(", ")}.`]);
+    }
+    if (tipo === "fumaca") {
+      const gasto = this.#gastarDoDia("talento:espelhos-e-fumaca", "Espelhos e Fumaça");
+      if (!gasto) return null;
+      await this.update(gasto);
+      return furtividade("Espelhos e Fumaça", "{{Efeito=porta dimensional para você e aliados a até 6m}} {{Contra=a Percepção de quem possa perceber o grupo. Quem passar vê para onde vocês foram}}");
+    }
+    return null;
+  }
+
+  /** Usa um truque: um por rodada (dois com o Demônio Ninja), gasta um uso do dia e faz o que a ficha sabe fazer. */
+  async #usarTruque(chave) {
+    const antes = this.system._source, rodada = this.#usoNaRodada("ninja:truque"), motivo = impedeTruque(antes, chave, rodada.jaUsou), truque = TRUQUES[chave];
+    if (motivo) return ui.notifications.warn(`${truque?.nome ?? "Truque"}: ${motivo}`);
+    // Antes de gastar: a arma da Rajada e o efeito do Terror
+    const shuriken = chave === "rajada-de-shuriken" ? await this.#escolherShuriken(truque.nome) : null;
+    if (chave === "rajada-de-shuriken" && !shuriken) return null;
+    const medo = chave === "terror-ninja" ? await this.#escolher(truque.nome, "Quem falhar fica", [["apavorado", "Apavorado"], ["confuso", "Confuso"]]) : "";
+    if (medo === null) return null;
+    const [linha, dados] = linhaDosTruques(antes), resta = inteiro(dados.usos_atual) - 1, nivel = nivelDeNinja(antes), ficha = this.system.ficha;
+    await this.update({ [`system.rep_talento.${linha}.usos_atual`]: resta, [`system.rep_talento.${linha}.xtal_estado`]: escreverEstado(depoisDoTruque(antes, chave)), ...(truque.umDia ? {} : rodada.marca) });
+    if (chave === "passos-do-ninja") await this.#efeitoDoNinja(truque.nome, { rodadas: null, duracao: "1 hora", pessoal: true });
+    if (chave === "pipa-ninja") await this.#efeitoDoNinja(truque.nome, { rodadas: 30, duracao: "3 minutos", pessoal: true });
+    if (chave === "invisibilidade-ninja") await this.toggleStatusEffect("invisivel", { active: true });
+    const texto = {
+      "passos-do-ninja": "{{Por 1 hora=escala paredes e teto como Patas de Aranha. Não é mágico: não pode ser dissipado}} {{Salto=role Atletismo duas vezes e some}}",
+      "caminhar-da-garca": `{{Corre sobre líquidos=não protege do que o líquido causa}} {{Até o fim do dia=CD para rastrear você +${Math.floor(nivel / 2)}}}`,
+      "estrepes-invisiveis": "{{Dano em quem pisar=[[1d4 + @{int_mod}]], e metade do deslocamento por um minuto}} {{Perceber=Percepção CD 30}} {{Área=um quadrado de 1,5m, a até 3m}}",
+      "bomba-de-fumaca": "{{Teletransporta=até 18m}} {{Furtividade=[[1d20 + @{Furtividade}]]}} {{Contra=a Percepção de quem possa perceber você. Quem passar vê para onde você foi}}",
+      "rajada-de-shuriken": "{{Três ataques=no mesmo alvo, cada acerto com +3 de dano}}",
+      "falsificacao-e-intimidacao": "{{Leva um dia=cópia perfeita de um documento, com uma mensagem escondida}} {{Intimidação=[[1d20 + @{intimidacao} + 5]], sem estar presente}}",
+      "invisibilidade-ninja": "{{Invisível=enquanto houver uma parede ou objeto do seu tamanho junto de você}}",
+      "pipa-ninja": "{{Voo=18m por 3 minutos, a céu aberto}}",
+      "ilusao-dos-espelhos": "{{Três cópias=CA +8. Quando três ataques contra você errarem, elas desaparecem}} {{Não vale=contra quem não enxerga as cópias}}",
+      "terror-ninja": `{{Vontade=CD [[10 + ${Math.floor(nivel / 2)} + @{int_mod}]], oponentes a até 9m}} {{Quem falhar=${medo} por [[1d4]] rodadas}} {{Quem passar=imune por 1 hora}}`,
+      "toque-da-morte": `{{Próximo ataque corpo a corpo=${this.#pontosDoToque()}, até o fim do seu próximo turno}} {{Limite=uma vez contra cada criatura}}`,
+      "danca-das-sombras": "{{Clone=as suas estatísticas, com 1 PV, por 1 minuto}} {{Por turno=move-se e faz um truque ou golpe, gastando os seus usos}}",
+      "atacar-os-fracos": "{{Por três rodadas=quando um aliado derruba um oponente a até 3m, use a reação para um ataque de oportunidade}}",
+      shunpo: `{{Move-se=${ficha.valor("deslocamento_valor")}m, instantaneamente}} {{Ataque nesta rodada=o inimigo junto do destino conta como desprevenido}}`,
+      "mudar-o-clima": "{{Clima à escolha=raio de 60m, a céu aberto, por um minuto}} {{Você, dentro da área=camuflagem (20%) e Furtividade mesmo observado}}"
+    }[chave];
+    const { opcoes } = await carregarCatalogo().catch(() => ({})), inteiroTeor = opcoes?.ninja?.["truques-ninja"]?.find((o) => slug(o.nome) === chave)?.texto ?? "";
+    const mensagem = await this.executarMacro(`&{template:default} {{name=${truque.nome}}} ${texto} {{Truques Ninja=${truque.umDia ? "" : `${acaoDoTruque(antes)}; `}${resta === 1 ? "resta 1 uso" : `restam ${resta} usos`} hoje}}`, null,
+      inteiroTeor ? `<details class="t13-texto-magia"><summary>Descrição</summary>${escapar(inteiroTeor)}</details>` : "");
+    if (shuriken) for (let n = 1; n <= 3; n++) await this.#atacar(shuriken, { ninja: { rajada: true }, texto: `{{Rajada de Shuriken=ataque ${n} de 3}}` });
+    return mensagem;
+  }
+
+  /** Efeito do Ninja que dura: entra no quadro Magias ativas e, com alvos, nas fichas dos aliados. */
+  async #efeitoDoNinja(nome, mais, alvos = null) {
+    const nova = { id: foundry.utils.randomID(), linha: `ninja:${slug(nome)}`, base: nome, nome, passos: 0, ciclo: 0, conc: false, sobra: 0, vaga: "", submundo: true, mim: alvos ? alvos.eu : true, ...(alvos ? { alvos: alvos.outros } : {}), ...mais };
+    return this.#guardarMagiasAtivas([...this.magiasAtivas.filter((a) => a.linha !== nova.linha), nova]);
+  }
+
+  /** A Shuriken da aba Ataques; null = não há ou desistiu. */
+  async #escolherShuriken(nome) {
+    const ids = armasDeShuriken(this.system._source);
+    if (!ids.length) { ui.notifications.warn(`${nome}: ponha uma Shuriken na aba Ataques (equipe no Inventário).`); return null; }
+    return ids.length === 1 ? ids[0] : this.#escolher(nome, "Shuriken", ids.map((id) => [id, this.system.rep_arma[id].xarma_nome]));
+  }
+
+  /** Toque da Morte: "1 ponto [...] para cada Dois Modificadores de Inteligência"; atributos temporários não contam. */
+  #pontosDoToque() {
+    const n = Math.max(0, Math.floor(this.system.ficha.modPermanente("int") / 2));
+    return `${n} ${n === 1 ? "ponto" : "pontos"} de dano em Força, Destreza ou Constituição, à sua escolha, no lugar de PV`;
+  }
+  /** Macro do ataque do Toque da Morte: só a jogada, sem dano. */
+  #toqueDaMorte() {
+    return `&{template:default} {{name=@{xarma_nome}: Toque da Morte}} {{Resultado do Ataque=[[1d20cs>@{xarma_critico} + @{xarma_tipo} + @{xarma_ataque}]]}} {{Se acertar=${this.#pontosDoToque()}. Volta 1 por dia}}`;
+  }
+
+  /** Início do turno do Ninja. */
+  async #passarRodadaDoNinja(terminou) {
+    const fonte = this.system._source, linha = linhaDosTruques(fonte);
+    if (!linha?.[1].xtal_estado) return;
+    const { estado, terminou: acabou } = rodadaDoNinja(fonte);
+    await this.update({ [`system.rep_talento.${linha[0]}.xtal_estado`]: escreverEstado(estado) });
+    terminou.push(...acabou);
+  }
+
+  /** Aba Habilidades: os mesmos botões do quadro. undefined = não é daqui. */
+  #usarDoNinja(dados, chave) {
+    if (!linhaDosTruques(this.system._source)) return undefined;
+    if (dados.xtal_concedido === TRUQUES_NINJA) return ui.notifications.warn("Truques Ninja: escolha o truque no quadro do Ninja, na aba Ataques.") ?? null;
+    const acao = { [GOLPE_NINJA]: "golpe", [DEMONIO]: "demonio" }[dados.xtal_concedido] ?? { "truque-do-tronco": "tronco", "manto-das-sombras": "manto", "tempestade-de-shurikens": "tempestade", "encontrar-fraqueza": "fraqueza",
+      "taticas-do-cla": "taticas", kyudan: "kyudan", "espelhos-e-fumaca": "fumaca", "mestre-das-sombras": "sombras" }[chave];
+    return acao ? this.#mexerNoNinja(acao) : undefined;
+  }
+
+  /* ------------------------------------------------------------------------------------------ */
+  /*  Ranger (module/roll20/ranger.mjs) e companheiro animal (companheiro.mjs)                     */
+  /* ------------------------------------------------------------------------------------------ */
+
+  /** Botões do quadro do Ranger na aba Ataques. */
+  async #mexerNoRanger(acao) {
+    const fonte = this.system._source, [linha, dados] = linhaDasPresas(fonte), e = estadoDoRanger(fonte), [tipo, qual = ""] = acao.split(":"), caminho = `system.rep_talento.${linha}`;
+    const gravar = (novo, mais = {}) => this.update({ [`${caminho}.xtal_estado`]: escreverEstado(novo), ...mais });
+    const avisar = (nome, motivo) => { ui.notifications.warn(`${nome}: ${motivo}`); return null; }, sab = this.system.ficha.numero("sab_mod");
+    const semPresa = (indice, nome = "") => { const l = String(dados.xtal_textos ?? "").split("|"); l[indice] = nome.replace(/\|/g, "/").trim(); return { [`${caminho}.xtal_textos`]: Array.from(l, (x) => x ?? "").join("|").replace(/\|+$/, "") }; };
+    const doDia = async (chave, nome) => { if (restamHoje(fonte, chave, sab) <= 0) return avisar(nome, "os usos de hoje acabaram. Voltam no descanso longo."); return gastarHoje(fonte, chave); };
+    const sobra = (chave) => { const n = restamHoje(this.system._source, chave, sab); return `{{Usos hoje=${n === 1 ? "resta" : "restam"} ${n}}}`; };
+    if (tipo === "alvo") return gravar({ ...e, al: qual });
+    if (tipo === "terreno") return gravar({ ...e, ter: !e.ter });
+    if (tipo === "riscar") {
+      const presa = presasDo(fonte).ativas.find((p) => p.indice === inteiro(qual));
+      return presa ? gravar({ ...e, ris: [...new Set([...(e.ris ?? []), presa.nome])] }, semPresa(presa.indice)) : null;
+    }
+    if (tipo === "desriscar") return gravar({ ...e, ris: (e.ris ?? []).filter((_, n) => n !== inteiro(qual)) });
+    if (tipo === "trocar") {
+      const { ativas } = presasDo(fonte), nome = "Riscar as Presas";
+      if (!ativas.length) return avisar(nome, "a lista está vazia.");
+      if ((usosDe(fonte, RISCAR)?.atual ?? 0) <= 0) return avisar(nome, "o uso de hoje acabou. Volta no descanso longo.");
+      const sai = await this.#escolher(nome, "Sai da lista", ativas.map((p) => [String(p.indice), p.nome]));
+      const entra = sai === null ? "" : String(await this.#perguntarTexto(nome, "Entra no lugar") ?? "").trim();
+      if (!entra) return null;
+      await this.update({ ...semPresa(inteiro(sai), entra), ...this.#gastarDoDia(RISCAR, nome) });
+      return this.#mensagem(`${this.name}: ${nome}`, [`Sai ${escapar(ativas.find((p) => p.indice === inteiro(sai)).nome)}, entra <strong>${escapar(entra)}</strong>.`]);
+    }
+    if (tipo === "vitima") {
+      const nivel = inteiro(await this.#perguntarTexto("Lista de Vítimas", "Nível da criatura", "number"));
+      if (nivel <= 0) return null;
+      const pv = inteiro(fonte.pv), novo = Math.max(pv, Math.min(this.system.ficha.numero("pv_max"), pv + 2 * nivel));
+      await this.update({ "system.pv": novo });
+      return this.#mensagem(`${this.name}: Lista de Vítimas`, [`Recupera ${2 * nivel} PV: ${pv} → ${novo}.`]);
+    }
+    if (tipo === "abatida") {
+      const nome = String(await this.#perguntarTexto("Forma de Sangue", "Criatura que você matou") ?? "").trim(), ja = presasDo(fonte).ativas.find((p) => slug(p.nome) === slug(nome));
+      return nome ? gravar({ ...e, ris: [...new Set([...(e.ris ?? []), ja?.nome ?? nome])] }, ja ? semPresa(ja.indice) : {}) : null;
+    }
+    if (tipo === "lobo" || tipo === "gato") {
+      const nome = `Escola do ${tipo === "lobo" ? "Lobo" : "Gato"}`, motivo = impedeEscola(fonte, tipo);
+      if (motivo) return avisar(nome, motivo);
+      if (tipo === "gato" && e.gat) return avisar(nome, "você já está estudando um alvo.");
+      const novo = await doDia(tipo, nome);
+      if (!novo) return null;
+      await gravar({ ...novo, ...(tipo === "gato" ? { gat: 3 } : {}) });
+      return this.executarMacro(`&{template:default} {{name=${nome}}} ${tipo === "lobo" ? "{{Ação livre=lance uma magia como parte de um ataque, sem provocar ataque de oportunidade}} {{Magia com jogada de ataque=usa a mesma jogada do seu ataque}}"
+        : "{{Rodada inteira=estuda os movimentos de um alvo}} {{Nas próximas duas rodadas=se um ataque acertar esse alvo, é um acerto crítico}}"} ${sobra(tipo)}`);
+    }
+    if (tipo === "fim-gato") return gravar({ ...e, gat: 0 });
+    if (tipo === "nao-mordeu") return gravar({ ...e, man: "" });
+    if (tipo === "parou") return gravar({ ...e, man: "f" });
+    if (tipo === "armadilha") {
+      const novo = await doDia("armadilha", "Armadilhas");
+      if (!novo) return null;
+      await gravar(novo);
+      return this.executarMacro(`&{template:default} {{name=Armadilha}} {{Reflexos=CD [[10 + @{meio_nivel} + @{sab_mod}]]}} {{Se falhar=[[6d6 + @{meio_nivel} + @{sab_mod}]] de perfuração ou esmagamento, ou fica imobilizada, à sua escolha}} {{Escapar=Força ou Acrobacia CD 30}} {{Encontrar=CD [[10 + @{meio_nivel} + @{sab_mod}]], só com Encontrar Armadilhas}} ${sobra("armadilha")}`);
+    }
+    if (tipo === "ervas") {
+      const novo = await doDia("ervas", "Uso de Ervas");
+      if (!novo) return null;
+      await gravar(novo);
+      return this.executarMacro("&{template:default} {{name=Uso de Ervas}} {{Ação padrão=você ou um aliado adjacente: cura todo o dano de habilidade e remove venenos e doenças}}");
+    }
+    if (tipo === "natural") {
+      const nome = "Resistência Natural", uso = usosDe(fonte, "talento:resistencia-natural");
+      if (!alvoDoRanger(fonte)) return avisar(nome, "só enfrentando um inimigo da Lista de Presas. Marque o alvo.");
+      if (!uso || uso.atual <= 0) return avisar(nome, "o uso de hoje acabou. Volta no descanso longo.");
+      const livrou = await this.#imparavel(nome, { quantas: quantasDoRanger(fonte), foraDaFuria: true, lista: CONDICOES_DO_RANGER });
+      if (!livrou) return null;
+      await this.update({ [`system.rep_talento.${uso.id}.usos_atual`]: uso.atual - 1 });
+      return this.executarMacro(`&{template:default} {{name=${nome}}} ${livrou}`);
+    }
+    if (tipo === "grupo") {
+      const alvos = this.#alvosNoMapa();
+      if (!alvos?.outros.length) return avisar("Grupo de Caça", "marque no mapa os aliados a até 18m (tecla T sobre o token) e clique de novo.");
+      await this.#efeitoDoNinja("Grupo de Caça", { rodadas: null, duracao: "enquanto estiverem a até 18m", mim: false }, alvos);
+      return this.#mensagem(`${this.name}: Grupo de Caça`, [`Contra as presas da sua lista: +1 no ataque, no dano, em Percepção, Intuição e Sobrevivência; +3 contra as riscadas. Cada um liga em Modificadores.`, `Recebem: ${alvos.outros.map((a) => escapar(a.nome)).join(", ")}.`]);
+    }
+    if (tipo === "sangue") {
+      if (e.san) return avisar("Forma de Sangue", "já está valendo.");
+      const gasto = this.#gastarDoDia("talento:forma-de-sangue", "Forma de Sangue");
+      if (!gasto) return null;
+      await gravar({ ...e, san: MINUTO, inc: false }, gasto);
+      return this.executarMacro("&{template:default} {{name=Forma de Sangue}} {{Por 1 minuto=FOR, DES e CON +8, deslocamento +6m, RE 20 e imunidades (aba Parâmetros)}} {{Todas as criaturas=contam como presas riscadas}} {{Anti-Criatura V=+4 no ataque, 4d6 de dano e vantagem nas resistências}} {{No fim=inconsciente por uma rodada}}");
+    }
+    if (tipo === "fim-sangue") { await gravar({ ...e, san: 0, inc: true }); return this.#fimDaFormaDeSangue(); }
+    if (tipo === "vento") return gravar({ ...e, ven: !e.ven });
+    if (tipo === "trofeu" && e.tro) return gravar({ ...e, trv: !e.trv });
+    if (tipo === "trofeu" || tipo === "outro-trofeu") {
+      const novo = await this.#escolher("Troféu do Caçador", "Feito de", TIPOS_DE_CRIATURA.map((t) => [t, t]));
+      return novo ? gravar({ ...e, tro: novo, trv: false }) : null;
+    }
+    return null;
+  }
+
+  /** Pergunta um texto ou número; null = desistiu. */
+  async #perguntarTexto(titulo, rotulo, tipo = "text") {
+    try {
+      return await foundry.applications.api.DialogV2.prompt({ window: { title: titulo }, content: `<label>${escapar(rotulo)}: <input type="${tipo}" name="texto"${tipo === "number" ? ' min="1"' : ""} autofocus></label>`,
+        ok: { label: "Confirmar", callback: (_evento, botao) => botao.form.elements.texto.value }, rejectClose: true });
+    } catch {
+      return null;
+    }
+  }
+
+  /** "No fim desta habilidade você fica inconsciente por 1 round": a condição entra no personagem e sai no começo do turno seguinte. */
+  async #fimDaFormaDeSangue() {
+    await this.#cortarPv();
+    await this.toggleStatusEffect("inconsciente", { active: true });
+    return this.#mensagem(`${this.name}: Forma de Sangue`, ["A forma terminou: <strong>inconsciente</strong> até o início do próximo turno."]);
+  }
+
+  /** Início do turno do Ranger. */
+  async #passarRodadaDoRanger(terminou) {
+    const fonte = this.system._source, linha = linhaDasPresas(fonte);
+    if (!linha?.[1].xtal_estado) return;
+    const antes = estadoDoRanger(fonte), { estado, terminou: acabou, mordida, desmaia, acorda } = rodadaDoRanger(fonte);
+    await this.update({ [`system.rep_talento.${linha[0]}.xtal_estado`]: escreverEstado(estado) });
+    if (acorda) { await this.toggleStatusEffect("inconsciente", { active: false }); terminou.push("Inconsciente"); }
+    if (desmaia && antes.san) await this.#fimDaFormaDeSangue();
+    if (mordida) await this.executarMacro("&{template:default} {{name=Mordida do Mangusto}} {{Dano neste turno=[[1d8]]}} {{Para parar=ação completa e Fortitude CD [[10 + @{meio_nivel} + @{sab_mod}]]}}");
+    terminou.push(...acabou);
+  }
+
+  /** Aba Habilidades: os mesmos botões do quadro. undefined = não é daqui. */
+  #usarDoRanger(dados, chave) {
+    if (!linhaDasPresas(this.system._source)) return undefined;
+    const acao = { [RISCAR]: "trocar", [TROFEU]: "trofeu" }[dados.xtal_concedido] ?? { "lista-de-vitimas": "vitima", "resistencia-natural": "natural", "grupo-de-caca": "grupo", "forma-de-sangue": "sangue" }[chave];
+    return acao ? this.#mexerNoRanger(acao) : undefined;
+  }
+
+  /* ------------------------------------------------------------------------------------------ */
+  /*  Cavaleiro (module/roll20/cavaleiro.mjs)                                                      */
+  /* ------------------------------------------------------------------------------------------ */
+
+  /** Um efeito do Orgulho do Cavaleiro: gasta o uso do dia e faz o que o texto diz. */
+  async #usarOrgulho(id, dados, uso) {
+    const fonte = this.system._source, chave = dados.xtal_opcao.slice(EFEITOS_DO_ORGULHO.length), nome = dados.nome, e = estadoDoCavaleiro(fonte);
+    const avisar = (motivo) => { ui.notifications.warn(`${nome}: ${motivo}`); return null; };
+    if (!uso.reserva || uso.reserva.atual <= 0) return avisar("os usos de hoje acabaram. Voltam no descanso longo.");
+    const alvos = ["confianca", "gloria", "resolucao"].includes(chave) ? this.#alvosNoMapa() : null, bonus = bonusParaAliados(fonte);
+    if (["confianca", "gloria"].includes(chave) && !alvos?.outros.length) return avisar("marque no mapa os aliados a até 6m (tecla T sobre o token) e clique de novo.");
+    const livre = chave === "orgulho" && e.adj && nivelDeCavaleiro(fonte) >= 10, rodada = this.#usoNaRodada("cavaleiro:orgulho-livre");
+    if (livre && rodada.jaUsou) return avisar("como ação livre, só uma vez por rodada.");
+    const novo = { ...e }, partes = [], rolls = [], mais = {}, cd = "Vontade CD [[10 + @{meio_nivel} + @{car_mod}]]";
+    let refazer = null;
+    if (chave === "resolucao") {
+      // Marcado no mapa: um aliado; ninguém marcado: você mesmo. Uma vez por dia para cada um
+      const aliado = alvos?.outros[0] ?? null, quem = aliado?.uuid ?? "eu", t = this._ultimoTeste;
+      if ((e.res ?? []).includes(quem)) return avisar(`${aliado?.nome ?? this.name} já usou hoje. É uma vez por dia para cada um.`);
+      if (!aliado && !(t && ["Fortitude", "Reflexos", "Vontade"].includes(t.nome))) return avisar("role antes a resistência que falhou, ou marque no mapa o aliado que falhou.");
+      novo.res = [...(e.res ?? []), quem];
+      if (aliado) partes.push(`{{Reação=${aliado.nome.replace(/[{}=]/g, "")} refaz a resistência que falhou com +4 e fica com o segundo resultado}}`);
+      else refazer = t;
+    }
+    if (chave === "duelo") novo.due = MINUTO;
+    if (chave === "integridade") novo.int = true;
+    if (chave === "sangue-azul") {
+      const cura = await rolarNoFoundry(curaDoSangueAzul(fonte)), pv = inteiro(fonte.pv), depois = Math.max(pv, Math.min(this.system.ficha.numero("pv_max"), pv + cura.total));
+      mais["system.pv"] = depois; rolls.push(cura.roll);
+      partes.push(`{{Recupera=${cura.total} PV (${curaDoSangueAzul(fonte)}): ${pv} → ${depois}}}`);
+    }
+    if (["altivez", "opressao", "orgulho", "nobreza"].includes(chave)) partes.push(`{{Resistência=${cd}}}`);
+    if (livre) partes.push("{{Em Formação=ação livre, uma vez por rodada}}");
+    const restam = uso.reserva.atual - 1;
+    await this.update({ [`system.rep_talento.${uso.reserva.id}.usos_atual`]: restam, [`system.rep_talento.${linhaDoOrgulho(fonte)[0]}.xtal_estado`]: escreverEstado(novo), ...mais, ...(livre ? rodada.marca : {}) });
+    if (alvos?.outros.length && chave !== "resolucao") {
+      await this.#efeitoDoNinja(nome, { rodadas: MINUTO, duracao: "1 minuto, a até 6m", bonus, mim: false }, { ...alvos, eu: false });
+      partes.push(`{{Recebem +${bonus} ${chave === "gloria" ? "na CA e nas resistências" : "no ataque e no dano"}=${alvos.outros.map((a) => a.nome).join(", ").replace(/[{}=]/g, "")}}}`);
+    }
+    if (refazer) {
+      const r = await rolarNoFoundry(`${refazer.formula} + 4`);
+      this._ultimoTeste = null;
+      return this.#mensagem(`${this.name}: ${nome}`, [`${escapar(refazer.nome)}: antes ${refazer.total}, agora <span class="t13-rolagem">${r.total}</span> (com +4).`, `Vale o segundo resultado. Orgulho do Cavaleiro: ${restam === 1 ? "resta 1 uso" : `restam ${restam} usos`} hoje.`], [r.roll]);
+    }
+    return this.executarMacro(`&{template:default} {{name=${nome}}} ${partes.join(" ")} {{Usos por dia=gastou 1, ${restam === 1 ? "resta" : "restam"} ${restam}}} {{@{descricao}}}`, this.linha("talento", id));
+  }
+
+  /** Botões do quadro do Cavaleiro na aba Ataques. */
+  async #mexerNoCavaleiro(acao) {
+    const fonte = this.system._source, [linha] = linhaDoOrgulho(fonte), e = estadoDoCavaleiro(fonte), [tipo, qual = ""] = acao.split(":"), car = this.system.ficha.numero("car_mod");
+    const gravar = (novo, mais = {}) => this.update({ [`system.rep_talento.${linha}.xtal_estado`]: escreverEstado(novo), ...mais });
+    const avisar = (nome, motivo) => { ui.notifications.warn(`${nome}: ${motivo}`); return null; };
+    const chat = (nome, texto) => this.executarMacro(`&{template:default} {{name=${nome}}} ${texto}`);
+    if (tipo === "botao" && ["mon", "fla", "adj", "tre"].includes(qual)) return gravar({ ...e, [qual]: !e[qual], ...(qual === "tre" && !e.tre ? { fla: true } : qual === "fla" && e.fla ? { tre: false } : {}) });
+    if (tipo === "fim-duelo") return gravar({ ...e, due: 0 });
+    if (tipo === "fim-integridade") return gravar({ ...e, int: false });
+    if (tipo === "orgulho") {
+      const opcao = Object.entries(this.system.rep_talento).find(([, t]) => t.xtal_opcao === `${EFEITOS_DO_ORGULHO}${qual}`);
+      return opcao ? this.#usarOpcao(...opcao) : null;
+    }
+    if (tipo === "repetir") {
+      const nome = "Lorde Governante", t = this._ultimoTeste;
+      if (!t || !Object.values(NOMES_DAS_PERICIAS).includes(t.nome)) return avisar(nome, "role antes o teste de perícia que quer repetir.");
+      if (!restamAoLorde(fonte, "rep", car)) return avisar(nome, "os usos de hoje acabaram. Voltam no descanso longo.");
+      const r = await rolarNoFoundry(t.formula);
+      await gravar(gastarDoLorde(fonte, "rep"));
+      this._ultimoTeste = null; // repete uma vez só
+      return this.#mensagem(`${this.name}: ${nome}`, [`${escapar(t.nome)}: ${t.total} e ${r.total}. Fica com <span class="t13-rolagem">${Math.max(t.total, r.total)}</span>.`], [r.roll]);
+    }
+    if (tipo === "vida") {
+      const nome = "Vida Longa ao Rei", uso = usosDe(fonte, "talento:vida-longa-ao-rei");
+      if (!uso || uso.atual <= 0) return avisar(nome, "o uso de hoje acabou. Volta no descanso longo.");
+      const livrou = await this.#imparavel(nome, { quantas: quantasDoCavaleiro(fonte), foraDaFuria: true, lista: CONDICOES_DO_CAVALEIRO });
+      if (!livrou) return null;
+      await this.update({ [`system.rep_talento.${uso.id}.usos_atual`]: uso.atual - 1 });
+      return chat(nome, `{{Reação=com um aliado adjacente}} ${livrou}`);
+    }
+    // Os que só gastam o uso e avisam a mesa
+    const avisos = {
+      protejam: ["talento:me-protejam", "Me Protejam!", "{{Reação=o dano que derrubaria você vai para um aliado adjacente}}"],
+      fluxo: ["talento:comandar-o-fluxo", "Comandar o Fluxo", "{{Reação=o aliado que errou o ataque ou falhou na perícia repete a rolagem}}"],
+      formacao: ["talento:formacao-inquebravel", "Formação Inquebrável", "{{Quantos=até [[@{car_mod}]] aliados e você}} {{Pontos de vida=somem os PV de todos no início do combate. O total é de todos, e ninguém cai até ele acabar}}"]
+    }[tipo];
+    if (avisos) {
+      const gasto = this.#gastarDoDia(avisos[0], avisos[1]);
+      if (!gasto) return null;
+      await this.update(gasto);
+      const { atual } = usosDe(this.system._source, avisos[0]);
+      return chat(avisos[1], `${avisos[2]} {{Usos hoje=${atual === 1 ? "resta" : "restam"} ${atual}}}`);
+    }
+    if (tipo === "liderar") {
+      const nome = "Liderar pelo Exemplo", pericias = Object.entries(NOMES_DAS_PERICIAS).filter(([k]) => FICHA.macros[`:teste_${k.replace(/-/g, "_")}`]);
+      if ((usosDe(fonte, "talento:liderar-pelo-exemplo")?.atual ?? 0) <= 0) return avisar(nome, "os usos de hoje acabaram. Voltam no descanso longo.");
+      const pericia = await this.#escolher(nome, "Perícia em que o aliado falhou", pericias);
+      if (!pericia) return null;
+      await this.update(this.#gastarDoDia("talento:liderar-pelo-exemplo", nome));
+      await chat(nome, "{{Reação=o aliado usa o resultado deste teste no lugar do dele}}");
+      return this.rolarBotao(`:teste_${pericia.replace(/-/g, "_")}`);
+    }
+    if (tipo === "sacrificio") {
+      const nome = "Sacrifício da montaria", m = montariaDe(fonte, { pvMax: this.system.ficha.numero("pv_max") });
+      if (!m) return null;
+      if (m.pv <= 0) return avisar(nome, `${m.nome} está com 0 PV ou menos.`);
+      const gasto = this.#gastarDoDia("talento:protecao-do-cavaleiro", nome);
+      if (!gasto) return null;
+      const metade = Math.floor(m.pvMax / 2), pv = inteiro(fonte.pv), depois = Math.max(pv, Math.min(this.system.ficha.numero("pv_max"), pv + metade));
+      await this.update({ ...gasto, "system.pv": depois, [`system.rep_talento.${m.id}.xtal_estado`]: JSON.stringify(mudarCompanheiro(fonte, "pv", m.pv - metade, m.id)) });
+      return this.#mensagem(`${this.name}: ${nome}`, [`${escapar(m.nome)} perde ${metade} PV: ${m.pv} → ${m.pv - metade}.`, `Você recupera ${metade} PV: ${pv} → ${depois}.`]);
+    }
+    if (tipo === "destruidor") {
+      const aliado = aliadosAtivos(fonte).find((a) => a.dano);
+      return aliado ? chat("Aliado Destruidor", `{{Ação livre=[[${aliado.dano}]] de energia num alvo a até 9m}}${aliado.mestre ? " {{Ou em área=[[6d6]] de energia, 6m de raio, a até 18m}}" : ""}`) : null;
+    }
+    if (tipo === "aliado") {
+      const i = inteiro(qual), ligados = e.ala ?? [];
+      if (!e.ald?.[i]) return avisar("Aliados", "escolha antes o tipo.");
+      const ala = ligados.includes(i) ? ligados.filter((x) => x !== i) : [...ligados, i], limite = limiteDeAliados(this.system.ficha.numero("car"));
+      if (ala.length > ligados.length && ala.length > limite) return avisar("Aliados", limite ? `o seu Carisma permite ${limite} ao mesmo tempo. Dispense um antes.` : "é preciso Carisma 10 ou mais.");
+      return gravar({ ...e, ala });
+    }
+    return null;
+  }
+
+  /** Campos do quadro: "ali" (aliados no combate), "mag" (magia do Lorde Governante) e "ald:<n>" (tipo do aliado). */
+  mudarCavaleiro(chave, valor) {
+    const linha = linhaDoOrgulho(this.system._source), e = estadoDoCavaleiro(this.system._source), [campo, n] = String(chave).split(":");
+    if (!linha) return null;
+    const novo = { ...e };
+    if (campo === "ali") novo.ali = Math.max(0, inteiro(valor));
+    else if (campo === "mag") novo.mag = String(valor);
+    else if (campo === "ald") {
+      novo.ald = Array.from({ length: 6 }, (_, i) => (i === inteiro(n) ? String(valor) : e.ald?.[i] ?? ""));
+      if (!valor) novo.ala = (e.ala ?? []).filter((x) => x !== inteiro(n));
+    } else return null;
+    return this.update({ [`system.rep_talento.${linha[0]}.xtal_estado`]: escreverEstado(novo) });
+  }
+
+  /** Aliados no combate: os outros combatentes do mesmo lado (disposição do token). */
+  contarAliados(combate) {
+    const todos = [...combate.combatants], meu = todos.find((c) => c.actorId === this.id), lado = meu?.token?.disposition;
+    if (!meu || lado === undefined || nivelDeCavaleiro(this.system._source) < 3) return null;
+    const n = todos.filter((c) => c !== meu && c.token?.disposition === lado).length;
+    return n === inteiro(estadoDoCavaleiro(this.system._source).ali) ? null : this.mudarCavaleiro("ali", n);
+  }
+
+  /** Lorde Governante (16º): "lançar esta magia como se fosse um clérigo uma vez por dia sem gastar PMs". */
+  async lancarMagiaDoLorde(item) {
+    const fonte = this.system._source, { secao, dados } = linhaDeItem(item), ciclo = inteiro(item.system.ciclo), partes = [];
+    if (!restamAoLorde(fonte, "mag")) return null;
+    const nova = novaMagiaAtiva(fonte, `lorde:${slug(item.name)}`, dados, oQueFoiLancado(dados, ciclo)), lugar = nova ? await this.#vagaDaMagia(nova) : null;
+    if (nova && !lugar) return null;
+    await this.update({ [`system.rep_talento.${linhaDoOrgulho(fonte)[0]}.xtal_estado`]: escreverEstado(gastarDoLorde(fonte, "mag")) });
+    if (nova) {
+      const { dado, vezes, ...magia } = nova, saem = this.magiasAtivas.filter((a) => lugar.sai.includes(a.id));
+      if (dado) magia.rodadas = (await rolarNoFoundry(dado)).total * vezes;
+      const ficam = lugar.sai.reduce((l, sai) => quebrarConcentracao(l, sai).filter((a) => a.id !== sai || a.nome !== magia.nome), this.magiasAtivas);
+      const alvos = comecaEmMim(magia) !== null && podeIrParaOutros(magia) ? this.#alvosNoMapa() : null;
+      if (alvos?.outros.length) magia.alvos = alvos.outros;
+      await this.#comecarEmMim(magia, { eu: alvos ? alvos.eu : null, antes: saem, mdc: () => this.system.ficha.numero("sab_mod") });
+      await this.#guardarMagiasAtivas([...ficam, { ...magia, id: foundry.utils.randomID(), vaga: lugar.vaga }]);
+      const encerrou = saem.filter((a) => a.nome !== magia.nome).map((a) => a.nome).join(", ");
+      if (encerrou) partes.push(`{{Concentração=encerrou ${encerrou}}}`);
+    }
+    const macro = macroDeMagia(macroCurta(dados, { versao: null, conhecida: true }), { cura: Boolean(dados.xmagias_cura), acelerada: curaAcelerada(dados), semDano: semDano(dados), gasto: 0, restante: null, versao: null,
+      efeito: "", dano: dados.xmagias_dano, dadosExtras: 0 });
+    const conta = contaDoLancamento(0, ajustesNoItem(ajustesDaMagia({}, dados, { reserva: null, nivel: ciclo, numero: () => 0 }), { proprios: [], cajado: false, metamagia: false }), null, { system: fonte });
+    const pronta = macroAjustada(macro, conta, { dano: dados.xmagias_dano, cd: "(10 + @{meio_nivel} + @{sab_mod})", atributo: "@{sab_mod}", nomes: true, critico: true });
+    const virtual = new FichaRoll20({ [`rep_${secao}`]: { lorde: dados } }).linha(secao, "lorde");
+    return this.executarMacro(emColunas(`${pronta}${partes.join("")}{{Lorde Governante=como um clérigo, sem gastar PM. Volta no descanso longo}}`), virtual, textoRecolhido(dados, null));
+  }
+
+  /** Início do turno do Cavaleiro. */
+  async #passarRodadaDoCavaleiro(terminou) {
+    const fonte = this.system._source, linha = linhaDoOrgulho(fonte);
+    if (!linha?.[1].xtal_estado) return;
+    const { estado, terminou: acabou } = rodadaDoCavaleiro(fonte);
+    await this.update({ [`system.rep_talento.${linha[0]}.xtal_estado`]: escreverEstado(estado) });
+    terminou.push(...acabou);
+  }
+
+  /** Aba Habilidades: os mesmos botões do quadro. undefined = não é daqui. */
+  #usarDoCavaleiro(dados, chave) {
+    if (!linhaDoOrgulho(this.system._source) || dados.xtal_concedido) return undefined;
+    const acao = { "vida-longa-ao-rei": "vida", "me-protejam": "protejam", "comandar-o-fluxo": "fluxo", "liderar-pelo-exemplo": "liderar", "protecao-do-cavaleiro": "sacrificio", "formacao-inquebravel": "formacao" }[chave];
+    return acao ? this.#mexerNoCavaleiro(acao) : undefined;
+  }
+
+  /** Escolhas, nome e PV do companheiro animal ou da montaria (id: a linha da habilidade). */
+  mudarCompanheiro(chave, valor, id = linhaDoCompanheiro(this.system._source)?.[0]) {
+    if (!linhasDosCompanheiros(this.system._source).some(([x]) => x === id)) return null;
+    return this.update({ [`system.rep_talento.${id}.xtal_estado`]: JSON.stringify(mudarCompanheiro(this.system._source, chave, valor, id)) });
+  }
+
+  /** Rolagens do companheiro: comp-atacar, comp-teia, comp-teste:<nome>. */
+  #rolarCompanheiro(id, acao) {
+    const c = fichaDoCompanheiro(this.system._source, id, { sab: this.system.ficha.numero("sab_mod"), pvMax: this.system.ficha.numero("pv_max") }), [tipo, qual] = acao.split(":"), mais = (n) => (n < 0 ? `- ${-n}` : `+ ${n}`);
+    if (!c) return null;
+    if (tipo === "comp-voltar") return this.mudarCompanheiro("pv", "", id);
+    if (c.pv <= 0) return ui.notifications.warn(`${c.nome}: está com 0 PV ou menos.`);
+    const nome = escapar(c.nome).replace(/[{}|@[\]]/g, "");
+    if (tipo === "comp-teste") {
+      const t = [...c.resistencias, ...c.pericias].find((x) => slug(x.nome) === qual);
+      return t ? this.executarMacro(`&{template:default} {{name=${nome}: ${t.nome}}} {{Resultado=[[1d20 ${mais(t.total)}]]}}`) : null;
+    }
+    if (tipo === "comp-teia") return this.executarMacro(`&{template:default} {{name=${nome}: Teia}} {{Ataque à distância=[[1d20 ${mais(c.teia)}]]}} {{Se acertar=imobilizado. Escapar: ação completa, Força ou Acrobacia CD ${c.cd}}}`);
+    return this.executarMacro(`&{template:default} {{name=${nome}: ataque natural}} {{Ataque=[[1d20 ${mais(c.ataque.total)}]]}} {{Dano=[[${c.dado} ${mais(c.dano.total)}]]}}${c.veneno ? ` {{Veneno=Fortitude CD ${c.cd}, ou mais [[${c.veneno}]] de dano}}` : ""}`);
+  }
+
+  /** Magia que acabou de ser lançada: marca "Em mim", a arma e o que se guarda ou se rola na hora. eu: sou alvo? (null = sem alvos no mapa) */
+  async #comecarEmMim(magia, { eu = null, antes = [], mdc }) {
+    const fonte = this.system._source, mim = eu === null ? comecaEmMim(magia) : comecaEmMim(magia) === null ? null : emMimComAlvos(magia, eu), armas = Object.keys(fonte.rep_arma ?? {});
+    if (mim === null) return;
+    Object.assign(magia, { mim }, armas.length === 1 ? { arma: armas[0] } : {});
+    const renovada = antes.find((a) => a.base === magia.base);
+    if (magia.base === "Galã") magia.car = renovada?.car ?? this.system.ficha.numero("car");
+    if (magia.base === "Em Chamas!" && renovada) magia.vezes = Math.min(3, (renovada.vezes ?? 1) + 1);
+    if (magia.base === "Vitalidade Ilusória") magia.mdc = mdc();
+    const { pv } = efeitoDaMagia(magia, fonte);
+    if (pv) magia.pv = (await rolarNoFoundry(pv)).total;
   }
 
   /** Ataque da outra mão (Combater com Duas Armas, sem o talento Aprimorado): o dano é só o dado da arma; nada preparado se gasta. */
@@ -1392,6 +2120,7 @@ export class TormentaActor extends foundry.documents.Actor {
   /** Descanso longo: todos os PV e PM, usos diários, 1 ponto de dano de habilidade. */
   async descansoLongo() {
     const { update, partes } = descansoLongo(this.system._source, this.system.ficha);
+    if (estadoDoRanger(this.system._source).inc) await this.toggleStatusEffect("inconsciente", { active: false });
     if (Object.keys(update).length) await this.update(update);
     const ficam = depoisDoDescanso(this.magiasAtivas), acabam = this.magiasAtivas.filter((a) => !ficam.includes(a));
     if (acabam.length) { await this.#guardarMagiasAtivas(ficam); partes.push(`magias que terminaram: ${acabam.map((a) => a.nome).join(", ")}`); }
@@ -1491,8 +2220,8 @@ export class TormentaActor extends foundry.documents.Actor {
   }
 
   /** Botão de rolagem fixo da ficha (testes, resistências, perícias, ataques básicos). */
-  async rolarBotao(chave, idLinha = null) {
-    const texto = FICHA.macros[chave];
+  async rolarBotao(chave, idLinha = null, { fixo = 0 } = {}) {
+    let texto = FICHA.macros[chave];
     if (!texto) return ui.notifications.warn(`Macro "${chave}" não encontrada.`);
     const secao = chave.split(":")[0];
     // Anticarisma: perícia de Carisma falha sem rolar
@@ -1502,7 +2231,14 @@ export class TormentaActor extends foundry.documents.Actor {
       return this.#mensagem(`${this.name}: ${NOMES_DAS_PERICIAS[pericia.replace(/_/g, "-")] ?? pericia}${especialidade ? ` (${especialidade})` : ""}`,
         ["<strong>Falha automática</strong>: Carisma nulo (Anticarisma)."]);
     }
+    // Escolher 10 (Maestria em Perícia) ou 15 (O Mestre de Tudo) no lugar do dado
+    if (fixo) texto = texto.replace("1d20", comNome(`Escolheu ${fixo}`, fixo)).replace(/\]\](?!.*\]\])/s, `]] (escolheu ${fixo})`);
+    const resistencia = { ":fortitude_save": "Fortitude", ":reflexo_save": "Reflexos", ":vontade_save": "Vontade" }[chave];
+    if (resistencia) texto = texto.replace("1d20", `1d20${await this.#usarDadoMarcado()}`);
+    if (resistencia === "Reflexos" && temEvasao(this.system._source) && !impedidaPelaArmadura(this.system._source, "media") && !this.condicoesAtivas().has("paralisado")) texto += ". *Evasão: se passar, não sofre o dano que Reflexos reduziria à metade*";
     const mensagem = await this.executarMacro(texto, secao ? this.linha(secao, idLinha) : null);
+    const doTeste = resistencia ?? NOMES_DAS_PERICIAS[pericia.replace(/_/g, "-")] ?? { ":melee_attack_roll": "Ataque corpo a corpo", ":ranged_attack_roll": "Ataque à distância", ":melee_attack_roll_2": "Toque corpo a corpo", ":melee_attack_roll_3": "Toque à distância" }[chave];
+    if (mensagem && doTeste && !fixo) this.#lembrarTeste(doTeste);
     if (NOMES_DAS_PERICIAS[pericia.replace(/_/g, "-")]) await this.#gastarDecisao();
     return mensagem;
   }
@@ -1543,6 +2279,14 @@ export class TormentaActor extends foundry.documents.Actor {
       if (doMonge !== undefined) return doMonge;
       const doSamurai = await this.#usarDoSamurai(id, dados, chave);
       if (doSamurai !== undefined) return doSamurai;
+      const doLadino = await this.#usarDoLadino(dados, chave);
+      if (doLadino !== undefined) return doLadino;
+      const doNinja = await this.#usarDoNinja(dados, chave);
+      if (doNinja !== undefined) return doNinja;
+      const doRanger = await this.#usarDoRanger(dados, chave);
+      if (doRanger !== undefined) return doRanger;
+      const doCavaleiro = await this.#usarDoCavaleiro(dados, chave);
+      if (doCavaleiro !== undefined) return doCavaleiro;
       if (dados.xtal_concedido === "guerreiro:morrer-pela-lamina") gastos[`${caminho}.xtal_ativa`] = true;
       macro += CHAT_DO_TALENTO[chave] ?? "";
       if (chave === "imparavel") {
@@ -1610,7 +2354,7 @@ export class TormentaActor extends foundry.documents.Actor {
       const { gasto } = conta;
       // Magias ativas: a vaga de concentração se resolve antes de gastar os PM
       const ativa = novaMagiaAtiva(fonte, id, dados, oQueFoiLancado(dados, inteiro(secao.slice(6)), versao, opcoes),
-        { infusao: fonte.rep_pms?.[reserva]?.xpm_classe === "artifice", estendida: Boolean(escolha?.marcados["estender-magia"]) });
+        { infusao: fonte.rep_pms?.[reserva]?.xpm_classe === "artifice", estendida: Boolean(escolha?.marcados["estender-magia"] || escolha?.marcados["grifo-estender-magia"]) });
       const lugar = ativa ? await this.#vagaDaMagia(ativa) : null;
       if (ativa && !lugar) return null;
       let restante = null;
@@ -1619,6 +2363,8 @@ export class TormentaActor extends foundry.documents.Actor {
         restante = inteiro(this.system.rep_pms[reserva].xpm_atual) - gasto;
         gastos[`system.rep_pms.${reserva}.xpm_atual`] = restante;
       }
+      // Escola do Grifo: um uso por magia, com um ou mais dos três metamágicos
+      if (ajustes.metamagicos.some((o) => o.id.startsWith("grifo-") && escolha?.marcados[o.id])) gastos[`system.rep_talento.${linhaDasPresas(fonte)[0]}.xtal_estado`] = escreverEstado(gastarHoje(fonte, "grifo"));
       if (usos !== null) gastos[`${caminho}.xmagias_usos`] = usos - 1;
       let encerrou = "", lista = null;
       if (ativa) {
@@ -1627,17 +2373,8 @@ export class TormentaActor extends foundry.documents.Actor {
         encerrou = saem.filter((a) => a.nome !== magia.nome).map((a) => a.nome).join(", ");
         const ficam = lugar.sai.reduce((l, sai) => quebrarConcentracao(l, sai).filter((a) => a.id !== sai || a.nome !== magia.nome), this.magiasAtivas);
         const alvos = comecaEmMim(magia) !== null && podeIrParaOutros(magia) ? this.#alvosNoMapa() : null;
-        const mim = alvos ? emMimComAlvos(magia, alvos.eu) : comecaEmMim(magia), armas = Object.keys(fonte.rep_arma ?? {});
         if (alvos?.outros.length) magia.alvos = alvos.outros;
-        if (mim !== null) {
-          Object.assign(magia, { mim }, armas.length === 1 ? { arma: armas[0] } : {});
-          const renovada = saem.find((a) => a.base === magia.base);
-          if (magia.base === "Galã") magia.car = renovada?.car ?? this.system.ficha.numero("car");
-          if (magia.base === "Em Chamas!" && renovada) magia.vezes = Math.min(3, (renovada.vezes ?? 1) + 1);
-          if (magia.base === "Vitalidade Ilusória") magia.mdc = this.system.ficha.numero(/\w+_mod/.exec(atributoDoConjurador(fonte, dados, reserva, catalogo ?? {}) ?? "")?.[0] ?? "int_mod");
-          const { pv } = efeitoDaMagia(magia, fonte);
-          if (pv) magia.pv = (await rolarNoFoundry(pv)).total;
-        }
+        await this.#comecarEmMim(magia, { eu: alvos ? alvos.eu : null, antes: saem, mdc: () => this.system.ficha.numero(/\w+_mod/.exec(atributoDoConjurador(fonte, dados, reserva, catalogo ?? {}) ?? "")?.[0] ?? "int_mod") });
         lista = [...ficam, { ...magia, id: foundry.utils.randomID(), vaga: lugar.vaga }];
       }
       if (Object.keys(gastos).length) await this.update(gastos);

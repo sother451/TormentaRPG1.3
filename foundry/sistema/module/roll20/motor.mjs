@@ -13,6 +13,7 @@ import { FICHA } from "./campos.mjs";
 import { bonusDaRaca } from "./racas.mjs";
 import { marcarCampo } from "./conta.mjs";
 import { atributoNaCa, defesaDaFicha, resumoDaDefesa } from "./armadura.mjs";
+import { intNasPericias } from "./ninja.mjs";
 import { bonusSemTreino, conhecimentoGeral } from "./sem-treino.mjs";
 import { atributosNulos, temAnticarisma } from "./atributos-nulos.mjs";
 
@@ -119,6 +120,7 @@ export class FichaRoll20 {
     this.anticarisma = temAnticarisma(fonte);
     this.defesa = defesaDaFicha(fonte);
     this.bonusSemTreino = bonusSemTreino(fonte);
+    this.intNasPericias = intNasPericias(fonte);
     this.conhecimentoGeral = conhecimentoGeral(fonte);
     this._cache = new Map();
     this.rodarScripts();
@@ -328,6 +330,12 @@ export class FichaRoll20 {
         lista.intimidacao_outros += valor;
         (this.origens.porValor.intimidacao_outros ??= []).push({ nome: `${a === "for" ? "Força" : "Constituição"} (Anticarisma)`, valor });
       }
+    }
+    // Hierarquia do Clã (Ninja): Inteligência no lugar de Carisma nas perícias, quando for maior
+    const troca = this.intNasPericias ? inteiro(this.script.int_mod) - inteiro(this.script.car_mod) : 0;
+    if (troca > 0) for (const p of PERICIAS) if (this.salvos[`${p}_hab`] === "@{car_mod}") {
+      lista[`${p}_outros`] += troca;
+      (this.origens.porValor[`${p}_outros`] ??= []).push({ nome: "INT no lugar de CAR (Hierarquia do Clã)", valor: troca });
     }
     Object.assign(this.script, lista);
     for (const l of this.reps.pms ?? []) l.script.xpm_outros = lista.pm_outros + (pmDaClasse[l.salvos.xpm_classe] ?? 0);

@@ -664,7 +664,18 @@ def abas_do_foundry(abas, template):
         inicio = template.index('<div class="sheet-nota">')
         fim = fim_do_div(template, inicio)
         template = template[:fim] + f'\n<div class="sheet-{aba}">{{{{> "{parcial}"}}}}</div>\n' + template[fim:]
+    abas, template = aba_do_companheiro(abas, template)
     return sem_configuracoes(abas, template)
+
+
+def aba_do_companheiro(abas, template):
+    """Aba Companheiro, entre Ataques e Habilidades: só existe para quem tem um (module/roll20/companheiro.mjs)."""
+    abas, n = re.subn(r'([ \t]*<button class="tab_button"[^>]*data-aba="habilidade")', lambda m: (
+        '    {{#if @root.aba_companheiro}}<button class="tab_button" type="button" data-action="aba" data-aba="companheiro" name="act_companheiro">'
+        '{{@root.aba_companheiro.rotulo}}{{#if @root.aba_companheiro.faltam}} ({{@root.aba_companheiro.faltam}}){{/if}}</button>{{/if}}\n') + m.group(1), abas)
+    assert n == 1, "botão Habilidades"
+    inicio = template.index('<div class="sheet-habilidade">')
+    return abas, template[:inicio] + '<div class="sheet-companheiro">{{> "systems/tormenta13/templates/actor/companheiro.hbs"}}</div>\n\n' + template[inicio:]
 
 
 def sem_configuracoes(abas, template):

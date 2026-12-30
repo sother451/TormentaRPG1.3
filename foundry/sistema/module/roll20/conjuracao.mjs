@@ -9,6 +9,7 @@
  * - talento Devoto (Destino): duas magias divinas de nível 0, lançadas como um clérigo (CD pela Sabedoria).
  * Puro (testável em Node).
  */
+import { serveNoSubmundo } from "./ladino.mjs";
 import { escolhasDaLinhaEmSlug, identificarTalento } from "./bonus-talentos.mjs";
 import { escolasDaMagia, tradicoesDaMagia } from "./magias.mjs";
 import { classesDoPersonagem } from "./progressao.mjs";
@@ -240,6 +241,19 @@ export function itensDeMagia(lugar, compendio, system, catalogo, { mestre = fals
     return [{ id: m._id ?? m.id ?? m.flags?.tormenta13?.sourceId, nome: m.name, grupo: nomeDoCiclo(s.ciclo), ciclo: s.ciclo, marcas: escolas, info: escolas.join(", "),
       detalhes: detalhes.filter(([, v]) => v !== "" && v !== null && v !== undefined).map(([k, v]) => `${k}: ${v}`).join(" · "),
       prerequisito: "", falta, confira: "", bloqueado: Boolean(falta), travado: Boolean(falta) && !mestre, texto: texto(s.descricao) }];
+  }).sort((a, b) => b.ciclo - a.ciclo || a.nome.localeCompare(b.nome, "pt-BR"));
+}
+
+/** Negócios do Submundo (ladino.mjs): as magias que servem, com o texto. */
+export const itensDoSubmundo = (system, compendio, texto) => itensDoCompendio(compendio.filter((m) => serveNoSubmundo(system, m.system)), texto);
+/** Lorde Governante (cavaleiro.mjs): "uma magia divina de até 5º nível". */
+export const itensDoLorde = (compendio, texto) => itensDoCompendio(compendio.filter((m) => /divina/i.test(m.system.procedencia ?? "") && Number(m.system.ciclo) <= 5), texto);
+function itensDoCompendio(magias, texto = (t) => t) {
+  return magias.map((m) => {
+    const s = m.system, escolas = escolasDaMagia(m), duracao = s.duracaoOriginal || s.duracao;
+    return { id: m._id ?? m.id ?? m.flags?.tormenta13?.sourceId, nome: m.name, grupo: nomeDoCiclo(s.ciclo), ciclo: s.ciclo, marcas: escolas, info: escolas.join(", "),
+      detalhes: [["Alcance", s.alcance], ["Alvo/Área", s.alvo], ["Duração", duracao], ["Resistência", s.resistencia]].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join(" · "),
+      prerequisito: "", falta: "", confira: "", bloqueado: false, travado: false, texto: texto(s.descricao) };
   }).sort((a, b) => b.ciclo - a.ciclo || a.nome.localeCompare(b.nome, "pt-BR"));
 }
 

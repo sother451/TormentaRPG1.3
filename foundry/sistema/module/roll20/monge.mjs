@@ -4,7 +4,7 @@
  *
  * - Ataque desarmado: linha de Ataques com xarma_origem "desarmado", com o dado do nível. Entra para quem tem o talento, a classe ou o cinto.
  * - Ensinamentos: linhas automáticas (o Monge conhece todos os do nível dele), com xtal_opcao e xtal_concedido iguais.
- *   xtal_estado: "1/<paga>/<curou>/<sol>/<rodada>" (sol = gastou o desconto do Chute do Sol Nascente) = vale no próximo ataque desarmado que causar dano; "?/..." = atacou, falta dizer se causou;
+ *   xtal_estado: "1/<paga>/<curou>/<sol>/<rodada>" (sol = gastou o desconto do Chute do Sol Nascente) = vale no próximo ataque desarmado que causar dano; "?/..." = já atacou com ele, e vale até usar o efeito ou acabar a rodada;
  *   xtal_ativa = efeito ligado (até o fim do combate, ou o desconto do Chute do Sol Nascente).
  * - A linha da habilidade Ensinamentos guarda o Chi (usos_atual) e o combate em xtal_estado: "<Chi gasto>|<combate>|<ensinamento>,<ensinamento>".
  * Puro (testável em Node).
@@ -80,7 +80,7 @@ export function sincronizacaoDoDesarmado(system, { novoId, apagar }, mods = {}) 
 /* -------------------------------------------------------------------------------------------- */
 
 /**
- * prepara: vale no próximo ataque desarmado; causou: só se gasta quando causar dano (a ficha pergunta); liga: até o fim do combate, uma vez por combate;
+ * prepara: vale no próximo ataque desarmado; causou: continua valendo na rodada, e o efeito tem botão; liga: até o fim do combate, uma vez por combate;
  * ataca: rola o ataque na hora; margem, mult; chat: linhas no ataque; faz: resumo.
  */
 const ENSINAMENTOS = {
@@ -126,7 +126,7 @@ export function curaDaDor(system, antes, gasta, { sab, metade }) {
 
 const partesDoEstado = (t) => { const [fase = "", paga, curou, sol, ...rodada] = String(t.xtal_estado ?? "").split("/"); return { fase, paga: inteiro(paga), curou: inteiro(curou), sol: inteiro(sol), rodada: rodada.join("/") }; };
 export const estadoPreparado = ({ fase = "1", paga = 0, curou = 0, sol = 0, rodada = "" }) => [fase, paga, curou, Number(sol), rodada].join("/");
-/** Preparados: [{ id, nome, chave, paga, curou, sol, rodada, esperando (atacou e falta dizer se causou dano), resumo, regra }]. Ataque Atordoante entra com regra.atordoa. */
+/** Preparados: [{ id, nome, chave, paga, curou, sol, rodada, esperando (já atacou; o efeito está à mão), resumo, regra }]. Ataque Atordoante entra com regra.atordoa. */
 export function ensinamentosPreparados(system) {
   return linhas(system).flatMap(([id, t]) => {
     const atordoa = vale(t) && semParenteses(t.nome) === "ataque-atordoante", regra = atordoa ? { atordoa: true, faz: "se acertar, Fortitude ou atordoado" } : ensinamentoDa(t.xtal_opcao);
@@ -186,7 +186,7 @@ export function efeitosDoMonge(system, arma, { base = "", dado = "", semGolpe = 
   if (temTalento(system, "toque-mistico")) s.texto += "{{Toque Místico=a RE do alvo diminui [[@{sab_mod}]] por 1 rodada}}";
   if (ensinamentosPorRodada(system) > 1) s.texto += "{{Armamentos da Ordem=o alvo pode estar a até 9m}}";
   if (semGolpe) return s;
-  s.preparados = ensinamentosPreparados(system).filter((p) => !p.esperando);
+  s.preparados = ensinamentosPreparados(system);
   for (const p of s.preparados) {
     s.margem += p.regra.margem ?? 0; s.mult += p.regra.mult ?? 0;
     s.fontes.push(p.nome);
@@ -230,7 +230,7 @@ const BOTOES = {
 /*  Quadro da aba Ataques                                                                         */
 /* -------------------------------------------------------------------------------------------- */
 
-const RESPOSTAS = { derruba: "Causou: derrubar", cura: "Causou: curar", habilidade: "Causou: curar habilidade" };
+const RESPOSTAS = { derruba: "Derrubar", cura: "Curar PV", habilidade: "Curar habilidade" };
 
 /** Contexto do template ataques.hbs; null = não é Monge nem tem Ataque Atordoante. */
 export function quadroDoMonge(system) {
@@ -262,6 +262,6 @@ export function quadroDoMonge(system) {
   if (forca?.[1].xtal_ativa) ativos.push({ id: forca[0], nome: forca[1].nome, resumo: "RE em Parâmetros, até o início do seu próximo turno" });
   const movimentos = doTalento(system, "movimentos-continuos");
   return { id: chi?.[0] ?? doTalento(system, "ataque-atordoante")[0], monge: Boolean(chi), chi: atual, maximo, ensinamentos, habilidades: habilidades.filter((h) => !h.acao).concat(habilidades.filter((h) => h.acao)), ativos, reacoes: guarda ? reacoes : [],
-    preparados: preparados.filter((p) => !p.esperando), causou: preparados.filter((p) => p.esperando).map((p) => ({ ...p, sim: RESPOSTAS[p.regra.causou] ?? "Causou dano" })),
+    preparados: preparados.filter((p) => !p.esperando), causou: preparados.filter((p) => p.esperando).map((p) => ({ ...p, sim: RESPOSTAS[p.regra.causou] ?? "" })),
     movimentos: movimentos ? { perdido: !semRepetir(system) } : null, conta: Boolean(ativos.length || preparados.length), emCombate: Boolean(combate.usados.length || combate.gasto) };
 }

@@ -14,6 +14,7 @@ import { itensDePoderEmUso } from "./itens-de-poder.mjs";
 import { reservaDaMagia } from "./magias.mjs";
 import { classesDoPersonagem } from "./progressao.mjs";
 import { slug } from "./texto.mjs";
+import { alvoDoRanger, custoMenorNoTerreno, metamagicosDoGrifo } from "./ranger.mjs";
 import { comNome } from "./conta.mjs";
 
 const inteiro = (v) => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : 0; };
@@ -170,8 +171,9 @@ export function ajustesDaMagia(system, linha, { catalogo, reserva = null, nivel 
     op({ id: "matilha", nome: "Táticas da Matilha", pm: 2, nota: nivelClasse >= 12 ? "também em todos os companheiros" : "também em um companheiro" });
   }
   if (classe === "ranger" && talento("conjurador-selvagem") && causaDano(m)) {
-    op({ id: "selvagem", nome: "Conjurador Selvagem", niveis: { 2: "alvo na Lista de Presas: +2d6", 4: "presa já derrotada antes: +4d6" }, dadosPorNivel: "d6" });
+    op({ id: "selvagem", nome: "Conjurador Selvagem", niveis: { 2: "alvo na Lista de Presas: +2d6", 4: "presa já derrotada antes: +4d6" }, dadosPorNivel: "d6", marcado: Boolean(alvoDoRanger(system)), valor: alvoDoRanger(system) === "r" ? 4 : 2 });
   }
+  if (classe === "ranger" && custoMenorNoTerreno(system)) autos.push({ id: "recursos", nome: "Revisar Recursos", reduz: 1 });
   if (talento("canto-monastico")) {
     const car = numero("car_mod");
     op({ id: "canto", nome: "Canto Monástico", cd: 2, fonte: MAGIA, dano: car, cura: car, semFonteNoDano: true, nota: "gasta uma ação de movimento" });
@@ -211,6 +213,8 @@ export function ajustesDaMagia(system, linha, { catalogo, reserva = null, nivel 
     metamagicos.push({ ...def, serve: undefined, id: chave, nome: doCatalogo?.nome ?? t.nome, pm: def.niveis ? 0 : Math.max(0, inteiro(custo?.[1]) - (menos[chave] ?? 0)), pmPorNivel: Boolean(def.niveis),
       nota: elementos.length ? elementos.join(", ").toLowerCase() : def.nota ?? "" });
   }
+  // Escola do Grifo: sem custo, 2 vezes por dia; quantos na mesma magia, o jogador decide
+  if (classe === "ranger") for (const g of metamagicosDoGrifo(system)) if (METAMAGICOS[g.chave].serve(m)) metamagicos.push({ id: g.id, nome: g.nome, pm: 0, restam: g.restam, nota: METAMAGICOS[g.chave].nota });
   // Exclusivos de classe, que funcionam como metamágicos
   if (classe === "cronomante" && talento("ecos")) metamagicos.push({ id: "ecos", nome: "Ecos", pm: Math.max(0, nivel - 1), nota: "o efeito se repete na rodada seguinte" });
   if (minha("numeromante:germinar-magia")) metamagicos.push({ id: "germinar", nome: "Germinar Magia", pm: 3, nota: "o alvo sofre o efeito duas vezes" });

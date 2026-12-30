@@ -55,7 +55,7 @@ Hooks.once("init", () => {
   });
 
   // Partes da ficha usadas como {{> ...}} dentro do template gerado
-  foundry.applications.handlebars.loadTemplates(["progressao", "magias", "estatisticas", "habilidades", "inventario", "personagem", "parametros", "ataques", "regras"].map((n) => `systems/${SYSTEM_ID}/templates/actor/${n}.hbs`));
+  foundry.applications.handlebars.loadTemplates(["progressao", "magias", "estatisticas", "habilidades", "inventario", "personagem", "parametros", "ataques", "companheiro", "regras"].map((n) => `systems/${SYSTEM_ID}/templates/actor/${n}.hbs`));
 
   game.tormenta13 = { importarDoRoll20 };
 });
@@ -124,6 +124,13 @@ Hooks.on("combatTurnChange", (combate, antes, agora) => {
     if (ator instanceof TormentaActor) naFila(() => ator.comecarTurno(`${combate.id}:${round}`));
   }
 });
+/** Cavaleiro (Debaixo da mesma Bandeira): a ficha conta os aliados quando alguém entra ou sai do combate; o jogador pode corrigir. */
+for (const evento of ["createCombatant", "deleteCombatant"]) {
+  Hooks.on(evento, (combatente) => {
+    const combate = combatente.combat;
+    if (combate && game.users.activeGM?.isSelf) for (const ator of personagensDo(combate)) naFila(() => ator.contarAliados(combate));
+  });
+}
 Hooks.on("deleteCombat", (combate) => {
   if (!combate.round) return;
   redesenhar(combate);

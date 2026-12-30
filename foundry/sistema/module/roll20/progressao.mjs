@@ -540,8 +540,9 @@ export function sincronizacaoDeHabilidades(system, catalogo, { novoId, apagar },
     for (const l of c.dados.tabela) {
       if (l.nivel > c.nivel) continue;
       for (const nomeNaTabela of l.habilidades) {
-        const h = c.dados.habilidades.find((x) => x.nome && nomeNaTabela.startsWith(x.nome))
-          ?? c.dados.habilidades.find((x) => slug(nomeNaTabela).startsWith(slug(x.nome)));
+        // "Ataque Furtivo Improvisado" também começa com "Ataque Furtivo": vale o nome mais comprido
+        const maior = (serve) => c.dados.habilidades.filter((x) => x.nome && serve(x.nome)).sort((x, y) => y.nome.length - x.nome.length)[0];
+        const h = maior((n) => nomeNaTabela.startsWith(n)) ?? maior((n) => slug(nomeNaTabela).startsWith(slug(n)));
         if (!h) continue;
         // Fica o nome da tabela do nível mais alto já alcançado ("Fúria 3/dia"); o nível é o primeiro em que veio.
         const chaveHab = `${c.id}:${h.id}`;
@@ -561,7 +562,7 @@ export function sincronizacaoDeHabilidades(system, catalogo, { novoId, apagar },
   const classes = classesDoPersonagem(system, catalogo);
   const tidos = new Set(Object.values(system.rep_talento ?? {}).filter((t) => !t.xtal_opcao).map((t) => slug(t.nome)));
   const reserva = (chave, linha) => camposDaReserva(chave, linha, { nivel: classes.reduce((s, c) => s + c.nivel, 0), nivelClasse: classes.find((c) => c.id === chave.split(":")[0])?.nivel ?? 0,
-    mods, tem: (t) => tidos.has(t) });
+    mods, tem: (t) => tidos.has(t), nivelEm: (id) => classes.find((c) => c.id === id)?.nivel ?? 0 });
   const existentes = new Map();
   // Técnica de 20º nível do Samurai escolhida numa vaga antiga: vai para a vaga do 20º nível
   const daVidencia = "op-samurai-tecnicas-20-1";

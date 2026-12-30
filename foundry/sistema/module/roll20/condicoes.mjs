@@ -11,6 +11,8 @@
  * - Habilidade que livra de uma condição ("nunca fica desprevenido"): ela continua na faixa, sem penalidade.
  * Puro (testável em Node).
  */
+import { comAliadosAdjacentes } from "./cavaleiro.mjs";
+import { slug } from "./texto.mjs";
 
 const PERICIAS_FOR_DES = ["Acrobacia", "Atletismo", "Cavalgar", "Furtividade", "Iniciativa", "Ladinagem"];
 
@@ -73,11 +75,14 @@ export function condicoesEfetivas(ids) {
 
 /** "Você nunca fica desprevenido" (textos do site): habilidade → condição. */
 const ANULAM = { "barbaro:esquiva-sobrenatural": "desprevenido", "ladino:esquiva-sobrenatural": "desprevenido", "samurai:clareza-batalha": "desprevenido" };
+const PELO_TALENTO = { elusivo: "desprevenido" };
 /** Condições que as habilidades da ficha anulam: { id: nome da habilidade }. */
 export function condicoesAnuladas(system) {
   const saida = {};
   for (const t of Object.values(system?.rep_talento ?? {})) {
-    const id = ANULAM[t.xtal_concedido];
+    const id = ANULAM[t.xtal_concedido] ?? (t.xtal_concedido || t.xtal_opcao || String(t.xtal_semprereq ?? "").trim() ? null : PELO_TALENTO[slug(String(t.nome ?? "").replace(/\([^)]*\)/g, " "))]);
+    // Costas a Costas (Cavaleiro): com 2 aliados adjacentes
+    if (!id && slug(String(t.nome ?? "")) === "costas-a-costas" && !t.xtal_concedido && !t.xtal_opcao && !String(t.xtal_semprereq ?? "").trim() && comAliadosAdjacentes(system)) saida.desprevenido ??= String(t.nome).trim();
     if (id) saida[id] ??= String(t.nome ?? "").trim();
   }
   return saida;

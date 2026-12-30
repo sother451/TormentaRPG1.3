@@ -66,5 +66,5 @@ const nova = aba({ rep_arma: { z: { ordem: 1 } } }).armas[0];
 igual([nova.nome, nova.dano, nova.editando], ["Ataque", "0", true]);
 igual(aba({ rep_arma: { z: { ordem: 1, xarma_nome: "Adaga", xarma_dano: "1d4" } } }).armas[0].editando, false);
 assert.ok(desenhar(aba({})).includes("Nenhuma arma ainda"));
-assert.ok(inteira.includes("actor/ataques.hbs") && !inteira.includes('data-secao="arma"') && ler("module/tormenta13.mjs").includes('"ataques", "regras"]'));
+assert.ok(inteira.includes("actor/ataques.hbs") && !inteira.includes('data-secao="arma"') && ler("module/tormenta13.mjs").includes('"ataques", "companheiro", "regras"]'));
 console.log("aba-ataques: ok");

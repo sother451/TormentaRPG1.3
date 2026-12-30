@@ -123,6 +123,11 @@ const REGRAS = {
   "voo": { desloca: { voo: 18 } },
   "forma-gasosa": { desloca: { voo: 3 }, nota: "incorpóreo", aviso: "Você não anda, não lança magias e não causa nem sofre dano de armas." },
   "patas-de-aranha": { desloca: { escalada: 6 }, nota: "escala sem teste de Atletismo", aviso: "Precisa das mãos livres; parado, basta uma." },
+  // Do Ninja (ninja.mjs): não são magia, mas duram e valem como elas
+  "passos-do-ninja": { desloca: { escalada: 6 }, nota: "escala sem teste de Atletismo", aviso: "Não é mágico: não pode ser dissipado. Precisa das mãos livres; parado, basta uma. Para saltar, role Atletismo duas vezes e some." },
+  "pipa-ninja": { desloca: { voo: 18 }, aviso: "Só a céu aberto." },
+  "taticas-do-cla": { mods: [m("Deslocamento", 3, { fonte: "Classe" }), ...varios(["Acrobacia", "Furtividade"], 4, { fonte: "Classe" })] },
+  "kyudan": (a) => ({ nota: `armas simples e Instrumentos Mortais podem atacar com INT ${a.mdi >= 0 ? "+" : ""}${a.mdi ?? 0}` }),
   "nublar": { nota: "camuflagem (20% de chance de falha)" },
   "deslocamento": { nota: "camuflagem total (50% de chance de falha)" },
   "escudo-entropico": { nota: "camuflagem contra ataques à distância" },
@@ -130,6 +135,11 @@ const REGRAS = {
   "protecao-contra-a-morte": { defesa: imune("magias e efeitos de necromancia") },
   "protecao-contra-raios": { defesa: imune("magias de raio ou de toque à distância"), aviso: "Termina depois de absorver 10 níveis de magia (nível 0 conta como 1)." },
   "imunidade-a-magia": (a) => ({ nota: `imune a duas magias de até ${grau(a) ? 8 : 4}º nível, escolhidas por quem lançou` }),
+  // Cavaleiro: Confiança e Glória (a.bonus: do Cavaleiro que usou)
+  "confianca": (a) => ({ mods: varios(["Ataques", "Toques", "Dano CaC", "Dano Dis"], a.bonus ?? 1, { fonte: "Classe" }) }),
+  "gloria": (a) => ({ mods: varios(["CA", "Resistencias"], a.bonus ?? 1, { fonte: "Classe" }) }),
+  // Ranger: "como se eles fossem Rangers de 1º nível", com a lista dele; disputa com outros bônus de classe
+  "grupo-de-caca": { mods: [[1, "contra presa da lista"], [3, "contra presa riscada"]].flatMap(([v, q]) => varios(["Ataques", "Toques", "Dano CaC", "Dano Dis", "Percepçao", "Intuiçao", "Sobrevivencia"], v, { ...se(q), fonte: "Classe" })) },
   "visao-suprema": { mods: [m("Percepçao", 15, se("testes visuais, forçando os olhos"))], aviso: "+10 para detectar disfarces mundanos, e o incremento de distância dos seus ataques dobra." },
   "elmo-glorioso": (a, _s, ativas) => ({ escolha: HABILIDADES_DO_ELMO, mods: a.escolha === "+4 em Percepção" ? [m("Percepçao", 4)] : [],
     aviso: gloriosas(a, ativas) ? `Com ${gloriosas(a, ativas)} outra${gloriosas(a, ativas) > 1 ? "s" : ""} magia${gloriosas(a, ativas) > 1 ? "s" : ""} gloriosa${gloriosas(a, ativas) > 1 ? "s" : ""}, escolha mais ${gloriosas(a, ativas)}: a ficha guarda só a primeira.` : "" }),
@@ -152,10 +162,10 @@ export function efeitoDaMagia(a, system, ativas = []) {
 /** Ao lançar: a magia vale para quem lançou? null = a ficha não soma nada, nem mostra a caixa. */
 export const comecaEmMim = (a) => (regraDe(a) ? !variosAlvos(a) : null);
 
-/** Pode entrar na ficha de um aliado? Pessoais e as que a ficha não sabe somar, não. */
-export const podeIrParaOutros = (a) => Boolean(regraDe(a)) && !a.pessoal;
+/** Pode entrar na ficha de um aliado? Pessoais e as que a ficha não sabe somar, não. campeao: Campeão do Submundo (Ladino) leva as pessoais. */
+export const podeIrParaOutros = (a) => Boolean(regraDe(a)) && (!a.pessoal || Boolean(a.campeao));
 /** Com alvos escolhidos no mapa: vale para quem lançou só se ele também for alvo, ou se a magia já o inclui. */
-export const emMimComAlvos = (a, souAlvo) => souAlvo || a.pessoal === true || incluiVoce(a);
+export const emMimComAlvos = (a, souAlvo) => souAlvo || (a.pessoal === true && !a.campeao) || incluiVoce(a);
 
 const valem = (system) => { const ativas = magiasAtivasDe(system); return ativas.filter((a) => a.mim).map((a) => ({ a, e: efeitoDaMagia(a, system, ativas) })); };
 
@@ -231,7 +241,7 @@ export function resumoDaMagia(a, system) {
   if (e.escolha && !a.de) escolhas.push({ campo: "escolha", ...e.escolha });
   const alvos = (a.alvos ?? []).map((x) => x.nome).join(", "), espera = a.de && e.escolha && !a.escolha ? `${a.de.nome} ainda precisa escolher: ${e.escolha.rotulo.toLowerCase()}` : "";
   return { mim: Boolean(a.mim), mostra: Boolean(a.mim || alvos), fixa: Boolean(a.de) || (Boolean(a.pessoal) && !e.arma), texto: espera || partes.join(", "), aviso: e.aviso ?? "",
-    alvos, enviar: !a.de && podeIrParaOutros(a),
+    alvos, enviar: !a.de && !a.submundo && podeIrParaOutros(a),
     gasta: e.gasta && (a.perdeu ?? 0) < e.gasta.maximo ? e.gasta.rotulo : "",
     escolhas: a.mim || alvos ? escolhas.filter((x) => a.mim || x.campo === "escolha").map((x) => ({ ...x, falta: !a[x.campo], opcoes: x.opcoes.map(([v, t]) => ({ v, t, sel: a[x.campo] === v })) })) : [] };
 }

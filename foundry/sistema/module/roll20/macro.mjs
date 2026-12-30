@@ -150,7 +150,9 @@ export function macroDeArma(macro, tipo, ajuste = null) {
   let texto = macro.replace("@{xarma_dano}", `${dado}${dados}+${outros}${ajuste?.dano ? `+${soma("dano")}` : ""}`);
   // Acuidade: esta arma ataca com Destreza no lugar da habilidade da tabela Ataques.
   // Foco (Samurai): Sabedoria no lugar de Destreza, no ataque e no dano à distância
-  const destreza = ajuste?.comDestreza ? "+@{des_mod}-(@{ataque_cac_mod})" : ajuste?.foco ? "+@{sab_mod}-(@{ataque_dis_mod})" : "";
+  // Instrumentos Mortais (Ninja): Inteligência
+  const doTipo = tipo === "@{ataque_dis}" ? "@{ataque_dis_mod}" : "@{ataque_cac_mod}";
+  const destreza = ajuste?.trocaHab ? `+${/^@/.test(ajuste.trocaHab.ref) ? ajuste.trocaHab.ref : comNome(ajuste.trocaHab.nome, ajuste.trocaHab.valor)}-(${doTipo})` : ajuste?.comDestreza ? "+@{des_mod}-(@{ataque_cac_mod})" : ajuste?.foco ? "+@{sab_mod}-(@{ataque_dis_mod})" : "";
   if (ajuste?.foco && ajuste.habilidade === "@{des_mod}") texto = texto.replaceAll("@{xarma_habilidade}", "@{sab_mod}");
   if (ajuste?.ataque || destreza) texto = texto.replaceAll("@{xarma_ataque}", `(@{xarma_ataque}+${ajuste.ataque ? soma("ataque") : 0}${destreza})`);
   for (const [nome, valor] of ajuste?.extras ?? []) texto = texto.replace("@{xarma_extra}", `@{xarma_extra}+${comNome(nome, valor)}`);

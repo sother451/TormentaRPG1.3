@@ -57,10 +57,10 @@
     {{#if falham}}<div class="t13-pericias-conta excedeu"><b>Anticarisma:</b> falham sozinhas {{falham}}. Intimidação usa os modificadores de Força e Constituição (somados em Bônus).</div>{{/if}}
         <div class="t13-par-pericia cabeca"><span></span><span>Perícia</span><span>Atributo</span><span>Bônus</span><span>Temp.</span></div>
         {{#each pericias}}
-        <div class="t13-par-pericia{{#if (or treinada dada)}} treinada{{/if}}">
+        <div class="t13-par-pericia{{#if (or treinada dada)}} treinada{{/if}}{{#if fixo}} com-fixo{{/if}}">
           {{#if dada}}<span class="t13-travada-classe" title="{{dada}}"><input type="checkbox" checked tabindex="-1" aria-disabled="true" aria-label="{{nome}}: treinada pela classe" /></span>
           {{else}}<input type="checkbox" name="{{campo}}"{{#if treinada}} checked{{/if}} title="Treinada" aria-label="{{nome}}: treinada" />{{/if}}
-          <button type="button" data-action="rolar" data-macro="{{macro}}"{{#if so}} disabled title="Só quem é treinado pode usar"{{else}} title="{{conta}}"{{/if}}><span>{{nome}}{{#if penal}} <i title="Sofre a penalidade de armadura">•</i>{{/if}}</span><b>{{bonus}}</b></button>
+          <button type="button" data-action="rolar" data-macro="{{macro}}"{{#if so}} disabled title="Só quem é treinado pode usar"{{else}} title="{{conta}}"{{/if}}><span>{{nome}}{{#if penal}} <i title="Sofre a penalidade de armadura">•</i>{{/if}}</span><b>{{bonus}}</b></button>{{#if fixo}}<button type="button" class="t13-par-fixo" data-action="rolar" data-macro="{{macro}}" data-fixo="{{fixo}}" title="Escolher {{fixo}} em {{nome}}, mesmo sob pressão">{{fixo}}</button>{{/if}}
           {{> t13ParSelect hab rotulo="Atributo"}}
           <span class="t13-par-outros{{#if outrosPerda}} perda{{/if}}" title="{{deOnde}}">{{outros}}</span>
           <input type="number" name="{{temp.campo}}" value="{{temp.valor}}" aria-label="{{nome}}: temporário" />
@@ -90,7 +90,7 @@
           {{#each linhas}}
           <div class="repitem" data-linha="{{id}}">
             {{#if mostraCaixa}}{{#if travada}}<span class="t13-travada-classe" title="{{dica}}"><input type="checkbox"{{#if marcada}} checked{{/if}} tabindex="-1" aria-disabled="true" aria-label="{{dica}}" /></span>{{else}}<input type="checkbox" name="{{campos.treinada}}"{{#if marcada}} checked{{/if}} title="{{dica}}" aria-label="{{dica}}" />{{/if}}{{/if}}
-            <button type="button" class="t13-par-dado" data-action="rolar" data-macro="{{../macro}}"{{#if pode}} title="Rolar"{{else}} disabled title="Só quem é treinado pode usar"{{/if}} aria-label="Rolar {{nome}}">{{#if bonus}}{{bonus}}{{else}}<i class="fa-solid fa-dice-d20"></i>{{/if}}</button>
+            <button type="button" class="t13-par-dado" data-action="rolar" data-macro="{{../macro}}"{{#if pode}} title="Rolar"{{else}} disabled title="Só quem é treinado pode usar"{{/if}} aria-label="Rolar {{nome}}">{{#if bonus}}{{bonus}}{{else}}<i class="fa-solid fa-dice-d20"></i>{{/if}}</button>{{#if fixo}}<button type="button" class="t13-par-dado t13-par-fixo" data-action="rolar" data-macro="{{../macro}}" data-fixo="{{fixo}}" title="Escolher {{fixo}}, mesmo sob pressão">{{fixo}}</button>{{/if}}
             <input type="text" name="{{campos.nome}}" value="{{nome}}" title="{{nome}}" placeholder="{{#if travada}}escreva qual{{else}}Nome{{/if}}" aria-label="Especialidade" />
             <input type="text" class="extra" name="{{campos.extra}}" value="{{extra}}" placeholder="+0" title="Bônus só desta especialidade" aria-label="Bônus só desta especialidade" />
             {{#unless travada}}<button type="button" class="t13-mag-icone" data-action="repApagar" title="Apagar" aria-label="Apagar {{nome}}"><i class="fa-solid fa-trash"></i></button>{{/unless}}

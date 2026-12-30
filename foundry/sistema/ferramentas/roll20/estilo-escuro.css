@@ -57,6 +57,7 @@
 .tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="parametro"] ~ button.tab_button[name="act_parametro"],
 .tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="ataque"] ~ button.tab_button[name="act_ataque"],
 .tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="habilidade"] ~ button.tab_button[name="act_habilidade"],
+.tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="companheiro"] ~ button.tab_button[name="act_companheiro"],
 .tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="magia"] ~ button.tab_button[name="act_magia"],
 .tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="inventario"] ~ button.tab_button[name="act_inventario"],
 .tormenta13-r20.t13-escuro .charsheet .sheet-tabstoggle[value="nota"] ~ button.tab_button[name="act_nota"],

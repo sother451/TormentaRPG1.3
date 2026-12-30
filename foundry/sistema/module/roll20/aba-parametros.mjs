@@ -3,6 +3,7 @@
  * tela só, e Modificadores. Só leitura dos dados; os campos editáveis são os mesmos da ficha do Roll20.
  * O visual, a busca e os filtros são os da aba Magias (ligarAbaDeMagias).
  */
+import { escolherSemPressao } from "./ladino.mjs";
 import { FICHA } from "./campos.mjs";
 import { avaliarAritmetica } from "./motor.mjs";
 import { ESPECIALIZAVEIS } from "./pericias.mjs";
@@ -82,13 +83,14 @@ export function abaDeParametros(fonte, ficha, { ui = {}, detalhes = {}, pericias
   for (const d of defesas) d.conta = d.parcelas.map((p) => `${p.nome} ${p.valor}`).join("\n");
 
   /* Perícias */
+  const fixo = escolherSemPressao(fonte), escolhe = (nome) => (fixo?.vale(nome) ? fixo.valor : null);
   const lista = Object.entries(PERICIAS).map(([p, nome]) => {
     const treinada = marcado(salvo(`${p}_treinada`)), so = SO_TREINADAS.includes(p), pode = !so || treinada || Boolean(liberadas[p]);
     const outros = parcelasDe(ficha, `${p}_outros`);
     const parcelas = [{ nome: "½ nível", valor: meio }, { nome: siglaDe(salvo(`${p}_hab`)) || "Atributo", valor: n(`${p}_hab`) }, { nome: "Treinada", valor: treinada ? treino : 0 },
       { nome: "Conhecimento como treinado", valor: p === "conhecimento" && !treinada ? n("conhecimento_geral") : 0 }, { nome: "Penalidade de armadura", valor: COM_PENALIDADE.includes(p) ? penalidade : 0 },
       { nome: "Tamanho", valor: p === "furtividade" ? n("furtividade_tamanho") : 0 }, ...outros, { nome: "Temporário", valor: n(`${p}_temp`) }];
-    return { id: p, nome, macro: `:teste_${p}`, treinada, dada: dadas[p] ?? "", so: so && !treinada && !pode, penal: COM_PENALIDADE.includes(p), campo: campo(`${p}_treinada`),
+    return { id: p, nome, fixo: pode ? escolhe(nome) : null, macro: `:teste_${p}`, treinada, dada: dadas[p] ?? "", so: so && !treinada && !pode, penal: COM_PENALIDADE.includes(p), campo: campo(`${p}_treinada`),
       total: n(p), bonus: pode ? sinal(n(p)) : "—", conta: porExtenso(parcelas), hab: atributo(`${p}_hab`), outros: n(`${p}_outros`) ? sinal(n(`${p}_outros`)) : "", outrosPerda: n(`${p}_outros`) < 0, deOnde: porExtenso(outros), temp: temp(`${p}_temp`) };
   });
   const especialidades = ESPECIALIZAVEIS.map((p) => {
@@ -99,7 +101,7 @@ export function abaDeParametros(fonte, ficha, { ui = {}, detalhes = {}, pericias
       const treinada = l[`x${p}_treinada`] === undefined || marcado(l[`x${p}_treinada`]), nome = String(l[`x${p}_nome`] ?? "");
       let bonus = "";
       try { bonus = sinal(avaliarAritmetica(ficha.expandir(formula, ficha.linha(p, id), { numerico: true }))); } catch { /* extra escrito por extenso: só a rolagem mostra */ }
-      return { id, nome, extra: l[`x${p}_valor`] ?? "", bonus, origem, travada: Boolean(origem), marcada: semTreino ? false : origem ? true : treinada, mostraCaixa: Boolean(origem) || base,
+      return { id, nome, fixo: escolhe(`${PERICIAS[p]} (${nome})`), extra: l[`x${p}_valor`] ?? "", bonus, origem, travada: Boolean(origem), marcada: semTreino ? false : origem ? true : treinada, mostraCaixa: Boolean(origem) || base,
         dica: semTreino ? "Você usa sem ser treinado: não conta nas escolhas" : origem ? "Dada pela classe: não conta nas escolhas" : "Treinada nesta especialidade (conta como uma perícia)",
         pode: !SO_TREINADAS.includes(p) || treinada || Boolean(liberadas[p]), campos: { nome: x("nome"), extra: x("valor"), treinada: x("treinada") } };
     }) };

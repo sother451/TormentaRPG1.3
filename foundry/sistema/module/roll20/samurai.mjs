@@ -4,7 +4,7 @@
  *
  * - Armas Ancestrais: as três escolhidas na linha da habilidade viram linhas de Ataques (xarma_origem "ancestral:<n>"), mágicas, com o
  *   bônus do nível. A ficha as cria, atualiza e repõe.
- * - Estados em xtal_estado: "1/<paga>/<curou>" = técnica preparada, espera o próximo ataque; "?" = atacou, falta dizer se acertou;
+ * - Estados em xtal_estado: "1/<paga>/<curou>" = técnica preparada, espera o próximo ataque;
  *   com xtal_ativa, as rodadas que restam. Golpe Racha-Pedra guarda o resultado do teste de Força.
  * - Uma técnica por rodada, contando a reação (cinco diferentes com União do Corpo e Espada).
  * Puro (testável em Node).
@@ -223,7 +223,7 @@ export function quadroDoSamurai(system, usoDe, armas = []) {
   const atual = inteiro(energia[1].usos_atual), ancestrais = daClasse(system, ANCESTRAIS);
   const textos = String(ancestrais?.[1].xtal_textos ?? "").split("|").map(baseDaEscolha), quantas = tem(system, "um-com-os-ancestrais") ? 5 : 3;
   const faltam = Array.from({ length: quantas }, (_, n) => n).filter((n) => !textos[n]);
-  const tecnicas = [], ativos = [], especiais = [], acertou = [];
+  const tecnicas = [], ativos = [], especiais = [];
   for (const [id, t] of linhas(system)) {
     const d = tecnicaDa(t.xtal_opcao);
     if (!d) continue;
@@ -235,8 +235,7 @@ export function quadroDoSamurai(system, usoDe, armas = []) {
       continue;
     }
     tecnicas.push({ id, nome: t.nome, custo, ativo: Boolean(t.xtal_ativa || estado), falta: atual < custo, dica: `${d.prepara ? "Prepara para o próximo ataque: " : ""}${d.faz}` });
-    if (estado === "?") acertou.push({ id, nome: t.nome, resumo: d.faz });
-    else if (t.xtal_ativa) ativos.push({ id, nome: t.nome, resumo: d.acertar ? d.faz.replace("se acertar, ", "").replace(" por 3 rodadas", "") : d.faz, rodadas: inteiro(estado) });
+    if (t.xtal_ativa) ativos.push({ id, nome: t.nome, resumo: d.acertar ? d.faz.replace("se acertar, ", "").replace(" por 3 rodadas", "") : d.faz, rodadas: inteiro(estado) });
   }
   const habilidades = [];
   // Primeiro as habilidades da classe, depois os talentos
@@ -248,7 +247,7 @@ export function quadroDoSamurai(system, usoDe, armas = []) {
     if (t.xtal_ativa) ativos.push({ id, devolve: chave === DECISAO, nome: NOME_CURTO[chave] ?? t.nome, rodadas: chave === KIAI ? 1 : 0, resumo: chave === KIAI ? `${sinal(2 + 2 * marcos(nivelDeSamurai(system), [10, 18]))} no ataque e no dano${rdIgnorada(system) ? `, ignora até ${rdIgnorada(system)} de RD` : ""}` : faz });
   }
   const pedra = rachaPedra(system), honra = emKiai(system) ? doTalento(system, "julgamento-de-honra") : null;
-  return { energia: String(atual), reserva: energia[0], tecnicas, habilidades, ativos, especiais, acertou,
+  return { energia: String(atual), reserva: energia[0], tecnicas, habilidades, ativos, especiais,
     preparadas: [...tecnicasPreparadas(system), ...(pedra ? [{ ...pedra, resumo: `${sinal(pedra.dano)} no dano do próximo ataque corpo a corpo` }] : [])],
     contam: ativos.some((a) => a.rodadas), honra: honra ? { id: honra[0] } : null,
     escolher: ancestrais && faltam.length ? { id: ancestrais[0], bonus: bonusAncestral(system), campos: faltam.map((indice) => ({ indice, numero: indice + 1, opcoes: NOMES_DE_ARMAS })) } : null };

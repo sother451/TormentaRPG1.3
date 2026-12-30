@@ -9,6 +9,10 @@
 import { USOS_DO_DEVOTO } from "./conjuracao.mjs";
 import { BASE_HEROICA, passoHeroico } from "./guerreiro.mjs";
 import { inteiro } from "./motor.mjs";
+import { linhasDosCompanheiros, MONTARIA, mudarCompanheiro } from "./companheiro.mjs";
+import { escreverEstado } from "./ladino.mjs";
+import { estadoDoCavaleiro, linhaDoOrgulho } from "./cavaleiro.mjs";
+import { estadoDoRanger, linhaDasPresas } from "./ranger.mjs";
 
 const ATRIBUTOS = ["for", "des", "con", "int", "sab", "car"];
 const NOMES = { for: "For", des: "Des", con: "Con", int: "Int", sab: "Sab", car: "Car" };
@@ -51,8 +55,17 @@ export function descansoLongo(system, ficha) {
     const max = ficha.numero("max_usos", ficha.linha("talento", id));
     // Base Heroica: o dado diminui uma categoria
     if (linha.xtal_opcao === BASE_HEROICA && inteiro(linha.xtal_estado) > 0) { update[`system.rep_talento.${id}.xtal_estado`] = passoHeroico(linha, -1); partes.push("dado da Base Heroica uma categoria menor"); }
+    // Campeão do Submundo: "uma vez por dia por aliado" recomeça
+    if (linha.xtal_concedido === "ladino:negocio-submundo" && linha.xtal_estado) update[`system.rep_talento.${id}.xtal_estado`] = "";
     if (max > 0 && inteiro(linha.usos_atual) < max) { update[`system.rep_talento.${id}.usos_atual`] = max; usos++; }
   }
+  // Ranger: escolas e técnicas do dia; o companheiro animal descansa junto
+  if (estadoDoRanger(system).u) { update[`system.rep_talento.${linhaDasPresas(system)[0]}.xtal_estado`] = escreverEstado({ ...estadoDoRanger(system), u: null }); usos++; }
+  for (const [id, animal] of linhasDosCompanheiros(system)) if (/"pv2?"/.test(animal.xtal_estado ?? "")) {
+    const { pv, pv2, ...resto } = mudarCompanheiro(system, "pv", "", id);
+    update[`system.rep_talento.${id}.xtal_estado`] = JSON.stringify(resto); partes.push(animal.xtal_concedido === MONTARIA ? "PV da montaria" : "PV do companheiro animal");
+  }
+  if (estadoDoCavaleiro(system).u || estadoDoCavaleiro(system).res) { update[`system.rep_talento.${linhaDoOrgulho(system)[0]}.xtal_estado`] = escreverEstado({ ...estadoDoCavaleiro(system), u: null, res: null }); usos++; }
   // Magias do talento Devoto: três usos por dia cada
   for (const [id, linha] of Object.entries(system.rep_magias0 ?? {})) {
     if (inteiro(linha.xmagias_usos ?? USOS_DO_DEVOTO) < USOS_DO_DEVOTO) { update[`system.rep_magias0.${id}.xmagias_usos`] = USOS_DO_DEVOTO; magias++; }

@@ -820,7 +820,7 @@
 .tormenta13-r20 .charsheet .t13-furia.ativa > .t13-gue-aviso:first-child { box-shadow: inset 3px 0 0 #c0392b; }
 .tormenta13-r20 .charsheet .t13-gue-aviso.t13-gue-preparados { display: block; }
 .tormenta13-r20 .charsheet .t13-gue-preparados ul { list-style: none; margin: 3px 0 0; padding: 0; display: grid; gap: 3px; }
-.tormenta13-r20 .charsheet .t13-gue .t13-gue-preparados li.repitem { display: flex; align-items: center; gap: 6px; padding: 0; background: none; border: 0; }
+.tormenta13-r20 .charsheet .t13-gue .t13-gue-preparados li { display: flex; align-items: center; gap: 6px; padding: 0; background: none; border: 0; }
 .tormenta13-r20 .charsheet .t13-gue-preparados li > span { flex: 1; }
 .tormenta13-r20 .charsheet .t13-gue-golpes { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
 .tormenta13-r20 .charsheet .t13-gue-golpes h4 { margin: 0 6px 0 0; }
@@ -861,4 +861,94 @@
 .tormenta13-r20 .charsheet .t13-atq textarea { width: 100%; min-height: 60px; box-sizing: border-box; font-size: 12px; }
 @container (max-width: 700px) {
   .tormenta13-r20 .charsheet .t13-atq-topo, .tormenta13-r20 .charsheet .t13-atq .t13-par-defesas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Ladino: escolher 10 ou 15 ao lado da perícia (Maestria em Perícia, O Mestre de Tudo) e a escolha do efeito do furtivo */
+.tormenta13-r20 .charsheet .t13-par-pericia.com-fixo { grid-template-columns: 16px minmax(0, 1fr) 28px 62px 30px 42px; }
+.tormenta13-r20 .charsheet .t13-par .t13-par-pericia > button.t13-par-fixo { justify-content: center; padding: 0; font-weight: bold; }
+.tormenta13-r20 .charsheet .t13-par .t13-par-dado.t13-par-fixo { flex: 0 0 28px; }
+.tormenta13-r20 .charsheet .t13-gue-aviso.t13-lad-furtivo { flex-wrap: wrap; }
+.tormenta13-r20 .charsheet .t13-gue > .repitem { flex: 1 1 100%; padding: 0; }
+.tormenta13-r20 .charsheet .t13-gue-aviso button.falta { opacity: .55; }
+
+/* Ranger: alvo, terreno e lista de presas */
+.tormenta13-r20 .charsheet .t13-gue .t13-ran-terreno { margin-left: 14px; }
+.tormenta13-r20 .charsheet .t13-gue .t13-ran-alvo button.ativo { background: var(--m-forte) !important; border-color: var(--m-forte) !important; color: var(--m-sobre-forte) !important; }
+.tormenta13-r20 .charsheet .t13-gue-golpes + .t13-gue-aviso, .tormenta13-r20 .charsheet .t13-gue-lista + .t13-gue-aviso { margin-top: 6px; }
+.tormenta13-r20 .charsheet .t13-ran-presas { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 5px 12px; }
+.tormenta13-r20 .charsheet .t13-ran-presas > span { display: flex; align-items: center; gap: 5px; padding: 0; background: none; border: 0; }
+.tormenta13-r20 .charsheet .t13-ran-presas input { flex: 1; min-width: 0; width: auto; }
+.tormenta13-r20 .charsheet .t13-ran-riscadas { margin: 6px 0 0; font-size: 13px; }
+.tormenta13-r20 .charsheet .t13-ran-riscadas > span { display: inline-flex; align-items: center; gap: 3px; margin-right: 8px; padding: 0; background: none; border: 0; }
+.tormenta13-r20 .charsheet .t13-gue .t13-ran-riscadas button { padding: 0 6px; border: 0 !important; }
+
+/* Cavaleiro: aliados no combate e Alta Ordem */
+.tormenta13-r20 .charsheet .t13-gue .t13-cav-aliados { display: inline-flex; align-items: center; gap: 6px; width: auto; margin: 0 0 0 14px; font-size: 13px; white-space: nowrap; }
+.tormenta13-r20 .charsheet .t13-gue .t13-cav-aliados input[type="number"] { width: 52px !important; text-align: center; }
+.tormenta13-r20 .charsheet .t13-cav-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; }
+.tormenta13-r20 .charsheet .t13-cav-lista > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; align-content: start; gap: 3px 8px; }
+.tormenta13-r20 .charsheet .t13-gue .t13-cav-lista label { width: auto; margin: 0; font-size: 12px; text-align: left; }
+.tormenta13-r20 .charsheet .t13-gue .t13-cav-lista select { width: 100%; }
+.tormenta13-r20 .charsheet .t13-gue .t13-cav-lista button.ativo { background: var(--m-forte) !important; border-color: var(--m-forte) !important; color: var(--m-sobre-forte) !important; }
+.tormenta13-r20 .charsheet .t13-cav-lista small { grid-column: 1 / -1; font-size: 12px; color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-cmp-regras label { width: auto; margin: 0; white-space: nowrap; }
+.tormenta13-r20 .charsheet .t13-cmp .t13-cmp-regras input[type="number"] { width: 70px !important; margin-left: 6px; text-align: center; }
+
+/* Aba Companheiro (companheiro.hbs) */
+.tormenta13-r20 .charsheet .sheet-tabstoggle[value="companheiro"] ~ div.sheet-companheiro { display: block; }
+.tormenta13-r20 .charsheet .sheet-companheiro { display: none; }
+.tormenta13-r20 .charsheet .sheet-tabstoggle[value="companheiro"] ~ button.tab_button[name="act_companheiro"] { background: #a6bcf9 !important; }
+.tormenta13-r20 .charsheet .t13-cmp > .repitem { padding: 0; }
+.tormenta13-r20 .charsheet .t13-cmp-topo { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 70px; align-items: end; gap: 8px 14px; padding: 10px 14px; background: var(--m-faixa); border-radius: 6px 6px 0 0; }
+.tormenta13-r20 .charsheet .t13-cmp-topo label { width: auto; margin: 0; font-size: 12px; color: var(--m-suave); text-align: left; }
+.tormenta13-r20 .charsheet .t13-cmp .t13-cmp-topo input { height: 32px; font-size: 15px; text-align: left; }
+.tormenta13-r20 .charsheet .t13-cmp .t13-cmp-topo .t13-cmp-nome input { font-size: 18px; font-weight: bold; }
+.tormenta13-r20 .charsheet .t13-cmp-nivel { text-align: center; }
+.tormenta13-r20 .charsheet .t13-cmp-nivel b { display: block; font-size: 28px; line-height: 1; }
+.tormenta13-r20 .charsheet .t13-cmp-nivel span { font-size: 11px; color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-cmp-faixa { display: grid; grid-template-columns: 1.5fr repeat(4, minmax(0, 1fr)); gap: 8px; padding: 0 14px 12px; background: var(--m-faixa); border-radius: 0 0 6px 6px; }
+.tormenta13-r20 .charsheet .t13-cmp-faixa > div { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px; background: var(--m-cartao); border: 1px solid var(--m-borda); border-radius: 6px; text-align: center; }
+.tormenta13-r20 .charsheet .t13-cmp-faixa span { font-size: 11px; color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-cmp-faixa b { font-size: 20px; line-height: 1.2; }
+.tormenta13-r20 .charsheet .t13-cmp-faixa small { font-size: 11px; color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-cmp-pv > div { display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+.tormenta13-r20 .charsheet .t13-cmp .t13-cmp-pv input[type="number"] { width: 68px !important; height: 30px; font-size: 19px; font-weight: bold; text-align: center; }
+.tormenta13-r20 .charsheet .t13-cmp .t13-cmp-pv.caido { border-color: var(--m-dano); }
+.tormenta13-r20 .charsheet .t13-cmp .t13-cmp-pv.caido input { color: var(--m-dano); }
+.tormenta13-r20 .charsheet .t13-cmp-caido { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 7px 12px; border: 1px solid var(--m-dano); border-radius: 6px; }
+.tormenta13-r20 .charsheet .t13-cmp-caido span { flex: 1; }
+.tormenta13-r20 .charsheet .t13-cmp .t13-cmp-caido button { width: auto; padding: 4px 12px; border: 1px solid var(--m-borda); border-radius: 5px; background: none; color: var(--m-texto); }
+.tormenta13-r20 .charsheet .t13-cmp-atributos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.tormenta13-r20 .charsheet .t13-cmp-atributos > div { padding: 6px 4px; background: var(--m-cartao); border: 1px solid var(--m-borda); border-radius: 6px; text-align: center; }
+.tormenta13-r20 .charsheet .t13-cmp-atributos :is(span, b, small) { display: block; }
+.tormenta13-r20 .charsheet .t13-cmp-atributos span { font-size: 11px; color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-cmp-atributos b { font-size: 21px; line-height: 1.2; }
+.tormenta13-r20 .charsheet .t13-cmp-atributos small { font-size: 12px; color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-cmp-colunas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 0 16px; }
+.tormenta13-r20 .charsheet .t13-cmp-testes { display: grid; gap: 5px; }
+.tormenta13-r20 .charsheet .t13-cmp-testes.duas { grid-template-columns: 1fr 1fr; }
+.tormenta13-r20 .charsheet .t13-cmp .t13-cmp-testes button { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 5px 10px; border: 1px solid var(--m-borda); border-radius: 5px; background: var(--m-cartao); color: var(--m-texto); font-size: 13px; }
+.tormenta13-r20 .charsheet .t13-cmp .t13-cmp-testes button.treinada { border-color: var(--m-forte); }
+.tormenta13-r20 .charsheet .t13-cmp .t13-cmp-testes button:hover { background: var(--m-forte); color: var(--m-sobre-forte); }
+.tormenta13-r20 .charsheet .t13-cmp-testes small { margin-left: 4px; font-size: 11px; opacity: .75; }
+.tormenta13-r20 .charsheet .t13-cmp-testes b { font-size: 15px; }
+.tormenta13-r20 .charsheet .t13-cmp-habilidades { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: start; }
+.tormenta13-r20 .charsheet .t13-cmp-habilidades > div { padding: 8px 10px; background: var(--m-cartao); border: 1px solid var(--m-borda); border-radius: 6px; }
+.tormenta13-r20 .charsheet .t13-cmp-habilidades > .falta, .tormenta13-r20 .charsheet .t13-cmp-pontos .falta select { border-color: var(--m-aviso) !important; }
+.tormenta13-r20 .charsheet .t13-cmp-habilidades p { margin: 6px 0 0; font-size: 12.5px; line-height: 1.4; }
+.tormenta13-r20 .charsheet .t13-cmp-menus { display: flex; gap: 6px; }
+.tormenta13-r20 .charsheet .t13-cmp-menus select { font-weight: bold; }
+.tormenta13-r20 .charsheet .t13-cmp-regras { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding: 8px 10px; background: var(--m-faixa); border-radius: 6px; }
+.tormenta13-r20 .charsheet .t13-cmp-regras p { flex: 1; margin: 0; }
+.tormenta13-r20 .charsheet .t13-cmp-regras label { flex: 0 0 170px; margin: 0; font-size: 12px; text-align: left; }
+.tormenta13-r20 .charsheet .t13-cmp-evolucao { margin: 12px 0 8px; }
+.tormenta13-r20 .charsheet .t13-cmp-evolucao summary { width: fit-content; font-size: 14px; }
+.tormenta13-r20 .charsheet .t13-cmp-evolucao summary span { font-size: 12px; color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-cmp-pontos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 12px; }
+.tormenta13-r20 .charsheet .t13-cmp-pontos label { width: auto; margin: 0; font-size: 12px; text-align: left; }
+.tormenta13-r20 .charsheet .t13-cmp-pontos label.falta { color: var(--m-aviso); }
+@container (max-width: 640px) {
+  .tormenta13-r20 .charsheet .t13-cmp-faixa { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tormenta13-r20 .charsheet .t13-cmp-atributos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tormenta13-r20 .charsheet .t13-cmp-colunas, .tormenta13-r20 .charsheet .t13-cmp-habilidades { grid-template-columns: minmax(0, 1fr); }
 }
