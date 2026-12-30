@@ -7,11 +7,16 @@
  * Bônus da mesma fonte no mesmo valor não somam (regra da mesa). Modificador de habilidade não tem fonte: soma sempre.
  * Puro (testável em Node).
  */
+import { ajustesDoClerigo } from "./clerigo.mjs";
+import { ajustesDoDruida } from "./druida.mjs";
+import { lerDuracao } from "./magias-ativas.mjs";
+import { opcaoDaRegraDeTres, opcaoDeAdiar, opcaoDeRoubar, reducaoDeAcelerar, tempoFixo } from "./cronomante.mjs";
+import { temHorda } from "./necromante.mjs";
 import { escolhasDaLinhaEmSlug, identificarTalento, maiorAtivo } from "./bonus-talentos.mjs";
 import { classeDaMagia } from "./conjuracao.mjs";
 import { escolasDaLinha } from "./forja.mjs";
 import { itensDePoderEmUso } from "./itens-de-poder.mjs";
-import { reservaDaMagia } from "./magias.mjs";
+import { curaAcelerada, reservaDaMagia } from "./magias.mjs";
 import { classesDoPersonagem } from "./progressao.mjs";
 import { slug } from "./texto.mjs";
 import { alvoDoRanger, custoMenorNoTerreno, metamagicosDoGrifo } from "./ranger.mjs";
@@ -149,12 +154,8 @@ export function ajustesDaMagia(system, linha, { catalogo, reserva = null, nivel 
 
   /* Dependem da situação */
   const op = (o) => opcoes.push(o);
-  const balanca = minha("druida:balanca-natural");
-  const vinculo = classe === "druida" && escolhasDaLinhaEmSlug(daClasse("druida:sitio-sagrado")?.t ?? {}).includes("divindade");
-  if (balanca || vinculo) {
-    op({ id: "forma", nome: "Em Forma Selvagem", cd: vinculo ? 2 : 0, fonte: "Classe", senao: balanca ? { nome: "Balança Natural", reduz: 1 } : null,
-      nota: [vinculo && "vínculo com a divindade: CD +2", balanca && "fora da forma, custa 1 PM a menos; nela, magia em você tem a duração dobrada"].filter(Boolean).join("; ") });
-  }
+  const druida = ajustesDoDruida(system, m, { druida: classe === "druida", dano: causaDano(m), fixa: curaAcelerada(linha), estende: METAMAGICOS["estender-magia"].serve(m), pessoal: /pessoal/i.test(m.alcance) || /^\s*voc[êe]\b/i.test(m.alvo ?? "") });
+  autos.push(...druida.autos); druida.opcoes.forEach(op);
   if (classe === "necromante" && /necromancia/i.test(m.escola)) {
     if (talento("ritual-macabro")) {
       op({ id: "macabro", nome: "Ritual Macabro", niveis: { 1: "alvo único: 1 PM a menos", 2: "alvo único morto-vivo: 2 PM a menos" }, reduzPorNivel: true,
@@ -162,7 +163,10 @@ export function ajustesDaMagia(system, linha, { catalogo, reserva = null, nivel 
     }
     if (minha("necromante:epidemia")) op({ id: "epidemia", nome: "Epidemia", dobra: true, nota: "o dobro dos PM, o dobro dos alvos" });
   }
-  if (classe === "cronomante" && talento("regra-de-tres")) op({ id: "tres", nome: "Regra de Três", reduz: 3, nota: "terceira magia da rodada" });
+  if (temHorda(system) && !/pessoal/i.test(m.alcance)) op({ id: "horda", nome: "Comandar a Horda: em um lacaio", estende: METAMAGICOS["estender-magia"].serve(m), nota: `a mesma magia em todos os seus lacaios e invocações a até 36m dele${METAMAGICOS["estender-magia"].serve(m) ? ", com a duração dobrada" : ""}` });
+  const adiar = classe === "cronomante" ? opcaoDeAdiar(system) : null;
+  if (adiar) op(adiar);
+  for (const o of [opcaoDaRegraDeTres(system), opcaoDeRoubar(system, m, Boolean(lerDuracao(m.duracao)))]) if (o) op(o);
   if (minha("cruzado:prece-combate") && pessoalPadrao(m)) {
     op({ id: "prece", nome: "Prece de Combate", pm: 2, nota: nivelClasse >= 12 ? "ação livre" : "ação de movimento" });
     if (talento("resolucao-do-cruzado")) op({ id: "resolucao", nome: "Resolução do Cruzado", exige: "prece", pm: -1, nota: "com a Armadura Sagrada, a Prece custa 1 a menos" });
@@ -174,6 +178,8 @@ export function ajustesDaMagia(system, linha, { catalogo, reserva = null, nivel 
     op({ id: "selvagem", nome: "Conjurador Selvagem", niveis: { 2: "alvo na Lista de Presas: +2d6", 4: "presa já derrotada antes: +4d6" }, dadosPorNivel: "d6", marcado: Boolean(alvoDoRanger(system)), valor: alvoDoRanger(system) === "r" ? 4 : 2 });
   }
   if (classe === "ranger" && custoMenorNoTerreno(system)) autos.push({ id: "recursos", nome: "Revisar Recursos", reduz: 1 });
+  const clerigo = ajustesDoClerigo(system, m, { car: numero("car_mod") });
+  autos.push(...clerigo.autos); clerigo.opcoes.forEach(op);
   if (talento("canto-monastico")) {
     const car = numero("car_mod");
     op({ id: "canto", nome: "Canto Monástico", cd: 2, fonte: MAGIA, dano: car, cura: car, semFonteNoDano: true, nota: "gasta uma ação de movimento" });
@@ -199,7 +205,7 @@ export function ajustesDaMagia(system, linha, { catalogo, reserva = null, nivel 
   if (talento("magia-oculta") && m.numeros) op({ id: "oculta", nome: "Magia Oculta", potencializar: true, nota: "passou no teste de Vontade: Potencializar sem custo" });
 
   /* Metamágicos: o custo está no texto do talento ("Custo: +4 PM", "Custo: De +1 PM a +3 PM") */
-  const menos = { "acelerar-magia": minha("cronomante:celeridade-arcana") ? 1 : 0, "potencializar-magia": minha("numeromante:alterar-equacao") ? 1 : 0 };
+  const menos = { "acelerar-magia": minha("cronomante:celeridade-arcana") ? reducaoDeAcelerar(system) : 0, "potencializar-magia": minha("numeromante:alterar-equacao") ? 1 : 0 };
   const vistos = new Set();
   for (const { chave, t } of validos) {
     if (!chave || t.xtal_concedido || vistos.has(chave)) continue;
@@ -207,7 +213,7 @@ export function ajustesDaMagia(system, linha, { catalogo, reserva = null, nivel 
     if (!METAMAGICOS[chave] && !/^Metam/i.test(doCatalogo?.grupo ?? "")) continue;
     vistos.add(chave);
     const def = METAMAGICOS[chave] ?? { serve: () => true };
-    if (!def.serve(m)) continue;
+    if (!def.serve(m) || (chave === "estender-magia" && tempoFixo(system, m.nome))) continue;
     const custo = /Custo:\s*(?:De\s*)?\+\s*(\d+)/i.exec(String(doCatalogo?.descricao ?? t.descricao ?? "").replace(/<[^>]+>/g, " "));
     const elementos = chave === "substituicao-elemental" ? validos.filter((x) => x.chave === chave).flatMap((x) => String(x.t.xtal_escolhas || (/\(([^)]*)\)/.exec(x.t.nome) ?? [])[1] || "").split("|")).filter(Boolean) : [];
     metamagicos.push({ ...def, serve: undefined, id: chave, nome: doCatalogo?.nome ?? t.nome, pm: def.niveis ? 0 : Math.max(0, inteiro(custo?.[1]) - (menos[chave] ?? 0)), pmPorNivel: Boolean(def.niveis),
@@ -216,7 +222,7 @@ export function ajustesDaMagia(system, linha, { catalogo, reserva = null, nivel 
   // Escola do Grifo: sem custo, 2 vezes por dia; quantos na mesma magia, o jogador decide
   if (classe === "ranger") for (const g of metamagicosDoGrifo(system)) if (METAMAGICOS[g.chave].serve(m)) metamagicos.push({ id: g.id, nome: g.nome, pm: 0, restam: g.restam, nota: METAMAGICOS[g.chave].nota });
   // Exclusivos de classe, que funcionam como metamágicos
-  if (classe === "cronomante" && talento("ecos")) metamagicos.push({ id: "ecos", nome: "Ecos", pm: Math.max(0, nivel - 1), nota: "o efeito se repete na rodada seguinte" });
+  if (classe === "cronomante" && talento("ecos")) metamagicos.push({ id: "ecos", nome: "Ecos", pm: Math.max(0, nivel - 1), nota: "o mesmo dano ou efeito se repete na rodada seguinte ao efeito, com outro teste de resistência" });
   if (minha("numeromante:germinar-magia")) metamagicos.push({ id: "germinar", nome: "Germinar Magia", pm: 3, nota: "o alvo sofre o efeito duas vezes" });
   if (minha("numeromante:multiplicar-metamagia")) {
     if (talento("matematica-teorica")) metamagicos.push({ id: "multiplicar", nome: "Matemática Teórica", pm: 1, nota: "alcance ou área ×4" });
@@ -229,7 +235,7 @@ export function ajustesDaMagia(system, linha, { catalogo, reserva = null, nivel 
   const dominio = talento("dominio-da-magia");
   if (dominio) gratis.push({ id: "dominio", nome: dominio.t.nome, uso: dominio.id, restam: inteiro(dominio.t.usos_atual) });
   if (slug(system.raca) === "qareen") gratis.push({ id: "desejo", nome: "Desejos (uma vez por dia, a pedido de alguém)", restam: null });
-  return { autos, opcoes, metamagicos, gratis, magia: m };
+  return { autos, opcoes, metamagicos, gratis, magia: m, classe };
 }
 
 /**
@@ -281,9 +287,9 @@ export function contaDoLancamento(base, ajustes, escolha = null, { dado = 0, sys
     if (a.ataque) partes.push(`ataque ${sinal(a.ataque)}`);
     for (const k of ["potencializar", "maximizar", "minimo", "umDado"]) conta[k] ||= Boolean(a[k]);
     if (a.uso) conta.usos.push(a.uso);
-    const nota = a.niveis ? (a.pmPorNivel ? a.niveis[a.valor] : "") : a.id === "forma" || a.rola ? "" : a.nota;
+    const nota = a.niveis ? (a.pmPorNivel ? a.niveis[a.valor] : "") : a.rola ? "" : a.nota;
     const texto = [partes.join(", "), nota].filter(Boolean).join("; ");
-    if (texto || a.id === "forma") conta.notas.push(`${a.nome}${texto ? ` (${texto})` : ""}`);
+    if (texto) conta.notas.push(`${a.nome}${texto ? ` (${texto})` : ""}`);
   }
   if (dobra) pm *= 2;
   // As reduções nunca deixam uma magia paga abaixo de 1 PM

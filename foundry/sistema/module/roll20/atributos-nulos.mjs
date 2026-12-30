@@ -23,6 +23,9 @@ const EM_ZERO = {
 const marcado = (v) => v === true || v === 1 || v === "1" || v === "on";
 const ativas = (system) => Object.values(system?.rep_talento ?? {}).filter((t) => !t.xtal_opcao && !String(t.xtal_semprereq ?? "").trim());
 
+/** Tem o Ritual do Lich (Necromante, 20º nível)? */
+export const viraLich = (system) => ativas(system).some((t) => !t.xtal_concedido && slug(t.nome) === "ritual-do-lich");
+
 /** @returns {Record<string, {via: string, automatico: boolean}>} chave = atributo ("car") */
 export function atributosNulos(system) {
   const nulos = {};

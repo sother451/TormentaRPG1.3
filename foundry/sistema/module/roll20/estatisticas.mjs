@@ -17,6 +17,7 @@ import { defesasDasMagias, deslocamentosDasMagias } from "./bonus-de-magias.mjs"
 import { bonusDoEscudo } from "./pecas-magicas.mjs";
 import { bonusAncestral, ehAncestral } from "./samurai.mjs";
 import { defendendo, FORCA_INTERIOR } from "./monge.mjs";
+import { deslocamentosDaForma, defesasDaForma, passoFeral } from "./druida.mjs";
 import { slug } from "./texto.mjs";
 import { alvoDoRanger, estadoDoRanger, IMUNIDADES_DA_FORMA } from "./ranger.mjs";
 import { racaDoIndice } from "./racas.mjs";
@@ -107,6 +108,8 @@ const DE_TALENTO = {
   "protecao-do-cavaleiro": () => imune("dano de habilidade", "acertos críticos", "golpes de misericórdia", "dominação", "possessão"),
   "forma-de-sangue": (c) => { const efeitos = [...re(20, TODAS), ...imune(...IMUNIDADES_DA_FORMA)].map((e) => ({ ...e, categoria: "Talento de Classe" })); return estadoDoRanger(c.system).san ? efeitos : quando("Forma de Sangue, 1 minuto", efeitos); },
   "coragem-total": () => imune("medo"),
+  "protecao-positiva": () => imune("níveis negativos"),
+  "ritual-do-lich": () => [rd(15, { tipo: "mágica" }), ...imune("eletricidade", "frio", "metamorfose", "atordoamento", "dano de habilidade (FOR, DES e CON)", "dano não-letal", "acertos críticos", "doenças", "encantamento", "fadiga", "paralisia", "necromancia", "sono", "venenos")],
   "alma-do-dragao": (c) => (c.nivel >= 4 ? re(2, TODAS) : []),
   "imunidade-contra-ilusoes": () => imune("magias de ilusão"),
   "imunidade-contra-veneno": () => imune("venenos", "doenças"),
@@ -168,6 +171,7 @@ export function efeitosDeDefesa(system, mod, { classes = [], opcoes = {}, talent
   }
   for (const { nome, efeitos } of defesasDosItens(system)) por(nome, efeitos, "Item");
   for (const { nome, efeitos } of defesasDasMagias(system)) por(nome, efeitos, "Magia");
+  for (const { nome, efeitos } of defesasDaForma(system)) por(nome, efeitos, "Classe");
   return [...lista, ...adicionadas(system)].map((e) => (e.grupo === "rd" && e.tipo !== ACO_RUBI ? { ...e, tipo: "mágica" } : e));
 }
 
@@ -263,6 +267,7 @@ export function deslocamentos(system, terraTotal) {
     if (chave === "cacada-incansavel" && estadoDoRanger(system).ven) ganha("voo", 180);
     if (chave === "heranca-extraplanar" && nivel >= 10) ganha("voo", 2 * base);
     if (chave === "alma-do-dragao" && nivel >= 16) ganha("voo", 18);
+    if (chave === "ritual-do-lich") ganha("voo", 18);
     if (chave === "dominio-do-ar" && nivel >= 16) ganha("voo", terraTotal);
     for (const e of escolhasDaLinhaEmSlug(t)) {
       const m = /^deslocamento-de-(natacao|escalada)-(\d+)m$/.exec(e);
@@ -271,13 +276,15 @@ export function deslocamentos(system, terraTotal) {
   }
   for (const fonte of itensDeEscalada(system)) ganhos.escalada.push({ valor: terraTotal, fonte });
   for (const { nome, desloca } of deslocamentosDasMagias(system)) for (const [tipo, valor] of Object.entries(desloca)) ganhos[tipo].push({ valor, fonte: nome });
+  for (const { nome, desloca } of deslocamentosDaForma(system)) for (const [tipo, valor] of Object.entries(desloca)) ganhos[tipo].push({ valor, fonte: nome });
+  const feral = passoFeral(system);
   const bonus = Object.values(system.rep_mods ?? {}).filter((m) => m.xmod_tipo === "Deslocamento" && m.xmod_equip).map((m) => String(m.xmod_nome ?? "").trim()).filter(Boolean);
   const outro = (id, rotulo, icone) => {
     const campo = `deslocamento_${id}`, escrito = decimal(system[campo]);
     const ganho = ganhos[id].sort((x, y) => y.valor - x.valor)[0];
     const vale = ganho && ganho.valor > escrito;
-    const total = vale ? ganho.valor : escrito;
-    return { campo, rotulo, icone, valor: system[campo] ?? 0, total: total ? metros(total) : "—", tem: total > 0, nota: vale ? ganho.fonte : "" };
+    const antes = vale ? ganho.valor : escrito, total = antes && antes + feral;
+    return { campo, rotulo, icone, valor: system[campo] ?? 0, total: total ? metros(total) : "—", tem: total > 0, nota: [vale && ganho.fonte, total && feral && `Instinto Feral +${feral}m`].filter(Boolean).join(", ") };
   };
   return [
     { campo: "deslocamento_valor", rotulo: "Terra", icone: "fa-person-running", valor: system.deslocamento_valor ?? 0, total: metros(terraTotal), tem: terraTotal > 0,

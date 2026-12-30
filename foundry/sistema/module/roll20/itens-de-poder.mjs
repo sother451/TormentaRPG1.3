@@ -10,6 +10,7 @@
  * Puro (testável em Node).
  */
 import { achadaNaForja, magiaDaForja, pecaForjada, receitaDaLinha } from "./forja.mjs";
+import { emForma } from "./forma.mjs";
 import { slug } from "./texto.mjs";
 
 export const PM_DO_ITEM = 50;
@@ -99,7 +100,7 @@ export function poderDaLinha(linha) {
   return poder ? { nome: String(linha.xitem_nome ?? ""), ...poder } : null;
 }
 /** Os equipados. */
-export const itensDePoderEmUso = (system) => Object.values(system.rep_itens ?? {}).filter((l) => l.xitem_tipo === "itemMagico" && l.xitem_equipado && l.xitem_forja).map(poderDaLinha).filter(Boolean);
+export const itensDePoderEmUso = (system) => (emForma(system) ? [] : Object.values(system.rep_itens ?? {})).filter((l) => l.xitem_tipo === "itemMagico" && l.xitem_equipado && l.xitem_forja).map(poderDaLinha).filter(Boolean);
 
 /** Dos ajustes de uma magia comum, o que vale quando ela sai de um item. proprios: os da varinha (ajustesDaVarinha). */
 const NO_CAJADO = new Set(["foco", "raca", "item-de-poder", "arcano"]);

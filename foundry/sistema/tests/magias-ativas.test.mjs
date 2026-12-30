@@ -62,7 +62,9 @@ const grupo = talentos("Controle de Grupo");
 assert.equal(encaixar(grupo, [fe], lenta).vaga, "controle");
 assert.equal(encaixar(grupo, [fe], imob).cheia, true, "só Lentidão e Velocidade");
 assert.equal(encaixar(grupo, [fe, com("b", lenta, "controle")], lancar("Velocidade")).cheia, true);
-assert.deepEqual(encaixar(talentos("Santuário Ancestral"), [fe], imob).limitadas.map((v) => v.id), ["santuario"], "quem lança diz se só beneficia ele");
+const santuario = talentos("Santuário Ancestral"), sitio = { nome: "Sítio Sagrado", xtal_concedido: "druida:sitio-sagrado", xtal_escolhas: "Divindade" };
+assert.equal(encaixar(santuario, [fe], imob).limitadas?.length ?? 0, 0, "só com o vínculo da Divindade");
+assert.deepEqual(encaixar({ ...santuario, rep_talento: { ...santuario.rep_talento, sitio } }, [fe], imob).limitadas.map((v) => v.id), ["santuario"], "quem lança diz se só beneficia ele");
 
 /* Rodadas, quebra e descanso */
 let lista = [com("a", { ...fe, rodadas: 2 }), com("b", lancar("Arma Mágica", "Arma Mágica Maior"))];

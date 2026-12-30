@@ -9,6 +9,7 @@ import { CONDICOES } from "./condicoes.mjs";
 import { armaConhecida } from "./guerreiro.mjs";
 import { ehDesarmado, ehNatural, temTalento } from "./monge.mjs";
 import { ataqueMagico } from "./pecas-magicas.mjs";
+import { emForma } from "./forma.mjs";
 import { baseAncestral } from "./samurai.mjs";
 
 const WIKI = "https://sother451.github.io/TormentaRPG1.3/";
@@ -29,12 +30,15 @@ export const regrasDaWiki = () => [
 const daTabela = (system, arma) => armaConhecida(ehDesarmado(arma) ? "" : ataqueMagico(system, arma)?.base || baseAncestral(arma) || arma.xarma_nome);
 const tem = (arma, propriedade) => new RegExp(`(^|,)\\s*${propriedade}\\s*(,|$)`, "i").test(arma?.propriedades ?? "");
 
+/** Em Forma Selvagem as armas foram absorvidas: só as naturais e o ataque desarmado. */
+export const podeUsarNaForma = (system, arma) => !emForma(system) || ehNatural(arma) || ehDesarmado(arma);
+
 /** A arma serve na outra mão? (Leve, corpo a corpo) */
 export const serveNaOutraMao = (system, arma) => ehDesarmado(arma) || (!ehNatural(arma) && arma.xarma_tipo !== "@{ataque_dis}" && tem(daTabela(system, arma), "Leve"));
 
 /** @returns {{base: number, conta: string, variantes: {nome, total, dica, soDado?}[]}} */
 export function ataquesPorTurno(system, bba) {
-  const adicionais = Math.floor(Math.max(0, bba) / 6), base = 1 + adicionais, armas = Object.values(system.rep_arma ?? {}), variantes = [];
+  const adicionais = Math.floor(Math.max(0, bba) / 6), base = 1 + adicionais, armas = Object.values(system.rep_arma ?? {}).filter((a) => podeUsarNaForma(system, a)), variantes = [];
   const naturais = armas.some(ehNatural), selvagem = temTalento(system, "rasgar-a-carne");
   if (naturais || selvagem) {
     variantes.push({ nome: "com arma natural", total: base + 1 + (selvagem ? 1 : 0),

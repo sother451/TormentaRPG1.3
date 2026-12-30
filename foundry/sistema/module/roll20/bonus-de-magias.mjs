@@ -138,6 +138,13 @@ const REGRAS = {
   // Cavaleiro: Confiança e Glória (a.bonus: do Cavaleiro que usou)
   "confianca": (a) => ({ mods: varios(["Ataques", "Toques", "Dano CaC", "Dano Dis"], a.bonus ?? 1, { fonte: "Classe" }) }),
   "gloria": (a) => ({ mods: varios(["CA", "Resistencias"], a.bonus ?? 1, { fonte: "Classe" }) }),
+  // Druida: Instinto Feral nos aliados
+  "lider-da-matilha": { mods: [m("Deslocamento", 3, { fonte: "Classe" })], nota: "atravessa terreno difícil sem perder deslocamento, e rastrear você tem CD +10" },
+  // Clérigo: Contra o mesmo Inimigo (aliados) e Piedade dos Anjos (só os PV temporários)
+  "contra-o-mesmo-inimigo": { mods: varios(["Ataques", "Toques", "Dano CaC", "Dano Dis"], 4, { ...se("contra mortos-vivos"), fonte: "Classe" }) },
+  "piedade-dos-anjos": {},
+  // Cronomante (só os PV temporários)
+  "mais-uma-vez": {},
   // Ranger: "como se eles fossem Rangers de 1º nível", com a lista dele; disputa com outros bônus de classe
   "grupo-de-caca": { mods: [[1, "contra presa da lista"], [3, "contra presa riscada"]].flatMap(([v, q]) => varios(["Ataques", "Toques", "Dano CaC", "Dano Dis", "Percepçao", "Intuiçao", "Sobrevivencia"], v, { ...se(q), fonte: "Classe" })) },
   "visao-suprema": { mods: [m("Percepçao", 15, se("testes visuais, forçando os olhos"))], aviso: "+10 para detectar disfarces mundanos, e o incremento de distância dos seus ataques dobra." },

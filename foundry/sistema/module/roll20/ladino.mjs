@@ -105,7 +105,7 @@ export function rodadaDoLadino(system) {
 
 /* ---------- Usos por dia ---------- */
 
-const POR_INT = { nome: "Usos por dia", porDia: true, regra: (c) => ({ maximo: "max(1, @{int_mod})", inicial: Math.max(1, c.mods.int ?? 0) }) };
+const POR_INT = { nome: "Usos por dia", porDia: true, regra: (c) => ({ maximo: "max(1, @{int_permanente})", inicial: Math.max(1, c.mods.int ?? 0) }) };
 const marcos = (n, lista) => lista.filter((x) => n >= x).length;
 const porNivel = (conta) => ({ nome: "Usos por dia", porDia: true, regra: (c) => { const n = conta(c.nivelEm?.("ladino") ?? 0, c); return { maximo: String(n), inicial: n }; } });
 export const RESERVAS_DO_LADINO = {

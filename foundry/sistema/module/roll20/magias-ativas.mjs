@@ -14,6 +14,7 @@ import { dadosDaMagia } from "./ajustes-de-magia.mjs";
 import { partesDoTexto } from "./chat-da-magia.mjs";
 import { resumoDaMagia } from "./bonus-de-magias.mjs";
 import { inteiro } from "./motor.mjs";
+import { vinculoDoDruida } from "./druida.mjs";
 import { slug } from "./texto.mjs";
 
 /** Uma rodada tem seis segundos (site): 10 rodadas por minuto. */
@@ -56,13 +57,13 @@ const temClasse = (system, nome) => Object.values(system.rep_class ?? {}).some((
 /** Vagas a mais que só servem para algumas magias. `serve` = a ficha sabe dizer; sem ele, quem lança escolhe. */
 const LIMITADAS = [
   { id: "controle", nome: "Controle de Grupo", serve: (nome) => ["lentidao", "velocidade"].includes(slug(nome)) },
-  { id: "santuario", nome: "Santuário Ancestral", quando: "só beneficia você" },
+  { id: "santuario", nome: "Santuário Ancestral", quando: "só beneficia você", vale: (system) => vinculoDoDruida(system) === "divindade" },
   { id: "dualidade", nome: "Dualidade dos Elementos", quando: "só beneficia o Servo Elemental" }
 ];
 
 export const vagasDeConcentracao = (system) => ({
   gerais: 1 + (temTalento(system, "Dupla Concentração") ? 1 : 0),
-  limitadas: LIMITADAS.filter((v) => temTalento(system, v.nome))
+  limitadas: LIMITADAS.filter((v) => temTalento(system, v.nome) && (v.vale?.(system) ?? true))
 });
 
 /**
@@ -100,7 +101,7 @@ export function encaixar(system, ativas, nova) {
 
 /** A concentração acabou: a magia sai, ou fica pelas rodadas de sobra ("Concentração + 1 minuto"). */
 export function quebrarConcentracao(ativas, id) {
-  return ativas.flatMap((a) => a.id !== id ? [a] : a.conc && a.sobra ? [{ ...a, conc: false, vaga: "", rodadas: a.sobra, sobra: 0 }] : []);
+  return ativas.flatMap((a) => a.id !== id ? [a] : a.conc && a.sobra ? [{ ...a, conc: false, vaga: "", rodadas: a.sobra, sobra: 0, ...(a.afetaFim ? { afetaFim: 0 } : {}) }] : []);
 }
 
 /** Começou o turno de quem lançou: uma rodada a menos em cada uma. */

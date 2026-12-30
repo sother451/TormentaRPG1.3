@@ -4,10 +4,12 @@
  * Em jogo entra sozinho o que tem usos, custo, postura ou contagem no nome ("9 Usos"); a estrela muda isso (xtal_jogo).
  * O visual, a busca e os filtros são os da aba Magias (ligarAbaDeMagias).
  */
+import { AVISO_SEMANAL, SEMANAIS } from "./cronomante.mjs";
 import { FICHA } from "./campos.mjs";
 import { FURIA, duracaoDaFuria, furiaDe } from "./barbaro.mjs";
 import { curaTenaz, dadoHeroico } from "./guerreiro.mjs";
 import { custoEmPm } from "./ajustes-de-magia.mjs";
+import { slug } from "./texto.mjs";
 
 const inteiro = (v) => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : 0; };
 const semAcento = (t) => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -63,7 +65,7 @@ export function abaDeHabilidades(fonte, ficha, grupos, { catalogo = null, ui = {
         const dura = Math.max(furia.rodadas, furia.livre ? 1 : duracaoDaFuria(fonte, ficha.numero("con_mod")));
         reservas.push({ id, nome: "Rodadas de fúria", de: nome, furia: true, atual: furia.rodadas, maximo: dura, campo: "", parte: Math.round((furia.rodadas / dura) * 100), pouco: furia.rodadas <= 1 });
       }
-      const contador = !reserva && (maximo > 0 || atual > 0) ? { atual, maximo, campo: `system.rep_talento.${id}.usos_atual` } : null;
+      const contador = !reserva && (maximo > 0 || atual > 0) ? { atual, maximo, campo: `system.rep_talento.${id}.usos_atual`, aviso: SEMANAIS.includes(concedido || `talento:${slug(nome)}`) ? AVISO_SEMANAL : "" } : null;
       const pm = custoEmPm(fonte, v, { catalogo, numero: (c) => ficha.numero(c) });
       const temCusto = Boolean(uso?.usavel);
       const resta = temCusto ? uso.reserva?.atual ?? null : pm ? inteiro(fonte.rep_pms[pm.reserva].xpm_atual) : null;

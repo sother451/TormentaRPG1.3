@@ -12,6 +12,8 @@ import path from "node:path";
 import Handlebars from "handlebars";
 import { abaDeMagias, ligarAbaDeMagias } from "../../module/roll20/aba-magias.mjs";
 import { abaDeHabilidades } from "../../module/roll20/aba-habilidades.mjs";
+import { sincronizacaoDaFoice } from "../../module/roll20/necromante.mjs";
+import { sincronizacaoDasFormas } from "../../module/roll20/druida.mjs";
 import { sincronizacaoDasAncestrais } from "../../module/roll20/samurai.mjs";
 import { abaDeAtaques } from "../../module/roll20/aba-ataques.mjs";
 import { abaDosCompanheiros } from "../../module/roll20/companheiro.mjs";
@@ -225,6 +227,8 @@ for (const x of (process.env.LIGAR ?? "").split(";").filter(Boolean)) { const [c
 const condicoes = (process.env.CONDICOES ?? "abalado,cego").split(",").filter(Boolean);
 // ATIVAS='[{"id":"a","base":"Escudo da Fé","nome":"Escudo da Fé","mim":true,...}]': magias ativas, com os bônus delas
 fonte.magias_ativas = process.env.ATIVAS ?? "";
+aplicar(fonte, sincronizacaoDaFoice(fonte, { novoId: () => `n${++contadorIds}`, apagar: (caminho, chave) => ({ [`${caminho}.-=${chave}`]: null }) }));
+aplicar(fonte, sincronizacaoDasFormas(fonte, { novoId: () => `f${++contadorIds}`, apagar: (caminho, chave) => ({ [`${caminho}.-=${chave}`]: null }) }));
 aplicar(fonte, sincronizacaoDeModificadores(fonte, {
   novoId: () => `b${++contadorIds}`, apagar: (caminho, chave) => ({ [`${caminho}.-=${chave}`]: null })
 }, condicoes, { classes: catalogo.classes, talentos: catalogo.talentos, opcoes: catalogo.opcoes }));
@@ -242,7 +246,7 @@ const contexto = { actor: { name: "Valen" }, v, b, reps, ...extra, estatisticas:
   aba_progressao: abaDeProgressao(extra.prog, extra.pericias_conta, { passo: process.env.PASSO }),
   aba_regras: regrasDaWiki(), condicoes_todas: listaDeCondicoes(condicoes),
   aba_ataques: abaDeAtaques(fonte, ficha, { detalhes, catalogo, emCombate: process.env.COMBATE === "1", magias: abaDeMagias(fonte, ficha, { catalogo }) }),
-  aba_companheiro: abaDosCompanheiros(fonte, { sab: ficha.numero("sab_mod"), pvMax: ficha.numero("pv_max") }, { catalogo, detalhes }),
+  aba_companheiro: abaDosCompanheiros(fonte, { sab: ficha.numero("sab_mod"), pvMax: ficha.numero("pv_max"), int: ficha.numero("int_mod") }, { catalogo, detalhes }),
   aba_parametros: abaDeParametros(fonte, ficha, { ...extra, ui: { lista: process.env.LISTA || undefined }, detalhes }),
   aba_personagem: abaDePersonagem(fonte, ficha, extra),
   aba_inventario: abaDeInventario(fonte, ficha, { ui: { lista: process.env.LISTA }, detalhes }),

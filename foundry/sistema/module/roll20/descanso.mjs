@@ -6,12 +6,16 @@
  *   Os usos diários das habilidades e talentos também voltam.
  * Nunca recupera acima do máximo. Puro (testável em Node): recebe a FichaRoll20 para ler os valores calculados.
  */
+import { viraLich } from "./atributos-nulos.mjs";
+import { fimDoCombateCronomante, linhaDoItemDoTempo } from "./cronomante.mjs";
+import { linhaDoItem, novoDiaDoNecromante, TUMULOS } from "./necromante.mjs";
 import { USOS_DO_DEVOTO } from "./conjuracao.mjs";
 import { BASE_HEROICA, passoHeroico } from "./guerreiro.mjs";
 import { inteiro } from "./motor.mjs";
 import { linhasDosCompanheiros, MONTARIA, mudarCompanheiro } from "./companheiro.mjs";
 import { escreverEstado } from "./ladino.mjs";
 import { estadoDoCavaleiro, linhaDoOrgulho } from "./cavaleiro.mjs";
+import { estadoDoClerigo, linhaDeCanalizar, novoDiaDoClerigo } from "./clerigo.mjs";
 import { estadoDoRanger, linhaDasPresas } from "./ranger.mjs";
 
 const ATRIBUTOS = ["for", "des", "con", "int", "sab", "car"];
@@ -28,7 +32,8 @@ export function descansoRapido(system, ficha, resultado) {
   const multiplicador = multiplicadorDeDescanso(ficha.numero("nivel"));
   const atual = inteiro(system.pv);
   const max = ficha.numero("pv_max");
-  const cura = Math.max(0, Math.min(Math.max(0, resultado) * multiplicador, max - atual));
+  // Mortos-vivos "não recuperam pontos de vida normalmente"
+  const cura = viraLich(system) ? 0 : Math.max(0, Math.min(Math.max(0, resultado) * multiplicador, max - atual));
   return { update: cura ? { "system.pv": atual + cura } : {}, cura, multiplicador };
 }
 
@@ -42,7 +47,7 @@ export function descansoLongo(system, ficha) {
 
   const pv = inteiro(system.pv);
   const pvMax = ficha.numero("pv_max");
-  if (pv < pvMax) { update["system.pv"] = pvMax; partes.push(`PV ${pv} → ${pvMax}`); }
+  if (pv < pvMax && !viraLich(system)) { update["system.pv"] = pvMax; partes.push(`PV ${pv} → ${pvMax}`); }
 
   for (const [id, linha] of Object.entries(system.rep_pms ?? {})) {
     const total = ficha.numero("xpm_total", ficha.linha("pms", id));
@@ -61,11 +66,15 @@ export function descansoLongo(system, ficha) {
   }
   // Ranger: escolas e técnicas do dia; o companheiro animal descansa junto
   if (estadoDoRanger(system).u) { update[`system.rep_talento.${linhaDasPresas(system)[0]}.xtal_estado`] = escreverEstado({ ...estadoDoRanger(system), u: null }); usos++; }
-  for (const [id, animal] of linhasDosCompanheiros(system)) if (/"pv2?"/.test(animal.xtal_estado ?? "")) {
+  for (const [id, animal] of linhasDosCompanheiros(system)) if (animal.xtal_concedido !== TUMULOS && /"pv2?"/.test(animal.xtal_estado ?? "")) {
     const { pv, pv2, ...resto } = mudarCompanheiro(system, "pv", "", id);
     update[`system.rep_talento.${id}.xtal_estado`] = JSON.stringify(resto); partes.push(animal.xtal_concedido === MONTARIA ? "PV da montaria" : "PV do companheiro animal");
   }
   if (estadoDoCavaleiro(system).u || estadoDoCavaleiro(system).res) { update[`system.rep_talento.${linhaDoOrgulho(system)[0]}.xtal_estado`] = escreverEstado({ ...estadoDoCavaleiro(system), u: null, res: null }); usos++; }
+  if (estadoDoClerigo(system).pie || estadoDoClerigo(system).inl || estadoDoClerigo(system).luz) { update[`system.rep_talento.${linhaDeCanalizar(system)[0]}.xtal_estado`] = escreverEstado(novoDiaDoClerigo(system)); usos++; }
+  if (linhaDoItem(system)?.[1].xtal_estado) { const novo = escreverEstado(novoDiaDoNecromante(system)); if (novo !== linhaDoItem(system)[1].xtal_estado) update[`system.rep_talento.${linhaDoItem(system)[0]}.xtal_estado`] = novo; }
+  const doTempo = linhaDoItemDoTempo(system);
+  if (doTempo?.[1].xtal_estado) { const novo = escreverEstado(fimDoCombateCronomante(system)); if (novo !== doTempo[1].xtal_estado) update[`system.rep_talento.${doTempo[0]}.xtal_estado`] = novo; }
   // Magias do talento Devoto: três usos por dia cada
   for (const [id, linha] of Object.entries(system.rep_magias0 ?? {})) {
     if (inteiro(linha.xmagias_usos ?? USOS_DO_DEVOTO) < USOS_DO_DEVOTO) { update[`system.rep_magias0.${id}.xmagias_usos`] = USOS_DO_DEVOTO; magias++; }

@@ -136,7 +136,7 @@ export function fimDoCombateCavaleiro(system) {
 }
 
 const porDia = (regra) => ({ nome: "Usos por dia", porDia: true, regra });
-const vezes = (n) => ({ maximo: String(n), inicial: n }), peloCarisma = (c) => ({ maximo: "max(0, @{car_mod})", inicial: Math.max(0, c.mods?.car ?? 0) });
+const vezes = (n) => ({ maximo: String(n), inicial: n }), peloCarisma = (c) => ({ maximo: "max(0, @{car_permanente})", inicial: Math.max(0, c.mods?.car ?? 0) });
 export const RESERVAS_DO_CAVALEIRO = {
   "talento:vida-longa-ao-rei": porDia(() => vezes(1)), "talento:me-protejam": porDia((c) => vezes(1 + marcos(c.nivelEm?.(CLASSE) ?? c.nivel, [8, 16]))),
   "talento:comandar-o-fluxo": porDia(peloCarisma), "talento:liderar-pelo-exemplo": porDia(peloCarisma),

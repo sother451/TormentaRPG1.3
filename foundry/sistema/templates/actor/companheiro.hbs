@@ -4,8 +4,8 @@
 {{#each aba_companheiro.lista}}
 <div class="t13-mag t13-par t13-atq t13-cmp repcontainer" data-secao="talento"><div class="repitem" data-linha="{{id}}">
   <section class="t13-cmp-topo">
-    <label class="t13-cmp-nome">Nome<input type="text" data-companheiro="nome" value="{{nomeEscrito}}" placeholder="{{#if montaria}}Montaria{{else}}Companheiro animal{{/if}}"{{#unless @root.editavel}} disabled{{/unless}} /></label>
-    <label>Animal<input type="text" data-companheiro="especie" value="{{especie}}" placeholder="{{#if montaria}}Cavalo, lobo, grifo...{{else}}Lobo, águia, urso...{{/if}}"{{#unless @root.editavel}} disabled{{/unless}} /></label>
+    <label class="t13-cmp-nome">Nome<input type="text" data-companheiro="nome" value="{{nomeEscrito}}" placeholder="{{#if lacaio}}Lacaio morto-vivo{{else if montaria}}Montaria{{else}}Companheiro animal{{/if}}"{{#unless @root.editavel}} disabled{{/unless}} /></label>
+    <label>{{#if lacaio}}Era{{else}}Animal{{/if}}<input type="text" data-companheiro="especie" value="{{especie}}" placeholder="{{#if lacaio}}Esqueleto, zumbi...{{else if montaria}}Cavalo, lobo, grifo...{{else}}Lobo, águia, urso...{{/if}}"{{#unless @root.editavel}} disabled{{/unless}} /></label>
     <div class="t13-cmp-nivel" title="Sobe junto com o {{dono}}"><b>{{nivel}}</b><span>nível</span></div>
   </section>
   <section class="t13-cmp-faixa">
@@ -18,15 +18,35 @@
   {{#with segunda}}<div class="t13-cmp-regras"><p><b>Segunda montaria (Campeão Equestre):</b> idêntica a esta, sem os equipamentos. Quem a usar tem Cavalo toma Peão.</p><label>PV de {{../pvMax}}<input type="number" data-companheiro="pv2" value="{{pv}}"{{#unless @root.editavel}} disabled{{/unless}} /></label></div>{{/with}}
   {{#if caido}}<div class="t13-cmp-caido"><span><b>Caído.</b> {{volta}}</span><button type="button" data-action="mexerReserva" data-acao="comp-voltar">Trazer de volta</button></div>{{/if}}
 
+  {{#with equipamento}}<div class="t13-atq-titulo"><h4>Equipamento</h4></div>
+  <div class="t13-cmp-pontos">
+    <label title="Quanto a armadura soma na CA. Leve ou média">CA da armadura<input type="number" min="0" data-companheiro="ca" value="{{ca}}"{{#unless @root.editavel}} disabled{{/unless}} /></label>
+    <label title="Quanto o escudo soma na CA">CA do escudo<input type="number" min="0" data-companheiro="esc" value="{{esc}}"{{#unless @root.editavel}} disabled{{/unless}} /></label>
+    <label title="Simples ou marcial">Arma<input type="text" data-companheiro="arma" value="{{arma}}" placeholder="Espada longa"{{#unless @root.editavel}} disabled{{/unless}} /></label>
+    <label{{#if falta}} class="falta"{{/if}}>Dado de dano<input type="text" data-companheiro="dado" value="{{dado}}" placeholder="1d8"{{#unless @root.editavel}} disabled{{/unless}} /></label>
+    <label>Crítico<input type="text" data-companheiro="cri" value="{{cri}}" placeholder="19-20/x2"{{#unless @root.editavel}} disabled{{/unless}} /></label>
+    <label>Bônus mágico<input type="number" min="0" data-companheiro="mag" value="{{mag}}"{{#unless @root.editavel}} disabled{{/unless}} /></label>
+    {{#with adj}}<label title="Exército dos Mortos: +1 no ataque e no dano, e mais 1 por outro morto-vivo junto dele">Mortos-vivos adjacentes<input type="number" min="0" data-companheiro="adj" value="{{valor}}"{{#unless @root.editavel}} disabled{{/unless}} /></label>{{/with}}
+  </div>{{/with}}
+
   <div class="t13-atq-titulo"><h4>Ataques</h4></div>
   <div class="t13-mag-cartoes">
     <div class="t13-mag-cartao">
       <div class="t13-mag-cartao-topo"><div><b class="t13-mag-nome">Arma natural</b><small>dois ataques, uma rolagem para cada</small></div><button type="button" class="t13-mag-lancar" data-action="mexerReserva" data-acao="comp-atacar">Atacar</button></div>
       <div class="t13-atq-numeros"><div title="{{ataque.dica}}"><span>Ataque</span><b>{{ataqueTexto}}</b></div><div title="{{dano.dica}}"><span>Dano</span><b>{{danoTexto}}</b></div></div>
+      {{#if critico}}<p>Crítico natural <b>{{critico}}</b> <small>Santuário Ancestral</small></p>{{/if}}
       {{#if veneno}}<p>Veneno: Fortitude CD <b>{{cd}}</b> ou mais <b>{{veneno}}</b> de dano</p>{{/if}}
       <div class="t13-atq-abrir"><details data-detalhe="cmp-conta"{{#if (lookup @root.ui.detalhes "cmp-conta")}} open{{/if}}><summary>Conta</summary>
         <div class="t13-atq-conta"><div><h5>Ataque <b>{{ataqueTexto}}</b></h5>{{> t13CmpPartes ataque.partes}}</div><div><h5>Dano <b>{{danoTexto}}</b></h5>{{> t13CmpPartes dano.partes}}</div></div></details></div>
     </div>
+    {{#if armaTexto}}<div class="t13-mag-cartao">
+      <div class="t13-mag-cartao-topo"><div><b class="t13-mag-nome">{{arma.nome}}</b><small>arma equipada</small></div><button type="button" class="t13-mag-lancar" data-action="mexerReserva" data-acao="comp-arma">Atacar</button></div>
+      <div class="t13-atq-numeros"><div title="{{arma.ataque.dica}}"><span>Ataque</span><b>{{armaTexto.ataque}}</b></div><div title="{{arma.dano.dica}}"><span>Dano</span><b>{{armaTexto.dano}}</b></div>{{#if arma.critico}}<div><span>Crítico</span><b>{{arma.critico}}</b></div>{{/if}}</div>
+    </div>{{/if}}
+    {{#each formas.ataques}}<div class="t13-mag-cartao">
+      <div class="t13-mag-cartao-topo"><div><b class="t13-mag-nome">{{nome}}</b><small>da sua Forma Selvagem</small></div><button type="button" class="t13-mag-lancar" data-action="mexerReserva" data-acao="{{acao}}">Atacar</button></div>
+      <div class="t13-atq-numeros"><div title="{{../ataque.dica}}"><span>Ataque</span><b>{{../ataqueTexto}}</b></div><div title="{{../dano.dica}}"><span>Dano</span><b>{{texto}}</b></div></div>
+    </div>{{/each}}
     {{#if teiaTexto}}<div class="t13-mag-cartao">
       <div class="t13-mag-cartao-topo"><div><b class="t13-mag-nome">Teia</b><small>ação padrão, até 18m</small></div><button type="button" class="t13-mag-lancar" data-action="mexerReserva" data-acao="comp-teia">Lançar</button></div>
       <div class="t13-atq-numeros"><div><span>Ataque à distância</span><b>{{teiaTexto}}</b></div><div><span>CD para escapar</span><b>{{cd}}</b></div></div>
@@ -46,13 +66,14 @@
   <div class="t13-cmp-habilidades">
     {{#each habilidades}}<div class="{{#if falta}}falta{{/if}}"><div class="t13-cmp-menus">{{> t13CmpMenu}}{{#with extra}}{{#if livre}}<input type="text" data-companheiro="{{chave}}" value="{{valor}}" placeholder="Qual manobra?" aria-label="{{rotulo}}"{{#unless @root.editavel}} disabled{{/unless}} />{{else}}{{> t13CmpMenu}}{{/if}}{{/with}}</div>{{#if texto}}<p>{{texto}}</p>{{/if}}</div>{{/each}}
   </div>{{/if}}
-  {{#if regras}}<div class="t13-cmp-regras"><p><b>Regras de Combate:</b> usa a sua Lista de Presas, com Sentidos Aguçados e Caminho do Caçador. CA +4, RD 5, RE 5, resistência à magia +2 e Vitalidade, já somados.</p>{{#with tamanhoDasRegras}}<label{{#if falta}} class="falta"{{/if}}>Tamanho {{> t13CmpMenu}}</label>{{/with}}</div>{{/if}}
+  {{#if formas.notas.length}}<div class="t13-cmp-regras"><p><b>Da sua Forma Selvagem:</b> {{#each formas.notas}}{{this}}. {{/each}}</p></div>{{/if}}
+  {{#if avatar}}<div class="t13-cmp-regras"><p><b>Avatar dos Deuses:</b> um tamanho maior, CA +4, RD 5, RE 5, resistência à magia +2, atributos e Vitalidade, já somados.</p></div>{{else if regras}}<div class="t13-cmp-regras"><p><b>Regras de Combate:</b> usa a sua Lista de Presas, com Sentidos Aguçados e Caminho do Caçador. CA +4, RD 5, RE 5, resistência à magia +2 e Vitalidade, já somados.</p>{{#with tamanhoDasRegras}}<label{{#if falta}} class="falta"{{/if}}>Tamanho {{> t13CmpMenu}}</label>{{/with}}</div>{{/if}}
 
   <details class="t13-cmp-evolucao" data-detalhe="{{chaveEvolucao}}"{{#if evolucaoAberta}} open{{/if}}><summary><b>Evolução</b> <span>{{#if faltamPontos}}{{#if (eq faltamPontos 1)}}falta 1 escolha{{else}}faltam {{faltamPontos}} escolhas{{/if}}{{else}}completa{{/if}}</span></summary>
     <p class="t13-dica">{{#if montaria}}Perícias treinadas: 2 + INT, no mínimo 1{{else}}Duas perícias treinadas{{/if}}, menos as de Inteligência e Carisma. Um ponto de atributo a cada nível par, nunca no mesmo duas vezes seguidas.</p>
     <div class="t13-cmp-pontos">{{#each evolucao}}<label{{#if falta}} class="falta"{{/if}}>{{rotulo}}{{> t13CmpMenu}}</label>{{/each}}</div>
   </details>
   {{#if imunidades}}<p class="t13-dica">{{imunidades}}</p>{{/if}}
-  <p class="t13-dica">Age no turno do {{dono}}, na mesma iniciativa, com as próprias ações{{#if montaria}}. Com você montado, {{#if acoesProprias}}cada um tem uma ação padrão e uma de movimento{{else}}os dois dividem uma ação padrão e uma de movimento{{/if}}.{{else}}: padrão, movimento, livre e completa.{{/if}}</p>
+  <p class="t13-dica">Age no turno do {{dono}}, na mesma iniciativa{{#if (or druida lacaio)}}, com uma ação padrão por rodada. Uma vez por rodada, gaste a sua ação de movimento para ele ter uma também{{#if druida}}, se puder ouvir você{{/if}}.{{else}}, com as próprias ações{{#if montaria}}. Com você montado, {{#if acoesProprias}}cada um tem uma ação padrão e uma de movimento{{else}}os dois dividem uma ação padrão e uma de movimento{{/if}}.{{else}}: padrão, movimento, livre e completa.{{/if}}{{/if}}</p>
 </div></div>
 {{/each}}

@@ -3,6 +3,68 @@
 Da versão mais nova para a mais antiga. Cada versão traz o que mudou para quem joga; no fim ficam as
 [regras decididas pela mesa](#regras-decididas-pela-mesa) e o que [ainda está na mão ou em aberto](#ainda-na-mão-ou-em-aberto).
 
+## 0.8.12 — 30/12/2026
+- **Clérigo revisado inteiro**, com um quadro próprio na aba Ataques.
+  - **Canalizar Energia:** o botão rola os dados do seu nível e conta os usos do dia. O chat mostra uma rolagem só, que vale para a cura e para o dano, e a CD de Vontade. Cada um soma na própria ficha. A energia segue o reino da sua divindade.
+  - **Divina Comédia:** Exorcismo Final, Baixa do Soldado ou os dois, conforme a divindade, com CD e nível máximo do alvo. Gasta um uso de Canalizar. Detectar Mortos-Vivos fica à vontade.
+  - **Com o símbolo:** já vem ligado. Se desligar, cada magia de Clérigo rola Religião (CD 15 + nível da magia) no chat; se falhar, os PM são gastos mesmo assim.
+  - **A Fé move Montanhas** e **Apostolização** têm botão e 3 usos por dia. A Apostolização conta as 10 rodadas.
+  - **A última ceia:** o botão cria a linha da magia na aba Magias. Você monta com o mestre, e ela sai uma vez por dia, sem preparar.
+  - **De Corpo e Alma:** segundo Canalizar na rodada, com metade dos dados. Gasta outro uso.
+  - **Infusão de Glória** sobe um dado por rodada seguida, até 3, e desce um por rodada parada. **Banhado na Glória** não gasta uso e vai a 18m.
+  - **Graças de Dante** e **Apatia para os Mortos:** escreva o ND do morto-vivo e ligue o botão.
+  - **Os Infernos de Dante:** cada Divina Comédia já solta um Canalizar de 9m, sem gastar outro uso.
+  - **Na janela de Lançar:** Roda do Destino, Evangelismo, Piedade dos Anjos (os PV temporários entram e saem sozinhos) e Cura Gentil.
+  - **Luz e Trevas:** escolha Corrupção ou Salvação no quadro; a metade do valor aparece no chat, uma vez por rodada.
+  - **Contra o mesmo Inimigo:** o +4 também vai para a ficha dos aliados marcados no mapa.
+  - **Outros com botão:** Palavras da Vida, Expulsar/Fascinar Mortos-Vivos e Luz da Alvorada/Ocaso.
+- **Druida revisado inteiro**, com um quadro próprio na aba Ataques.
+  - **Forma Selvagem:** marque as formas, até o limite do nível, e clique em Assumir a forma. Gasta um uso e liga tudo de uma vez. Trocar as formas gasta outro uso; voltar ao normal não gasta. Ficar inconsciente desfaz a forma.
+  - **Equipamento na forma:** armas, armadura, escudo, cajados e varinhas são absorvidos e param de valer. Os acessórios mágicos continuam.
+  - **Armas naturais:** garras, mordida e pancada entram sozinhas em Armas, com o dado do nível e do tamanho, e saem com a forma.
+  - **Astúcia em Sabedoria** sobe a CD e o dano, mas não os PM nem os usos por dia.
+  - **Magias na forma:** antes do 5º nível a ficha avisa que você não pode. Depois, a CD +2 do Sítio Sagrado e a Balança Natural entram sozinhas, e o dano pode virar físico na janela de Lançar.
+  - **Forma Elemental** (Elementalista): Água, Ar, Fogo ou Terra, com RD, imunidades, deslocamento e os efeitos escritos no quadro. Junto com Planta, ficam as duas pancadas de dano maior.
+  - **Regeneração Selvagem** cura no começo do seu turno por 3 rodadas e soma com a cura acelerada que você lançou em si. Com **Recomposição**, na forma, a cura entra toda de uma vez.
+  - **Companheiro animal:** o vínculo com a Natureza abre a aba Companheiro, com o dano, as ações e os talentos do Druida. Com Avatar dos Deuses, um botão leva as suas formas para ele.
+  - **Convocar Espíritos** cria a linha da magia na aba Magias, como A última ceia.
+  - **Com botão:** Recomposição Rápida, Resiliência Feral, Líder da Matilha, Teia, Empatia Selvagem e Enganação para passar por animal.
+  - **Sempre ligado:** os três efeitos do Coração Selvagem. Não somam com Perfeição dos Animais.
+- **Necromante revisado inteiro**, com um quadro próprio na aba Ataques.
+  - **Foice Negra** (Guerreiro): entra sozinha em Armas, com INT no ataque e no dano e bônus mágico de +1 a +5 pelo nível de Necromante.
+  - **Campo Valor:** guarda o dano do seu último ataque ou magia, e você pode corrigir. Ao lado, os botões **Cura da foice**, **Colheita Sombria** (vira PV temporários) e **Purgatório** (vira cura e gasta o uso do dia).
+  - **Lacaio morto-vivo** (Comandante): ganha a aba Lacaio, com PV, ataques, perícias, evolução e equipamento simples: CA da armadura e do escudo e uma arma. O dano dele também vai para o campo Valor.
+  - **Com o item:** já vem ligado. Se desligar, cada magia de Necromante rola Identificar Magia (CD 15 + nível da magia); se falhar, os PM são gastos mesmo assim.
+  - **Armadura de Ossos** e **Lâmina Profana** têm botão e custam 1 PM. **Duro de Matar** conta 1, 2 ou 3 usos por dia.
+  - **Peste Sanguínea:** o chat das magias de Necromancia mostra o teste. Escreva quantas criaturas falharam e clique em Começar: a ficha rola o dano de todas no começo dos seus turnos, por 10 rodadas, e soma em PV temporários.
+  - **Horda Cinzenta:** as três magias entram sozinhas em Conhecidas, sempre prontas e fora da conta. O quadro mostra o limite de mortos-vivos.
+  - **Exército dos Mortos** soma no lacaio, com um campo para quantos mortos-vivos estão adjacentes a ele.
+  - **Golpe do Flagelo** libera armadura leve. **Proteção Positiva** dá imunidade a níveis negativos.
+  - **Fogo Amigo Maior:** mostra quantas criaturas cabem e guarda os nomes.
+  - **A 10ª Esfera:** escolha uma das três magias prontas (10 PM) ou crie a sua. Sai uma vez por dia, sem preparar.
+  - **Lich:** voo 18m, RD 15/mágica, imunidades, toque paralisante, aura de medo e +1d8+5 nos ataques naturais.
+  - **Comandar a Horda:** opção "em um lacaio" na janela de Lançar, com a duração dobrada de graça.
+- **Cronomante revisado inteiro**, com um quadro próprio na aba Ataques.
+  - **Roubar Segundos:** na janela de Lançar, escolha quantas criaturas a magia afeta, sem contar você nem quem já está com outra magia sua. Cada uma dá +1 em CA e +2 em Iniciativa, até metade do seu nível de Cronomante em cada bônus. Entra e sai sozinho, junto com a magia. Antes era um +1 e +2 fixo, ligado à mão.
+  - **Regra de Três:** a ficha conta as magias da rodada e já marca o desconto na terceira. Passar turno ou o combate do Foundry recomeça a conta.
+  - **Com o item:** já vem ligado. Se desligar, cada magia de Cronomante rola Identificar Magia (CD 15 + nível da magia); se falhar, os PM são gastos mesmo assim.
+  - **Piscadela:** o botão gasta 1 PM e rola a Iniciativa, para comparar com a jogada de ataque.
+  - **Inversão** e **Mais uma Vez** contam 1, 2 ou 3 usos por dia. Do 12º nível em diante, a ficha anota os seus PV no começo do turno e a Inversão devolve o que você perdeu. Os PV temporários de Mais uma Vez entram no seu próximo turno e saem no seguinte.
+  - **Paradoxos:** rola de novo a última magia que você lançou, sem gastar PM. Vale o segundo resultado.
+  - **Congelamento Atemporal** e **Explosão Controlada:** opção na janela de Lançar. Os dados rolam na hora, e o chat lembra que o efeito vem depois.
+  - **Controle de Grupo** e **Colapso Temporal:** Lentidão, Velocidade e Parar o Tempo entram sozinhas em Conhecidas, sempre prontas e fora da conta. Com o Colapso, Parar o Tempo dura 5 rodadas e não aceita Estender Magia.
+  - **Exílio Cósmico** enche os PV. **Renascimento Regenerativo** enche PV, PM e usos do dia. Os dois voltam no descanso longo, com o aviso de que só valem uma vez por semana.
+  - **A 10ª Esfera:** escolha uma das três magias prontas (10 PM) ou crie a sua. Sai uma vez por dia, sem preparar.
+- **Corrigido:** Velocidade do Pensamento não somava na Iniciativa, e Pense Rápido não baixava o custo de Acelerar Magia.
+- **Usos por dia, em todas as classes:** bônus de magia, de item ou temporário no atributo não dão mais usos. Antes, só o Druida seguia essa regra.
+- **Corrigido:** o Ritual do Lich derrubava os PV. Agora são 24 + 6 por nível seguinte, no lugar dos da classe.
+- **Corrigido:** o Necronomicon pedia as cinco magias em dois lugares. Ficou só a lista de magias conhecidas; o que estava escrito nos campos antigos deixa de aparecer.
+- **Curar na aba Parâmetros:** escreva quantos PV recuperou e clique em Curar. Soma nos PV e para no máximo.
+- **PV temporário** ganhou uma linha própria debaixo dos PV, com barra e o limite (metade dos PV máximos).
+- **Barra do token:** o dano (por exemplo, -10) gasta primeiro os PV temporários, e a cura (+10) para no máximo.
+- **Corrigido:** Expulsar/Fascinar Mortos-Vivos e Luz da Alvorada/Ocaso ficavam bloqueados para todo Clérigo.
+- **Corrigido:** Santuário Ancestral dava a segunda concentração também a quem tem vínculo com a Natureza, e Convocar Espíritos mostrava um pedaço da lista de formas.
+
 ## 0.8.11 — 30/12/2026
 - **A ficha não pergunta mais se o ataque acertou**, em nenhuma classe. Você liga um botão, os bônus entram e ficam até você desligar.
   - **Samurai:** Ossos da Montanha e Sabedoria das Eras já entram em uso por 3 rodadas depois do ataque. Errou? Clique em Encerrar.
@@ -447,6 +509,45 @@ Ajustes do primeiro teste em mesa.
 
 ## Regras decididas pela mesa
 
+**Cronomante**
+
+- Roubar Segundos conta por criatura afetada, não por magia: a mesma criatura com duas magias suas conta uma vez só. Vale pela duração original: Estender Magia não estica o bônus.
+- Regra de Três: truques e a magia grátis do Item de Poder contam.
+- Mais uma Vez: não dá para ativar de novo antes do próximo turno. Se o combate acabar antes, o uso fica gasto.
+- Exílio Cósmico e Renascimento só lembram das condições; quem desmarca é o jogador.
+- Magia adiada: os dados podem rolar ao lançar, e o efeito acontece depois. Quem controla é o jogador.
+- Exílio Cósmico e Renascimento Regenerativo voltam no descanso longo; contar a semana é com o jogador.
+- Magia de 10º ciclo custa 10 PM. A magia a mais do Transe Temporal paga o custo normal dela.
+- Ecos custa o ciclo da magia menos 1, e a segunda vez repete o mesmo dano ou efeito. Junto com uma magia adiada: no turno 1 você lança, no 2 ela acontece e no 3 vem o eco.
+- Com Colapso Temporal, Parar o Tempo dura sempre 5 rodadas e não pode receber Estender Magia.
+
+**Necromante**
+
+- A cura da foice vem com o dano rolado, e o jogador corrige se o inimigo tinha redução de dano.
+- O lacaio e o Lich não recuperam PV no descanso.
+- As três magias prontas da 10ª Esfera custam 10 PM.
+- Armadura de Ossos custa 1 PM e dá +4 no 1º nível de Necromante, mais 1 a cada 3 níveis: +5 no 4º, +10 no 19º.
+- Horda Cinzenta: o limite é o dobro do triplo do nível, e Servos de Tenebra vale mesmo para quem não é devoto das Trevas.
+- Peste Sanguínea em magia sem teste: a magia funciona, e o alvo faz Fortitude só contra a Peste.
+
+**Druida**
+
+- Na Forma Selvagem, armas e armaduras deixam de estar ativas. Só os acessórios mágicos continuam.
+- Guerreiro vale para todo ataque e dano com arma na forma, não para o dano das magias.
+- Atributo que sobe com a forma muda CD e dano, mas não PM nem usos por dia.
+- Regeneração Selvagem não soma com ela mesma, soma com as outras curas aceleradas da classe, e não tem limite fora de combate. Resiliência Feral também a ativa.
+- Forma Elemental da Terra dá RD igual ao dobro do nível, no lugar da RD 10. Soma só com RD de fonte diferente, como magia.
+- Planta e Forma Elemental juntas: só duas pancadas, com o dano maior.
+- Coração Selvagem não soma com Perfeição dos Animais.
+
+**Clérigo**
+- De Corpo e Alma gasta outro uso de Canalizar Energia. O Canalizar que Os Infernos de Dante gera não gasta.
+- Infusão de Glória soma nos dados de Banhado na Glória: de 10d12 até 13d12.
+- Em multiclasse, "metade do nível" é a do personagem (usos e CD). Os dados usam só o nível de Clérigo.
+- Contra o mesmo Inimigo vale também para o próprio Clérigo.
+- A última ceia é uma magia criada pelo jogador, com a aprovação do mestre.
+- Divindade Neutra não pega Expulsar/Fascinar Mortos-Vivos nem Luz da Alvorada/Ocaso.
+
 **Cavaleiro**
 - A montaria segue a regra da Montaria Sagrada do Paladino: mesmo tamanho do dono. O nível dela é o nível de Cavaleiro.
 - Sem Trégua só vale flanqueando, para o Cavaleiro e para quem flanqueia com ele.
@@ -488,6 +589,7 @@ Ajustes do primeiro teste em mesa.
 - Escola de Escudos pede Ataque com Escudo.
 
 **Rolagens e bônus**
+- Bônus de magia, de item ou temporário num atributo não aumentam usos por dia, PM nem magias conhecidas.
 - Acerto crítico, como na ficha do Roll20: multiplica o golpe inteiro (dado, número escrito no Dano, metade do nível, atributo, talentos,
   Modificadores e bônus da arma mágica). O que está em Extra não multiplica. O Flagelo Encadeado não multiplica: ele prende.
 - Toda RD dos personagens é RD/Mágica. Arma mágica menor (e madeira Tollon, que é a Madeira Negra) ou média (e adamante) passa
@@ -534,8 +636,8 @@ Ajustes do primeiro teste em mesa.
 
 ## Ainda na mão ou em aberto
 
-- **Só no texto, a mesa aplica:** Equações Taumatológicas, Truque das Equações, Autofagia, Peste Sanguínea, Luz e Trevas,
-  Transfusão Mágica, os metamágicos grátis de Contos da Floresta, os PV do Lich e os custos de Zauber e
+- **Só no texto, a mesa aplica:** Equações Taumatológicas, Truque das Equações, Autofagia,
+  Transfusão Mágica, os metamágicos grátis de Contos da Floresta e os custos de Zauber e
   Essência.
 - **Magias em aliados:** só para fichas de personagem ligadas ao token. Camuflagem (Nublar, Deslocamento, Escudo Entrópico) e as duas magias de Imunidade a Magia aparecem só como lembrete. Com outras magias gloriosas ativas, Elmo Glorioso guarda só a primeira habilidade.
 - **Duração de magias:** magias em massa de arma valem para uma arma da ficha por vez. As rodadas do Espírito Tenaz também se gastam pelo botão.
@@ -543,9 +645,15 @@ Ajustes do primeiro teste em mesa.
 - **Ladino:** a ficha não confere se o alvo está desprevenido, flanqueado, a até 9m ou imune. Linguagem das Ruas, Esquadrão de Fuga, Mimetismo, Encontrar Armadilhas e Ladinagem a Distância são só texto. Rolar os Dados esquece o último teste se a página for recarregada.
 - **Ninja:** a ficha não confere sombras, paredes, céu aberto nem se o alvo está desprevenido. O clone da Dança das Sombras e os seguidores da Hierarquia do Clã não têm ficha. A Shuriken continua como corpo a corpo porque arremesso usa Força, mas não vale no que pede ataque corpo a corpo. Na arma dupla, a segunda ponta fica no texto.
 - **Ranger:** a ficha não confere se a criatura está na lista: quem marca o alvo é você. Os aliados do Grupo de Caça ligam o bônus em Modificadores. Terreno difícil, rastreio, Marca do Caçador, Alquimia Secreta, Guia das Matas e Meditação em Grupo são só texto.
+- **Clérigo:** a ficha não confere distância, quem é morto-vivo nem se o alvo passou em Vontade. O Símbolo Sagrado mostra os PV, mas não conta o dano nele. Irmãos da Fé é só texto.
 - **Cavaleiro:** a ficha não confere distância, quem está adjacente nem se o inimigo falhou em Vontade: Altivez, Opressão, Orgulho e Nobreza mostram a CD, e a condição do inimigo é na mão. Escolher aliados novos, idiomas, o Feudo e o Carisma emprestado do Grupo de Apoio são só texto. A soma dos PV da Formação Inquebrável é na mão.
 - **Montaria:** fica na aba Montaria, sem token próprio. Equipamento, condições e magias dela são na mão.
-- **Companheiro animal:** fica na aba Companheiro da ficha do Ranger, sem ficha nem token próprios. Condições, magias e manobras dele são na mão.
+- **Druida:** a ficha não confere distância nem se o alvo falhou no teste. Os efeitos dos elementos nos inimigos, Bote, Teia e os sentidos dos Instintos Apurados são lembretes. Congregação da Selva, A Natureza Provê e Corpo Atemporal são só texto.
+- **Necromante:** a ficha não confere distância, quem falhou na Peste, quem é morto-vivo nem a falha arcana. O item mostra RD e PV, mas não conta o dano nele. As armas marciais do Golpe do Flagelo não contam nos pré-requisitos de talentos. Comandar a Horda lança uma vez; as cópias para os outros lacaios são na mão. Carisma Mortal, Estudos Arcanos, Língua dos Mortos e a filacteria são só texto.
+- **Roubar Segundos:** a conta vem da janela de Lançar. Se você desligou a pergunta na linha da magia, o bônus não entra.
+- **Cronomante:** a ficha não confere se você está desprevenido nem guarda a lista das magias adiadas. O item mostra RD e PV, mas não conta o dano nele. Paradoxos esquece a última magia se a página for recarregada. Mestre do Tempo, Planos Futuros, Estudos Arcanos e Ajuda de outros Tempos são só texto.
+- **Lacaio morto-vivo:** fica na aba Lacaio, sem token próprio. Condições, crítico e magias dele são na mão.
+- **Companheiro animal:** fica na aba Companheiro da ficha do Ranger ou do Druida, sem ficha nem token próprios. Condições, magias e manobras dele são na mão.
 - **Samurai, só no texto:** Princípios do Bushido, Faça o seu Pior, Vigia Serena, Aliança dos Clãs e Conhecimento do Clã. A Sombra do Relâmpago tira Agarrado e Enredado; a ficha não tem a condição Imobilizado.
 - **Armadura à mão:** Armadura Sagrada do Cruzado e as melhorias das armaduras comuns do compêndio mudam os números na própria linha da armadura. As
   armaduras da Forja (obra-prima, mitral e as outras) são automáticas.

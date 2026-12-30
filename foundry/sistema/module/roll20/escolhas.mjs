@@ -57,10 +57,10 @@ const FORMAS = {
   "lebre": [s("Atletismo", 10, EM_FORMA), s("Acrobacia", 10, EM_FORMA)]
 };
 /** Forma Selvagem: quantas vem do nome na tabela, "Forma Selvagem (3 Formas)"; Elementalista aumenta e dá mais uma. */
-const formas = (classe, comElementalista) => ({
-  rotulo: "Formas ativas", livre: true, fechado: true, textos: true,
+const formas = (classe, comElementalista, { rotulo = "Formas ativas", efeitos = FORMAS } = {}) => ({
+  rotulo, livre: true, fechado: true, textos: true,
   quantas: (c) => (c.tem("elementalista") ? comElementalista : Number(/\((\d+) Formas?\)/i.exec(c.nome)?.[1]) || 0),
-  opcoes: (c) => [...doSite(classe, "formas-selvagens", FORMAS)(c), ...(c.tem("elementalista") ? [{ nome: "Forma Elemental", texto: "Veja o talento Elementalista." }] : [])]
+  opcoes: (c) => [...doSite(classe, "formas-selvagens", efeitos)(c), ...(c.tem("elementalista") ? [{ nome: "Forma Elemental", texto: "Veja o talento Elementalista." }] : [])]
 });
 
 const IMUNIDADES = (c) => ({ total: c.feitas.includes("Imunidades") ? 1 + Math.floor(c.tormenta / 7) : 0 }).total;
@@ -107,7 +107,7 @@ export const ESCOLHAS_DE_CLASSE = {
     opcoes: ["FOR", "DES"].map((a) => ({ nome: a === "FOR" ? "Força" : "Destreza", efeitos: [b(a, (c) => 2 * marcos(c.nivelClasse, [8, 16]))] })) }],
   "metamorfo:aspecto-natureza": [{ rotulo: "Tamanho", quantas: uma, opcoes: nomes(["Aumentar uma categoria", "Diminuir uma categoria"]) }],
   "metamorfo:forma-selvagem": [formas("metamorfo", 15)],
-  "druida:forma-selvagem": [formas("druida", 8)],
+  "druida:forma-selvagem": [formas("druida", 8, { rotulo: "Formas marcadas (assuma na aba Ataques)", efeitos: {} })],
   "ninja:truque-ninja": [{ rotulo: "Truques preparados", livre: true, fechado: true, textos: true, quantas: (c) => (c.nivelClasse >= 4 ? 2 + marcos(c.nivelClasse, [7, 10, 13, 16, 19]) : 0),
     opcoes: doSite("ninja", "truques-ninja") }],
   "alquimista-drogadora:sangue-rosa": [{ rotulo: "Características", quantas: nosNiveis(1, 5, 10),
@@ -116,7 +116,6 @@ export const ESCOLHAS_DE_CLASSE = {
         efeitos: [b("Curar", (c) => c.nivelClasse), s("Conhecimento", (c) => c.nivelClasse, "só Natureza")] }] }],
   "clerigo:simbolo-sagrado": [OBJETO], "cronomante:item-poder": [OBJETO], "necromante:item-poder": [OBJETO], "numeromante:item-poder": [OBJETO],
   "geomante-naturalista:bencao-natureza": [{ rotulo: "Magias divinas", modo: "texto", livre: true, quantas: () => 5 }],
-  "necromante:necronomicon": [{ rotulo: "Magias divinas de Necromancia", modo: "texto", livre: true, quantas: () => 5 }],
   "usurpador:evolucao-essencial": [{ rotulo: "Essências", modo: "texto", livre: true, quantas: () => 3 }],
   "cavaleiro-arcano:evolucao-arsenal": [{ rotulo: "Zaubers", modo: "texto", livre: true, quantas: () => 3 }]
 };
@@ -138,6 +137,7 @@ export const ESCOLHAS_DE_TALENTO = {
   "rapidez-de-recarga": texto("Arma", armas), "rapidez-de-recarga-aprimorada": texto("Arma", armas), "perito-em-arma": texto("Arma", armas),
   "artista-em-conjunto-solo": caixas("Situação", ["Conjunto", "Solo"]),
   "dominar-magia": texto("Magia", magias), "foco-em-magia": texto("Magia", magias), "foco-em-magia-aprimorado": texto("Magia", magias),
+  "coracao-selvagem": texto("Magia divina de até 6º ciclo", null, 2),
   "expert-em-catalisador": caixas("Catalisador", ["Cajado", "Cetro", "Varinha", "Orbe"]),
   "substituicao-elemental": caixas("Elemento", ENERGIAS),
   "personalizar-magia": texto("Tema"),

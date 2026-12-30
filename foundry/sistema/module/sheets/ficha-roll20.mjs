@@ -92,6 +92,7 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       tirarMagia: FichaRoll20Sheet.#tirarMagia,
       importarRoll20: FichaRoll20Sheet.#importarRoll20,
       trocarTema: FichaRoll20Sheet.#trocarTema,
+      curar: FichaRoll20Sheet.#curar,
       descansoRapido: FichaRoll20Sheet.#descansoRapido,
       descansoLongo: FichaRoll20Sheet.#descansoLongo
     }
@@ -123,7 +124,7 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const progressao = contextoDaProgressao(fonte, ficha, reps.talento, { catalogo, racas, mestre: game.user.isGM });
     this._prog = progressao.prog;
     const magias = abaDeMagias(fonte, ficha, { catalogo, ui: this.ui.magias, detalhes: this.ui.detalhes, ativas: this.actor.magiasNoQuadro, emCombate: this.actor.emCombate });
-    const companheiro = abaDosCompanheiros(fonte, { sab: ficha.numero("sab_mod"), pvMax: ficha.numero("pv_max") }, { catalogo, detalhes: this.ui.detalhes });
+    const companheiro = abaDosCompanheiros(fonte, { sab: ficha.numero("sab_mod"), pvMax: ficha.numero("pv_max"), int: ficha.numero("int_mod") }, { catalogo, detalhes: this.ui.detalhes });
     // A aba some com o companheiro: quem estava nela volta para Ataques
     if (!companheiro && this.ui.aba === "companheiro") this.ui.aba = "ataque";
     return Object.assign(contexto, {
@@ -188,6 +189,37 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       campo.addEventListener("change", (event) => {
         event.stopPropagation();
         if (this.isEditable) this.actor.mudarCavaleiro(campo.dataset.cavaleiro, campo.value);
+      });
+    }
+    // Cura: escrever não salva a ficha (redesenharia antes do clique em Curar); Enter vale como o botão
+    for (const campo of this.element.querySelectorAll("[data-curar]")) {
+      campo.addEventListener("change", (event) => event.stopPropagation());
+      campo.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter") return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (this.isEditable) this.actor.curar(campo.value);
+      });
+    }
+    // Clérigo: ND do morto-vivo
+    for (const campo of this.element.querySelectorAll("[data-clerigo]")) {
+      campo.addEventListener("change", (event) => {
+        event.stopPropagation();
+        if (this.isEditable) this.actor.mudarClerigo(campo.dataset.clerigo, campo.value);
+      });
+    }
+    // Necromante: Valor, criaturas com a Peste e nomes do Fogo Amigo Maior
+    for (const campo of this.element.querySelectorAll("[data-necromante]")) {
+      campo.addEventListener("change", (event) => {
+        event.stopPropagation();
+        if (this.isEditable) this.actor.mudarNecromante(campo.dataset.necromante, campo.value);
+      });
+    }
+    // Druida: atributo, tamanho e elemento das formas
+    for (const campo of this.element.querySelectorAll("[data-druida]")) {
+      campo.addEventListener("change", (event) => {
+        event.stopPropagation();
+        if (this.isEditable) this.actor.mudarDruida(campo.dataset.druida, campo.value);
       });
     }
     // Companheiro animal e montaria: nome, PV e escolhas
@@ -670,6 +702,10 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   static #trocarTema() {
     return mudarTema(!temaEscuro());
+  }
+
+  static #curar(_event, alvo) {
+    if (this.isEditable) return this.actor.curar(alvo.parentElement.querySelector("[data-curar]").value);
   }
 
   static #descansoRapido() {

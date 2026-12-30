@@ -20,8 +20,8 @@ const num = (ativas, campo, mais) => ficha(ativas, mais).f.numero(campo) - ficha
 /* Toda regra aponta para uma magia que existe */
 const fonte = readFileSync(new URL("../module/roll20/bonus-de-magias.mjs", import.meta.url), "utf8"), nomes = new Set(magias.map((m) => slug(m.name)));
 const chaves = [...fonte.slice(fonte.indexOf("const REGRAS")).matchAll(/^ {2}"([a-z-]+)":/gm)].map((x) => x[1]);
-assert.ok(chaves.length > 45); // Do Ninja, do Ranger e do Cavaleiro: duram no mesmo quadro, mas não são magia
-const DO_NINJA = new Set(["passos-do-ninja", "pipa-ninja", "taticas-do-cla", "kyudan", "grupo-de-caca", "confianca", "gloria"]); for (const c of chaves) assert.ok(nomes.has(c) || DO_NINJA.has(c), `sem magia: ${c}`);
+assert.ok(chaves.length > 45); // Do Ninja, do Ranger, do Cavaleiro, do Clérigo e do Druida: duram no mesmo quadro, mas não são magia
+const DO_NINJA = new Set(["passos-do-ninja", "pipa-ninja", "taticas-do-cla", "kyudan", "grupo-de-caca", "confianca", "gloria", "contra-o-mesmo-inimigo", "piedade-dos-anjos", "mais-uma-vez", "lider-da-matilha"]); for (const c of chaves) assert.ok(nomes.has(c) || DO_NINJA.has(c), `sem magia: ${c}`);
 
 /* Entre magias vale o maior; Armadura Arcana soma com magia, não com armadura */
 assert.equal(num([at("Escudo da Fé")], "ca"), 2);

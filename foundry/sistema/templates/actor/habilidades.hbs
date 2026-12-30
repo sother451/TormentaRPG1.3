@@ -39,7 +39,7 @@
           <button type="button" class="t13-mag-icone t13-mag-estrela" data-action="porEmJogo" data-valor="nao" aria-pressed="true" title="Tirar de Em jogo" aria-label="Tirar {{nome}} de Em jogo"><i class="fa-solid fa-star"></i></button>
         </div>
         {{#if falta}}<p class="t13-hab-falta">Sem o pré-requisito: {{falta}}</p>{{/if}}
-        {{#if contador}}<label class="t13-hab-usos{{#if acabou}} acabou{{/if}}">Usos <input type="number" min="0" step="1" data-campo="{{contador.campo}}" value="{{contador.atual}}" /> de {{contador.maximo}}</label>{{/if}}
+        {{#if contador}}<label class="t13-hab-usos{{#if acabou}} acabou{{/if}}">Usos <input type="number" min="0" step="1" data-campo="{{contador.campo}}" value="{{contador.atual}}" /> de {{contador.maximo}}</label>{{#if contador.aviso}}<p class="t13-dica">{{contador.aviso}}.</p>{{/if}}{{/if}}
         {{#if chave}}<label class="t13-hab-chave" title="{{chave}}"><input type="checkbox" data-postura{{#if ativa}} checked{{/if}}{{#unless @root.editavel}} disabled{{/unless}} /> Em uso</label>{{/if}}
         {{#if resumo}}<details data-detalhe="hab-jogo-{{id}}"{{#if lendo}} open{{/if}}><summary class="t13-hab-resumo" title="Clique para abrir ou fechar o texto">{{resumo}}</summary></details>{{/if}}
       </div>

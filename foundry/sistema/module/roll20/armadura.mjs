@@ -10,6 +10,7 @@
  * A linha "Armadura" que toda ficha nova traz (equipada, sem CA, tipo nem penalidade) não é uma armadura.
  * Puro (testável em Node), sem depender do motor.
  */
+import { emForma } from "./forma.mjs";
 import { slug } from "./texto.mjs";
 
 export const PERICIAS_COM_PENALIDADE = ["acrobacia", "atletismo", "furtividade", "ladinagem"];
@@ -33,17 +34,21 @@ export function proficienciasDoTexto(texto) {
   return p;
 }
 
+/** Talento de classe que ensina a usar armaduras: Golpe do Flagelo (Necromante). As armas marciais corpo a corpo dele não contam nos pré-requisitos (usuário, 30/12/2026). */
+export const proficienciasDoTalento = (nome) => (slug(nome) === "golpe-do-flagelo" ? ["armadura-leve"] : []);
+
 /** Armadura mágica cujo usuário "conta como se estivesse sem armadura" (pecas-magicas.mjs grava o Máx DES 20). */
 const LIVRES = ["armadura-de-cranio-negro", "armadura-risonha"];
-export const armaduraLivre = (system) => marcado(system.armadura_equipado) && LIVRES.includes(slug(system.armadura)) && inteiro(system.armadura_max_des) >= 20;
+export const armaduraLivre = (system) => !emForma(system) && marcado(system.armadura_equipado) && LIVRES.includes(slug(system.armadura)) && inteiro(system.armadura_max_des) >= 20;
 
 /** Tipo da armadura equipada ("leve", "media", "pesada"; "" = não informado) ou null sem armadura. */
 export function armaduraEmUso(system) {
-  if (!marcado(system.armadura_equipado) || armaduraLivre(system)) return null;
+  // Forma Selvagem: "equipamento [...] é absorvido"
+  if (!marcado(system.armadura_equipado) || emForma(system) || armaduraLivre(system)) return null;
   const tipo = TIPOS[slug(system.armadura_type)] ?? "";
   return tipo || inteiro(system.armadura_ca) || inteiro(system.armadura_penalidade) ? { tipo } : null;
 }
-export const escudoEmUso = (system) => marcado(system.escudo_equip) && Boolean(inteiro(system.escudo_ca) || inteiro(system.escudo_penalidade));
+export const escudoEmUso = (system) => !emForma(system) && marcado(system.escudo_equip) && Boolean(inteiro(system.escudo_ca) || inteiro(system.escudo_penalidade));
 
 /** "leve", "pesado" ou "corpo", pelo nome do escudo. */
 const tipoDoEscudo = (system) => ["leve", "pesado", "corpo"].find((t) => slug(system.escudo).split("-").includes(t));
@@ -159,5 +164,5 @@ export function sabeUsarEscudo(system, primeiraClasse) {
 
 function proficiencias(system, primeiraClasse) {
   const textos = [primeiraClasse.talentosAdicionais, ...Object.values(system.rep_talento ?? {}).filter((t) => !t.xtal_opcao).map((t) => t.nome)];
-  return new Set(textos.flatMap((t) => [...proficienciasDoTexto(t)]));
+  return new Set(textos.flatMap((t) => [...proficienciasDoTexto(t), ...proficienciasDoTalento(t)]));
 }

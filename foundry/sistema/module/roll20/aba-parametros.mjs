@@ -3,6 +3,7 @@
  * tela só, e Modificadores. Só leitura dos dados; os campos editáveis são os mesmos da ficha do Roll20.
  * O visual, a busca e os filtros são os da aba Magias (ligarAbaDeMagias).
  */
+import { temTalentoDeNecromante } from "./necromante.mjs";
 import { escolherSemPressao } from "./ladino.mjs";
 import { FICHA } from "./campos.mjs";
 import { avaliarAritmetica } from "./motor.mjs";
@@ -67,7 +68,7 @@ export function abaDeParametros(fonte, ficha, { ui = {}, detalhes = {}, pericias
 
   /* PV */
   const pv = Number(salvo("pv")) || 0, maximo = n("pv_max"), pvTemp = Number(salvo("pv_temp")) || 0, parte = maximo > 0 ? Math.max(0, Math.min(100, Math.round((pv / maximo) * 100))) : 0;
-  const vida = { valor: pv, maximo, temp: pvTemp, tetoTemp: Math.floor(maximo / 2), parte, pouco: maximo > 0 && pv <= maximo / 4, aberto: Boolean(detalhes["par-contas"]), nivel, classes: n("pv_formula_classes"), doAtributo: sinal(nivel * n("pv_formula_hab")), hab: { campo: campo("pv_formula_hab"), opcoes: opcoes([["0", "Nenhum"], ...SIGLAS], salvo("pv_formula_hab")) },
+  const vida = { lich: temTalentoDeNecromante(fonte, "ritual-do-lich"), positiva: temTalentoDeNecromante(fonte, "protecao-positiva"), valor: pv, maximo, temp: pvTemp, tetoTemp: Math.floor(maximo / 2), parteTemp: maximo > 1 ? Math.max(0, Math.min(100, Math.round((pvTemp / Math.floor(maximo / 2)) * 100))) : 0, parte, pouco: maximo > 0 && pv <= maximo / 4, aberto: Boolean(detalhes["par-contas"]), nivel, classes: n("pv_formula_classes"), doAtributo: sinal(nivel * n("pv_formula_hab")), hab: { campo: campo("pv_formula_hab"), opcoes: opcoes([["0", "Nenhum"], ...SIGLAS], salvo("pv_formula_hab")) },
     parcelas: paraTela([...parcelasDe(ficha, "pvnivel_outros").map((p) => ({ nome: `${p.nome} × ${nivel}`, valor: p.valor * nivel })), ...parcelasDe(ficha, "pv_outros")]) };
 
   /* CA e resistências */

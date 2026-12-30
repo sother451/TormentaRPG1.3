@@ -20,11 +20,11 @@
  * Puro (testável em Node).
  */
 import { escolhasDaLinhaEmSlug, identificarTalento } from "./bonus-talentos.mjs";
-import { proficienciasDoTexto } from "./armadura.mjs";
+import { proficienciasDoTalento, proficienciasDoTexto } from "./armadura.mjs";
 import { especialidadesTreinadas } from "./pericias.mjs";
 import { chaveDaRaca } from "./racas.mjs";
 import { maiorNivelDeMagia } from "./magias.mjs";
-import { devotosComObrigacoes, reinoDe } from "./reinos.mjs";
+import { devotosComObrigacoes, reinoDe, REINOS, tendenciaDoReino } from "./reinos.mjs";
 
 const sem = (t) => String(t ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const slug = (t) => sem(t).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
@@ -64,7 +64,7 @@ export function contextoDaFicha(system, ficha, catalogo, racas = {}, { mestre = 
   // nova vira uma linha de talento: "Usar Armas Marciais") e linhas de talento.
   const proficiencias = new Set();
   for (const p of proficienciasDoTexto(classes[0]?.dados?.talentosAdicionais ?? "")) proficiencias.add(p);
-  for (const t of talentos) for (const p of proficienciasDoTexto(t.nome)) proficiencias.add(p);
+  for (const t of talentos) for (const p of [...proficienciasDoTexto(t.nome), ...proficienciasDoTalento(t.nome)]) proficiencias.add(p);
   const grupoDe = new Map(catalogo.talentos.map((t) => [slug(t.nome), t]));
   const magias = [];
   for (let c = 0; c <= 9; c++) for (const m of Object.values(system[`rep_magias${c}`] ?? {})) magias.push({ ciclo: c, procedencia: m.xmagias_procedencia });
@@ -266,6 +266,12 @@ function condicao(ctx, original) {
     if (m[1] && !(m[1].startsWith("arcan") ? c.arcana : c.divina)) return r(c.arcana || c.divina ? false : null);
     if (m[2] && c.maxCiclo < Number(m[2])) return r(c.maxCiclo < 0 ? null : false);
     return r(true);
+  }
+  // Positiva é de divindade Bondosa e negativa, de Maligna: Neutra fica de fora (mesa, 30/12/2026)
+  if (/^habilidade de classe canalizar energia positiva\b.*negativa/.test(t)) {
+    if (!ctx.talentos.some((tl) => slug(tl.nome).startsWith("canalizar-energia"))) return r(false);
+    const fe = tendenciaDoReino(REINOS.find((x) => slug(x) === ctx.reino));
+    return fe ? r(fe !== "Neutra", fe === "Neutra" ? "só divindade Bondosa ou Maligna" : undefined) : r(null, "escolha o reino em Devoto");
   }
   // Habilidade de classe
   m = /^habilidade de classe (.+)$/.exec(texto.toLowerCase());

@@ -6,12 +6,15 @@
     <div class="t13-par-pv">
       <label>PV<input type="number" name="system.pv" value="{{vida.valor}}" /></label>
       <span class="t13-par-de">de <b>{{vida.maximo}}</b></span>
-      <label>Temp.<input type="number" min="0" name="system.pv_temp" value="{{vida.temp}}" title="PV temporários: são os primeiros a serem perdidos e se acumulam até metade dos PV máximos ({{vida.tetoTemp}})" /></label>
+      {{#if @root.editavel}}<div class="t13-par-curar"><label>Cura<input type="number" min="0" data-curar aria-label="Quantos PV recuperar" /></label><button type="button" data-action="curar" title="Soma nos PV, sem passar do máximo">Curar</button></div>{{else}}<span></span>{{/if}}
       {{#if @root.editavel}}<div class="t13-descanso">
         <button type="button" data-action="descansoRapido" aria-label="Descanso rápido" title="Descanso rápido. Teste de Constituição: recupera o resultado em PV (dobro no 5º nível, triplo no 10º, quádruplo no 15º)"><i class="fa-solid fa-mug-hot"></i> Rápido</button>
         <button type="button" data-action="descansoLongo" aria-label="Descanso longo" title="Descanso longo. Recupera todos os PV e PM, os usos diários e 1 ponto de dano de habilidade"><i class="fa-solid fa-bed"></i> Longo</button>
       </div>{{/if}}
+      {{#if vida.lich}}<p class="t13-dica">Lich: magia de cura causa dano em você; energia negativa e magias de Necromancia recuperam. O descanso não devolve PV.</p>{{else if vida.positiva}}<p class="t13-dica">Proteção Positiva: energia negativa cura você em vez de ferir.</p>{{/if}}
       <div class="t13-mag-barra"><i style="width:{{vida.parte}}%"></i></div>
+      <div class="t13-par-temp" title="PV temporários: são os primeiros a serem perdidos e se acumulam até metade dos PV máximos ({{vida.tetoTemp}})"><label>PV temporário <input type="number" min="0" name="system.pv_temp" value="{{vida.temp}}" /></label><span>de até {{vida.tetoTemp}}</span>
+        <div class="t13-mag-barra"><i style="width:{{vida.parteTemp}}%"></i></div></div>
     </div>
     {{#each defesas}}
     {{#if macro}}<button type="button" class="t13-par-valor" data-action="rolar" data-macro="{{macro}}" title="Rolar {{nome}}&#10;{{conta}}"><span>{{curto}}</span><b>{{total}}</b></button>

@@ -15,7 +15,7 @@ import { marcarCampo } from "./conta.mjs";
 import { atributoNaCa, defesaDaFicha, resumoDaDefesa } from "./armadura.mjs";
 import { intNasPericias } from "./ninja.mjs";
 import { bonusSemTreino, conhecimentoGeral } from "./sem-treino.mjs";
-import { atributosNulos, temAnticarisma } from "./atributos-nulos.mjs";
+import { atributosNulos, temAnticarisma, viraLich } from "./atributos-nulos.mjs";
 
 export const norm = (nome) => String(nome).toLowerCase().replace(/-/g, "_").replace(/\$/g, "s");
 const ATRIBUTOS = ["for", "des", "con", "int", "sab", "car"];
@@ -117,6 +117,7 @@ export class FichaRoll20 {
     }
     // Foundry: atributos nulos (contam como 10) e Anticarisma
     this.nulos = atributosNulos(fonte);
+    this.lich = viraLich(fonte);
     this.anticarisma = temAnticarisma(fonte);
     this.defesa = defesaDaFicha(fonte);
     this.bonusSemTreino = bonusSemTreino(fonte);
@@ -232,6 +233,11 @@ export class FichaRoll20 {
       pvClasse += nivel * pv;
       l.script.xclasse_pvclasse = pvClasse;
     }
+    // Ritual do Lich: 24 PV e mais 6 por nível seguinte, no lugar dos da classe
+    if (this.lich) {
+      pvTotal = nivelTotal ? 24 + 6 * (nivelTotal - 1) : 0;
+      (this.reps.class ?? []).forEach((l, i) => { l.script.xclasse_pvclasse = 6 * inteiro(l.salvos.xclasse_nivel) + (i ? 0 : 18); });
+    }
     Object.assign(this.script, { nivel: nivelTotal, bba: bbaTotal, pv_classes: pvTotal });
     this._cache.clear();
   }
@@ -319,7 +325,8 @@ export class FichaRoll20 {
     maioresPorFonte(comFonte, lista, (valor, item) => {
       (this.origens.porValor[valor] ??= []).push({ nome: `${nomeDaLinha(item.linha)} (${item.fonte})`, valor: item.total });
       const a = valor.replace(/_outros$/, "");
-      if (["Item", "Magia"].includes(item.fonte) && item.total > 0 && ATRIBUTOS.includes(a)) this.passageiros[a] = (this.passageiros[a] ?? 0) + item.total;
+      const passa = ["Item", "Magia"].includes(item.fonte) || String(item.linha.salvos.xmod_origem ?? "").startsWith("forma:");
+      if (passa && item.total > 0 && ATRIBUTOS.includes(a)) this.passageiros[a] = (this.passageiros[a] ?? 0) + item.total;
     });
     // Anticarisma: Intimidação usa For e Con no lugar do Carisma (a que já estiver escolhida na perícia não conta de novo)
     if (this.anticarisma) {
@@ -345,7 +352,7 @@ export class FichaRoll20 {
   }
 
   /**
-   * Modificador sem os bônus de item, de magia e temporários: eles não dão perícias treinadas, PM nem magias conhecidas, só
+   * Modificador sem os bônus de item, de magia, de Forma Selvagem e temporários: eles não dão perícias treinadas, PM nem magias conhecidas, só
    * mudam testes e CD (texto de Aprimorar Atributo; para itens, regra da mesa). `perda`: a perda temporária conta?
    */
   modPermanente(a, { perda = false } = {}) {
@@ -356,6 +363,8 @@ export class FichaRoll20 {
 
   /** Modificador que entra no total de PM de cada reserva. */
   scriptPm() {
+    // Usos por dia não mudam com bônus de magia, de item, de Forma Selvagem nem temporários (opcoes-de-classe.mjs)
+    for (const a of ATRIBUTOS) this.script[`${a}_permanente`] = this.modPermanente(a);
     for (const l of this.reps.pms ?? []) {
       const a = /^@\{(\w+)_mod\}$/.exec(String(l.salvos.xpm_habilidade ?? ""))?.[1];
       l.script.xpm_hab_mod = ATRIBUTOS.includes(a) ? this.modPermanente(a, { perda: true }) : inteiro(l.salvos.xpm_habilidade);

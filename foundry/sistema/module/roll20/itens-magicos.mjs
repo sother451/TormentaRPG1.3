@@ -12,6 +12,7 @@ import { defesaDaFicha } from "./armadura.mjs";
 import { pecaForjada, receitaDaLinha } from "./forja.mjs";
 import { fontesDeRecarga, magiasDoItem, PM_DO_ITEM, pmDoItem, tipoDeCarga } from "./itens-de-poder.mjs";
 import { ataqueAMao, ataquesDaPeca, basesPossiveis, defesaDaPeca, faltaBase, pecaMagica, protecaoAMao, resumoDaPeca, sincronizacaoDePecas } from "./pecas-magicas.mjs";
+import { emForma } from "./forma.mjs";
 import { slug } from "./texto.mjs";
 
 export const VAGAS_MAGICAS = ["item1", "item2", "item3", "item4"];
@@ -230,8 +231,10 @@ export function sincronizacaoDeVagas(system, op) {
 
 /** Itens que valem agora, com os números: [{ id, linha, regra, nome, bonus: [{ alvo, valor, situacional, nota, fonte, classe }], defesa }]. */
 function itensAtivos(system) {
-  const saida = [];
+  const saida = [], forma = emForma(system);
   for (const [id, linha] of magicosEquipados(system)) {
+    // Forma Selvagem absorve armas, armaduras, escudos, cajados e varinhas; os acessórios continuam
+    if (forma && categoriaDoItem(linha) !== "acessorio") continue;
     const regra = regraDoItem(system, linha);
     if (regra && !falta(linha, regra) && dentroDoLimite(system, id)) saida.push({ id, linha, regra, nome: rotuloDoItem(linha), ...numeros(system, linha, regra) });
   }

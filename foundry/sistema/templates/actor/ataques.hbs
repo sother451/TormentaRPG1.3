@@ -178,13 +178,83 @@
   </div></section>
   {{/with}}
 
+  {{#with clerigo}}
+  <section class="t13-gue t13-sam repcontainer" data-secao="talento"><div class="repitem" data-linha="{{id}}">
+    <div class="t13-gue-golpes t13-ran-alvo"><b>Canalizar</b>
+      <button type="button" class="{{#if falta}}falta{{/if}}" data-action="mexerReserva" data-acao="canalizar" title="Ação padrão, a até {{alcance}}m. {{#with efeito}}Cura {{cura}}. Dano {{tipo}}: {{dano}}{{/with}}">Canalizar <b>{{dados}}</b></button>
+      {{#with denovo}}<button type="button" class="{{#if falta}}falta{{/if}}" data-action="mexerReserva" data-acao="de-novo" title="De Corpo e Alma: de novo na mesma rodada, com metade dos dados. Gasta outro uso">De Corpo e Alma <b>{{dados}}</b></button>{{/with}}
+      <button type="button" class="{{#if simbolo.com}}ativo{{/if}}" data-action="mexerReserva" data-acao="simbolo" aria-pressed="{{#if simbolo.com}}true{{else}}false{{/if}}" title="Sem o Símbolo Sagrado, cada magia pede um teste de Religião (CD 15 + nível da magia). O Símbolo tem dureza 10 e {{simbolo.pv}} PV">Com o símbolo</button></div>
+    <p class="t13-dica">{{#if fe}}{{#if livre}}Sem limite de usos{{else}}{{#if umUso}}Resta 1 uso{{else}}Restam {{usos}} usos{{/if}} hoje{{/if}}, energia {{energia}}, Vontade CD {{cd}}{{#if infusao}}, Infusão de Glória +{{infusao}}{{#if (eq infusao 1)}} dado{{else}} dados{{/if}}{{/if}}.{{else}}Escolha o reino da sua divindade na aba Progressão.{{/if}}</p>
+    {{#if trevas.length}}<div class="t13-gue-golpes t13-ran-alvo"><b>Hoje</b>{{#each trevas}}<button type="button" class="{{#if ativo}}ativo{{/if}}" data-action="mexerReserva" data-acao="{{acao}}" title="{{dica}}" aria-pressed="{{#if ativo}}true{{else}}false{{/if}}">{{nome}}</button>{{/each}}</div>{{/if}}
+    {{#with nd}}<div class="t13-gue-golpes t13-ran-alvo"><b>Divina Comédia</b><label class="t13-cav-aliados" title="ND do morto-vivo afetado">ND do alvo <input type="number" min="0" data-clerigo="nd" value="{{valor}}"{{#unless @root.editavel}} disabled{{/unless}} /></label>{{#each mortos}}<button type="button" class="{{#if ativo}}ativo{{/if}}{{#if falta}} falta{{/if}}" data-action="mexerReserva" data-acao="{{acao}}" title="{{dica}}" aria-pressed="{{#if ativo}}true{{else}}false{{/if}}">{{nome}}</button>{{/each}}</div>{{/with}}
+    {{#if habilidades.length}}<details class="t13-gue-lista" data-detalhe="atq-cle-hab"{{#if (lookup @root.aba_ataques.abertas "cle-hab")}} open{{/if}}><summary>Habilidades <b>{{habilidades.length}}</b></summary><div class="t13-gue-golpes">
+      {{#each habilidades}}<button type="button" class="{{#if falta}}falta{{/if}}" data-action="mexerReserva" data-acao="{{acao}}" title="{{dica}}">{{nome}}{{#if resta}} <b>{{resta}}</b>{{/if}}</button>{{/each}}
+    </div></details>{{/if}}
+    {{#if ativos.length}}<div class="t13-gue-aviso t13-gue-preparados"><b>Em uso</b>
+      <ul>{{#each ativos}}<li><span><b>{{nome}}:</b> {{resumo}} <small>({{#if (eq rodadas 1)}}última rodada{{else}}restam {{rodadas}} rodadas{{/if}})</small></span><button type="button" data-action="mexerReserva" data-acao="{{acao}}">Encerrar</button></li>{{/each}}</ul></div>{{/if}}
+  </div></section>
+  {{/with}}
+  {{#with necromante}}
+  <section class="t13-gue t13-sam repcontainer" data-secao="talento"><div class="repitem" data-linha="{{id}}">
+    <div class="t13-gue-golpes t13-ran-alvo"><b>Item de Poder</b>
+      <button type="button" class="{{#if item.com}}ativo{{/if}}" data-action="mexerReserva" data-acao="item" aria-pressed="{{#if item.com}}true{{else}}false{{/if}}" title="Sem o item, cada magia pede um teste de Identificar Magia (CD 15 + nível da magia). Se falhar, os PM são gastos assim mesmo. O item tem RD 10 e {{item.pv}} PV">Com o item</button></div>
+    {{#if falta}}<p class="t13-dica"><b>{{falta}}</b></p>{{/if}}
+    {{#if valores.length}}<div class="t13-gue-golpes t13-ran-alvo"><b>Dano</b><label class="t13-cav-aliados" title="Já vem do seu último ataque ou magia. Corrija se o inimigo tinha redução de dano">Valor <input type="number" min="0" data-necromante="val" value="{{valor}}"{{#unless @root.editavel}} disabled{{/unless}} /></label>
+      {{#each valores}}<button type="button" class="{{#if falta}}falta{{/if}}" data-action="mexerReserva" data-acao="{{acao}}" title="{{dica}}">{{nome}}{{#if resta}} <b>{{resta}}</b>{{/if}}</button>{{/each}}</div>{{/if}}
+    {{#with peste}}<div class="t13-gue-golpes t13-ran-alvo"><b>Peste Sanguínea</b><label class="t13-cav-aliados" title="Quantas criaturas falharam no teste">Criaturas <input type="number" min="0" max="30" data-necromante="pes" value="{{quantas}}"{{#unless @root.editavel}} disabled{{/unless}} /></label>
+      {{#unless ligada}}<button type="button" class="{{#if falta}}falta{{/if}}" data-action="mexerReserva" data-acao="peste" title="Fortitude CD {{cd}} quando a magia não tem teste. Rola o dano de todas no começo dos seus turnos, por 1 minuto. O total vira PV temporários">Começar</button>{{/unless}}</div>{{/with}}
+    {{#with fogo}}<div class="t13-gue-golpes t13-ran-alvo"><b>Fogo Amigo Maior</b><label class="t13-nec-nomes" title="Depois do descanso longo: estas criaturas ignoram o dano e os efeitos ruins das suas magias">Até {{quantas}} <input type="text" data-necromante="fog" value="{{nomes}}" placeholder="Nomes"{{#unless @root.editavel}} disabled{{/unless}} /></label></div>{{/with}}
+    {{#if habilidades.length}}<details class="t13-gue-lista" data-detalhe="atq-nec-hab"{{#if (lookup @root.aba_ataques.abertas "nec-hab")}} open{{/if}}><summary>Habilidades <b>{{habilidades.length}}</b></summary><div class="t13-gue-golpes">
+      {{#each habilidades}}<button type="button" class="{{#if falta}}falta{{/if}}" data-action="mexerReserva" data-acao="{{acao}}" title="{{dica}}">{{nome}}{{#if resta}} <b>{{resta}}</b>{{/if}}</button>{{/each}}
+    </div></details>{{/if}}
+    {{#if ativos.length}}<div class="t13-gue-aviso t13-gue-preparados"><b>Em uso</b>
+      <ul>{{#each ativos}}<li><span><b>{{nome}}:</b> {{resumo}}{{#if rodadas}} <small>({{#if (eq rodadas 1)}}última rodada{{else}}restam {{rodadas}} rodadas{{/if}})</small>{{/if}}</span><button type="button" data-action="mexerReserva" data-acao="{{acao}}">Encerrar</button></li>{{/each}}</ul></div>{{/if}}
+    {{#if horda}}<p class="t13-dica">Horda Cinzenta: você controla até <b>{{horda}}</b> níveis de mortos-vivos.</p>{{/if}}
+  </div></section>
+  {{/with}}
+
+  {{#with cronomante}}
+  <section class="t13-gue t13-sam repcontainer" data-secao="talento"><div class="repitem" data-linha="{{id}}">
+    <div class="t13-gue-golpes t13-ran-alvo"><b>Item de Poder</b>
+      <button type="button" class="{{#if item.com}}ativo{{/if}}" data-action="mexerReserva" data-acao="item" aria-pressed="{{#if item.com}}true{{else}}false{{/if}}" title="Sem o item, cada magia pede um teste de Identificar Magia (CD 15 + nível da magia). Se falhar, os PM são gastos assim mesmo. O item tem RD 10 e {{item.pv}} PV">Com o item</button></div>
+    {{#if habilidades.length}}<details class="t13-gue-lista" data-detalhe="atq-cro-hab"{{#if (lookup @root.aba_ataques.abertas "cro-hab")}} open{{/if}}><summary>Habilidades <b>{{habilidades.length}}</b></summary><div class="t13-gue-golpes">
+      {{#each habilidades}}<button type="button" class="{{#if falta}}falta{{/if}}" data-action="mexerReserva" data-acao="{{acao}}" title="{{dica}}">{{nome}}{{#if resta}} <b>{{resta}}</b>{{/if}}</button>{{/each}}
+    </div></details>{{/if}}
+    {{#if ativos.length}}<div class="t13-gue-aviso t13-gue-preparados"><b>Em uso</b>
+      <ul>{{#each ativos}}<li><span><b>{{nome}}:</b> {{resumo}}</span></li>{{/each}}</ul></div>{{/if}}
+    {{#if colapso}}<p class="t13-dica">Colapso Temporal: como reação, sem PM e sem teste, anule uma magia de Tempo lançada a até 30m.</p>{{/if}}
+  </div></section>
+  {{/with}}
+
+  {{#with druida}}
+  <section class="t13-gue t13-sam repcontainer" data-secao="talento"><div class="repitem" data-linha="{{id}}">
+    <div class="t13-gue-golpes t13-ran-alvo"><b>Forma Selvagem</b>
+      {{#if on}}{{#if muda}}<button type="button" class="{{#if falta}}falta{{/if}}" data-action="mexerReserva" data-acao="assumir" title="Ação de movimento: passa para as formas marcadas. Gasta outro uso">Trocar de forma</button>{{/if}}<button type="button" class="ativo" data-action="mexerReserva" data-acao="normal" title="Desliga tudo. Não gasta uso">Voltar ao normal</button>
+      {{else}}<button type="button" class="{{#if (or falta semForma)}}falta{{/if}}" data-action="mexerReserva" data-acao="assumir" title="Ação de movimento: liga de uma vez as formas marcadas">Assumir a forma</button>{{/if}}
+      {{#with companheiro}}<button type="button" class="{{#if ativo}}ativo{{/if}}" data-action="mexerReserva" data-acao="companheiro" aria-pressed="{{#if ativo}}true{{else}}false{{/if}}" title="Avatar dos Deuses: as formas valem também para ele">Companheiro também</button>{{/with}}</div>
+    <p class="t13-dica">{{#if livre}}Sem limite de usos{{else}}{{#if umUso}}Resta 1 uso{{else}}Restam {{usos}} usos{{/if}} hoje{{/if}}. {{feitas}} de {{vagas}} {{#if (eq vagas 1)}}forma marcada{{else}}formas marcadas{{/if}}{{#if faltam}}, falta escolher: <b>{{faltam}}</b>{{/if}}{{#if semMagia}}. Sem magias na forma até o 5º nível{{/if}}{{#if on}}. Armas, armadura e escudo foram absorvidos{{/if}}</p>
+    {{#if menus.length}}<div class="t13-gue-golpes t13-ran-alvo">{{#each menus}}<label class="t13-dru-menu{{#if falta}} falta{{/if}}">{{rotulo}} <select data-druida="{{campo}}"{{#unless @root.editavel}} disabled{{/unless}}><option value="">Escolha</option>{{#each opcoes}}<option value="{{v}}"{{#if sel}} selected{{/if}}>{{t}}</option>{{/each}}</select></label>{{/each}}</div>{{/if}}
+    <details class="t13-gue-lista t13-dru-formas" data-detalhe="atq-dru-formas"{{#if (or (lookup @root.aba_ataques.abertas "dru-formas") semForma)}} open{{/if}}><summary>Escolher formas <b>{{feitas}}/{{vagas}}</b></summary><div class="t13-gue-golpes">
+      {{#each formas}}<button type="button" class="{{#if marcada}}ativo{{/if}}" data-action="mexerReserva" data-acao="{{acao}}" aria-pressed="{{#if marcada}}true{{else}}false{{/if}}"{{#if ativa}} title="Ativa agora"{{/if}}>{{nome}}</button>{{/each}}
+    </div></details>
+    {{#if habilidades.length}}<details class="t13-gue-lista" data-detalhe="atq-dru-hab"{{#if (lookup @root.aba_ataques.abertas "dru-hab")}} open{{/if}}><summary>Habilidades <b>{{habilidades.length}}</b></summary><div class="t13-gue-golpes">
+      {{#each habilidades}}<button type="button" class="{{#if falta}}falta{{/if}}" data-action="mexerReserva" data-acao="{{acao}}" title="{{dica}}">{{nome}}{{#if resta}} <b>{{resta}}</b>{{/if}}</button>{{/each}}
+    </div></details>{{/if}}
+    {{#if (or resumo.length ativos.length)}}<div class="t13-gue-aviso t13-gue-preparados"><b>Em uso</b>
+      <ul>{{#each resumo}}<li><span><b>{{nome}}:</b> {{texto}}</span></li>{{/each}}{{#each ativos}}<li><span><b>{{nome}}:</b> {{resumo}} <small>({{#if (eq rodadas 1)}}última rodada{{else}}restam {{rodadas}} rodadas{{/if}})</small></span></li>{{/each}}{{#with elemento}}{{#each notas}}<li><span>{{this}}</span></li>{{/each}}{{/with}}</ul></div>{{/if}}
+    {{#if feral}}<p class="t13-dica">Instinto Feral: terreno difícil não reduz o seu deslocamento, e rastrear você tem CD +10.</p>{{/if}}
+    {{#if coracao}}<p class="t13-dica">Coração Selvagem, sempre ativo: Perfeição dos Animais, Visão da Verdade, Resistência a Magia Maior{{#each coracao.magias}}, {{this}}{{/each}}.</p>{{/if}}
+  </div></section>
+  {{/with}}
+
   <div class="repcontainer" data-secao="arma">
     <div class="t13-atq-titulo"><h4>Armas <span>{{armas.length}}</span></h4><button type="button" data-action="repAdicionar" data-secao="arma" title="Arma escrita à mão. As do Inventário entram ao equipar">+ Adicionar</button></div>
+    {{#if absorvidas}}<p class="t13-dica">Absorvidas pela forma: {{absorvidas}}.</p>{{/if}}
     <div class="t13-mag-cartoes">
       {{#each armas}}
       <div class="t13-mag-cartao repitem" data-linha="{{id}}">
         <div class="t13-mag-cartao-topo">
-          <div><b class="t13-mag-nome">{{nome}}</b><small>{{tipo}}{{#if doInventario}} · do Inventário{{/if}}{{#if ancestral}} · ancestral{{/if}}{{#if desarmado}} · entra sozinho{{/if}}</small></div>
+          <div><b class="t13-mag-nome">{{nome}}</b><small>{{tipo}}{{#if doInventario}} · do Inventário{{/if}}{{#if ancestral}} · ancestral{{/if}}{{#if tumulos}} · do Ritual dos Túmulos{{/if}}{{#if desarmado}} · entra sozinho{{/if}}</small></div>
           {{#if outraMao}}<button type="button" class="t13-atq-outra" data-action="outraMao" title="Ataque da outra mão (Combater com Duas Armas): o dano é só o dado da arma, sem bônus nem o que estiver preparado">2ª mão</button>{{/if}}<button type="button" class="t13-mag-lancar" data-action="repRolar" title="Rolar ataque e dano de {{nome}}{{#if golpe}} com {{golpe}}{{/if}}">Atacar{{#if noBotao}} <b>+ {{noBotao}}</b>{{/if}}</button>
         </div>
         <div class="t13-atq-numeros">

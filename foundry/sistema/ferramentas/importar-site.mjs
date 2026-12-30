@@ -427,6 +427,8 @@ for (const c of progressao) {
   for (const h of c.habilidades) {
     const secao = secoes.get(slug(h.nome)) ?? secoes.get(TITULO_NO_SITE[slug(h.nome)]);
     if (secao) trocar(h, secao.paragraphs);
+    // O começo da lista de Formas Selvagens vinha grudado no fim de Convocar Espíritos (Druida)
+    if (h.id === "convocar-espirito") h.descricao = h.descricao.split("\nFormas Selvagens\n")[0];
   }
   for (const t of c.talentos) {
     const igual = talentos.get(slug(t.nome));

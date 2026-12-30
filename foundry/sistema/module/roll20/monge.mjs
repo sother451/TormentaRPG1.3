@@ -13,6 +13,7 @@ import { umaCategoriaAcima } from "./barbaro.mjs";
 import { linhaDeItem } from "./do-item.mjs";
 import { armaConhecida } from "./guerreiro.mjs";
 import { itemAtivo } from "./itens-magicos.mjs";
+import { manobraNaForma } from "./druida.mjs";
 import { slug } from "./texto.mjs";
 
 const inteiro = (v) => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : 0; };
@@ -45,8 +46,8 @@ export function dadoDesarmado(system) {
 }
 export const ehDesarmado = (arma, base = "") => arma?.xarma_origem === "desarmado" || /(^|-)ataque-desarmado(-|$)/.test(`${slug(base)}-${slug(arma?.xarma_nome)}`);
 const NATURAIS = /(^|-)(garras?|mordida|chifres?|cauda|pancada|ferrao|bico|cascos?|presas?|tentaculos?|arma-natural)(-|$)/;
-/** Arma natural: a da raça, ou pelo nome; "Garra Feroz" é arma da tabela. */
-export const ehNatural = (arma) => String(arma?.xarma_origem ?? "").startsWith("raca:") || (!arma?.xarma_peca && !armaConhecida(arma?.xarma_nome) && NATURAIS.test(slug(arma?.xarma_nome)));
+/** Arma natural: a da raça, a da Forma Selvagem, ou pelo nome; "Garra Feroz" é arma da tabela. */
+export const ehNatural = (arma) => /^(raca|forma):/.test(arma?.xarma_origem ?? "") || (!arma?.xarma_peca && !armaConhecida(arma?.xarma_nome) && NATURAIS.test(slug(arma?.xarma_nome)));
 
 const ler = (t) => { try { return JSON.parse(t || "null"); } catch { return null; } };
 /** Põe e atualiza a linha do ataque desarmado; o que o jogador mudou nela fica. mods: { for, des } escolhem o atributo do ataque (Acuidade). */
@@ -197,8 +198,9 @@ export function efeitosDoMonge(system, arma, { base = "", dado = "", semGolpe = 
 
 /** Bônus de um teste de manobra: tamanho (4 por categoria), Ao Chão e Manobra Aprimorada. [[nome, valor]] */
 export function bonusDaManobra(system, manobra) {
-  const categorias = { "-8": 4, "-4": 3, "-2": 2, "-1": 1, 1: -1, 2: -2, 4: -3, 8: -4 }[inteiro(system.tamanho)] ?? 0, saida = [];
-  if (categorias) saida.push(["Tamanho (manobra)", 4 * categorias]);
+  const categorias = { "-8": 4, "-4": 3, "-2": 2, "-1": 1, 1: -1, 2: -2, 4: -3, 8: -4 }[inteiro(system.tamanho)] ?? 0, saida = [], forma = manobraNaForma(system, manobra);
+  if (categorias + forma.passos) saida.push(["Tamanho (manobra)", 4 * (categorias + forma.passos)]);
+  if (forma.agarrar) saida.push(["Agarrar Instantâneo", forma.agarrar]);
   if (temTalento(system, "ao-chao") && ["Agarrar", "Derrubar"].includes(manobra)) saida.push(["Ao Chão", 4]);
   if (linhas(system).some(([, t]) => vale(t) && semParenteses(t.nome) === "manobra-aprimorada" && `-${slug([t.nome, t.xtal_escolhas, t.xtal_textos].join(" "))}-`.includes(`-${slug(manobra)}-`))) saida.push(["Manobra Aprimorada", 4]);
   return saida;

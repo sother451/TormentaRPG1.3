@@ -168,7 +168,7 @@ const UM = { nome: "Usos por dia", porDia: true, regra: () => ({ maximo: "1", in
 export const RESERVAS_DO_NINJA = {
   [TRUQUES_NINJA]: { nome: "Usos por dia", porDia: true, regra: (c) => {
     const base = c.tem("mestre-arsenal") ? 10 + Math.floor(c.nivelClasse / 2) : 1;
-    return { maximo: `max(0, ${base}+@{int_mod})`, inicial: Math.max(0, base + (c.mods.int ?? 0)) };
+    return { maximo: `max(0, ${base}+@{int_permanente})`, inicial: Math.max(0, base + (c.mods.int ?? 0)) };
   } },
   [DEMONIO]: UM,
   ...Object.fromEntries(["manto-das-sombras", "taticas-do-cla", "kyudan", "espelhos-e-fumaca"].map((k) => [`talento:${k}`, UM]))

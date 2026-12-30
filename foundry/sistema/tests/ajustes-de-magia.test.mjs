@@ -154,7 +154,8 @@ assert.equal(conta(novo([["Cronomante", 5]], ["Ecos"]), "Bola de Fogo", "cronoma
   const s = novo([["Druida", 15]]);
   Object.values(s.rep_talento).find((t) => t.xtal_concedido === "druida:sitio-sagrado").xtal_escolhas = "Divindade";
   assert.deepEqual([conta(s, "Relâmpago", "druida", {}).gasto, conta(s, "Relâmpago", "druida", {}).cd], [2, 0], "fora da forma: 1 PM a menos");
-  assert.deepEqual([conta(s, "Relâmpago", "druida", { forma: 1 }).gasto, conta(s, "Relâmpago", "druida", { forma: 1 }).cd], [3, 2]);
+  Object.values(s.rep_talento).find((t) => t.xtal_concedido === "druida:forma-selvagem").xtal_estado = '{"on":true,"f":["bote"]}';
+  assert.deepEqual([conta(s, "Relâmpago", "druida", {}).gasto, conta(s, "Relâmpago", "druida", {}).cd], [3, 2], "na forma: sem o desconto, CD +2");
 }
 {
   const s = novo([["Necromante", 5]], ["Ritual Macabro"]);

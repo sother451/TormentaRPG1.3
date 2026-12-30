@@ -10,6 +10,10 @@
  */
 import { RESERVAS_DO_LADINO } from "./ladino.mjs";
 import { bonusDaIntegridade, bonusDoDuelo, RESERVAS_DO_CAVALEIRO } from "./cavaleiro.mjs";
+import { RESERVAS_DO_CLERIGO } from "./clerigo.mjs";
+import { RESERVAS_DO_DRUIDA } from "./druida.mjs";
+import { RESERVAS_DO_CRONOMANTE } from "./cronomante.mjs";
+import { RESERVAS_DO_NECROMANTE } from "./necromante.mjs";
 import { RESERVAS_DO_NINJA } from "./ninja.mjs";
 import { RESERVAS_DO_RANGER } from "./ranger.mjs";
 import { FURIA, furiaDe, gritoDa, usosDaFuria } from "./barbaro.mjs";
@@ -50,6 +54,7 @@ const marcos = (nivel, lista) => lista.filter((n) => nivel >= n).length;
 const conta = (n) => ({ maximo: String(n), inicial: n });
 
 /**
+ * Bônus de magia, de item e temporários no atributo não dão mais usos por dia (usuário, 30/12/2026): as fórmulas usam @{sab_permanente} e afins.
  * Máximo da reserva de cada habilidade: maximo (fórmula da ficha) e inicial (valor de uma linha nova).
  * c = { nivelClasse, nivel, mods: {con, car}, tem(slug do talento) }.
  */
@@ -61,10 +66,10 @@ export const RESERVAS = {
   [FURIA]: { nome: "Usos por dia", porDia: true, regra: (c) => conta(usosDaFuria(c)) },
   "bardo:musica-bardo": { nome: "Músicas por dia", regra: (c) => {
     const base = c.tem("deus-grego") ? 20 : 10;
-    return { maximo: `${base}+@{nivel}+@{car_mod}`, inicial: base + c.nivel + c.mods.car };
+    return { maximo: `${base}+@{nivel}+@{car_permanente}`, inicial: base + c.nivel + c.mods.car };
   } },
   "cavaleiro-nobre-vassalo:orgulho-cavaleiro": { nome: "Usos por dia",
-    regra: (c) => ({ maximo: "max(1, @{meio_nivel}+@{car_mod})", inicial: Math.max(1, Math.floor(c.nivel / 2) + c.mods.car) }) },
+    regra: (c) => ({ maximo: "max(1, @{meio_nivel}+@{car_permanente})", inicial: Math.max(1, Math.floor(c.nivel / 2) + c.mods.car) }) },
   "guerreiro:morrer-pela-lamina": { nome: "Usos por dia", porDia: true, regra: () => conta(1) },
   // Postura com rodadas por dia (chave = xtal_opcao)
   [ESPIRITO_TENAZ]: { nome: "Rodadas por dia", porDia: true, regra: (c) => conta(c.nivel) },
@@ -74,7 +79,7 @@ export const RESERVAS = {
   "numeromante:dado-numeromantico": { nome: "Usos por dia", porDia: true, regra: (c) => conta(c.nivelClasse >= 5 ? 2 : 1) },
   // Samurai (as duas técnicas de 20º nível: chave = xtal_opcao)
   [ANCESTRAIS]: { nome: "Usos por dia", porDia: true, regra: (c) => conta(usosDeRefletir(c.nivelClasse)) },
-  [KIAI]: { nome: "Usos por dia", porDia: true, regra: (c) => ({ maximo: "max(0, 1+@{sab_mod})", inicial: Math.max(0, 1 + (c.mods.sab ?? 0)) }) },
+  [KIAI]: { nome: "Usos por dia", porDia: true, regra: (c) => ({ maximo: "max(0, 1+@{sab_permanente})", inicial: Math.max(0, 1 + (c.mods.sab ?? 0)) }) },
   ...Object.fromEntries([DECISAO, SOMBRA].map((k) => [k, { nome: "Usos por dia", porDia: true, regra: () => conta(3) }])),
   ...Object.fromEntries([ANDORINHA, TEMPO_PARADO, "talento:fluir-as-emocoes"].map((k) => [k, { nome: "Usos por dia", porDia: true, regra: () => conta(1) }])),
   // Monge: o Chi dura até o fim do dia; Meditação Guiada, um minuto (10 rodadas) por dia
@@ -82,11 +87,15 @@ export const RESERVAS = {
   [INTEGRIDADE]: { nome: "Usos por dia", porDia: true, regra: () => conta(1) },
   [MEDITACAO]: { nome: "Rodadas por dia", porDia: true, regra: () => conta(10) },
   ...Object.fromEntries(TALENTOS_DO_DIA.map((k) => [`talento:${k}`, { nome: "Usos por dia", porDia: true, regra: () => conta(1) }])),
-  "talento:ataque-atordoante": { nome: "Usos por dia", porDia: true, regra: (c) => ({ maximo: "max(0, 1+@{sab_mod})", inicial: Math.max(0, 1 + (c.mods.sab ?? 0)) }) },
+  "talento:ataque-atordoante": { nome: "Usos por dia", porDia: true, regra: (c) => ({ maximo: "max(0, 1+@{sab_permanente})", inicial: Math.max(0, 1 + (c.mods.sab ?? 0)) }) },
   ...RESERVAS_DO_LADINO,
   ...RESERVAS_DO_NINJA,
   ...RESERVAS_DO_RANGER,
   ...RESERVAS_DO_CAVALEIRO,
+  ...RESERVAS_DO_CLERIGO,
+  ...RESERVAS_DO_DRUIDA,
+  ...RESERVAS_DO_NECROMANTE,
+  ...RESERVAS_DO_CRONOMANTE,
   // Bárbaro
   ...Object.fromEntries(["imparavel", "banner-do-conquistador", "brado-de-batalha", "liderar-o-bando"].map((k) => [`talento:${k}`, { nome: "Usos por dia", porDia: true, regra: () => conta(1) }])),
   "talento:dominio-da-magia": { nome: "Usos por dia", porDia: true, regra: (c) => conta(c.nivel >= 12 ? 2 : 1) }
