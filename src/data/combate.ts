@@ -22,6 +22,8 @@ export const combat: Record<RuleKey, CombatRule[]> & {
   targetTable: CombatTable;
   sizes: CombatTable & { intro: string[]; footer: string[] };
   mounted: string[];
+  /** Regra da Dragão Brasil 126. Várias classes a citam (Alta Ordem, Hierarquia do Clã). */
+  allies: { intro: string[]; table: CombatTable; notes: string[]; limitIntro: string[]; limitTable: CombatTable; limitNote: string; source: { label: string; href: string } };
 } = {
   "overviewIntro": "Um combate obedece os seguintes passos:",
   "overviewSteps": [
@@ -1075,6 +1077,44 @@ export const combat: Record<RuleKey, CombatRule[]> & {
     "footer": [
       "Aumentos de categoria não são cumulativos, independente da fonte. Ex: Um personagem com Grandão(+1) e Aumentar pessoa(+1) aumentará a categoria de dano em 1 invés de 2."
     ]
+  },
+  "allies": {
+    "intro": [
+      "Um aliado é um PdM que ajuda um personagem em combate. Ele não tem turno na Iniciativa nem realiza ações: apenas concede um bônus ao personagem que acompanha.",
+      "O bônus depende do tipo e do nível de poder do aliado. O mestre define os dois. O tipo segue o conceito do PdM: um guerreiro pode ser Fortão, Atirador ou Soldado, por exemplo.",
+      "* Iniciante: até o 5º nível.",
+      "* Veterano: do 6º ao 11º nível.",
+      "* Mestre: do 12º nível em diante.",
+      "O mestre pode mudar essa classificação por causa do equipamento ou de outras características do PdM."
+    ],
+    "table": {
+      "headers": ["Tipo", "Iniciante", "Veterano", "Mestre"],
+      "rows": [
+        ["Assassino", "Ataque furtivo +1d6", "Ataque furtivo +2d6 e fornece flanquear", "Ataque furtivo +3d6 e fornece flanquear"],
+        ["Atirador", "+1d4 no dano à distância", "+1d6 no dano à distância", "+1d10 no dano à distância"],
+        ["Curandeiro", "Cura acelerada 2", "Cura acelerada 5 ou remove uma condição negativa por turno", "Cura acelerada 10 ou remove uma condição negativa por turno"],
+        ["Destruidor", "2d6 de dano de energia em um alvo a até 9m", "4d6 de dano de energia em um alvo a até 9m", "8d6 de dano de energia em um alvo a até 9m, ou 6d6 em uma área de 6m de raio a até 18m"],
+        ["Fortão", "+1d6 no dano corpo-a-corpo", "+1d8 no dano corpo-a-corpo", "+1d12 no dano corpo-a-corpo"],
+        ["Guardião", "+1 na CA", "+3 na CA", "+5 na CA ou redução de dano 10"],
+        ["Soldado", "+1 nas jogadas de ataque", "+3 nas jogadas de ataque", "+5 nas jogadas de ataque ou um ataque extra por turno"]
+      ]
+    },
+    "notes": [
+      "* Assassino: o ataque furtivo se acumula com o do personagem. Fornecer flanquear significa +2 nas jogadas de ataque corpo-a-corpo e poder sempre usar ataque furtivo, mas não funciona contra todos os inimigos.",
+      "* Curandeiro: condições negativas são, por exemplo, abalado e fatigado.",
+      "* Destruidor: o personagem causa o dano uma vez por turno, como ação livre. O dano em área atinge todos que estiverem nela, incluindo o personagem e seus companheiros.",
+      "* Outros tipos: o mestre pode criar tipos novos ou misturar bônus. Um capitão cavaleiro, por exemplo, pode conceder +3 nas jogadas de ataque e +2 na CA e nos testes de resistência."
+    ],
+    "limitIntro": [
+      "Cada personagem pode ter apenas um aliado por vez.",
+      "Se o mestre preferir, o limite pode depender do Carisma do personagem:"
+    ],
+    "limitTable": {
+      "headers": ["Carisma", "Aliados ao mesmo tempo"],
+      "rows": [["9 ou menor", "Nenhum"], ["10 a 15", "1"], ["16 a 19", "2"], ["20 ou maior", "3"]]
+    },
+    "limitNote": "Com mais de um aliado, o personagem recebe os bônus de todos, mas bônus do mesmo tipo não se acumulam.",
+    "source": { "label": "Dragão Brasil 126, pela Tormenta RPG Wiki", "href": "https://tsrd.fandom.com/pt-br/wiki/Aliados_TRPG" }
   },
   "mounted": [
     "Sua montaria não rola Iniciativa. Ela age junto com você (ou seja, em sua Iniciativa). Você usa o valor de deslocamento da montaria e não o seu.",

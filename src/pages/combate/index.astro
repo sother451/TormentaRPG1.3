@@ -13,7 +13,7 @@ const guide = [
   ['seu-turno', 'Seu turno'], ['formulas', 'Fórmulas'], ['modificadores', 'Modificadores'], ['fluxo', 'Passo a passo'],
   ['iniciativa', 'Iniciativa'], ['acoes', 'Ações'], ['manobras', 'Manobras'], ['golpe-de-misericordia', 'Golpe de misericórdia'],
   ['oportunidade', 'Ataque de oportunidade'], ['ataques', 'Ataque e dano'], ['defesas', 'Defesas'], ['ferimentos', 'Ferimentos e cura'],
-  ['movimentacao', 'Movimentação'], ['tamanhos', 'Tamanhos'], ['montado', 'Combate montado'], ['pontos-de-acao', 'Pontos de Ação']
+  ['movimentacao', 'Movimentação'], ['tamanhos', 'Tamanhos'], ['montado', 'Combate montado'], ['aliados', 'Aliados'], ['pontos-de-acao', 'Pontos de Ação']
 ].map(([id, label]) => ({ id, label }));
 
 const formulas = [
@@ -174,6 +174,30 @@ const examplesAt = actionPoints.gaining.findIndex((text) => text.startsWith('Per
     <section id="montado" class="rule-section">
       <div class="section-heading"><h2>Combate montado</h2></div>
       <div class="combat-text combat-lead"><CombatText paragraphs={combat.mounted} /></div>
+    </section>
+
+    <section id="aliados" class="rule-section">
+      <div class="section-heading"><h2>Aliados</h2></div>
+      <div class="combat-text combat-lead"><CombatText paragraphs={combat.allies.intro} /></div>
+      <div class="table-wrap">
+        <table class="rules-table combat-allies">
+          <thead><tr>{combat.allies.table.headers.map((header) => <th>{header}</th>)}</tr></thead>
+          <tbody>{combat.allies.table.rows.map(([name, ...cells]) => <tr><th scope="row">{name}</th>{cells.map((cell, index) => <td data-label={combat.allies.table.headers[index + 1]}><span>{cell}</span></td>)}</tr>)}</tbody>
+        </table>
+      </div>
+      <div class="combat-text combat-lead"><CombatText paragraphs={combat.allies.notes} /></div>
+      <section id="limite-de-aliados" class="combat-group">
+        <h3>Limite de aliados</h3>
+        <div class="combat-text"><CombatText paragraphs={combat.allies.limitIntro} /></div>
+        <div class="table-wrap">
+          <table class="rules-table combat-points">
+            <thead><tr>{combat.allies.limitTable.headers.map((header) => <th>{header}</th>)}</tr></thead>
+            <tbody>{combat.allies.limitTable.rows.map((row) => <tr>{row.map((cell) => <td>{cell}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+        <div class="combat-text"><CombatText paragraphs={[combat.allies.limitNote]} /></div>
+      </section>
+      <p class="combat-see">Fonte: <a href={combat.allies.source.href}>{combat.allies.source.label}</a>.</p>
     </section>
 
     <section id="pontos-de-acao" class="rule-section">

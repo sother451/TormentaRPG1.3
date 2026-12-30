@@ -18,6 +18,8 @@
 .combat-tables .rules-table{min-width:0}
 .combat-sizes{min-width:680px}
 .combat-points{min-width:520px}
+.combat-allies tbody th{font-size:1rem}
+.table-wrap+.combat-text{margin-top:14px}
 :is(.combat-tables,.table-wrap) :is(.combat-sizes,.combat-points,.rules-table) td:last-child{font-weight:400}
 
 .combat-steps{max-width:78ch;margin:0 0 24px;padding-left:1.5em;color:var(--text-2)}
@@ -44,5 +46,10 @@
 @media(max-width:760px){
   .combat-turn{grid-template-columns:minmax(0,1fr);gap:8px}
   .combat-turn li{padding:12px 14px}
+  .combat-allies thead{display:none}
+  .combat-allies :is(tbody,tr,th,td){display:block}
+  .combat-allies tbody td{display:grid;grid-template-columns:84px minmax(0,1fr);gap:0 12px}
+  .combat-allies tbody td::before{content:attr(data-label);color:var(--muted)}
+  #limite-de-aliados .combat-points{min-width:0}
   .combat-formulas dl>div,.combat-rules article{grid-template-columns:minmax(0,1fr)}
 }
