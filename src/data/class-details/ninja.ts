@@ -85,13 +85,13 @@ export const classDetail = {
       [
         "11º",
         "+8",
-        "Truque Rápido (Movimento)",
+        "Truque Rápido (Movimento), Sentir Armadilhas +4",
         "4"
       ],
       [
         "12º",
         "+9",
-        "Sentir Armadilhas +4",
+        "",
         "4"
       ],
       [
@@ -109,7 +109,7 @@ export const classDetail = {
       [
         "15º",
         "+11",
-        "",
+        "Sentir Armadilhas +6",
         "5"
       ],
       [
@@ -121,7 +121,7 @@ export const classDetail = {
       [
         "17º",
         "+12",
-        "Sentir Armadilhas +6",
+        "",
         "6"
       ],
       [
@@ -133,7 +133,7 @@ export const classDetail = {
       [
         "19º",
         "+14",
-        "Demônio Ninja",
+        "Demônio Ninja, Sentir Armadilhas +8",
         "7"
       ],
       [
