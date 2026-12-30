@@ -1,0 +1,686 @@
+{
+  "ardil-do-guerreiro": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "aura-de-morte": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "auxilio-divino": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "compreender-idiomas": {
+    "original": "10 minutos",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "conto-das-rochas": {
+    "original": "10 minutos",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "corpo-de-ferro": {
+    "original": "10 minutos",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "criar-chama": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "cupula-de-protecao-contra-vegetais": {
+    "original": "10 minutos",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "doutrinacao-de-khalmyr": {
+    "original": "10 minutos",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "escudo-arcano": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "escudo-de-fogo": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "escudo-entropico": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "falar-com-animais": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "falar-com-plantas": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "forca-dos-justos": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "gala": {
+    "original": "10 minutos",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "globo-de-invulnerabilidade-menor": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "invocacao-arriscada": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "lamina-flamejante": {
+    "original": "1 minuto (D)",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "ler-magias": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "loquacidade": {
+    "original": "10 minutos",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "panoplia-de-tauron": {
+    "original": "10 minutos",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "passeio-etereo": {
+    "original": "1 minuto (D)",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "piscar": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "poder-divino": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "polvo-humanoide": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "purgar-invisibilidade": {
+    "original": "10 minutos",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "recuo-acelerado": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "reflexos": {
+    "original": "1 minuto (D)",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "repelir-insetos": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "retirada-estrategica": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "sangue-em-dinheiro": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "toque-macabro": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "transformacao-de-guerra": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "velocidade-do-relampago": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "visao-arcana": {
+    "original": "10 minutos",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "cupula-de-protecao-contra-a-vida": {
+    "original": "10 minutos",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "cupula-de-protecao-contra-a-morte": {
+    "original": "10 minutos",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "escudo-arcano-maior": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "escudo-arcano-supremo": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "globo-de-invulnerabilidade": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "visao-arcana-maior": {
+    "original": "10 minutos",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "ajuda": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "ao-alcance-da-mao": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "aprimorar-atributo": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "arma-de-energia": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "arma-do-rompimento": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "arma-elemental": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "arma-gloriosa": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "arma-magica": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "arma-vampirica": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "armadura-gloriosa": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "aura-profana": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "aura-sagrada": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "bencao": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "deslocamento": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "determinacao": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "dissipar-o-mal-bem-caos-ordem": {
+    "original": "1 minuto ou até ser descarregada",
+    "nova": "Concentração, até 10 minutos (D), ou até ser descarregada"
+  },
+  "escudo-da-fe": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "escudo-da-ordem": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "fisico-do-leao": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "forma-gasosa": {
+    "original": "1 minuto (D)",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "furia": {
+    "original": "1 minuto (D)",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "imbuir-cura-acelerada": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "invisibilidade": {
+    "original": "1 minuto (D)",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "levitacao": {
+    "original": "1 minuto (D)",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "manto-do-caos": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "megalon": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "mensagem": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "mente-do-golfinho": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "nublar": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "oracao": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "orientacao": {
+    "original": "1 minuto ou até ser descarregada",
+    "nova": "Concentração, até 10 minutos (D), ou até ser descarregada"
+  },
+  "perfeicao-dos-animais": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "presa-magica": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "protecao-contra-o-malbemcaosordem": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "resistencia": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "salto": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "santuario": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "toque-do-inumano": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "tranquilidade-impassivel": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "velocidade": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "virtude": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "voo": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "aprimorar-atributo-em-massa": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "arma-elemental-em-massa": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "determinacao-em-massa": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "esfera-de-invisibilidade": {
+    "original": "1 minuto (D)",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "fisico-do-leao-em-massa": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "imbuir-cura-acelerada-maior": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "imbuir-cura-acelerada-suprema": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "invisibilidade-em-massa": {
+    "original": "1 minuto (D)",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "invisibilidade-maior": {
+    "original": "1 minuto (D)",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "invisibilidade-suprema": {
+    "original": "1 minuto (D)",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "levitacao-em-massa": {
+    "original": "1 minuto (D)",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "megalon-maior": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "mente-do-golfinho-em-massa": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "abraco-gelido": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "acalmar-animal": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "ancora-gravitacional": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "apavorante-gas-de-luigi": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "ardil-do-conjurador": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "aziago": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "brilho": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "confusao": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "constricao": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "coracao-de-galinha": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "desespero": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "desespero-esmagador": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "dominar-animal": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "emanacoes-de-paz": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "fogo-das-fadas": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "gagueira-de-raviollius": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "hipnotismo": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "imobilizar-animal": {
+    "original": "1 minuto (D)",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "imobilizar-mortos-vivos": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "imobilizar-pessoa": {
+    "original": "1 minuto (D)",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "jogo-justo": {
+    "original": "1 minuto (veja texto)",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "lentidao": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "medo-do-escuro": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "perdicao": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "poeira-ofuscante": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "raio-do-enfraquecimento": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "raio-fardo": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "repulsao": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "riso-histerico": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "sonho-de-dor": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "tentaculos-negros": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "toque-da-fadiga": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "toque-da-loucura": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "toque-do-carnical": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "toque-do-nada": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "abraco-gelido-maior": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "aziago-maior": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "imobilizar-monstro": {
+    "original": "1 minuto (D)",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "imobilizar-pessoa-em-massa": {
+    "original": "1 minuto (D)",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "imobilizar-monstro-em-massa": {
+    "original": "1 minuto (D)",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "raio-da-exaustao": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 1 minuto (D)"
+  },
+  "area-escorregadia": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "choque-estatico": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "chuva-de-sangue": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "esfera-flamejante": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "invocar-enxame": {
+    "original": "1 minuto (D)",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "lamina-invisivel-menor": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "convocar-relampagos": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "nevasca": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "chamas-de-tauron": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "espada-de-energia": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "inverter-a-gravidade": {
+    "original": "1 minuto (D)",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "raio-de-sol": {
+    "original": "1 minuto ou até 5 raios serem disparados",
+    "nova": "Concentração, até 10 minutos (D), ou até 5 raios serem disparados"
+  },
+  "relampago-flamejante-de-reynard": {
+    "original": "1 minuto ou até a energia ser consumida",
+    "nova": "Concentração, até 10 minutos (D), ou até a energia ser consumida"
+  },
+  "ciclone": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "nuvem-incendiaria": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "mao-interposta-de-talude": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "animar-plantas": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "projetar-imagem": {
+    "original": "1 minuto (D)",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "repelir-metal-ou-pedra": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "em-chamas": {
+    "original": "3 rodadas",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "choque-estatico-maior": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "esfera-flamejante-maior": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "lamina-invisivel": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "lamina-invisivel-maior": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "convocar-tempestade-de-relampagos": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "praga-de-insetos": {
+    "original": "1 minuto (D)",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "mao-esmagadora-de-talude": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "mao-poderosa-de-talude": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "mao-vigorosa-de-talude": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "punho-cerrado-de-talude": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "chamas-de-tauron-maior": {
+    "original": "10 minutos",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "animar-objetos": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  },
+  "repelir-madeira": {
+    "original": "1 minuto",
+    "nova": "Concentração, até 10 minutos (D)"
+  }
+}

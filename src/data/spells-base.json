@@ -881,6 +881,7 @@
       "fields": {
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "9 metros",
+        "Área": "Emanação de 6 metros de raio",
         "Duração": "1 dia",
         "Teste de Resistência": "Nenhum"
       },
@@ -1376,7 +1377,7 @@
         "Alcance": "30 metros",
         "Efeito": "Raio",
         "Duração": "10 minutos",
-        "Teste de Resistência": "Vontade anula"
+        "Teste de Resistência": "Nenhum"
       },
       "description": "Você dispara pela mão um raio esverdeado. Faça um ataque de toque à distância. Se acertar, o alvo é envolvido por um campo de força cor de esmeralda que impede qualquer movimento planar.\nIsso inclui todas as magias de invocação (como porta dimensional, teletransporte e viagem planar), além de viagens astrais, etéreas ou pelo Plano das Sombras.",
       "source": "Manual Básico.161",
@@ -1615,7 +1616,7 @@
         "Tempo de Execução": "10 minutos",
         "Alcance": "9 metros",
         "Área": "1 cubo de 90 metros de lado",
-        "Duração": "1 hora",
+        "Duração": "1 dia",
         "Teste de Resistência": "Nenhum ou Vontade anula (veja texto)"
       },
       "description": "Você cria uma ilusão para esconder o que está acontecendo, tanto de observação direta quanto magias de adivinhação.\nQuando lança a magia, você escolhe o que vai aparecer na área; qualquer outra coisa será escondida pela magia. Por exemplo, você pode conjurar a magia sobre um castelo vazio para fazê-lo parecer cheio de soldados, ou sobre uma estrada para ocultar um exército marchando sobre ela.\nNormalmente, criaturas não têm direito a um teste de Vontade contra esta magia. O teste é permitido apenas se a criatura presenciar algo ilógico — como um exército marchando por uma estrada e subitamente desaparecendo.",
@@ -1678,7 +1679,8 @@
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/animar-corrente",
       "fields": {
         "Tempo de Execução": "Ação Padrão",
-        "Alcance": "1 corrente de até 15 metros",
+        "Alcance": "9 metros",
+        "Alvo": "1 corrente de até 15 metros",
         "Duração": "1 minuto",
         "Teste de Resistência": "Nenhum"
       },
@@ -2202,6 +2204,7 @@
       "fields": {
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "Toque",
+        "Alvo": "1 arma",
         "Duração": "1 minuto",
         "Teste de Resistência": "Nenhum"
       },
@@ -3726,6 +3729,7 @@
       "fields": {
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "9 metros",
+        "Alvo": "1 criatura",
         "Efeito": "Emanação com 4,5 metros de raio",
         "Duração": "1 minuto",
         "Teste de Resistência": "Vontade anula"
@@ -4583,7 +4587,7 @@
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "Pessoal",
         "Alvo": "Você",
-        "Duração": "1 hora (D)"
+        "Duração": "1 hora"
       },
       "description": "Você é cercado por uma barreira invisível com 3m de raio que acompanha seus movimentos. Qualquer magia ou efeito mágico que entre na área da barreira é anulado enquanto estiver lá. Uma criatura sob efeito de força do touro, por exemplo, perde o bônus de Força enquanto estiver dentro do campo antimagia. Qualquer tempo transcorrido dentro do campo conta para a duração da magia.\n\nCriaturas invocadas que entrem em um campo antimagia desaparecem. Elas reaparecem na mesma posição quando a duração do campo termina — supondo que a duração da magia que as invocou ainda não tenha terminado.\n\nCriaturas mágicas, como elementais, ou construtos imbuídos com magia durante sua criação, como golens, não são diretamente afetados pelo campo antimagia. Entretanto, como qualquer criatura, não poderão usar magias ou habilidades mágicas dentro dele.\n\nDissipar magia não anula um campo anti magia, e dois campos na mesma área não se neutralizam. Artefatos e deuses maiores não são afetados por um campo antimagia.",
       "source": "Manual Básico.167",
@@ -4722,6 +4726,7 @@
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/canhao-de-forca",
       "fields": {
         "Alcance": "60 metros",
+        "Alvo": "1 criatura ou objeto",
         "Área": "Linha",
         "Duração": "Instantânea",
         "Teste de Resistência": "Reflexos evita",
@@ -4944,7 +4949,7 @@
       },
       "description": "Nuvens negras surgem ao céu junto com uma névoa sinistra. Desta névoa surge um bando de cavaleiros de armadura completa montados e investindo com uma velocidade sobrenatural. Essa formação passa pelo campo de batalha, atropelando tudo à sua frente. A área atingida pelos cavaleiros é um quadrado com 30m de lado. Os cavaleiros caminham por cima d’água e desviam de obstáculos como muros baixos (até 2m), árvores e pedras altas. Áreas protegidas (como o interior de uma casa ou de uma fortificação) não sofrem qualquer tipo de efeito.\nCriaturas dentro do trajeto dos cavaleiros devem fazer um teste de Reflexos ou serão atingidas. Criaturas atingidas sofrem 10 pontos de dano por nível do conjurador; aqueles que forem bem-sucedidos no teste de Reflexos sofrem apenas metade do dano. O conjurador pode escolher quais objetos dentro da área de efeito ele quer afetar. Esses objetos sofrem o dano total.\nPor exemplo, armas de cerco e tendas podem ser afetadas, mas suprimentos podem ser poupados.\nEsta magia também pode ser usada para atacar fortificações como um portão de metal, uma paliçada ou qualquer outra coisa que possa ser destruída com o dano total causado.",
       "source": "Manual do Devoto. 92",
-      "subtitle": "Caos/Mal de Nível 9",
+      "subtitle": "Ordem/Mal de Nível 9",
       "levels": [
         9
       ],
@@ -5281,9 +5286,9 @@
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/chamas-de-tauron-maior",
       "fields": {
         "Tempo de Execução": "Ação Completa",
-        "Alcance": "30 metros",
-        "Área": "Cubo com 9 metros de lado",
-        "Duração": "1 minuto",
+        "Alcance": "90 metros",
+        "Área": "Cubo com 30 metros de lado",
+        "Duração": "10 minutos",
         "Teste de Resistência": "Nenhum"
       },
       "description": "Esta magia nada sutil transforma o ar em labaredas. Todas as criaturas na área sofrem 4d6 pontos de dano por rodada e pegam fogo. Uma criatura em chamas sofre 1d6 pontos de dano por rodada (para um total de 5d6 pontos de dano por rodada, se ficar na área) até apagar o fogo, o que exige uma ação completa e um teste de Reflexos bem-sucedido (CD 15). Note que uma criatura que apague o fogo mas continue na área irá pegar fogo novamente na rodada seguinte!\nDizem os boatos que as legiões auxiliares mágicas já usaram esta magia para carbonizar diversas aldeias rebeldes...",
@@ -5417,7 +5422,8 @@
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/chuva-de-sangue",
       "fields": {
-        "Alcance": "Emanação de 30 metros de raio",
+        "Alcance": "30 metros",
+        "Área": "Emanação de 30 metros de raio",
         "Duração": "1 minuto",
         "Teste de Resistência": "Nenhum",
         "Componente Material": "Sangue do conjurador (veja acima). Caso o conjurador não seja vivo, precisa de um frasco de sangue fresco."
@@ -5453,7 +5459,7 @@
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "3 metros",
         "Efeito": "Chuva de água quente",
-        "Duração": "Concentração",
+        "Duração": "Concentração, no máximo 10 minutos",
         "Teste de Resistência": "Nenhum"
       },
       "description": "Os habitantes de Malpetrim atribuem a criação desta magia a sua mais ilustre habitante — Nielendorane, a maga elfa mais famosa, poderosa e desejada de Arton. Tudo que ela faz é criar uma pequena e confortável chuva de água quente, ótima para tomar banho e curar resfriados. Acredita-se que seja uma variante arcana e mais generosa da magia divina criar água.\nA chuva quente pode ser invocada apenas em aposentos fechados, e só pode ser mantida enquanto o mago continua entoando as palavras mágicas de ativação. Essas palavras se parecem muito com certas cantigas élficas infantis...\nPor alguma razão, a água criada pela chuva quente não serve para matar a sede.",
@@ -6508,7 +6514,7 @@
       },
       "description": "Há duas versões desta magia. A primeira só pode ser lançada por magos. A segunda, apenas por feiticeiros.\nA versão de contatar mestre destinada a magos não tem reputação muito boa em Arton. Alguns mestres se negam a ensiná-la a seus aprendizes, receosos de que os pupilos fiquem muito dependentes de conselhos (ou que decidam incomodá-los em momentos inoportunos). De qualquer maneira, esta magia cria uma imagem de seu mestre (seu principal professor de magia) a 1,5m de você, ao mesmo tempo em que ele vê uma imagem sua a 1,5m dele. Enquanto a magia for mantida, você pode conversar com seu mestre normalmente, até que o mestre decida terminá-la. O mestre pode se negar a “atender” a magia e ignorar seu aprendiz. Não há limite de distância, mas apenas mestres no mesmo Plano do discípulo podem ser contatados desta forma (assim, caso seu mestre morra, é bom que ele volte como um morto-vivo, ou você está sem sorte).\nA versão destinada a feiticeiros contata um ser de sua linhagem (uma fada, um dragão, um demônio, etc.). Você precisa ter visto a criatura pelo menos uma vez antes de tentar contatá-la. De todas as outras formas, esta versão funciona como a versão destinada a magos.\nQualquer uma das versões mostra apenas uma imagem do mestre e do discípulo, não seus arredores ou qualquer coisa que haja “no fundo”. É possível usar contatar mestre para pedir conselhos em combate, mas neste caso a atenção exigida para relatar o que está ocorrendo e escutar as sugestões do mestre exigem do conjurador uma ação de movimento por rodada.",
       "source": "Manual do Arcano. 71",
-      "subtitle": "Abjuração/Essência de Nível 3",
+      "subtitle": "Adivinhação de Nível 3",
       "levels": [
         3
       ],
@@ -6635,7 +6641,7 @@
         "Alcance": "Toque",
         "Alvo": "Até 5 criaturas",
         "Duração": "1 dia",
-        "Teste de Resistência": "Nenhum"
+        "Teste de Resistência": "Veja texto"
       },
       "description": "Como limpar a mente, mas mais perigosa. Ela não apenas protege os alvos de efeitos mentais, como envia um contra-ataque automático a quem fizer essa tentativa.\nQuando alguém lança uma magia de adivinhação, encantamento ou medo contra um alvo sob efeito de contra-ataque mental, esse conjurador deve fazer um teste de Vontade (CD igual à necessária para resistir à sua própria magia), ou sofre 3d6 pontos de dano de Inteligência.\n\nPor algum motivo, sempre que alguém tenta usar qualquer poder telepático contra um anão para descobrir onde fica seu reino secreto (Doherimm, a Montanha de Ferro), o anão manifesta um efeito idêntico a esta magia, como uma habilidade mágica. Por isso, ninguém se atreve a usar leitura mental em anões para obter essa informação.",
       "source": "Manual Básico.219",
@@ -7479,7 +7485,7 @@
       "fields": {
         "Tempo de Execução": "1 hora",
         "Alcance": "Toque",
-        "Alvo": "1 cadaver",
+        "Alvo": "1 cadáver",
         "Duração": "Instantânea",
         "Teste de Resistência": "Nenhum",
         "Componente Material": "Um ônix negro (no valor de 25 TO por nível do morto-vivo), inserido na boca ou olho do cadáver."
@@ -7562,7 +7568,7 @@
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "9 metros",
         "Efeito": "Abertura com 1,5 metros de largura, 3 metros de altura e 3 metros de profundidade",
-        "Duração": "1 dia",
+        "Duração": "1 dia (D)",
         "Teste de Resistência": "Nenhum"
       },
       "description": "Você cria uma passagem através de muralhas de madeira ou pedra, mas não de metal e outros materiais mais resistentes.\nSe a espessura da muralha for superior a 3m, a magia faz apenas um buraco — lançar a magia mais vezes pode formar uma passagem contínua através de muralhas muito grossas. Quando a magia termina (ou caso seja dissipada), as criaturas dentro do túnel são arremessadas para a saída mais próxima.",
@@ -8827,7 +8833,7 @@
       },
       "description": "Despertar morto-vivo é a mágica preferida de necromantes que desejam aprimorar seus lacaios. O morto-vivo afetado passa a ter Inteligência, Sabedoria e Carisma 10. Se o morto-vivo já possuía uma destas habilidades, fica com o maior valor, entre o original e 10. Mortos-vivos despertados desta forma podem seguir ordens mais complexas (por exemplo, “mate apenas os homens”) e usar manobras de combate mais vantajosas (como flanquear, escolher os alvos mais perigosos, etc.).",
       "source": "Manual do Arcano. 72",
-      "subtitle": "Essência de Nível 5",
+      "subtitle": "Necromancia de Nível 5",
       "levels": [
         5
       ],
@@ -9861,7 +9867,7 @@
         "Duração": "Instantânea",
         "Teste de Resistência": "Vontade anula"
       },
-      "description": "As criaturas não Leais na área sofrem um efeito que depende de seu nível:\n\nAcima de 14º nível ficam surdas por uma rodada.\nEntre 7º e 14º nível ficam lentas (como na magia lentidão) por 2d4 rodadas e surdas por 1d4 rodadas.\nAbaixo de 7º nível morrem.\n\nAlém disso, se você estiver em seu plano nativo, todos os espíritos não Leais são banidos para seu plano de origem.",
+      "description": "As criaturas não Leais na área sofrem um efeito que depende de seu nível:\n\nAcima de 14º nível ficam surdas por 1d4 rodadas.\nEntre 7º e 14º nível ficam lentas (como na magia lentidão) por 2d4 rodadas e surdas por 1d4 rodadas.\nAbaixo de 7º nível morrem.\n\nAlém disso, se você estiver em seu plano nativo, todos os espíritos não Leais são banidos para seu plano de origem.",
       "source": "Manual Básico.179",
       "subtitle": "Ordem/Sônico de Nível 7",
       "levels": [
@@ -10158,7 +10164,8 @@
         "quilometro",
         "circulo",
         "ano",
-        "componente"
+        "componente",
+        "terra"
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/dominio-da-terra",
       "fields": {
@@ -10171,7 +10178,7 @@
       },
       "description": "Esta magia transforma a região em volta da fortaleza do arcano, tornando o solo pedregoso e criando colinas e montanhas. A fortaleza em si é erguida sobre uma alta montanha (CD para escalar 30).\nEstas transformações são graduais, completando-se um mês após a magia ser lançada. Qualquer criatura que se mova a pé na região afetada tem seu deslocamento reduzido à metade. Além disso, qualquer criatura incapaz de voar deve ser bem-sucedida em um teste de Atletismo contra CD 25 uma vez por hora. Caso falhe, não consegue fazer progresso nenhum durante essa hora. Uma vez por dia, o arcano pode lançar terremoto em qualquer lugar dentro de seu domínio, mas com CD para resistir como se fosse esta magia.\nFinalmente, uma vez por semana, como uma ação completa, o arcano pode invocar e comandar um elemental da terra ancião, desde que ele permaneça dentro do seu domínio. Um arcano pode comandar até dois elementais da terra anciões em seu domínio ao mesmo tempo.",
       "source": "Manual do Arcano. 75",
-      "subtitle": "Fogo de Nível 9",
+      "subtitle": "Terra de Nível 9",
       "levels": [
         9
       ],
@@ -10439,7 +10446,7 @@
       "fields": {
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "Pessoal",
-        "Alvo": "1 dia",
+        "Duração": "1 dia",
         "Teste de Resistência": "Nenhum"
       },
       "description": "Você abençoa seu elmo, fazendo com que uma auréola surja ao redor dele e adquirindo uma das seguintes habilidades ou magias: evasão (ignore a exigência de armadura leve); mente escorregadia; visão arcana maior; visão da verdade; luz do dia ou um bônus de +4 em testes de Percepção. Para cada outra magia do tipo gloriosa que você tem conjurada em si, escolha mais uma habilidade ou magia da lista (veja arma gloriosa e armadura gloriosa). Esta magia só pode ser aprendida e lançada por paladinos.",
@@ -11133,7 +11140,7 @@
       "fields": {
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "Toque",
-        "Alvo": "1 criatura",
+        "Alvo": "1 criatura viva",
         "Duração": "Instantânea",
         "Teste de Resistência": "Fortitude anula"
       },
@@ -11889,7 +11896,7 @@
         "Alcance": "30 metros",
         "Efeito": "Espada de Energia",
         "Duração": "1 minuto",
-        "Teste de Resistência": "Vontade anula"
+        "Teste de Resistência": "Nenhum"
       },
       "description": "Você cria uma espada flutuante de pura energia, que voa na direção de uma criatura designada dentro do alcance.\nNo início de cada turno, a espada faz um ataque corpo-a-corpo contra essa criatura, com bônus de ataque igual a seu nível + mod. Int. +4. O dano é 4d8 + mod. Int. +4, crítico 17-20.\nVocê pode mudar o alvo da espada com uma ação de movimento, mas o novo alvo deve estar a até 30m. A espada não pode ser destruída, mas pode ser dissipada.",
       "source": "Manual Básico.182",
@@ -12188,7 +12195,6 @@
         "druida",
         "feiticeiro",
         "mago",
-        "eletricidade",
         "caos",
         "essencia",
         "padrao",
@@ -12543,8 +12549,9 @@
       "fields": {
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "Pessoal",
-        "Área": "Explosão com 9 metros",
-        "Duração": "Instantânea"
+        "Área": "Explosão com 9 metros de raio",
+        "Duração": "Instantânea",
+        "Teste de Resistência": "Reflexos ou Vontade parcial"
       },
       "description": "Esta magia usa seu corpo inteiro como direcionador do fluxo de energia mágica. Uma explosão de energia centrada em você causa 6d8 pontos de dano de essência em todas as criaturas na área — incluindo você. Criaturas atingidas têm direito a um teste de Reflexos para reduzir o dano à metade.\nEm caso de falha, sofrem todo o dano e ficam atordoadas por uma rodada.\nVocê não faz um teste de Reflexos para reduzir o dano à metade, mas faz um teste de Vontade. Mesmo que você não seja bem-sucedido no teste de Vontade, não fica atordoado.\nSe você lançou implosão de energia nesta rodada, pode lançar explosão de energia como uma ação livre. Você só pode lançar um conjunto de magias (ou seja, implosão de energia e explosão de energia na mesma rodada) uma vez por dia.",
       "source": "Manual do Devoto.85",
@@ -12617,7 +12624,7 @@
         "Alcance": "9 metros",
         "Área": "Dispersão com 3 metros de raio",
         "Duração": "Instantânea",
-        "Teste de Resistência": "Vontade anula (veja texto)"
+        "Teste de Resistência": "Fortitude parcial"
       },
       "description": "Explosão sonora emite uma tremenda cacofonia. Todas as criaturas na área sofrem 1d8 pontos de dano e devem fazer um teste de Fortitude. Se falhar, a vítima fica atordoada por uma rodada. Criaturas surdas também sofrem dano, mas são imunes ao efeito de atordoamento.",
       "source": "Manual Básico.183",
@@ -12814,7 +12821,7 @@
       },
       "description": "Você concede um pouco de vida a um cadáver, suficiente para que ele responda suas perguntas. O conhecimento do corpo é limitado ao que ele tinha enquanto vivo, e suas respostas são curtas e enigmáticas.\nUm corpo só pode ser alvo desta magia uma vez. Ela também não funciona em um corpo cuja cabeça tenha sido destruída.",
       "source": "Manual Básico.183",
-      "subtitle": "Transmutação de Nível 3",
+      "subtitle": "Necromancia de Nível 3",
       "levels": [
         3
       ],
@@ -12910,7 +12917,7 @@
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/feixe-solar-de-azgher",
       "fields": {
-        "Tempo de Execução": "Ação Livre",
+        "Tempo de Execução": "Ação Padrão",
         "Alcance": "30 metros",
         "Efeito": "Raio",
         "Duração": "Instantânea",
@@ -13254,6 +13261,7 @@
       "fields": {
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "30 metros",
+        "Área": "Explosão com 3 metros de raio",
         "Duração": "1 minuto",
         "Teste de Resistência": "Nenhum"
       },
@@ -13470,7 +13478,7 @@
         "Duração": "10 minutos (D)",
         "Teste de Resistência": "Nenhum"
       },
-      "description": "Você e seu equipamento são transportados para um lugar chamado Plano Etéreo, que existe paralelamente ao mundo físico, o Plano Material. Na prática, é quase como ser transformado em um fantasma (mas você ainda é considerado uma criatura viva).\nUma criatura etérea é invisível, in corpórea e capaz de se mover em qualquer direção, inclusive para cima e para baixo. Ela enxerga o Plano Material, mas tudo parece cinza e insubstancial, reduzindo o alcance da visão e audição para 18m.\nMagias de abjuração afetam criaturas etéreas, mas outras magias não.\nDa mesma forma, uma criatura etérea não pode atacar nem lançar magias contra criaturas no Plano Material. Duas criaturas etéreas podem se afetar normalmente.\nUma criatura etérea que se materialize no Plano Material em um espaço ocupado é jogada para o espaço não ocupado mais próximo, e sofre 1d6 pontos de dano para cada 1,5m de deslocamento.\n\nForma Etérea afeta até cinco criaturas voluntárias que estejam de mãos dadas. Depois que a magia é lançada, as criaturas podem soltar as mãos.",
+      "description": "Você e seu equipamento são transportados para um lugar chamado Plano Etéreo, que existe paralelamente ao mundo físico, o Plano Material. Na prática, é quase como ser transformado em um fantasma (mas você ainda é considerado uma criatura viva).\nUma criatura etérea é invisível, incorpórea e capaz de se mover em qualquer direção, inclusive para cima e para baixo. Ela enxerga o Plano Material, mas tudo parece cinza e insubstancial, reduzindo o alcance da visão e audição para 18m.\nMagias de abjuração afetam criaturas etéreas, mas outras magias não.\nDa mesma forma, uma criatura etérea não pode atacar nem lançar magias contra criaturas no Plano Material. Duas criaturas etéreas podem se afetar normalmente.\nUma criatura etérea que se materialize no Plano Material em um espaço ocupado é jogada para o espaço não ocupado mais próximo, e sofre 1d6 pontos de dano para cada 1,5m de deslocamento.\n\nForma Etérea afeta até cinco criaturas voluntárias que estejam de mãos dadas. Depois que a magia é lançada, as criaturas podem soltar as mãos.",
       "source": "Manual Básico.184",
       "subtitle": "Transmutação de Nível 9",
       "levels": [
@@ -13853,7 +13861,7 @@
         "Alcance": "9 metros",
         "Área": "Explosão em cone",
         "Duração": "Instantânea",
-        "Teste de Resistência": "Fortitude anula"
+        "Teste de Resistência": "Fortitude parcial"
       },
       "description": "Você emite um som de estourar os tímpanos, que causa 4d6 pontos de dano e deixa as criaturas na área surdas por um minuto. Um teste de Fortitude bem-sucedido reduz o dano à metade e evita a surdez. Qualquer objeto frágil ou cristalino na área será quebrado; criaturas que estejam segurando objetos frágeis podem evitar isso com um teste de Reflexos.\n\nGrito não penetra uma área de silêncio.",
       "source": "Manual Básico. 185",
@@ -14551,7 +14559,7 @@
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "30 metros",
         "Alvo": "1 animal",
-        "Duração": "1 minuto",
+        "Duração": "1 minuto (D)",
         "Teste de Resistência": "Vontade anula"
       },
       "description": "Esta magia paralisa um animal, deixando-o imobilizado e indefeso. Ele continua consciente e respirando normalmente, mas não pode falar ou executar qualquer ação física. Porém, ainda pode executar ações puramente mentais.\nA cada rodada, a vítima pode gastar uma ação completa para fazer um novo teste de Vontade para tentar se libertar.",
@@ -14584,7 +14592,7 @@
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/imobilizar-monstro",
       "fields": {
         "Tempo de Execução": "Ação Padrão",
-        "Alcance": "30 metros",
+        "Alcance": "9 metros",
         "Alvo": "1 criatura viva",
         "Duração": "1 minuto (D)",
         "Teste de Resistência": "Vontade anula"
@@ -14660,7 +14668,7 @@
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "9 metros",
         "Alvo": "1 humanoide",
-        "Duração": "1 minuto",
+        "Duração": "1 minuto (D)",
         "Teste de Resistência": "Vontade anula"
       },
       "description": "Esta magia paralisa uma criatura humanoide, deixando-a imobilizada e indefesa. Ela continua consciente e respirando normalmente, mas não pode falar ou executar qualquer ação física. Porém, ainda pode executar ações puramente mentais.\nA cada rodada, a vítima pode gastar uma ação completa para fazer um novo teste de Vontade para tentar se libertar.",
@@ -14770,6 +14778,7 @@
       "fields": {
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "Pessoal",
+        "Área": "Explosão com 9 metros de raio",
         "Duração": "Instantânea",
         "Teste de Resistência": "Reflexos ou Vontade parcial"
       },
@@ -15367,7 +15376,7 @@
         "Alcance": "Toque",
         "Alvo": "1 criatura",
         "Duração": "10 minutos",
-        "Teste de Resistência": "Nenhum"
+        "Teste de Resistência": "Nenhum ou Vontade anula (veja texto)"
       },
       "description": "Mortos-Vivos não podem ver, ouvir ou cheirar o alvo. Mesmo outros tipos de sentidos, como percepção às cegas e sentido sísmico, não o detectam. Mas se o alvo ataca ou lança uma magia, a invisibilidade é anulada\n\nMortos-vivos não inteligentes são afetados automaticamente; mortos-vivos inteligentes têm direito a um teste de Vontade para perceber o alvo.",
       "source": "Manual Básico.188",
@@ -15429,12 +15438,12 @@
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/invisibilidade-maior",
       "fields": {
         "Tempo de Execução": "Ação Padrão",
-        "Alcance": "Toque",
-        "Alvo": "1 criatura",
-        "Duração": "10 minutos",
+        "Alcance": "Pessoal ou Toque",
+        "Alvo": "Você ou 1 criatura ou objeto com até 100 kg",
+        "Duração": "1 minuto (D)",
         "Teste de Resistência": "Nenhum"
       },
-      "description": "Animais não podem ver, ouvir ou cheirar o alvo. Mesmo outros tipos de sentidos, como percepção às cegas e sentido sísmico, não o detectam.\nNão é anulada caso o alvo faça um ataque ou conjure uma magia ofensiva.",
+      "description": "Como invisibilidade, mas não é anulada se o alvo atacar ou lançar uma magia ofensiva.",
       "source": "Manual Básico. 188",
       "subtitle": "Ilusão de Nível 4",
       "levels": [
@@ -15466,7 +15475,7 @@
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "Pessoal ou toque",
         "Alvo": "Você ou 1 criatura ou objeto com até 100 kg",
-        "Duração": "1 minuto",
+        "Duração": "1 minuto (D)",
         "Teste de Resistência": "Nenhum"
       },
       "description": "Como invisibilidade maior, mas disfarça qualquer odor que você exale (tornando o alvo imune a faro). Além disso, magias de adivinhação — exceto visão suprema— simplesmente não funcionam sobre os alvos. Contudo, os alvos ainda produzem sons e podem ser detectados usando a audição.",
@@ -15645,7 +15654,7 @@
         "Tempo de Execução": "Ação Completa",
         "Alcance": "9 metros",
         "Efeito": "1 enxame",
-        "Duração": "1 minuto",
+        "Duração": "1 minuto (D)",
         "Teste de Resistência": "Nenhum"
       },
       "description": "Esta magia cria um enxame de insetos e outras criaturas nojentas, que rasteja na direção de um alvo escolhido.\nNo início de cada turno, o enxame causa 1d6 pontos de dano à vítima. Você pode gastar uma ação de movimento para mudar o alvo do enxame, mas o novo alvo deve estar a até 9m. O enxame não pode ser destruído, mas pode ser dissipado.",
@@ -16081,7 +16090,7 @@
       },
       "description": "Você expulsa o alvo para um labirinto em outra dimensão. A cada rodada, a vítima gasta uma ação completa e faz um teste de Inteligência (CD 20) para escapar do labirinto.\nSe o prisioneiro não conseguir escapar em 10 minutos, o labirinto se desfaz.\nQuando escapa, ou o labirinto se desfaz, o alvo reaparece no Plano Material onde estava quando a magia foi lançada.\nMagias como porta dimensional e teletransporte não ajudam a escapar do labirinto, mas viagem planar sim.",
       "source": "Manual Básico.189",
-      "subtitle": "Transmutação de Nível 9",
+      "subtitle": "Invocação de Nível 9",
       "levels": [
         8
       ],
@@ -16292,7 +16301,7 @@
       "fields": {
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "9 metros",
-        "Alvo": "Até 5 criaturas",
+        "Alvo": "Até 5 armas",
         "Duração": "1 hora",
         "Teste de Resistência": "Nenhum"
       },
@@ -16830,6 +16839,7 @@
       "fields": {
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "180 metros",
+        "Área": "Círculo centrado em você com 180 metros de raio",
         "Duração": "1 hora",
         "Teste de Resistência": "Nenhum"
       },
@@ -16977,7 +16987,7 @@
       "fields": {
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "Toque",
-        "Alvo": "1 criatura",
+        "Alvo": "1 objeto",
         "Duração": "1 hora",
         "Teste de Resistência": "Nenhum"
       },
@@ -17653,7 +17663,7 @@
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/mao-opifera",
       "fields": {
         "Tempo de Execução": "Ação Padrão",
-        "Alcance": "10 kilometros",
+        "Alcance": "10 quilômetros",
         "Efeito": "Mão incorpórea",
         "Duração": "1 hora",
         "Teste de Resistência": "Nenhum"
@@ -18322,7 +18332,7 @@
       },
       "description": "Você obriga um animal Diminuto ou menor a ir até um local designado — o uso mais comum desta magia é fazer com que o animal leve um item para um aliado.\nQuando o animal chega ao local escolhido, fica ali esperando até o fim da magia, permitindo que qualquer um se aproxime e pegue o que ele estiver carregando.",
       "source": "Manual Básico.193",
-      "subtitle": "Essência de Nível 2",
+      "subtitle": "Encantamento de Nível 2",
       "levels": [
         2
       ],
@@ -18497,7 +18507,7 @@
       },
       "description": "Todos os objetos de metal na área se transformam em madeira.\nObjetos mundanos são afetados automaticamente; itens mágicos têm direito a um teste de Vontade para anular o efeito.\nArmas transformadas em madeira impõem penalidade de –2 em jogadas de ataque e dano.\nArmaduras têm seu bônus na CA reduzido em 2. Além disso, armas quebram com um resultado 1 natural na jogada de ataque, e armaduras têm CA reduzida em 1 cada vez que são atingidas por um ataque com resultado 20 natural.",
       "source": "Manual Básico.193",
-      "subtitle": "Essência de Nível 7",
+      "subtitle": "Transmutação de Nível 7",
       "levels": [
         7
       ],
@@ -18664,7 +18674,7 @@
       },
       "description": "Dizem que esta magia costumava ser a favorita de Lorde Vectorius, antes que ele aprendesse e desenvolvesse outras magias mais confiáveis. Ela seria um ensaio para a famosa rocha cadente de Vectorius.\nDe qualquer maneira, meteorito de Vectorius invoca um pequeno pedaço de pedra a uma altura muito grande, que cai com velocidade assustadora. O arcano aponta para o alvo desejado e, na rodada seguinte, o meteorito cai no lugar desejado — ou quase. Role 1d10. Com um resultado 1 ou 2, o meteorito cai exatamente sobre 80 o alvo. Com qualquer outro resultado, desvia-se 1,5m para um ponto cardeal (norte com 3 ou 4, sul com 5 ou 6, leste com 7 ou 8, oeste com 9 ou 10). O meteorito causa 4d20 pontos de dano a qualquer criatura no espaço atingido.\nEsta magia só pode ser lançada em espaços abertos.",
       "source": "Manual do Arcano. 80",
-      "subtitle": "Invoação/Terra de Nível 1",
+      "subtitle": "Invocação/Terra de Nível 1",
       "levels": [
         1
       ],
@@ -19053,7 +19063,7 @@
         "Teste de Resistência": "Veja adiante",
         "Componente Material": "Um fragmento de matéria vermelha da Tormenta"
       },
-      "description": "Uma nuvem rubra surge acima do conjurador. A cada rodada, a nuvem manifesta um dos seguintes fenômenos, à escolha do conjurador.\n\nChuva ácida: 4d4 pontos de dano de ácido em toda a área sob a nuvem; sem teste de Resistência.\n\nNeblina venenosa: 1d6 pontos de dano de Constituição em todas as criaturas sob a nuvem; Fortitude anula.\n\nTempestade elétrica: uma criatura aleatória sob a nuvem — incluindo o conju ra dor! — é atingida por um relâmpago que causa 5d10 pontos de dano de eletricidade; Reflexos reduz à metade.\n\nEsta magia só pode ser realizada por conjuradores que tenham observado uma área de Tormenta pelo menos uma vez. Sua divulgação é proibida, e sua invocação é permitida apenas em áreas controladas na Academia Arcana e outros lugares restritos, para estudar o fenômeno da Tormenta. Usar esta magia em qualquer outro ponto do Reinado é crime punido com a morte!",
+      "description": "Uma nuvem rubra surge acima do conjurador. A cada rodada, a nuvem manifesta um dos seguintes fenômenos, à escolha do conjurador.\n\nChuva ácida: 4d4 pontos de dano de ácido em toda a área sob a nuvem; sem teste de Resistência.\n\nNeblina venenosa: 1d6 pontos de dano de Constituição em todas as criaturas sob a nuvem; Fortitude anula.\n\nTempestade elétrica: uma criatura aleatória sob a nuvem — incluindo o conjurador! — é atingida por um relâmpago que causa 5d10 pontos de dano de eletricidade; Reflexos reduz à metade.\n\nEsta magia só pode ser realizada por conjuradores que tenham observado uma área de Tormenta pelo menos uma vez. Sua divulgação é proibida, e sua invocação é permitida apenas em áreas controladas na Academia Arcana e outros lugares restritos, para estudar o fenômeno da Tormenta. Usar esta magia em qualquer outro ponto do Reinado é crime punido com a morte!",
       "source": "Manual Básico. 195",
       "subtitle": "Transmutação de Nível 4",
       "levels": [
@@ -19080,7 +19090,7 @@
       "fields": {
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "Pessoal",
-        "Alvo": "Instantânea",
+        "Duração": "Instantânea",
         "Teste de Resistência": "Nenhum"
       },
       "description": "Ao lançar esta magia, você se transporta para qualquer posição a até 30m que esteja enxergando, desde que acabe o movimento adjacente a um inimigo.\nVocê deixa um rastro de imagens suas no trajeto, cada uma retratando uma fase da preparação dos seus golpes. Ao chegar a seu destino, você pode realizar um ataque corpo-a-corpo para cada magia gloriosa lançada sobre si (veja arma gloriosa, armadura gloriosa e elmo glorioso), sem nenhuma penalidade por ataques múltiplos. Esta magia só pode ser lançada uma vez por dia e só pode ser aprendida e lançada por paladinos.",
@@ -19581,7 +19591,7 @@
       },
       "description": "Esta é uma das muralhas mais fortes que podem ser invocada por arcanos. O conjurador cria uma cortina de relâmpagos de 60m de comprimento e 9m de altura, que ataca todos aqueles que se aproximam, tentam passar por ela ou por sobre ela. Todas as criaturas (exceto o arcano) que se aproximarem a 15m da muralha de relâmpagos são atingidos por um relâmpago por rodada, como a magia de mesmo nome: 6d6 pontos de dano de eletricidade, Reflexos para metade do dano, CD do teste de resistência igual à desta magia. Quando uma criatura passa por dentro ou por cima da muralha (até 1 km de altura), é atingida por três relâmpagos.",
       "source": "Manual do Devoto. 81",
-      "subtitle": "Abjuração/Eletrícidade de Nível 8",
+      "subtitle": "Abjuração/Eletricidade de Nível 8",
       "levels": [
         8
       ],
@@ -19646,7 +19656,7 @@
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "9 metros",
         "Efeito": "Muralha Multicolorida",
-        "Duração": "1 hora (D)",
+        "Duração": "1 hora",
         "Teste de Resistência": "Veja Texto"
       },
       "description": "Esta magia cria uma muralha vertical, imóvel e opaca, com 18m de comprimento e 9m de altura.\nA muralha prismática brilha com as sete cores do arco-íris. Cada cor impede que uma forma de ataque atravesse a muralha, e causa um efeito diferente em criaturas que tentarem atravessá-la.\nVocê pode atravessar a muralha sem sofrer nada.\nA muralha pode ser destruída cor por cor com magias específicas, mas apenas na ordem certa. Ou seja, a primeira cor a ser destruída deve ser a vermelha, a segunda deve ser a laranja, e assim por diante.\n\nVermelho. Detém ataques não mágicos à distância. Causa 20 pontos de dano de fogo (Reflexos reduz à metade). Anulada por cone glacial.\nLaranja. Detém ataques mágicos à distância. Causa 40 pontos de dano de ácido (Reflexos reduz à metade). Anulada por lufada de vento.\nAmarelo. Detém venenos, gases e petrificação. Causa 80 pontos de dano de eletricidade (Reflexos reduz à metade). Anulada por desintegrar.\nVerde. Detém sopro de dragão. Veneno causa morte (Fortitude reduz a 1d6 pontos de dano temporário de Constituição). Anulada por criar passagens\nAzul. Detém adivinhações e ataques mentais. Causa petrificação (Fortitude anula). Anulada por mísseis mágicos.\nAnil. Detém todas as magias. Causa insanidade (Vontade anula). Anulada por luz do dia.\nVioleta. Detém todos os efeitos e objetos. Envia criaturas para outro plano (Vontade anula). Anulada por dissipar magia.\n\nClaro, o efeito protetor da cor violeta torna os outros redundantes. Mas eles aparecem aqui porque certas magias ou efeitos geram apenas uma das cores.",
@@ -19668,7 +19678,6 @@
         "feiticeiro",
         "mago",
         "abjuracao",
-        "essencia",
         "padrao",
         "metros",
         "outro",
@@ -19677,7 +19686,8 @@
         "hora",
         "fortitude",
         "parcial",
-        "dano"
+        "dano",
+        "sonico"
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/muralha-sonica",
       "fields": {
@@ -19689,7 +19699,7 @@
       },
       "description": "Esta magia cria uma barreira invisível de 60m de comprimento e 6m de altura.\nTodas as criaturas que passarem por ela são imediatamente atingidas por ondas subsônicas que causam grande dor de cabeça e nos ouvidos. Na rodada em que está atravessando a barreira, a criatura sofre 4d10 pontos de dano sônico, e fica surda por um minuto. Um teste de Fortitude bem-sucedido reduz este dano à metade, e o tempo de surdez para uma rodada.",
       "source": "Manual do Arcano. 68",
-      "subtitle": "Abjuração/Essência de Nível 4",
+      "subtitle": "Abjuração/Sônico de Nível 4",
       "levels": [
         4
       ],
@@ -19857,7 +19867,7 @@
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "30 metros",
         "Efeito": "Nuvem com 6 metros de raio e 6 metros de altura",
-        "Duração": "1 hora",
+        "Duração": "1 hora e 2d6 rodadas (veja texto)",
         "Teste de Resistência": "Nenhum"
       },
       "description": "A névoa produzida por esta magia impõe uma penalidade de –4 em testes de Sabedoria, perícias baseadas em Sabedoria e testes de Vontade a todos em seu interior. A penalidade dura enquanto a vítima permanece na névoa e por 2d6 rodadas depois.\nUm vento forte dispersa a névoa em quatro rodadas, e um vendaval a dispersa em uma rodada. A névoa é tênue e não atrapalha a visão.",
@@ -19896,7 +19906,7 @@
       },
       "description": "Uma névoa de vapores verde-amarelados e tóxicos eleva-se a partir de um ponto à sua escolha.\nEla obscurece todo tipo de visão — proporcionando camuflagem a até 1,5m, e camuflagem total a partir de 3m.\nOs vapores matam instantaneamente qualquer criatura de até 3º nível.\nOutras criaturas devem fazer um teste de Fortitude por rodada: criaturas entre 4º e 6º nível morrem em caso de falha, ou sofrem 2d6 pontos de dano se bem-sucedidas; criaturas acima de 6º nível apenas sofrem 2d6 pontos de dano em caso de falha.\nPrender a respiração não reduz os efeitos da névoa mortal (no entanto, a névoa não afeta seres que não respiram).\nA partir de seu ponto de origem, a névoa avança 3m por rodada, perto do chão. Como os vapores da nuvem são mais pesados que o ar, eles afundarão em buracos, fendas ou depressões do terreno.\nA névoa não pode penetrar em líquidos, nem ser lançada sob a água.\nVento forte dispersa a névoa em 4 rodadas, e um vendaval a dispersa em 1 rodada.",
       "source": "Manual Básico.197",
-      "subtitle": "Ar de Nível 5",
+      "subtitle": "Necromancia de Nível 5",
       "levels": [
         5
       ],
@@ -20181,7 +20191,7 @@
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/olhos-observadores",
       "fields": {
         "Tempo de Execução": "1 minuto",
-        "Alcance": "5 kilometros",
+        "Alcance": "5 quilômetros",
         "Efeito": "10 olhos flutuantes",
         "Duração": "1 dia",
         "Teste de Resistência": "Nenhum"
@@ -20384,7 +20394,7 @@
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "Toque",
         "Alvo": "1 criatura",
-        "Duração": "1 minuto",
+        "Duração": "1 minuto ou até ser descarregada",
         "Teste de Resistência": "Nenhum"
       },
       "description": "O alvo desta magia recebe um bônus de +1 em uma jogada ou teste realizado dentro da duração da magia. O bônus deve ser usado antes da jogada ou teste ser feito.",
@@ -20689,7 +20699,7 @@
       },
       "description": "As criaturas não Caóticas na área sofrem um efeito que depende de seu Nível:\n\n• Acima de 14º Nível: surdas por 1d4 rodadas.\n\n• Entre 7º e 14º Nível: confusas (como na magia confusão) por 2d4 rodadas e surdas por 1d4 rodadas.\n\n• Abaixo de 7º Nível: morrem.\n\nAlém disso, se você estiver em seu plano natal, todos os espíritos não Caóticos são banidos a seu plano de origem.",
       "source": "Manual Básico.199",
-      "subtitle": "Encantamento de Nível 7",
+      "subtitle": "Caos/Sônico de Nível 7",
       "levels": [
         7
       ],
@@ -20987,7 +20997,7 @@
         "Alvo": "Você",
         "Duração": "1 minuto (D)"
       },
-      "description": "Você e seu equipamento são transportados para um lugar chamado Plano Etéreo, que existe paralelamente ao mundo físico, o Plano Material.\nNa prática, é quase como ser transformado em um fantasma (mas você ainda é considerado uma criatura viva).\nUma criatura etérea é invisível, in corpórea e capaz de se mover em qualquer direção, inclusive para cima e para baixo.\nEla enxerga o Plano Material, mas tudo parece cinza e insubstancial, reduzindo o alcance da visão e audição para 18m.\nMagias de abjuração afetam criaturas etéreas, mas outras magias não.\nDa mesma forma, uma criatura etérea não pode atacar nem lançar magias contra criaturas no Plano Material.\nDuas criaturas etéreas podem se afetar normalmente.\nUma criatura etérea que se materialize no Plano Material em um espaço ocupado é jogada para o espaço não ocupado mais próximo, e sofre 1d6 pontos de dano para cada 1,5m de deslocamento.",
+      "description": "Você e seu equipamento são transportados para um lugar chamado Plano Etéreo, que existe paralelamente ao mundo físico, o Plano Material.\nNa prática, é quase como ser transformado em um fantasma (mas você ainda é considerado uma criatura viva).\nUma criatura etérea é invisível, incorpórea e capaz de se mover em qualquer direção, inclusive para cima e para baixo.\nEla enxerga o Plano Material, mas tudo parece cinza e insubstancial, reduzindo o alcance da visão e audição para 18m.\nMagias de abjuração afetam criaturas etéreas, mas outras magias não.\nDa mesma forma, uma criatura etérea não pode atacar nem lançar magias contra criaturas no Plano Material.\nDuas criaturas etéreas podem se afetar normalmente.\nUma criatura etérea que se materialize no Plano Material em um espaço ocupado é jogada para o espaço não ocupado mais próximo, e sofre 1d6 pontos de dano para cada 1,5m de deslocamento.",
       "source": "Manual Básico.200",
       "subtitle": "Transmutaçaõ de Nível 7",
       "levels": [
@@ -21668,7 +21678,7 @@
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/piedade-de-lena",
       "fields": {
-        "Tempo de Execução": "Ação Livre",
+        "Tempo de Execução": "Ação Padrão",
         "Alcance": "1km",
         "Área": "Círculo com 1km de raio centrado em você",
         "Duração": "1 mês",
@@ -22052,7 +22062,7 @@
         "Tempo de Execução": "Ação Completa",
         "Alcance": "30 metros",
         "Efeito": "1 enxame",
-        "Duração": "1 minuto",
+        "Duração": "1 minuto (D)",
         "Teste de Resistência": "Nenhum"
       },
       "description": "Esta magia cria um enxame de insetos — abelhas, gafanhotos, besouros... — que voa na direção de uma criatura designada dentro do alcance.\nNo início de cada turno, o enxame causa 4d6 pontos de dano a essa criatura. Você pode gastar uma ação de movimento para mudar o alvo do enxame, mas o novo alvo deve estar a até 30m.\nO enxame não pode ser destruído, mas pode ser dissipado.",
@@ -22230,7 +22240,7 @@
       "fields": {
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "9 metros",
-        "Alvo/Área/Efeito": "1 criatura",
+        "Alvo/Área/Efeito": "Veja texto",
         "Duração": "1 minuto",
         "Teste de Resistência": "Nenhum"
       },
@@ -22508,7 +22518,7 @@
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/protecao-contra-a-morte",
       "fields": {
-        "Tempo de Execução": "Ação Completa",
+        "Tempo de Execução": "Ação Padrão",
         "Alcance": "Toque",
         "Alvo": "1 criatura",
         "Duração": "10 minutos",
@@ -22658,7 +22668,7 @@
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "Toque",
         "Alvo": "1 criatura",
-        "Duração": "12 horas ou até ser descarregada; Teste de Resistência nenhum"
+        "Duração": "12 horas ou até ser descarregada"
       },
       "description": "A criatura tocada recebe imunidade contra magias do tipo raio ou que exigem um ataque de toque à distância. A magia termina após absorver 10 níveis de magia.\nPor exemplo, proteção contra raios pode absorver três raios da exaustão (magias de nível 3) e um raio do enfraquecimento (magia de nível 1). Magias de nível 0 contam como nível 1 para propósitos desta proteção. Caso a proteção contra raios ainda possa absorver alguns níveis de magia mas seja atingida por uma magia de nível mais alto (por exemplo, uma magia de nível 2, quando resta apenas 1 nível para ser absorvido), a magia é absorvida, e então a proteção termina imediatamente.",
       "source": "Manual do Arcano. 76",
@@ -22781,11 +22791,11 @@
         "druida",
         "paladino",
         "ranger",
-        "transmutacao",
         "padrao",
         "pessoal",
         "voce",
-        "minutos"
+        "minutos",
+        "adivinhacao"
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/purgar-invisibilidade",
       "fields": {
@@ -22796,7 +22806,7 @@
       },
       "description": "Qualquer coisa invisível se torna visível enquanto estiver a até 9m de você.",
       "source": "Manual Básico.205",
-      "subtitle": "Transmutação de Nível 3",
+      "subtitle": "Adivinhação de Nível 3",
       "levels": [
         3
       ],
@@ -22824,7 +22834,7 @@
       "fields": {
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "9 metros",
-        "Alvo": "1 kg de comida ou bebida",
+        "Alvo": "Até 1 kg de comida ou bebida",
         "Duração": "Instantânea",
         "Teste de Resistência": "Nenhum"
       },
@@ -23698,7 +23708,7 @@
       "fields": {
         "Tempo de Execução": "10 minutos",
         "Alcance": "Toque",
-        "Alvo": "1 criatura",
+        "Alvo": "1 criatura morta",
         "Duração": "Instantânea",
         "Teste de Resistência": "Nenhum",
         "Componente Material": "Óleos e unguentos raros (no valor de 1.000 TO), espalhados pelos restos mortais da criatura a ser reencarnada."
@@ -24774,7 +24784,7 @@
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/restauracao-maior",
       "fields": {
-        "Tempo de Execução": "Ação Padrão",
+        "Tempo de Execução": "10 minutos",
         "Alcance": "Toque",
         "Alvo": "1 criatura",
         "Duração": "Instantânea",
@@ -25090,7 +25100,7 @@
       },
       "description": "Você lança uma maldição sobre a criatura tocada. Escolha um entre três efeitos:\n\nPenalidade de –6 em um valor de habilidade (mas nunca abaixo de 1).\n\nPenalidade de –4 em todas as jogadas de ataque e testes de habilidade, perícia e resistência.\n\n50% de chance de agir normalmente a cada rodada ou ficar imóvel.\n\nVocê também pode inventar sua própria maldição, usando estes exemplos como sugestões, mas o mestre tem a palavra final sobre o efeito. A maldição não pode ser dissipada, mas pode ser removida com remover encantamento.",
       "source": "Manual Básico.210",
-      "subtitle": "Necromancia - Abjuração de Nível 4 / Divina de Nível 3",
+      "subtitle": "Necromancia de Nível 4 / Divina de Nível 3",
       "levels": [
         3,
         4
@@ -25158,24 +25168,24 @@
         "druida",
         "feiticeiro",
         "mago",
-        "abjuracao",
         "padrao",
         "metros",
         "raio",
         "minuto",
-        "nenhum"
+        "nenhum",
+        "necromancia"
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/romper-morto-vivo",
       "fields": {
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "9 metros",
         "Efeito": "Raio",
-        "Duração": "1 minuto",
+        "Duração": "Instantânea",
         "Teste de Resistência": "Nenhum"
       },
       "description": "Você dispara um raio que afeta mortos-vivos. Faça um ataque de toque à distância.\nSe acertar, o alvo sofre 1d6 pontos de dano.",
       "source": "Manual Básico.210",
-      "subtitle": "Abjuração de Nível 0",
+      "subtitle": "Necromancia de Nível 0",
       "levels": [
         0
       ],
@@ -25349,8 +25359,8 @@
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "Toque",
         "Alvo": "1 objeto",
-        "Duração": "Permanente até ser descarregada (D) ou Reflexos reduz à metade (veja texto).",
-        "Teste de Resistência": "Nenhum"
+        "Duração": "Permanente até ser descarregada (D)",
+        "Teste de Resistência": "Nenhum ou Reflexos reduz à metade (veja texto)"
       },
       "description": "Você traça runas místicas sobre um livro, pergaminho, mapa ou qualquer outro item contendo informações escritas.\n\nAs runas explodem quando lidas, causando 6d6 pontos de dano de fogo. Qualquer criatura próxima das runas (o suficiente para lê-las) sofre o dano automaticamente. Criaturas a até 3m têm direito a um teste de Reflexos para reduzir o dano à metade. Criaturas a mais de 3m não são afetadas. O objeto que contém as runas também sofre o dano (possivelmente sendo destruído).\nVocê, assim como qualquer outra pessoa que vincule à magia, pode ler o objeto normalmente. Vincular a magia a uma pessoa geralmente envolve uma palavra secreta. Você também pode remover as runas quando quiser. Outra criatura pode tentar remover as runas com apagar ou dissipar magia. Uma falha em apagar ou dissipar as runas faz com que explodam.\nUm personagem com a habilidade de encontrar armadilhas pode encontrar as runas explosivas com um teste de Percepção, e desarmá-la com um teste de Ladinagem (ambos CD 28).",
       "source": "Manual Básico.210",
@@ -26138,10 +26148,10 @@
         "Alcance": "Toque",
         "Efeito": "Runa Mágica",
         "Duração": "Permanente até ser descarregada, então 1 hora",
-        "Teste de Resistência": "Fortitude anula",
+        "Teste de Resistência": "Vontade anula",
         "Componente Material": "Pó de pedras preciosas (no valor de 5.000 TO)"
       },
-      "description": "Você inscreve uma runa mágica em uma superfície qualquer.\n\nQuando a runa é ativada, todas as criaturas a até 18m as criaturas na área ficam permanentemente insanas (como a magia insanidade);\n\nDepois de ativado, o símbolo brilha e permanece ativo por uma hora.\n\nQualquer criatura que entre na área sofre seu efeito, se falhar em um teste de Fortitude. Em caso de sucesso, não precisa fazer novos testes para o mesmo símbolo, mesmo que saia e entre na área novamente. Um símbolo pode ser ativado pelas seguintes ações: olhar para a runa, ler a runa, tocar a runa ou passar sobre runa (ou pela passagem que sustenta a runa). Você pode escolher qual ação vai ativar o símbolo, e pode escolher mais de uma. Para ser eficaz, o símbolo deve ser visível e estar em local plano e proeminente, pois um símbolo nunca é ativado por uma criatura que não possa vê-lo. Note que, embora a runa seja visível, a maioria das criaturas não saberá o que ela é. Um símbolo pode ser identificado com um teste de Identificar Magias (CD 20), mas isso ativa o símbolo, caso ele seja ativado por leitura. Você pode criar condições especiais para ativar o símbolo, como quando uma criatura de determinada raça ou tendência passar por ele. Você também pode criar uma senha para impedir a ativação do símbolo; qualquer pessoa que souber a senha poderá passar por ele sem ativá-lo. Um símbolo pode ser dissipado com dissipar magia. Se um conjurador tenta dissipar um símbolo e falha, ele é ativado. Um símbolo não é afetado por apagar. Se a superfície onde o símbolo está for destruída, o símbolo também será destruído, mas antes será ativado por uma rodada. Um personagem com a habilidade de encontrar armadilhas pode encontrar o símbolo com um teste de Percepção e desarmá-lo com um teste de Ladinagem (ambos CD 33).",
+      "description": "Você inscreve uma runa mágica em uma superfície qualquer.\n\nQuando a runa é ativada, todas as criaturas a até 18m as criaturas na área ficam permanentemente insanas (como a magia insanidade);\n\nDepois de ativado, o símbolo brilha e permanece ativo por uma hora.\n\nQualquer criatura que entre na área sofre seu efeito, se falhar em um teste de Vontade. Em caso de sucesso, não precisa fazer novos testes para o mesmo símbolo, mesmo que saia e entre na área novamente. Um símbolo pode ser ativado pelas seguintes ações: olhar para a runa, ler a runa, tocar a runa ou passar sobre runa (ou pela passagem que sustenta a runa). Você pode escolher qual ação vai ativar o símbolo, e pode escolher mais de uma. Para ser eficaz, o símbolo deve ser visível e estar em local plano e proeminente, pois um símbolo nunca é ativado por uma criatura que não possa vê-lo. Note que, embora a runa seja visível, a maioria das criaturas não saberá o que ela é. Um símbolo pode ser identificado com um teste de Identificar Magias (CD 20), mas isso ativa o símbolo, caso ele seja ativado por leitura. Você pode criar condições especiais para ativar o símbolo, como quando uma criatura de determinada raça ou tendência passar por ele. Você também pode criar uma senha para impedir a ativação do símbolo; qualquer pessoa que souber a senha poderá passar por ele sem ativá-lo. Um símbolo pode ser dissipado com dissipar magia. Se um conjurador tenta dissipar um símbolo e falha, ele é ativado. Um símbolo não é afetado por apagar. Se a superfície onde o símbolo está for destruída, o símbolo também será destruído, mas antes será ativado por uma rodada. Um personagem com a habilidade de encontrar armadilhas pode encontrar o símbolo com um teste de Percepção e desarmá-lo com um teste de Ladinagem (ambos CD 33).",
       "source": "Manual Básico.212",
       "subtitle": "Encantamento de Nível 8",
       "levels": [
@@ -26219,10 +26229,10 @@
         "Alcance": "Toque",
         "Efeito": "Runa Mágica",
         "Duração": "Permanente até ser descarregada, então 1 hora",
-        "Teste de Resistência": "Fortitude anula",
+        "Teste de Resistência": "Vontade anula",
         "Componente Material": "Pó de pedras preciosas (no valor de 5.000 TO)."
       },
-      "description": "Você inscreve uma runa mágica em uma superfície qualquer.\n\nQuando a runa é ativada, todas as criaturas a até 18m ficam enfeitiçadas por você (como na magia enfeitiçar monstro) por um dia.\n\nDepois de ativado, o símbolo brilha e permanece ativo por uma hora.\n\nQualquer criatura que entre na área sofre seu efeito, se falhar em um teste de Fortitude. Em caso de sucesso, não precisa fazer novos testes para o mesmo símbolo, mesmo que saia e entre na área novamente. Um símbolo pode ser ativado pelas seguintes ações: olhar para a runa, ler a runa, tocar a runa ou passar sobre runa (ou pela passagem que sustenta a runa). Você pode escolher qual ação vai ativar o símbolo, e pode escolher mais de uma. Para ser eficaz, o símbolo deve ser visível e estar em local plano e proeminente, pois um símbolo nunca é ativado por uma criatura que não possa vê-lo. Note que, embora a runa seja visível, a maioria das criaturas não saberá o que ela é. Um símbolo pode ser identificado com um teste de Identificar Magias (CD 20), mas isso ativa o símbolo, caso ele seja ativado por leitura. Você pode criar condições especiais para ativar o símbolo, como quando uma criatura de determinada raça ou tendência passar por ele. Você também pode criar uma senha para impedir a ativação do símbolo; qualquer pessoa que souber a senha poderá passar por ele sem ativá-lo. Um símbolo pode ser dissipado com dissipar magia. Se um conjurador tenta dissipar um símbolo e falha, ele é ativado. Um símbolo não é afetado por apagar. Se a superfície onde o símbolo está for destruída, o símbolo também será destruído, mas antes será ativado por uma rodada. Um personagem com a habilidade de encontrar armadilhas pode encontrar o símbolo com um teste de Percepção e desarmá-lo com um teste de Ladinagem (ambos CD 31).",
+      "description": "Você inscreve uma runa mágica em uma superfície qualquer.\n\nQuando a runa é ativada, todas as criaturas a até 18m ficam enfeitiçadas por você (como na magia enfeitiçar monstro) por um dia.\n\nDepois de ativado, o símbolo brilha e permanece ativo por uma hora.\n\nQualquer criatura que entre na área sofre seu efeito, se falhar em um teste de Vontade. Em caso de sucesso, não precisa fazer novos testes para o mesmo símbolo, mesmo que saia e entre na área novamente. Um símbolo pode ser ativado pelas seguintes ações: olhar para a runa, ler a runa, tocar a runa ou passar sobre runa (ou pela passagem que sustenta a runa). Você pode escolher qual ação vai ativar o símbolo, e pode escolher mais de uma. Para ser eficaz, o símbolo deve ser visível e estar em local plano e proeminente, pois um símbolo nunca é ativado por uma criatura que não possa vê-lo. Note que, embora a runa seja visível, a maioria das criaturas não saberá o que ela é. Um símbolo pode ser identificado com um teste de Identificar Magias (CD 20), mas isso ativa o símbolo, caso ele seja ativado por leitura. Você pode criar condições especiais para ativar o símbolo, como quando uma criatura de determinada raça ou tendência passar por ele. Você também pode criar uma senha para impedir a ativação do símbolo; qualquer pessoa que souber a senha poderá passar por ele sem ativá-lo. Um símbolo pode ser dissipado com dissipar magia. Se um conjurador tenta dissipar um símbolo e falha, ele é ativado. Um símbolo não é afetado por apagar. Se a superfície onde o símbolo está for destruída, o símbolo também será destruído, mas antes será ativado por uma rodada. Um personagem com a habilidade de encontrar armadilhas pode encontrar o símbolo com um teste de Percepção e desarmá-lo com um teste de Ladinagem (ambos CD 31).",
       "source": "Manual Básico.212",
       "subtitle": "Encantamento de Nível 6",
       "levels": [
@@ -26418,7 +26428,7 @@
         "Teste de Resistência": "Vontade anula",
         "Componente Material": "Pó de pedras preciosas (no valor de 1.000 TO)."
       },
-      "description": "Você inscreve uma runa mágica em uma superfície qualquer.\n\nQuando a runa é ativada, todas as criaturas a até 18m ficam apavoradas por um minuto.\n\nDepois de ativado, o símbolo brilha e permanece ativo por uma hora.\n\nQualquer criatura que entre na área sofre seu efeito, se falhar em um teste de Fortitude. Em caso de sucesso, não precisa fazer novos testes para o mesmo símbolo, mesmo que saia e entre na área novamente. Um símbolo pode ser ativado pelas seguintes ações: olhar para a runa, ler a runa, tocar a runa ou passar sobre runa (ou pela passagem que sustenta a runa). Você pode escolher qual ação vai ativar o símbolo, e pode escolher mais de uma. Para ser eficaz, o símbolo deve ser visível e estar em local plano e proeminente, pois um símbolo nunca é ativado por uma criatura que não possa vê-lo. Note que, embora a runa seja visível, a maioria das criaturas não saberá o que ela é. Um símbolo pode ser identificado com um teste de Identificar Magias (CD 20), mas isso ativa o símbolo, caso ele seja ativado por leitura. Você pode criar condições especiais para ativar o símbolo, como quando uma criatura de determinada raça ou tendência passar por ele. Você também pode criar uma senha para impedir a ativação do símbolo; qualquer pessoa que souber a senha poderá passar por ele sem ativá-lo. Um símbolo pode ser dissipado com dissipar magia. Se um conjurador tenta dissipar um símbolo e falha, ele é ativado. Um símbolo não é afetado por apagar. Se a superfície onde o símbolo está for destruída, o símbolo também será destruído, mas antes será ativado por uma rodada. Um personagem com a habilidade de encontrar armadilhas pode encontrar o símbolo com um teste de Percepção e desarmá-lo com um teste de Ladinagem (ambos CD 31).",
+      "description": "Você inscreve uma runa mágica em uma superfície qualquer.\n\nQuando a runa é ativada, todas as criaturas a até 18m ficam apavoradas por um minuto.\n\nDepois de ativado, o símbolo brilha e permanece ativo por uma hora.\n\nQualquer criatura que entre na área sofre seu efeito, se falhar em um teste de Vontade. Em caso de sucesso, não precisa fazer novos testes para o mesmo símbolo, mesmo que saia e entre na área novamente. Um símbolo pode ser ativado pelas seguintes ações: olhar para a runa, ler a runa, tocar a runa ou passar sobre runa (ou pela passagem que sustenta a runa). Você pode escolher qual ação vai ativar o símbolo, e pode escolher mais de uma. Para ser eficaz, o símbolo deve ser visível e estar em local plano e proeminente, pois um símbolo nunca é ativado por uma criatura que não possa vê-lo. Note que, embora a runa seja visível, a maioria das criaturas não saberá o que ela é. Um símbolo pode ser identificado com um teste de Identificar Magias (CD 20), mas isso ativa o símbolo, caso ele seja ativado por leitura. Você pode criar condições especiais para ativar o símbolo, como quando uma criatura de determinada raça ou tendência passar por ele. Você também pode criar uma senha para impedir a ativação do símbolo; qualquer pessoa que souber a senha poderá passar por ele sem ativá-lo. Um símbolo pode ser dissipado com dissipar magia. Se um conjurador tenta dissipar um símbolo e falha, ele é ativado. Um símbolo não é afetado por apagar. Se a superfície onde o símbolo está for destruída, o símbolo também será destruído, mas antes será ativado por uma rodada. Um personagem com a habilidade de encontrar armadilhas pode encontrar o símbolo com um teste de Percepção e desarmá-lo com um teste de Ladinagem (ambos CD 31).",
       "source": "Manual Básico.212",
       "subtitle": "Medo/Necromancia de Nível 6",
       "levels": [
@@ -26611,7 +26621,7 @@
         "Alcance": "30 metros",
         "Alvo": "1 criatura",
         "Duração": "Instantânea",
-        "Teste de Resistência": "Fortitude anula (veja texto)"
+        "Teste de Resistência": "Fortitude parcial"
       },
       "description": "Ninguém sabe se Mestre Arsenal, o antigo sumo-sacerdote de Keenn, foi realmente o criador desta magia — mas ele foi o primeiro a utilizá-la.\nO conjurador fecha o punho e gesticula como se estivesse golpeando um alvo. A vítima sofre dano de esmagamento igual a 4d6 + modificador de Força do conjurador.\nAlém do dano, a vítima é empurrada 3m para trás, tamanha a força do golpe. Um teste de Fortitude bem-sucedido não reduz o dano, mas impede que a vítima seja empurrada.",
       "source": "Manual Básico.213",
@@ -28327,10 +28337,11 @@
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/transmutar-metais-maior",
       "fields": {
-        "Tempo de Execução": "10 minutos",
-        "Alcance": "Pessoal",
-        "Alvo": "Você",
-        "Duração": "1 hora",
+        "Tempo de Execução": "Ação Padrão",
+        "Alcance": "Toque",
+        "Alvo": "1 objeto",
+        "Duração": "Permanente",
+        "Componente Material": "Pedra filosofal. Este componente não é consumido quando a magia é lançada.",
         "Custo de XP": "200 XP"
       },
       "description": "Esta magia transforma 1kg de qualquer metal em 1kg de qualquer outro metal, incluindo metais especiais (aço-rubi, adamante e mithral).\nSe o objeto tocado pesa mais de 1kg, apenas parte dele será transformada. Por exemplo, uma espada grande comum pesa 4kg.\nAssim, para transformá-la em uma espada grande de prata, seria necessário lançar esta magia quatro vezes.",
@@ -28471,7 +28482,7 @@
       },
       "description": "O seu toque apaga todo o conhecimento do alvo. Ele perde os seus níveis de classe, treinamento em perícias e talentos, tornando-se um plebeu de nível 1. Ele mantém todos os valores de habilidades. Este efeito pode ser anulado apenas por um milagre com o consentimento de Tanna-Toh.\nCuriosamente, esta magia chega muito perto de contrariar os preceitos da Deusa do Conhecimento. Assim, só pode ser usada com o consentimento explícito de uma junta de acadêmicos e clérigos de alto nível de Tanna-Toh. O conjurador deve apresentar seu alvo em potencial ao Helladarion, na Caverna do Saber, e esperar 1d12 semanas para que a burocracia sagrada de Tanna-Toh tome uma decisão. Apenas então ele pode usar esta magia sobre o alvo. Um conjurador que lance vazio de Tanna-Toh sem autorização perde todos os seus níveis de conjurador divino e deve fazer uma penitência imposta por um clérigo de Tanna-Toh de nível 18 ou maior.",
       "source": "Manual do Devoto. 94",
-      "subtitle": "Água/Frio de Nível 9",
+      "subtitle": "Tempo de Nível 9",
       "levels": [
         9
       ],
@@ -28538,7 +28549,7 @@
       },
       "description": "Os olhos do conjurador passam a emanar luz branca e minúsculos raios de eletricidade. Enquanto esta magia durar, o arcano pode usar uma ação de movimento para se teletransportar até 12m em qualquer direção, deixando um “rastro” de eletricidade no caminho. Todos neste caminho sofrem 6d6 pontos de dano de eletricidade, ou metade se forem bem-sucedidos em um teste de Reflexos.",
       "source": "Manual do Devoto. 86",
-      "subtitle": "Invocação/Eletrícidade de Nível 8",
+      "subtitle": "Invocação/Eletricidade de Nível 8",
       "levels": [
         8
       ],
@@ -28704,9 +28715,9 @@
         "Alcance": "90 metros",
         "Alvo": "Até 5 criaturas",
         "Duração": "1 dia (D)",
-        "Teste de Resistência": "Nenhum"
+        "Teste de Resistência": "Nenhum ou Vontade anula (veja texto)"
       },
-      "description": "a ou Vontade Anula (veja o texto)\n\nA aparência dos alvos muda para qualquer outra, com no máximo duas categorias de tamanho de diferença.\nOs alvos adquirem a aparência, cheiro e consistência da nova forma, mas voltam à forma normal se morrerem. Você precisa ser bem-sucedido em um teste de Enganação (com bônus de +10) se quiser imitar a aparência de um indivíduo específico.\nAlvos involuntários podem anular a magia com um teste de Vontade. Qualquer um que interaja com os alvos também pode fazer um teste de Vontade para perceber que se trata de uma ilusão.",
+      "description": "A aparência dos alvos muda para qualquer outra, com no máximo duas categorias de tamanho de diferença.\nOs alvos adquirem a aparência, cheiro e consistência da nova forma, mas voltam à forma normal se morrerem. Você precisa ser bem-sucedido em um teste de Enganação (com bônus de +10) se quiser imitar a aparência de um indivíduo específico.\nAlvos involuntários podem anular a magia com um teste de Vontade. Qualquer um que interaja com os alvos também pode fazer um teste de Vontade para perceber que se trata de uma ilusão.",
       "source": "Manual Básico.217",
       "subtitle": "Ilusão de Nível 6",
       "levels": [
@@ -28849,11 +28860,11 @@
       ],
       "url": "https://roenmidnight.github.io/grimorio-trpg/spells/videncia-maior",
       "fields": {
-        "Tempo de Execução": "Ação Padrão",
+        "Tempo de Execução": "1 hora",
         "Alcance": "Veja texto",
         "Efeito": "Sensor mágico",
         "Duração": "1 dia",
-        "Teste de Resistência": "Nenhum"
+        "Teste de Resistência": "Vontade anula"
       },
       "description": "Através de uma superfície (bacia de água benta para clérigos, lago para druidas, espelho para feiticeiros e bola de cristal para magos) você pode ver e ouvir uma criatura escolhida e seus arredores (cerca de 3m em qualquer direção), mesmo que ela se mova.\nO alvo pode estar a qualquer distância, mas se ele é bem-sucedido em um teste de Vontade, a magia falha.\nA vítima recebe bônus ou penalidades em seu teste de resistência, dependendo do conhecimento que você tiver dela.\n\nNão conhece o alvo: +10.\nOuviu falar do alvo: +5.\nJá encontrou o alvo pessoalmente: +0.\nConhece bem o alvo: –5\nTem uma descrição ou pintura do alvo: –2.\nTem um pertence pessoal ou peça de roupa do alvo: –5.\nTem uma parte do corpo do alvo (unhas, cabelos...): –10.\nO alvo está em outro plano ou dimensão: +5.\n\nAs seguintes magias podem ser usadas através do sensor mágico: detectar magia, detectar o mal/bem/caos/ordem e mensagem, idiomas, ler magias e visão no escuro.",
       "source": "Manual Básico.218",
@@ -28963,7 +28974,7 @@
         "Tempo de Execução": "Ação Padrão",
         "Alcance": "Pessoal",
         "Alvo": "Você",
-        "Duração": "Permanente",
+        "Duração": "Permanente até ser descarregada",
         "Teste de Resistência": "Reflexos parcial"
       },
       "description": "Vingança final sela o destino do arcano, e talvez também dos infelizes presentes. Esta magia fica inativa até o momento em que o conjurador é reduzido a 0 ou menos PV ou quando ele escolher, bastando apenas um comando mental.\nQuando isso acontecer, o arcano é erguido no ar, enquanto um vórtice de magia começa a consumir seu corpo (incluindo qualquer equipamento), formando um buraco negro que dura apenas alguns segundos. Então ocorre uma enorme explosão. Todos a até 60m sofrem 20d6 pontos de dano de essência, ou metade se forem bem-sucedidos em um teste de Reflexos. No fim, nada resta do arcano e de qualquer equipamento que ele estivesse usando, vestindo ou carregando. Um conjurador destruído desta forma não pode ser trazido de volta à vida, exceto por um desejo ou milagre.",
@@ -29722,7 +29733,7 @@
       "url": "https://roenmidnight.github.io/grimorio-trpg/",
       "fields": {
         "Tempo de Execução": "Ação Padrão",
-        "Alcance": "30 metros",
+        "Alcance": "9 metros",
         "Alvo": "Até 5 criaturas vivas",
         "Duração": "1 minuto (D)",
         "Teste de Resistência": "Vontade anula"

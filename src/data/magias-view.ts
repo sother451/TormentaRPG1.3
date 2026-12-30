@@ -1,4 +1,4 @@
-import { baseSpellCatalog, baseSpells, consolidatedSpellVariants, getSpellAlteration, spellBaseOf, getSpellLevels, type BaseSpell } from './magias';
+import { baseSpellCatalog, baseSpells, consolidatedSpellVariants, getSpellAlteration, spellBaseOf, getSpellLevels, withConcentration, type BaseSpell } from './magias';
 import { newSpells, spellAlterations, type NewSpell } from './magias-t13';
 import { spellFamilies, tableChangedSpells } from './magias-familias';
 import { spellVersions, type SpellVersions } from './magias-versoes';
@@ -184,7 +184,7 @@ function fromNew(spell: NewSpell): SpellView {
     descriptors: [{ slug, label: spell.school }],
     icon: `magia-${slug}`,
     schoolText: spell.school,
-    facts: [['Tempo de Execução', actionNames[spell.action] ?? spell.action], ['Alcance', spell.range], ['Alvo ou Efeito', spell.effect], ['Duração', spell.duration], ['Teste de Resistência', spell.resistance]],
+    facts: withConcentration(spell.id, [['Tempo de Execução', actionNames[spell.action] ?? spell.action], ['Alcance', spell.range], ['Alvo ou Efeito', spell.effect], ['Duração', spell.duration], ['Teste de Resistência', spell.resistance]]),
     paragraphs: [description],
     upgrade: upgradeText ? { cost: '+1 PM', text: upgradeText } : undefined,
     rewritten: false,

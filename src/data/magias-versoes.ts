@@ -71,7 +71,7 @@ export const spellVersions: Record<string, SpellVersions> = {
   'arma-magica': {
     kind: 'aprimorar',
     headers: ['Versão', 'Nível', 'Bônus', 'Duração'],
-    rows: [['Arma Mágica', '1', '+1', '1 minuto'], ['Maior', '3 arcana, 4 divina', '+2', '1 hora'], ['Suprema', '5 arcana, 6 divina', '+3', '@arma-magica-suprema']]
+    rows: [['Arma Mágica', '1', '+1', '@arma-magica'], ['Maior', '3 arcana, 4 divina', '+2', '1 hora'], ['Suprema', '5 arcana, 6 divina', '+3', '@arma-magica-suprema']]
   },
   'armadura-arcana': {
     kind: 'aprimorar',

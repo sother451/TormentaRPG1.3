@@ -1,4 +1,5 @@
 import catalog from './spells-base.json';
+import concentration from './magias-concentracao.json';
 import { newSpells, spellAlterations, type NewSpell } from './magias-t13';
 import { negativeLevelSpells, negativeLevelText, removedSpells, spellFamilies, spellPatches, tableSpells } from './magias-familias';
 
@@ -49,12 +50,21 @@ const withNegativeLevels = ({ id, description }: BaseSpell) => {
   return description.replace(/, e (?=cada nível negativo impõe)/, '. ').replace(oldNegativeLevels, negativeLevelText);
 };
 
+/** 1.3: magias que passaram a ser de concentração. A duração do livro continua visível, porque talentos e classes olham para ela. */
+const concentrationSpells: Record<string, { original: string; nova: string }> = concentration;
+export function withConcentration(id: string, facts: [string, string][]): [string, string][] {
+  const change = concentrationSpells[id];
+  if (!change) return facts;
+  if (!facts.some(([name, value]) => name === 'Duração' && value === change.original)) throw new Error(`Duração original não confere em ${id}`);
+  return facts.flatMap((fact): [string, string][] => fact[0] === 'Duração' ? [['Duração', change.nova], ['Duração original', change.original]] : [fact]);
+}
+
 export const baseSpellCatalog = {
   ...baseCatalog,
   spells: [...patched, ...created].map((spell) => ({
     ...spell,
     description: costsInGold(withNegativeLevels(spell)),
-    fields: Object.fromEntries(Object.entries(spell.fields).map(([name, value]) =>
+    fields: Object.fromEntries(withConcentration(spell.id, Object.entries(spell.fields)).map(([name, value]) =>
       /^Custo (de|em) XP$/.test(name)
         ? ['Custo em ouro', /^\d+$/.test(value) ? toGold(value) : costsInGold(value)]
         : [name, value]
@@ -113,6 +123,10 @@ export const spellBaseOf = new Map([
 ]);
 for (const id of [...spellFamilies.keys(), ...spellBaseOf.keys()]) {
   if (!baseSpellCatalog.spells.some((spell) => spell.id === id)) throw new Error(`Família com magia desconhecida: ${id}`);
+}
+
+for (const id of Object.keys(concentrationSpells)) {
+  if (![...baseSpellCatalog.spells, ...newSpells].some((spell) => spell.id === id)) throw new Error(`Concentração em magia desconhecida: ${id}`);
 }
 
 export const rawBaseSpellCount = baseSpellCatalog.spells.length;

@@ -2279,7 +2279,7 @@ export const talents: TalentEntry[] = [
     "blocks": [
       {
         "kind": "paragraph",
-        "text": "A duração da magia é duplicada (por exemplo, um imobilizar pessoa estendido dura 2 minutos, em vez de 1 min).  Magias com duração instantânea, permanente ou concentração não podem ser afetadas por este talento."
+        "text": "A duração da magia é duplicada (por exemplo, um imobilizar pessoa estendido dura até 2 minutos, em vez de 1 minuto). Magias com duração original instantânea, permanente ou concentração não podem ser afetadas por este talento. Uma magia que passou a ser de concentração pela regra do 1.3 pode ser estendida, e continua exigindo concentração."
       }
     ]
   },

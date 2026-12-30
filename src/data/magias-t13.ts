@@ -56,11 +56,13 @@ export const magicRules: CombatRule[] = [
     "title": "Concentração",
     "meta": "Vontade CD 10 + 2× o ciclo",
     "paragraphs": [
-      "Magias pessoais com duração diferente de instantânea ou com efeitos benéficos cujo a duração original sejam de 1 Minuto passam a ser magias de concentração, elas passam a durar 10 Minutos ou até terem sua concentração quebrada e recebem a Tag (D).",
-      "Magias pessoais que já duram 1 hora ou mais continuam com a duração original.",
-      "Magias que infrinjam efeitos negativos cujo a duração seja de 1 Minuto passam a ser magias de concentração ou até terem sua concentração quebrada e recebem a Tag (D).",
-      "É possível ter apenas uma única magia concentrada por vez originalmente e não é necessário gastar ações para mantê-la ativa.",
-      "No caso do conjurador sofrer dano ou sofrer uma manobra (Agarrar, Derrubar ou Atropelar) ele deve fazer um teste de Vontade CD 10 + Duas vezes o ciclo da magia ou o efeito da magia se encerra."
+      "Magias pessoais com duração diferente de instantânea e magias de efeito benéfico com duração original de 1 minuto passam a ser magias de concentração. Elas duram até 10 minutos, ou até a concentração ser quebrada, e recebem a tag (D).",
+      "Magias pessoais que já duram 1 hora ou mais, ou que são contadas em rodadas, continuam com a duração original.",
+      "Magias que causam efeitos negativos com duração original de 1 minuto passam a ser magias de concentração. Elas duram até 1 minuto, ou até a concentração ser quebrada, e recebem a tag (D).",
+      "Algumas magias de dano, controle e criação também exigem concentração e duram até 10 minutos. A duração escrita em cada magia é a que vale.",
+      "É possível manter apenas uma magia de concentração por vez, e não é necessário gastar ações para mantê-la ativa. Magias de nível 0 também contam.",
+      "Se o conjurador sofrer dano ou uma manobra (Agarrar, Derrubar ou Atropelar), deve fazer um teste de Vontade CD 10 + duas vezes o ciclo da magia, ou o efeito se encerra.",
+      "Talentos e habilidades que olham a duração da magia, como Estender Magia e as magias conhecidas do Artífice, consideram a duração original."
     ]
   },
   {
@@ -449,7 +451,7 @@ export const newSpells: NewSpell[] = [
     "action": "Movimento",
     "range": "Pessoal",
     "effect": "—",
-    "duration": "1 Minuto",
+    "duration": "1 minuto",
     "resistance": "Nenhum",
     "description": "Ao conjurar esta magia você recebe 1 Ponto de Dano em constituição, ao fazê-lo gera também os componentes materiais necessários para uma magia qualquer que conheça e tenha valor até 100 de ouro. Este ingrediente desaparece caso não seja utilizado, você recupera a constituição perdida através desta magia normalmente no valor de 1 ponto por dia.  Aprimorar (+1 PM): O valor máximo do componente aumenta em 100 de ouro.",
     "lists": [
