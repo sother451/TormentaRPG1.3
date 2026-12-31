@@ -374,7 +374,7 @@ export const classDetail = {
       "prerequisite": "8º Nível de Cruzado",
       "prerequisiteLevel": 8,
       "paragraphs": [
-        "Você recebe dois usos diários adicionais de Consagrar além de aumentar sua Duração Original para 10 Minutos."
+        "Você recebe dois usos diários adicionais de Consagração além de aumentar sua Duração Original para 10 Minutos."
       ]
     },
     {
@@ -455,7 +455,7 @@ export const classDetail = {
       "prerequisite": "20º Nível de Cruzado",
       "prerequisiteLevel": 20,
       "paragraphs": [
-        "A Habilidade Consagração se torna uma Área de 9 Metros ao redor do Cruzado. Inimigos dentro desta Área devem realizar um teste de Fortitude (CD 10 + MdN + Mod. Sab), criaturas com 5 Níveis ou menos que falharem neste teste são Mortas imediatamente. Criaturas entre os níveis 6 e 14 ficam paralisadas por 1d4+1 Rodadas. Criaturas entre os Níveis 15 ou acima ficam Atordoadas por 1d3 rodadas. Uma criatura que seja bem sucedida no teste fica cega por 1 rodada. Uma criatura afetada por essa habilidade fica imune a seus efeitos por 24 horas."
+        "A Habilidade Consagração se torna uma Área de 9 Metros ao redor do Cruzado. Inimigos dentro desta Área devem realizar um teste de Fortitude (CD 10 + MdN + Mod. Sab), criaturas com 5 Níveis ou menos que falharem neste teste são Mortas imediatamente. Criaturas entre os níveis 6 e 14 ficam paralisadas por 1d4+1 Rodadas. Criaturas de nível 15 ou acima ficam Atordoadas por 1d3 rodadas. Uma criatura que seja bem sucedida no teste fica cega por 1 rodada. Uma criatura afetada por essa habilidade fica imune a seus efeitos por 24 horas."
       ]
     },
     {
@@ -464,7 +464,7 @@ export const classDetail = {
       "prerequisite": "20º Nível de Cruzado",
       "prerequisiteLevel": 20,
       "paragraphs": [
-        "Ativar esta habilidade requer estar empunhando sua “Arma Sagrada”, é uma Ação Livre e dura por 1 minuto. Enquanto a habilidade estiver ativa você recebe os efeitos de Velocidade e Heroísmo Maior, além disso com uma Ação Padrão, você pode se teleportar a um alvo a até 30 metros que esteja enxergando e realizar seus ataques com a mesma ação."
+        "Ativar esta habilidade requer estar empunhando sua “Arma Sagrada”, é uma Ação Livre e dura por 1 minuto. Enquanto a habilidade estiver ativa você recebe os efeitos de Velocidade e Heroísmo Maior, além disso com uma Ação Padrão, você pode se teleportar a um alvo a até 30 metros que esteja enxergando e realizar seus ataques com a mesma ação. Esta habilidade pode ser utilizada uma vez por dia."
       ]
     },
     {
@@ -473,7 +473,7 @@ export const classDetail = {
       "prerequisite": "20º Nível de Cruzado",
       "prerequisiteLevel": 20,
       "paragraphs": [
-        "Ativar esta habilidade requer estar utilizando sua “Armadura Sagrada”, é uma Ação Livre e dura por 3 Rodadas. Durante estas rodadas todo dano que você causar é convertido em vida para você, além disso, qualquer cura que exceder seus pontos de vida máximo é convertido em PV Temporário. Estes PVs temporários duram por até 3 rodadas depois do término de Veredito Final."
+        "Ativar esta habilidade requer estar utilizando sua “Armadura Sagrada”, é uma Ação Livre e dura por 3 Rodadas. Durante estas rodadas todo dano que você causar é convertido em vida para você, além disso, qualquer cura que exceder seus pontos de vida máximo é convertido em PV Temporário. Estes PVs temporários duram por até 3 rodadas depois do término de Veredito Final. Esta habilidade pode ser utilizada uma vez por dia."
       ]
     }
   ]
