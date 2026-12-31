@@ -214,7 +214,7 @@ export const classDetail = {
       "tables": []
     },
     {
-      "title": "Imposição Celestial:",
+      "title": "Imposição de Celestial:",
       "level": 3,
       "paragraphs": [
         "Escolha uma das condições a seguir: Abalado, Apavorado, Atordoado, Cego, Doente(Divindade Bondosa) / Ofuscado(Divindade Maligna), Envenenado(Divindade Bondosa) / Enredado(Divindade Maligna), Exausto, Fatigado ou Surdo. Quando você usa:",
@@ -314,7 +314,7 @@ export const classDetail = {
       "prerequisite": "12º Nível de Paladino",
       "prerequisiteLevel": 12,
       "paragraphs": [
-        "Como uma ação padrão, você pode fazer um teste de Vontade oposto contra um conjurador arcano a até 9m. Caso seja bem-sucedido, o Paladino rola os mesmos dados que rolaria para a habilidade cura pelas mãos. O oponente perde PMs iguais a metade do número rolado. Usar esta habilidade gasta um uso diário da habilidade “Impor de Mãos”."
+        "Como uma ação padrão, você pode fazer um teste de Vontade oposto contra um conjurador arcano a até 9m. Caso seja bem-sucedido, o Paladino rola os mesmos dados que rolaria para a habilidade Curar Pelas Mãos. O oponente perde PMs iguais a metade do número rolado. Usar esta habilidade gasta um uso diário da habilidade “Impor de Mãos”."
       ]
     },
     {
@@ -371,7 +371,7 @@ export const classDetail = {
       "prerequisite": "20º Nível de Paladino",
       "prerequisiteLevel": 20,
       "paragraphs": [
-        "Quando você utiliza suas habilidades “Golpe Divino”, “Encontrar o Inimigo”, “impor de Mãos”, “Presença dos Deuses”, “Armamentos da Fé” ou “Imposição Celestial” você ignora a tendência de sua Divindade, podendo utilizar a habilidade do Caminho Bondoso ou Maligno na ativação das mesmas. Por exemplo ao utilizar “Impor de Mãos” poderia na ativação da habilidade escolher entre Curar ou Infligir com seu toque."
+        "Quando você utiliza suas habilidades “Golpe Divino”, “Encontrar o Inimigo”, “impor de Mãos”, “Presença dos Deuses”, “Armamentos da Fé” ou “Imposição de Celestial” você ignora a tendência de sua Divindade, podendo utilizar a habilidade do Caminho Bondoso ou Maligno na ativação das mesmas. Por exemplo ao utilizar “Impor de Mãos” poderia na ativação da habilidade escolher entre Curar ou Infligir com seu toque."
       ]
     }
   ]
