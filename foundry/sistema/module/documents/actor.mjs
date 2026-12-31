@@ -1,3 +1,9 @@
+import { ativaDaEssencia, AUTOFAGIA, CLASSE as USURPADOR, CONDICOES_DA_LENDARIA, contaDaAtivacao, contasDasEssencias, desalmadoAtivo, devorarAtivo, escolhasAoAtivar, escreverEssencias, essenciaNova, essenciasAtivas, estadoDasEssencias,
+  habilidadeAtiva, LENDARIA, macroDoAtaque, mudarEssencia, mudarLinhas, nivelDeUsurpador, novaEssenciaAtiva, pvDaAutofagia, quantasDaLendaria, temTalentoDeUsurpador } from "../roll20/essencias.mjs";
+import { AMBIENTES, CLASSE as GEOMANTE, contaDoGeomante, CUIDADO, ELEMENTOS, elementosPossiveis, ESFERA as ESFERA_DO_GEOMANTE, ESFERAS_DO_GEOMANTE, estadoDoGeomante, fimDoCombateGeomante, FORMA_PURA, generosidade,
+  linhaDaEsferaDoGeomante, linhaDoServo, monstruosaAtiva, nivelDeGeomante, rodadaDoGeomante, SERVO, sincronizacaoDoGemeo, SURTO, temTalentoDeGeomante } from "../roll20/geomante.mjs";
+import { cdSemItemDosNumeros, chatDaGeometria, depoisDaMagiaDoNumeromante, dividirTexto, ANGULO, ESFERA as ESFERA_DOS_NUMEROS, ESFERAS_DOS_NUMEROS, estadoDoNumeromante, fimDoCombateNumeromante,
+  ITEM as ITEM_DOS_NUMEROS, linhaDaEsferaDosNumeros, linhaDoItemDosNumeros, magiasDoNumeromante, rodadaDoNumeromante, sonoComNiveis, temTalentoDeNumeromante } from "../roll20/numeromante.mjs";
 import { FICHA } from "../roll20/campos.mjs";
 import { executarMacro, macroDaOutraMao, macroDeArma, macroDeItem } from "../roll20/macro.mjs";
 import { comNome, contaDaRolagem, htmlDaConta } from "../roll20/conta.mjs";
@@ -60,7 +66,7 @@ import { acertarRecebidas } from "../roll20/magias-recebidas.mjs";
 async function rolarNoFoundry(formula) {
   const roll = await new Roll(formula).evaluate();
   const naturais = roll.dice.flatMap((d) => d.results.filter((r) => r.active !== false).map((r) => r.result));
-  const dados = roll.dice.map((d) => ({ total: d.total, resultados: d.results.filter((r) => r.active !== false).map((r) => r.result) }));
+  const dados = roll.dice.map((d) => ({ faces: d.faces, total: d.total, resultados: d.results.filter((r) => r.active !== false).map((r) => r.result) }));
   return { total: roll.total, formula: roll.formula, naturais, dados, roll };
 }
 
@@ -351,6 +357,7 @@ export class TormentaActor extends foundry.documents.Actor {
       Object.assign(update, sincronizacaoDaRaca(fonte, { novoId: () => foundry.utils.randomID(), apagar }));
       Object.assign(update, sincronizacaoDasAncestrais(fonte, { novoId: () => foundry.utils.randomID(), apagar }));
       Object.assign(update, sincronizacaoDaFoice(fonte, { novoId: () => foundry.utils.randomID(), apagar }));
+      Object.assign(update, sincronizacaoDoGemeo(fonte, { novoId: () => foundry.utils.randomID(), apagar }));
       Object.assign(update, await this.#magiasDaHorda(fonte));
       Object.assign(update, sincronizacaoDoDesarmado(fonte, { novoId: () => foundry.utils.randomID(), apagar }, { for: this.system.ficha?.numero("for_mod") ?? 0, des: this.system.ficha?.numero("des_mod") ?? 0 }));
       Object.assign(update, sincronizacaoDeModificadores(fonte, { novoId: () => foundry.utils.randomID(), apagar },
@@ -428,6 +435,7 @@ export class TormentaActor extends foundry.documents.Actor {
   /** Botões da reserva (recuperar energia, numa ação completa) e dos quadros do Guerreiro e do Bárbaro. */
   mexerReserva(id, acao) {
     const linha = this.system._source.rep_talento?.[id];
+    if (linha?.xtal_concedido === SERVO && String(acao).startsWith("servo:")) return this.#mexerNoServo(String(acao).slice(6));
     if (String(acao).startsWith("comp-")) return this.#rolarCompanheiro(id, acao);
     if (linha?.xtal_concedido === FURIA) return acao === "rodada" ? this.#rodadaDeFuria() : acao === "encerrar" ? this.#sairDaFuria() : acao === "critico" ? this.#maoDosTitas() : null;
     if (linha?.xtal_concedido === ENERGIA && acao === "rodada") return this.#passarRodadaDoSamurai();
@@ -439,6 +447,7 @@ export class TormentaActor extends foundry.documents.Actor {
     if (linha?.xtal_concedido === ORGULHO && acao) return this.#mexerNoCavaleiro(acao);
     if (linha?.xtal_concedido === CANALIZAR && acao) return this.#mexerNoClerigo(acao);
     if (linha?.xtal_concedido === FORMA && acao) return this.#mexerNoDruida(acao);
+    if (linha?.xtal_concedido === ITEM_DOS_NUMEROS && acao) return this.#mexerNoNumeromante(acao);
     if (linha?.xtal_concedido === ITEM_DO_TEMPO && acao) return this.#mexerNoCronomante(acao);
     if (linha?.xtal_concedido === ITEM && acao) return this.#mexerNoNecromante(acao);
     const grito = gritoPreparado(this.system._source);
@@ -747,7 +756,16 @@ export class TormentaActor extends foundry.documents.Actor {
       await this.#guardarMagiasAtivas(ativas);
       terminou.push(...terminaram);
     }
+    // Conduite de Alma vale só na rodada em que a essência foi criada
+    if (estadoDasEssencias(this.system._source).cond) await this.#gravarEssencias({ ...estadoDasEssencias(this.system._source), cond: false });
     await this.#passarRodadaDoCronomante();
+    const dosNumeros = linhaDoItemDosNumeros(this.system._source);
+    if (dosNumeros?.[1].xtal_estado) await this.#gravarNumeromante(rodadaDoNumeromante(this.system._source));
+    if (contaDoGeomante(this.system._source)) {
+      const { estado, terminou: acabou } = rodadaDoGeomante(this.system._source);
+      await this.#gravarGeomante(estado);
+      terminou.push(...acabou);
+    }
     if (terminou.length) await this.#mensagem(`${this.name}: novo turno`, [`Terminou: ${terminou.map(escapar).join(", ")}.`]);
   }
 
@@ -891,6 +909,13 @@ export class TormentaActor extends foundry.documents.Actor {
     if (canalizar?.[1].xtal_estado) {
       const { estado, terminou: acabou } = fimDoCombateClerigo(fonte);
       update[`system.rep_talento.${canalizar[0]}.xtal_estado`] = escreverEstado(estado);
+      terminou.push(...acabou);
+    }
+    const dosNumeros = linhaDoItemDosNumeros(fonte);
+    if (dosNumeros?.[1].xtal_estado) update[`system.rep_talento.${dosNumeros[0]}.xtal_estado`] = escreverEstado(fimDoCombateNumeromante(fonte));
+    if (contaDoGeomante(fonte)) {
+      const { estado, terminou: acabou } = fimDoCombateGeomante(fonte);
+      update[`system.rep_talento.${linhaDoServo(fonte)[0]}.xtal_estado`] = escreverEstado(estado);
       terminou.push(...acabou);
     }
     const doTempo = linhaDoItemDoTempo(fonte);
@@ -2409,7 +2434,7 @@ export class TormentaActor extends foundry.documents.Actor {
 
   /** Horda Cinzenta, Controle de Grupo e Colapso Temporal: põem e tiram as magias deles, com os dados do compêndio. */
   async #magiasDaHorda(fonte) {
-    const listas = [{ vaga: VAGA_DA_HORDA, ...magiasDaHorda(fonte) }, ...magiasDoCronomante(fonte)], faltam = listas.flatMap((l) => l.faltam.map((m) => [...m, l.vaga])), sobram = listas.flatMap((l) => l.sobram), update = {};
+    const listas = [{ vaga: VAGA_DA_HORDA, ...magiasDaHorda(fonte) }, ...magiasDoCronomante(fonte), ...magiasDoNumeromante(fonte)], faltam = listas.flatMap((l) => l.faltam.map((m) => [...m, l.vaga])), sobram = listas.flatMap((l) => l.sobram), update = {};
     for (const [secao, id] of sobram) Object.assign(update, apagar(`system.rep_${secao}`, id));
     const compendio = faltam.length ? await game.packs?.get("tormenta13.magias")?.getDocuments() : null;
     for (const [nome, ciclo, vaga] of compendio ? faltam : []) {
@@ -2419,6 +2444,313 @@ export class TormentaActor extends foundry.documents.Actor {
       update[`system.rep_${secao}.${foundry.utils.randomID()}`] = { ...dados, ...(vaga === VAGA_DO_COLAPSO ? { xmagias_detalhes: comTempoFixo(dados.xmagias_detalhes) } : {}), xmagias_vaga: vaga, xmagias_fora: true, xmagias_info: true, ordem: ordem + Object.keys(update).length };
     }
     return update;
+  }
+
+  /* -------------------------------------------------------------------------------------------- */
+  /*  Numeromante (module/roll20/numeromante.mjs)                                                  */
+  /* -------------------------------------------------------------------------------------------- */
+
+  #gravarNumeromante(novo, mais = {}) {
+    return this.update({ [`system.rep_talento.${linhaDoItemDosNumeros(this.system._source)[0]}.xtal_estado`]: escreverEstado(novo), ...mais });
+  }
+
+  /** Botões do quadro do Numeromante na aba Ataques. */
+  async #mexerNoNumeromante(acao) {
+    const fonte = this.system._source, e = estadoDoNumeromante(fonte);
+    if (acao === "item") return this.#gravarNumeromante({ ...e, sem: !e.sem });
+    if (acao === "angulo" && temTalentoDeNumeromante(fonte, "angulo-crescente")) {
+      if (e.ang) { ui.notifications.warn("Ângulo Crescente: já está ativado para a próxima magia."); return null; }
+      const gasto = this.#gastarDoDia(ANGULO, "Ângulo Crescente");
+      if (!gasto) return null;
+      await this.#gravarNumeromante({ ...e, ang: true }, gasto);
+      const n = Object.values(gasto)[0];
+      return this.#mensagem(`${this.name}: Ângulo Crescente`, ["Na próxima magia, cada dado que cair no máximo dá 2 PV temporários por 3 rodadas.", `Usos hoje: ${n === 1 ? "resta 1" : `restam ${n}`}.`]);
+    }
+    if (acao === "esfera") {
+      if (fonte.rep_magias9?.[e.esf]) return this.usarLinha("magias9", e.esf);
+      const qual = await this.#escolher("A 10ª Esfera", "Magia", [...Object.entries(ESFERAS_DOS_NUMEROS).map(([k, d]) => [k, `${d.nome} (10 PM)`]), ["propria", "Criar a minha"]]);
+      if (!qual) return null;
+      const catalogo = await carregarCatalogo().catch(() => null), texto = catalogo?.classes?.find((c) => c.id === "numeromante")?.habilidades?.find((h) => h.id === "10-esfera")?.descricao ?? "", pronta = ESFERAS_DOS_NUMEROS[qual];
+      await this.#gravarNumeromante({ ...e, esf: await this.adicionarLinha("magias9", linhaDaEsferaDosNumeros(qual, texto)) });
+      return this.#mensagem(`${this.name}: A 10ª Esfera`, [`${pronta?.nome ?? "A sua magia"} está na aba Magias, no 9º ciclo.`, ...(pronta ? [] : ["Junte o custo e o efeito de 3 magias que somem até 10 níveis."]), "Não precisa preparar e sai uma vez por dia. Para trocar, apague a linha."]);
+    }
+    return null;
+  }
+
+  /** Teste para lançar sem o Item de Poder. */
+  async #chatDoNumeromante({ classe }, ciclo) {
+    const cd = classe === "numeromante" ? cdSemItemDosNumeros(this.system._source, ciclo) : 0;
+    if (!cd) return "";
+    const { total } = await rolarNoFoundry(this.system.ficha.expandir("1d20 + @{identificar_magia}", null, { numerico: true }));
+    return `{{Sem o Item de Poder=Identificar Magia ${total} contra CD ${cd}: ${total >= cd ? "a magia funciona" : "a magia falha, e os PM foram gastos"}}}`;
+  }
+
+  /** Confere os dados que a magia rolou: Aplicar Constante, Ângulo Crescente, Truque das Equações e Dados do Destino. */
+  async #depoisDoNumeromante(macro, linha, { conta, reserva, ciclo, destino }) {
+    if (!linhaDoItemDosNumeros(this.system._source)) return;
+    const texto = this.system.ficha.expandir(macro, linha), rolagens = [];
+    for (const campo of texto.matchAll(/\{\{(?:Dano|Cura|Níveis afetados)(?: \d+)?\s*[:=][^{}]*\}\}/g)) {
+      const antes = (texto.slice(0, campo.index).match(/(?<!\$)\[\[/g) ?? []).length, n = (campo[0].match(/(?<!\$)\[\[/g) ?? []).length;
+      rolagens.push(...this._rolagens.slice(antes, antes + n));
+    }
+    const fonte = this.system._source, r = depoisDaMagiaDoNumeromante(fonte, { dados: rolagens.flatMap((x) => x.dados ?? []), maximizada: conta.maximizar, ciclo, destino });
+    if (!r.texto.length) return;
+    const gasto = {};
+    if (r.pm && reserva) {
+      const atual = inteiro(fonte.rep_pms[reserva].xpm_atual), novo = Math.max(atual, Math.min(atual + r.pm, this.system.ficha.numero("xpm_total", this.system.ficha.linha("pms", reserva))));
+      gasto[`system.rep_pms.${reserva}.xpm_atual`] = novo;
+      r.texto.push(novo > atual ? `Recupera 1 PM: ${atual} → ${novo}.` : "Os PM já estão no máximo.");
+    }
+    await this.#gravarNumeromante(r.estado, gasto);
+    if (r.pv) await this.#efeitoDoNinja("Ângulo Crescente", { rodadas: 3, duracao: "3 rodadas", pv: r.pv, pessoal: true });
+    await this.#mensagem(`${this.name}: ${linha?.dados?.xmagias_nome ?? "magia"}`, r.texto.map(escapar));
+  }
+
+  /** Botão Usar da aba Habilidades: o que é do quadro; undefined = não é. */
+  #usarDoNumeromante(dados, chave) {
+    const fonte = this.system._source;
+    if (!linhaDoItemDosNumeros(fonte)) return undefined;
+    const acao = dados.xtal_concedido === ESFERA_DOS_NUMEROS ? "esfera" : !dados.xtal_concedido && chave === "angulo-crescente" ? "angulo" : "";
+    return acao ? this.#mexerNoNumeromante(acao) : undefined;
+  }
+
+  /* -------------------------------------------------------------------------------------------- */
+  /*  Usurpador (module/roll20/essencias.mjs)                                                      */
+  /* -------------------------------------------------------------------------------------------- */
+
+  #gravarEssencias(estado, mais = {}) {
+    return this.update({ "system.essencias": escreverEssencias(estado), ...mais });
+  }
+  #reservaDeEssencia() {
+    const [id, l] = Object.entries(this.system._source.rep_pms ?? {}).find(([, x]) => x.xpm_classe === USURPADOR) ?? [];
+    return id ? { id, atual: inteiro(l.xpm_atual), total: this.system.ficha.numero("xpm_total", this.system.ficha.linha("pms", id)) } : null;
+  }
+
+  /** Campo do criador. Se a essência está ativa, os efeitos dela mudam junto. */
+  async mudarEssencia(id, campo, valor) {
+    const estado = mudarEssencia(this.system._source, id, campo, valor);
+    await this.#gravarEssencias(estado);
+    return this.#acertarEssenciaAtiva(id);
+  }
+  #acertarEssenciaAtiva(id) {
+    const x = estadoDasEssencias(this.system._source).lista.find((y) => y.id === id), ativa = ativaDaEssencia(this.system._source, id);
+    if (!x || !ativa) return null;
+    return this.#guardarMagiasAtivas(this.magiasAtivas.map((a) => (a.id === ativa.id ? { ...a, nome: x.nome || a.nome, efeitos: x.efeitos ?? [] } : a)));
+  }
+
+  /** Botões do painel: "ativar:id", "usar:id:n", "nova:modelo"... */
+  async mexerEssencia(pedido) {
+    const fonte = this.system._source, [acao, id = "", resto = ""] = String(pedido).split(":"), estado = estadoDasEssencias(fonte), x = estado.lista.find((y) => y.id === id), tem = (t) => temTalentoDeUsurpador(fonte, t);
+    const avisar = (texto) => { ui.notifications.warn(texto); return null; }, tirar = (ids) => this.#guardarMagiasAtivas(this.magiasAtivas.filter((a) => !ids.includes(a.id)));
+    if (!nivelDeUsurpador(fonte)) return null;
+    if (acao === "nova") return this.#gravarEssencias({ ...estado, lista: [...estado.lista, essenciaNova(foundry.utils.randomID(), id)] });
+    if (acao === "obs" || acao === "cond") return this.#gravarEssencias({ ...estado, [acao]: !estado[acao] });
+    if (acao === "devorar" || acao === "desalmado") {
+      if (!tem(acao)) return null;
+      const linha = `usurpador:${acao}`, ligado = acao === "devorar" ? devorarAtivo(fonte) : desalmadoAtivo(fonte);
+      return ligado ? tirar(this.magiasAtivas.filter((a) => a.linha === linha).map((a) => a.id)) : this.#ligarDoUsurpador(acao);
+    }
+    if (acao === "absorver") return this.#absorver();
+    if (acao === "lendaria") return this.#resistenciaLendaria();
+    if (acao === "autofagia" && !x) {
+      const pares = essenciasAtivas(fonte).map((a) => [a.essencia, a.nome]);
+      if (!pares.length) return avisar("Autofagia: nenhuma essência ativa.");
+      const qual = pares.length === 1 ? pares[0][0] : await this.#escolher("Autofagia", "Essência", pares);
+      return qual ? this.mexerEssencia(`autofagia:${qual}`) : null;
+    }
+    if (!x) return null;
+    const ativa = ativaDaEssencia(fonte, id);
+    if (acao === "linha") {
+      await this.#gravarEssencias(mudarLinhas(fonte, id, resto));
+      return this.#acertarEssenciaAtiva(id);
+    }
+    if (acao === "esquecer") {
+      if (ativa) await tirar([ativa.id]);
+      return this.#gravarEssencias({ ...estado, lista: estado.lista.filter((y) => y.id !== id) });
+    }
+    if (acao === "texto") return this.#mensagem(`${this.name}: ${x.nome || "Essência"}`, [["Ação", x.acao], ["Alcance", x.alcance], ["Área ou alvo", x.area]].filter(([, v]) => v).map(([r, v]) => `<b>${r}:</b> ${escapar(v)}`).concat(escapar(x.desc || "Sem descrição.")));
+    if (acao === "ativar") return this.#ativarEssencia(x);
+    if (!ativa) return avisar(`${x.nome || "Essência"}: ative antes de usar.`);
+    if (acao === "dispensar") return tirar([ativa.id]);
+    if (acao === "usar") {
+      const ataque = x.ataques?.[Number(resto)];
+      return ataque ? this.executarMacro(macroDoAtaque(x, ataque, contasDasEssencias(fonte, this.system.ficha), contaDaAtivacao(fonte, x, { metas: ativa.metas ?? [], vira: ativa.vira ?? [] }).notas.filter((n) => n.startsWith("Ampliar")))) : null;
+    }
+    if (acao === "virar") {
+      const outra = estado.lista.find((y) => y.id === resto);
+      if (!outra) return null;
+      // Mutável: a que entra fica com o tempo que faltava da primeira
+      const nova = { ...novaEssenciaAtiva(fonte, outra, { metas: ativa.metas ?? [], vira: (ativa.vira ?? []).filter((v) => v !== resto) }), id: foundry.utils.randomID(), rodadas: ativa.rodadas };
+      const lugar = await this.#vagaDaMagia(nova);
+      if (!lugar) return null;
+      await this.#guardarMagiasAtivas([...this.magiasAtivas.filter((a) => a.id !== ativa.id && !lugar.sai.includes(a.id)), { ...nova, vaga: lugar.vaga }]);
+      return this.#mensagem(`${this.name}: Essência Mutável`, [`${escapar(x.nome)} vira ${escapar(outra.nome)}.`]);
+    }
+    if (acao === "autofagia" && tem("autofagia")) {
+      const gasto = this.#gastarDoDia(AUTOFAGIA, "Autofagia");
+      if (!gasto) return null;
+      const tinha = inteiro(fonte.pv_temp), novo = somarPvTemporarios(tinha, pvDaAutofagia(fonte, ativa), this.system.ficha.numero("pv_max"));
+      await tirar([ativa.id]);
+      await this.update({ ...gasto, "system.pv_temp": novo });
+      return this.#mensagem(`${this.name}: Autofagia`, [`${escapar(ativa.nome)} se dissipa: +${novo - tinha} PV temporários (total ${novo}).`]);
+    }
+    return null;
+  }
+
+  #ligarDoUsurpador(qual) {
+    const nova = { ...habilidadeAtiva(this.system._source, qual), id: foundry.utils.randomID() };
+    return this.#guardarMagiasAtivas([...this.magiasAtivas.filter((a) => a.linha !== nova.linha), nova]);
+  }
+
+  async #ativarEssencia(x) {
+    const fonte = this.system._source, op = escolhasAoAtivar(fonte, x), nome = x.nome || "Essência";
+    let marcado = {};
+    if (op) {
+      const lista = (nomeDoCampo, pares, vazio) => `<select name="${nomeDoCampo}">${vazio ? `<option value="">${vazio}</option>` : ""}${pares.map(([v, t]) => `<option value="${escapar(v)}">${escapar(t)}</option>`).join("")}</select>`;
+      const metas = !op.metas.length ? "" : op.livre ? op.metas.map((m) => `<label><input type="checkbox" name="meta-${m.id}" /> ${m.nome}</label>`).join("<br>")
+        : `<label>Essência da Metamagia: ${lista("meta", op.metas.map((m) => [m.id, `${m.nome} (+${m.pe} PE)`]), "Nenhuma")}</label>`;
+      const vira = op.outras.length ? `<br><label>Mutável vira: ${lista("vira1", op.outras, "—")}</label>${op.livre ? `<br><label>e depois: ${lista("vira2", op.outras, "—")}</label>` : ""}` : "";
+      try {
+        marcado = await foundry.applications.api.DialogV2.prompt({ window: { title: `Ativar ${nome}` }, content: `<label>Custo: ${lista("modo", op.modos)}</label><br>${metas}${vira}`, rejectClose: true,
+          ok: { label: "Ativar", callback: (_evento, botao) => { const el = botao.form.elements, v = (k) => el[k]?.value ?? "";
+            return { modo: v("modo"), metas: op.livre ? op.metas.filter((m) => el[`meta-${m.id}`]?.checked).map((m) => m.id) : [v("meta")].filter(Boolean), vira: [v("vira1"), v("vira2")] }; } } });
+      } catch { return null; }
+      if (!marcado) return null;
+    }
+    const conta = contaDaAtivacao(fonte, x, marcado), reserva = this.#reservaDeEssencia(), pe = reserva?.atual ?? 0;
+    if (conta.metas.includes("mutavel") && !conta.vira.length) { ui.notifications.warn("Essência Mutável: escolha a segunda essência."); return null; }
+    if (conta.gasto > pe) { ui.notifications.warn(`${nome} custa ${conta.gasto} PE e só há ${pe}.`); return null; }
+    const nova = novaEssenciaAtiva(fonte, x, conta), lugar = await this.#vagaDaMagia(nova);
+    if (!lugar) return null;
+    const saem = [...lugar.sai, ...conta.sai];
+    if (conta.gasto) await this.update({ [`system.rep_pms.${reserva.id}.xpm_atual`]: pe - conta.gasto });
+    await this.#guardarMagiasAtivas([...this.magiasAtivas.filter((a) => !saem.includes(a.id)), { ...nova, id: foundry.utils.randomID(), vaga: lugar.vaga }]);
+    return this.#mensagem(`${this.name}: ${nome}`, [...(x.desc ? [escapar(x.desc)] : []), ...conta.notas.map(escapar), `${nova.duracao}. ${conta.gasto} PE, ${pe - conta.gasto === 1 ? "resta" : "restam"} ${pe - conta.gasto}.`]);
+  }
+
+  /** Absorção: o jogador diz o ND do inimigo derrotado. Desalmado liga junto. */
+  async #absorver() {
+    const reserva = this.#reservaDeEssencia();
+    if (!reserva || nivelDeUsurpador(this.system._source) < 10) return null;
+    const nd = inteiro(await this.#escolher("Absorção", "ND do inimigo derrotado", Array.from({ length: 30 }, (_, i) => [String(i + 1), String(i + 1)])));
+    if (!nd) return null;
+    const novo = Math.max(reserva.atual, Math.min(reserva.total, reserva.atual + nd)), desalmado = temTalentoDeUsurpador(this.system._source, "desalmado");
+    await this.update({ [`system.rep_pms.${reserva.id}.xpm_atual`]: novo });
+    if (desalmado) await this.#ligarDoUsurpador("desalmado");
+    return this.#mensagem(`${this.name}: Absorção`, [`+${novo - reserva.atual} PE (${novo} de ${reserva.total}).`, ...(desalmado ? ["Desalmado: +3 na CD das essências por 1 minuto."] : [])]);
+  }
+
+  async #resistenciaLendaria() {
+    const fonte = this.system._source, nome = "Resistência Lendária";
+    if (!temTalentoDeUsurpador(fonte, "resistencia-lendaria")) return null;
+    const ativas = essenciasAtivas(fonte), tenho = CONDICOES_DA_LENDARIA.filter((c) => this.condicoesAtivas().has(c)), quantas = quantasDaLendaria(fonte), rotulo = (c) => c.replace(/^./, (l) => l.toUpperCase());
+    if (!ativas.length) { ui.notifications.warn(`${nome}: nenhuma essência ativa para consumir.`); return null; }
+    if (!tenho.length) { ui.notifications.warn(`${nome}: nenhuma condição da lista está marcada na ficha.`); return null; }
+    if (!this.#gastarDoDia(LENDARIA, nome)) return null;
+    const qual = ativas.length === 1 ? ativas[0].id : await this.#escolher(nome, "Consumir", ativas.map((a) => [a.id, a.nome]));
+    if (!qual) return null;
+    let livres = tenho;
+    if (tenho.length > quantas) {
+      const pares = quantas === 1 ? tenho.map((c) => [c, rotulo(c)]) : tenho.flatMap((c, i) => tenho.slice(i + 1).map((d) => [`${c},${d}`, `${rotulo(c)} e ${rotulo(d)}`]));
+      const escolha = await this.#escolher(nome, "Livrar-se de", pares);
+      if (!escolha) return null;
+      livres = escolha.split(",");
+    }
+    await this.#guardarMagiasAtivas(this.magiasAtivas.filter((a) => a.id !== qual));
+    await this.update(this.#gastarDoDia(LENDARIA, nome));
+    for (const c of livres) await this.toggleStatusEffect(c, { active: false });
+    return this.#mensagem(`${this.name}: ${nome}`, [`${escapar(ativas.find((a) => a.id === qual).nome)} se dissipa. Livre de: ${livres.map(rotulo).join(", ")}.`]);
+  }
+
+  /** Botão Usar da aba Habilidades: o que tem botão no painel; undefined = não é. */
+  #usarDoUsurpador(dados, chave) {
+    if (!nivelDeUsurpador(this.system._source)) return undefined;
+    const acao = dados.xtal_concedido ? { "usurpador:absorcao": "absorver" }[dados.xtal_concedido] : { autofagia: "autofagia", "resistencia-lendaria": "lendaria", devorar: "devorar", desalmado: "desalmado", "conduite-de-alma": "cond" }[chave];
+    return acao ? this.mexerEssencia(acao) : undefined;
+  }
+
+  /* -------------------------------------------------------------------------------------------- */
+  /*  Geomante (module/roll20/geomante.mjs e servo.mjs)                                            */
+  /* -------------------------------------------------------------------------------------------- */
+
+  #gravarGeomante(novo, mais = {}) {
+    return this.update({ [`system.rep_talento.${linhaDoServo(this.system._source)[0]}.xtal_estado`]: escreverEstado(novo), ...mais });
+  }
+  /** Gasta PM da reserva de Geomante: o update, ou null se não há. */
+  #pmDeGeomante(custo, nome) {
+    const [id, l] = Object.entries(this.system._source.rep_pms ?? {}).find(([, x]) => x.xpm_classe === GEOMANTE) ?? [], pm = inteiro(l?.xpm_atual);
+    if (!id || pm < custo) { ui.notifications.warn(`${nome} custa ${custo} PM e só há ${pm}.`); return null; }
+    return { update: { [`system.rep_pms.${id}.xpm_atual`]: pm - custo }, texto: `${custo} PM, ${pm - custo === 1 ? "resta" : "restam"} ${pm - custo}.` };
+  }
+
+  /** Pancada ou tiro do Servo. primeiro = o botão "1º ataque" da Forma Pura de Luz ou Trevas. */
+  #atacarComOServo(c, tiro, nome, primeiro) {
+    const mais = (n) => (n < 0 ? `- ${-n}` : `+ ${n}`), g = tiro ?? c, el = c.pura?.el, cura = primeiro && el === "luz", fome = primeiro && el === "trevas";
+    return this.executarMacro(`&{template:default} {{name=${nome}: ${tiro ? `tiro (até ${tiro.alcance}m)` : "pancada"}}} {{Ataque=[[1d20 ${mais(g.ataque.total)}]]}} {{${cura ? "Cura (Carrasco da Morte)" : "Dano"}=[[${c.dado} ${mais(g.dano.total)}]]${c.descritor && !cura ? ` de ${c.descritor}` : ""}}}`
+      + `${fome ? " {{Fome de Vida=[[5d8 + 15]] de dano profano}}" : ""} {{Crítico=${c.critico}}}`);
+  }
+
+  /** Botões da aba Servo. */
+  async #mexerNoServo(pedido) {
+    const [acao, qual = ""] = pedido.split(":"), fonte = this.system._source, e = estadoDoGeomante(fonte), nivel = nivelDeGeomante(fonte), tem = (x) => temTalentoDeGeomante(fonte, x), avisar = (texto) => { ui.notifications.warn(texto); return null; };
+    if (acao === "fora") return this.#gravarGeomante({ ...e, fora: !e.fora, sur: 0, el: "", pr: 0 });
+    if (acao === "reverso" && tem("per-aspera-ad-astra")) return this.#gravarGeomante({ ...e, rev: !e.rev });
+    if (acao === "cuidado" && tem("cuidado-da-natureza")) {
+      const gasto = this.#gastarDoDia(CUIDADO, "Cuidado da Natureza");
+      if (!gasto) return null;
+      await this.#gravarGeomante({ ...e, fora: true, sur: 0, el: "", pr: 0 }, gasto);
+      return this.#mensagem(`${this.name}: Cuidado da Natureza`, ["O Servo Elemental se desfaz e o dano que ele tomaria é ignorado."]);
+    }
+    if (acao === "esfera" && nivel >= 20) {
+      if (fonte.rep_magias9?.[e.esf]) return this.usarLinha("magias9", e.esf);
+      const esfera = await this.#escolher("A 10ª Esfera", "Magia", [...Object.entries(ESFERAS_DO_GEOMANTE).map(([k, d]) => [k, `${d.nome} (10 PM)`]), ["propria", "Criar a minha"]]);
+      if (!esfera) return null;
+      const catalogo = await carregarCatalogo().catch(() => null), texto = catalogo?.classes?.find((c) => c.id === GEOMANTE)?.habilidades?.find((h) => h.id === "10-esfera")?.descricao ?? "", pronta = ESFERAS_DO_GEOMANTE[esfera];
+      await this.#gravarGeomante({ ...e, esf: await this.adicionarLinha("magias9", linhaDaEsferaDoGeomante(esfera, texto)) });
+      return this.#mensagem(`${this.name}: A 10ª Esfera`, [`${pronta?.nome ?? "A sua magia"} está na aba Magias, no 9º ciclo.`, ...(pronta ? [] : ["Junte o custo e o efeito de 3 magias que somem até 10 níveis."]), "Não precisa preparar e sai uma vez por dia. Para trocar, apague a linha."]);
+    }
+    if (acao === "sopro") {
+      const magia = monstruosaAtiva(fonte);
+      if (!magia) return null;
+      if (e.sop) return avisar("Forma Monstruosa: o sopro de hoje já foi usado.");
+      if (!magia.escolha) return avisar("Forma Monstruosa: escolha a energia do sopro na aba Magias.");
+      const c = fichaDoCompanheiro(fonte, linhaDoServo(fonte)[0], { int: this.system.ficha.numero("int_mod"), cd: this.system.ficha.numero("magia_cd") });
+      const mensagem = await this.executarMacro(`&{template:default} {{name=Forma Monstruosa: sopro}} {{Dano=[[${nivel}d6]] de ${magia.escolha}}} {{Área=cone de 9m}} {{Reflexos=CD ${10 + Math.floor(nivel / 2) + c.int} reduz à metade}}`);
+      if (mensagem) await this.#gravarGeomante({ ...e, sop: true });
+      return mensagem;
+    }
+    if (acao === "dominio" && tem("dominio-dos-elementos")) {
+      if (e.dr) return avisar(`Domínio dos Elementos: já está ativo por ${e.dr} ${e.dr === 1 ? "rodada" : "rodadas"}. Troque o ambiente no menu.`);
+      if (e.fora) return avisar("Domínio dos Elementos: o Servo está desfeito.");
+      const amb = await this.#escolher("Domínio dos Elementos", "Ambiente", Object.entries(AMBIENTES).map(([k, a]) => [k, `${a.nome} (${a.normal})`]));
+      const gasto = amb && this.#pmDeGeomante(5, "Domínio dos Elementos");
+      if (!gasto) return null;
+      await this.#gravarGeomante({ ...e, amb, ant: e.amb ?? "", dr: 10 }, gasto.update);
+      return this.#mensagem(`${this.name}: Domínio dos Elementos`, [`${AMBIENTES[amb].nome} em 18m de raio ao redor do Servo, por 1 minuto.`, gasto.texto]);
+    }
+    if (e.fora) return avisar("O Servo Elemental está desfeito. Invoque de novo na aba Servo.");
+    if (acao === "surto" && nivel >= 5) {
+      if (e.sur) return avisar("Surto da Natureza: já vale nesta rodada.");
+      await this.#gravarGeomante({ ...e, sur: 1 });
+      return this.#mensagem(`${this.name}: Surto da Natureza`, [`O Servo tem deslocamento +9m e um ataque natural a mais nesta rodada (ação ${tem("furia-das-estacoes") ? "de movimento" : "padrão"} sua).`]);
+    }
+    if (acao === "pura" && nivel >= 15) {
+      if (e.pr) return avisar(`Forma Pura: já está ativa por ${e.pr} ${e.pr === 1 ? "rodada" : "rodadas"}.`);
+      const pares = elementosPossiveis(fonte);
+      const el = pares.includes(qual) ? qual : await this.#escolher("Forma Pura", "Elemento", pares.map((k) => [k, ELEMENTOS[k]])), gasto = el && this.#pmDeGeomante(5, "Forma Pura");
+      if (!gasto) return null;
+      await this.#gravarGeomante({ ...e, el, pr: 10 }, gasto.update);
+      return this.#mensagem(`${this.name}: Forma Pura`, [`O Servo vira um elemental: ${ELEMENTOS[el]}, por 1 minuto. Os efeitos estão na aba Servo.`, gasto.texto]);
+    }
+    return null;
+  }
+
+  /** Botão Usar da aba Habilidades: o que tem botão na aba Servo; undefined = não é. */
+  #usarDoGeomante(dados, chave) {
+    const fonte = this.system._source;
+    if (!linhaDoServo(fonte) || !nivelDeGeomante(fonte)) return undefined;
+    const acao = { [ESFERA_DO_GEOMANTE]: "esfera", [FORMA_PURA]: "pura", [SURTO]: "surto" }[dados.xtal_concedido] ?? (dados.xtal_concedido ? "" : { "dominio-dos-elementos": "dominio", "cuidado-da-natureza": "cuidado" }[chave]);
+    return acao ? this.#mexerNoServo(acao) : undefined;
   }
 
   /* -------------------------------------------------------------------------------------------- */
@@ -2518,16 +2850,18 @@ export class TormentaActor extends foundry.documents.Actor {
 
   /** Rolagens do companheiro: comp-atacar, comp-teia, comp-teste:<nome>. */
   async #rolarCompanheiro(id, acao) {
-    const c = fichaDoCompanheiro(this.system._source, id, { sab: this.system.ficha.numero("sab_mod"), int: this.system.ficha.numero("int_mod"), pvMax: this.system.ficha.numero("pv_max") }), [tipo, qual] = acao.split(":"), mais = (n) => (n < 0 ? `- ${-n}` : `+ ${n}`);
+    const c = fichaDoCompanheiro(this.system._source, id, { sab: this.system.ficha.numero("sab_mod"), int: this.system.ficha.numero("int_mod"), cd: this.system.ficha.numero("magia_cd"), pvMax: this.system.ficha.numero("pv_max") }), [tipo, qual] = acao.split(":"), mais = (n) => (n < 0 ? `- ${-n}` : `+ ${n}`);
     if (!c) return null;
     if (tipo === "comp-voltar") return this.mudarCompanheiro("pv", "", id);
     if (c.pv <= 0) return ui.notifications.warn(`${c.nome}: está com 0 PV ou menos.`);
+    if (c.fora) return ui.notifications.warn(`${c.nome}: está desfeito. Invoque de novo na aba Servo.`);
     const nome = escapar(c.nome).replace(/[{}|@[\]]/g, "");
     if (tipo === "comp-teste") {
       const t = [...c.resistencias, ...c.pericias].find((x) => slug(x.nome) === qual);
       return t ? this.executarMacro(`&{template:default} {{name=${nome}: ${t.nome}}} {{Resultado=[[1d20 ${mais(t.total)}]]}}`) : null;
     }
     if (tipo === "comp-teia") return this.executarMacro(`&{template:default} {{name=${nome}: Teia}} {{Ataque à distância=[[1d20 ${mais(c.teia)}]]}} {{Se acertar=imobilizado. Escapar: ação completa, Força ou Acrobacia CD ${c.cd}}}`);
+    if (c.tipo === "servo") return this.#atacarComOServo(c, tipo === "comp-tiro" && c.tiro ? c.tiro : null, nome, qual === "primeiro");
     if (c.tipo === "lacaio") {
       const comArma = tipo === "comp-arma" && c.arma, g = comArma ? c.arma : c, critico = comArma && c.arma.critico ? ` {{Crítico=${escapar(c.arma.critico).replace(/[{}|@[\]=]/g, "")}}}` : "";
       const mensagem = await this.executarMacro(`&{template:default} {{name=${nome}: ${comArma ? escapar(c.arma.nome).replace(/[{}|@[\]=]/g, "") : "arma natural"}}} {{Ataque=[[1d20 ${mais(g.ataque.total)}]]}} {{Dano=[[${g.dado} ${mais(g.dano.total)}]]}}${critico}`);
@@ -2758,9 +3092,7 @@ export class TormentaActor extends foundry.documents.Actor {
     const mudouPre = !options.tormenta13Sincronizacao && chaves.some((k) => /^(raca|tamanho|tendencia|divindade)$|^(armadura|escudo)|_hab$|_valor$|_temp$|_nulo$|_treinada$|^rep_(mods|pms|magias|atuacao|oficio|conhecimento)|^xprog_/.test(k));
     const mudouPericia = chaves.some((k) => /_treinada$/.test(k)); // também as marcadas pela classe
     const mudouItem = chaves.some((k) => /^rep_itens\.(.*xitem_(equipado|valor|atributo|base|nome|vaga|qtd|aplicado|forja)$|.*-=)|^rep_itens\.[^.]+$|^rep_arma\..*xarma_forma$/.test(k));
-    // Revanche liga e desliga ao passar da metade dos PV
-    const mudouPv = chaves.includes("pv") && Object.values(this.system._source.rep_mods ?? {}).some((m) => String(m.xmod_nome ?? "").includes("(liga sozinho:"));
-    if (mudouClasse || mudouTalento || mudouPre || mudouPericia || mudouItem || mudouPv || chaves.includes("magias_ativas")) this.sincronizarBonusDeTalentos();
+    if (mudouClasse || mudouTalento || mudouPre || mudouPericia || mudouItem || chaves.includes("magias_ativas")) this.sincronizarBonusDeTalentos();
     if (options.tormenta13Sincronizacao) return;
     // Talentos que mudam a energia, os usos ou as formas da classe (União do Corpo e Espada, Deus Grego...)
     if (!mudouClasse && chaves.some((k) => /^rep_talento\.([^.]+|.*(\.nome|\.-=.*|-=[^.]*))$/.test(k))) this.sincronizarHabilidadesDeClasse();
@@ -2832,7 +3164,7 @@ export class TormentaActor extends foundry.documents.Actor {
     const ficha = this.system.ficha;
     if (!ficha || !roll?._evaluated) return "";
     const marcado = ficha.expandir("1d20 + @{iniciativa}", null, { numerico: true, marcar: true });
-    const dados = roll.dice.map((d) => ({ total: d.total, resultados: d.results.filter((r) => r.active !== false).map((r) => r.result) }));
+    const dados = roll.dice.map((d) => ({ faces: d.faces, total: d.total, resultados: d.results.filter((r) => r.active !== false).map((r) => r.result) }));
     return htmlDaConta([{ rotulo: "Iniciativa", ...contaDaRolagem(marcado, { total: roll.total, formula: roll.formula, dados }, { origens: (c) => ficha.origensDe(c) }) }]);
   }
 
@@ -2904,6 +3236,12 @@ export class TormentaActor extends foundry.documents.Actor {
       if (doRanger !== undefined) return doRanger;
       const doCavaleiro = await this.#usarDoCavaleiro(dados, chave);
       if (doCavaleiro !== undefined) return doCavaleiro;
+      const doUsurpador = await this.#usarDoUsurpador(dados, chave);
+      if (doUsurpador !== undefined) return doUsurpador;
+      const doGeomante = await this.#usarDoGeomante(dados, chave);
+      if (doGeomante !== undefined) return doGeomante;
+      const doNumeromante = await this.#usarDoNumeromante(dados, chave);
+      if (doNumeromante !== undefined) return doNumeromante;
       const doCronomante = await this.#usarDoCronomante(dados, chave);
       if (doCronomante !== undefined) return doCronomante;
       const doNecromante = await this.#usarDoNecromante(dados, chave);
@@ -2932,6 +3270,7 @@ export class TormentaActor extends foundry.documents.Actor {
         }
         if (gasto) {
           gastos[`system.rep_pms.${custo.reserva}.xpm_atual`] = pm - gasto;
+          if (chave === "generosidade-arcana") macro += `{{Dano no Servo=diminui ${generosidade(gasto)}, antes de dividir por 2}}`;
           macro += `{{PM: ${gasto} PM, ${pm - gasto === 1 ? "resta" : "restam"} ${pm - gasto}}}`;
         }
       }
@@ -2960,7 +3299,7 @@ export class TormentaActor extends foundry.documents.Actor {
         return null;
       }
       // A última ceia (Clérigo) e Convocar Espíritos (Druida): a magia criada pelo jogador sai uma vez por dia
-      const ceia = secao === "magias9" && estadoDoClerigo(fonte).ceia === id ? usosDe(fonte, CEIA) : secao === "magias9" && estadoDoDruida(fonte).esp === id ? usosDe(fonte, ESPIRITO) : secao === "magias9" && estadoDoNecromante(fonte).esf === id ? usosDe(fonte, ESFERA) : secao === "magias9" && estadoDoCronomante(fonte).esf === id ? usosDe(fonte, ESFERA_DO_TEMPO) : null;
+      const ceia = secao === "magias9" && estadoDoClerigo(fonte).ceia === id ? usosDe(fonte, CEIA) : secao === "magias9" && estadoDoDruida(fonte).esp === id ? usosDe(fonte, ESPIRITO) : secao === "magias9" && estadoDoNecromante(fonte).esf === id ? usosDe(fonte, ESFERA) : secao === "magias9" && estadoDoCronomante(fonte).esf === id ? usosDe(fonte, ESFERA_DO_TEMPO) : secao === "magias9" && estadoDoNumeromante(fonte).esf === id ? usosDe(fonte, ESFERA_DOS_NUMEROS) : secao === "magias9" && estadoDoGeomante(fonte).esf === id ? usosDe(fonte, ESFERA_DO_GEOMANTE) : null;
       if (ceia && ceia.atual <= 0) {
         ui.notifications.warn(`${dados.xmagias_nome}: o uso de hoje acabou. Volta no descanso longo.`);
         return null;
@@ -2983,11 +3322,15 @@ export class TormentaActor extends foundry.documents.Actor {
       }
       const custo = custoDoLancamento(dados, versao, extra);
       const rolado = ajustes.opcoes.find((o) => o.rola && escolha?.marcados[o.id]);
-      const conta = contaDoLancamento(custo, ajustes, escolha, { system: fonte, dado: rolado ? (await rolarNoFoundry(rolado.rola)).total : 0 });
+      const dado = rolado ? (await rolarNoFoundry(rolado.rola)).total : 0;
+      const conta = contaDoLancamento(custo, ajustes, escolha, { system: fonte, dado });
       const { gasto } = conta;
       // Magias ativas: a vaga de concentração se resolve antes de gastar os PM
-      const ativa = novaMagiaAtiva(fonte, id, dados, oQueFoiLancado(dados, inteiro(secao.slice(6)), versao, opcoes),
+      const lancada = oQueFoiLancado(dados, inteiro(secao.slice(6)), versao, opcoes), partes = conta.divide, geometria = partes > 1 ? chatDaGeometria({ ...ajustes.magia, duracao: lancada.duracao }, partes) : "";
+      if (partes > 1) Object.assign(lancada, { duracao: dividirTexto(lancada.duracao, partes), original: dividirTexto(lancada.original, partes) });
+      const ativa = /(^|\D)0 rodadas/.test(lancada.duracao) ? null : novaMagiaAtiva(fonte, id, dados, lancada,
         { infusao: fonte.rep_pms?.[reserva]?.xpm_classe === "artifice", estendida: Boolean((escolha?.marcados.horda && ajustes.opcoes.some((o) => o.id === "horda" && o.estende)) || escolha?.marcados["estender-magia"] || escolha?.marcados["grifo-estender-magia"] || (escolha ? escolha.marcados.balanca : ajustes.opcoes.some((o) => o.id === "balanca" && o.marcado))) });
+      if (ativa && escolha?.marcados.servo) ativa.servo = true;
       const lugar = ativa ? await this.#vagaDaMagia(ativa) : null;
       if (ativa && !lugar) return null;
       let restante = null;
@@ -3005,13 +3348,15 @@ export class TormentaActor extends foundry.documents.Actor {
       let encerrou = "", lista = null;
       if (ativa) {
         const { dado, vezes, ...magia } = ativa, saem = this.magiasAtivas.filter((a) => lugar.sai.includes(a.id));
-        if (dado) magia.rodadas = (await rolarNoFoundry(dado)).total * vezes;
+        if (partes > 1) magia.div = partes;
+        if (dado) magia.rodadas = Math.floor(((await rolarNoFoundry(dado)).total * vezes) / partes);
         encerrou = saem.filter((a) => a.nome !== magia.nome).map((a) => a.nome).join(", ");
         const ficam = lugar.sai.reduce((l, sai) => quebrarConcentracao(l, sai).filter((a) => a.id !== sai || a.nome !== magia.nome), this.magiasAtivas);
-        const alvos = comecaEmMim(magia) !== null && podeIrParaOutros(magia) ? this.#alvosNoMapa() : null;
+        const alvos = !magia.servo && comecaEmMim(magia) !== null && podeIrParaOutros(magia) ? this.#alvosNoMapa() : null;
         if (alvos?.outros.length) magia.alvos = alvos.outros;
-        await this.#comecarEmMim(magia, { eu: alvos ? alvos.eu : null, antes: saem, mdc: () => this.system.ficha.numero(/\w+_mod/.exec(atributoDoConjurador(fonte, dados, reserva, catalogo ?? {}) ?? "")?.[0] ?? "int_mod") });
-        lista = [...ficam, { ...magia, ...alvosRoubados(magia, escolha?.marcados.roubar), id: foundry.utils.randomID(), vaga: lugar.vaga }];
+        if (magia.servo) magia.mim = false;
+        else await this.#comecarEmMim(magia, { eu: alvos ? alvos.eu : null, antes: saem, mdc: () => this.system.ficha.numero(/\w+_mod/.exec(atributoDoConjurador(fonte, dados, reserva, catalogo ?? {}) ?? "")?.[0] ?? "int_mod") });
+        lista = magia.rodadas === 0 ? ficam : [...ficam, { ...magia, ...alvosRoubados(magia, escolha?.marcados.roubar), id: foundry.utils.randomID(), vaga: lugar.vaga }];
       }
       if (Object.keys(gastos).length) await this.update(gastos);
       if (lista) await this.#guardarMagiasAtivas(lista);
@@ -3024,13 +3369,14 @@ export class TormentaActor extends foundry.documents.Actor {
       });
       const cd = catalogo ? cdDaMagia(this.system._source, dados, reserva, catalogo) : "";
       const atributo = catalogo ? atributoDoConjurador(this.system._source, dados, reserva, catalogo) : "";
-      const pronta = macroAjustada(macro, conta, { dano: versao?.dano || dados.xmagias_dano, cd, atributo, nomes: true, critico: curta })
+      const pronta = macroAjustada(macro, conta, { dano: versao?.dano || dados.xmagias_dano, cd, atributo, nomes: true, critico: curta, niveis: sonoComNiveis(fonte, dados.xmagias_nome) ? (/profundo/i.test(versao?.nome ?? "") ? "4d4" : "2d4") : "" })
         + (usos === null ? "" : `{{Devoto=${usos === 1 ? "último uso de hoje" : `${usos === 2 ? "resta" : "restam"} ${usos - 1} de 3 hoje`}}}`)
         + (encerrou ? `{{Concentração=encerrou ${encerrou}}}` : "")
-        + await this.#chatDoClerigo(ajustes, inteiro(secao.slice(6))) + await this.#chatDoNecromante(ajustes, inteiro(secao.slice(6))) + await this.#chatDoCronomante(ajustes, inteiro(secao.slice(6)))
+        + await this.#chatDoClerigo(ajustes, inteiro(secao.slice(6))) + await this.#chatDoNecromante(ajustes, inteiro(secao.slice(6))) + await this.#chatDoCronomante(ajustes, inteiro(secao.slice(6))) + geometria + await this.#chatDoNumeromante(ajustes, inteiro(secao.slice(6)))
         + (ajustes.magia.cura && !curaAcelerada(dados) ? chatDaCura(fonte, oQueFoiLancado(dados, inteiro(secao.slice(6)), versao, opcoes).ciclo) : "");
       const enviada = curta ? emColunas(pronta) : pronta, mensagem = await this.executarMacro(enviada, this.linha(secao, id), curta ? textoRecolhido(dados, versao) : "");
       // Paradoxos (Cronomante) rola de novo a última magia
+      if (mensagem) await this.#depoisDoNumeromante(enviada, this.linha(secao, id), { conta, reserva, ciclo: inteiro(secao.slice(6)), destino: dado });
       if (mensagem) this._ultimaMagia = { macro: enviada, secao, id };
       if (mensagem) await this.#depoisDaMagia(enviada, this.linha(secao, id), ajustes.magia, escolha);
       await this.#curaInstantanea();

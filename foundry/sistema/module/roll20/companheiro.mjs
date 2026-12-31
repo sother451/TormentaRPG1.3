@@ -9,6 +9,8 @@
  *   per [perícias], mon (atributo da Monstruosidade), ast (o da Astúcia), man (manobra do Sagaz), tam e tam2 ("+" ou "-": Crescimento e Regras de Combate).
  * Puro (testável em Node).
  */
+import { linhaDoServo, nivelDeGeomante, SERVO } from "./geomante.mjs";
+import { servoDe, telaDoServo } from "./servo.mjs";
 import { alvoDoRanger, BENCAO, caminhoDoCacador, nivelDeRanger, noTerreno, sentidosAgucados, temTalentoDeRanger } from "./ranger.mjs";
 import { emForma, estadoDoDruida, formasAtivas, nivelDeDruida, SITIO, temTalentoDeDruida, vinculoDoDruida } from "./druida.mjs";
 import { caminhoDosTumulos, nivelDeNecromante, temTalentoDeNecromante, TUMULOS } from "./necromante.mjs";
@@ -37,7 +39,7 @@ const DADOS = ["1", "1d4", "1d6", "1d8", "1d10", "1d12", "2d8"];
 /** Montaria Real (Cavaleiro). */
 export const MONTARIA = "cavaleiro-nobre-vassalo:montaria-real";
 /** Linhas que dão companheiro nesta ficha: [[id, linha]]. */
-export const linhasDosCompanheiros = (system) => [linhaDoCompanheiro(system), linhaDoAnimalDoDruida(system), Object.entries(system.rep_talento ?? {}).find(([, t]) => t.xtal_concedido === MONTARIA), linhaDoLacaio(system)].filter(Boolean);
+export const linhasDosCompanheiros = (system) => [linhaDoCompanheiro(system), linhaDoAnimalDoDruida(system), Object.entries(system.rep_talento ?? {}).find(([, t]) => t.xtal_concedido === MONTARIA), linhaDoLacaio(system), nivelDeGeomante(system) ? linhaDoServo(system) : null].filter(Boolean);
 /** Ritual dos Túmulos com o caminho do Comandante (Necromante); null = não tem. */
 export const linhaDoLacaio = (system) => (caminhoDosTumulos(system) === "comandante" ? Object.entries(system.rep_talento ?? {}).find(([, t]) => t.xtal_concedido === TUMULOS) : null) ?? null;
 
@@ -173,7 +175,8 @@ export function lacaioDe(system, { int = 0 } = {}) {
 }
 
 /** A ficha do companheiro desta linha. dono: { sab, pvMax, int }. */
-export const fichaDoCompanheiro = (system, id, dono = {}) => (system.rep_talento?.[id]?.xtal_concedido === TUMULOS ? lacaioDe(system, dono) : system.rep_talento?.[id]?.xtal_concedido === MONTARIA ? montariaDe(system, dono) : companheiroDe(system, dono.sab ?? 0, system.rep_talento?.[id]?.xtal_concedido === SITIO));
+const doServo = (system, dono) => servoDe(system, dono, { conta, pontosPorNivel, modificadores });
+export const fichaDoCompanheiro = (system, id, dono = {}) => (system.rep_talento?.[id]?.xtal_concedido === SERVO ? doServo(system, dono) : system.rep_talento?.[id]?.xtal_concedido === TUMULOS ? lacaioDe(system, dono) : system.rep_talento?.[id]?.xtal_concedido === MONTARIA ? montariaDe(system, dono) : companheiroDe(system, dono.sab ?? 0, system.rep_talento?.[id]?.xtal_concedido === SITIO));
 
 /** Escolhas depois de mudar um campo do quadro ("nome", "pv", "hab:0", "atr:2", "per:1", "mon"...). */
 export function mudarCompanheiro(system, chave, valor, id = null) {
@@ -195,9 +198,10 @@ export function textosDasHabilidades(catalogo) {
 }
 
 /** Contexto da aba (companheiro.hbs): { lista, rotulo, faltam }; null = não tem companheiro nem montaria, e a aba nem aparece. */
-export function abaDosCompanheiros(system, { sab = 0, pvMax = 0, int = 0 } = {}, opcoes = {}) {
-  const lista = [abaDoCompanheiro(system, sab, opcoes), telaDe(companheiroDe(system, sab, true), opcoes), telaDe(montariaDe(system, { pvMax }), opcoes), telaDe(lacaioDe(system, { int }), opcoes)].filter(Boolean);
-  return lista.length ? { lista, faltam: lista.reduce((s, x) => s + x.faltam, 0), rotulo: lista.every((x) => x.montaria) ? "Montaria" : lista.every((x) => x.lacaio) ? "Lacaio" : "Companheiro" } : null;
+export function abaDosCompanheiros(system, { sab = 0, pvMax = 0, int = 0, cd = 0 } = {}, opcoes = {}) {
+  const servo = doServo(system, { int, cd });
+  const lista = [abaDoCompanheiro(system, sab, opcoes), telaDe(companheiroDe(system, sab, true), opcoes), telaDe(montariaDe(system, { pvMax }), opcoes), telaDe(lacaioDe(system, { int }), opcoes), servo && { ...telaDe(servo, opcoes), servo: telaDoServo(system, servo) }].filter(Boolean);
+  return lista.length ? { lista, faltam: lista.reduce((s, x) => s + x.faltam, 0), rotulo: lista.every((x) => x.montaria) ? "Montaria" : lista.every((x) => x.lacaio) ? "Lacaio" : lista.every((x) => x.servo) ? "Servo" : "Companheiro" } : null;
 }
 export const abaDoCompanheiro = (system, sab = 0, opcoes = {}) => telaDe(companheiroDe(system, sab), opcoes);
 
@@ -212,9 +216,9 @@ function telaDe(c, { catalogo = null, detalhes = {} } = {}) {
     const atual = e.hab?.[n] ?? "", extra = EXTRA[atual]?.() ?? null;
     return { ...menu(`hab:${n}`, `Habilidade ${n + 1}`, Object.entries(HABILIDADES).filter(([k]) => k === atual || !(e.hab ?? []).includes(k)).map(([k, [nome]]) => [k, nome]), atual, !atual || Boolean(extra?.falta)), extra, texto: atual ? textos[atual] ?? HABILIDADES[atual]?.[1] ?? "" : "" };
   });
-  const lacaio = c.tipo === "lacaio", atributos = lacaio ? ATRIBUTOS.filter(([k]) => k !== "con") : ATRIBUTOS;
-  const chave = lacaio ? "cmp-evolucao-lacaio" : c.tipo === "montaria" ? "cmp-evolucao-montaria" : c.druida ? "cmp-evolucao-druida" : "cmp-evolucao";
-  const evolucao = [...Array.from({ length: c.vagasDePericia }, (_, n) => n).map((n) => menu(`per:${n}`, `Perícia ${n + 1}`, Object.keys(PERICIAS).filter((p) => p === e.per?.[n] || !(e.per ?? []).includes(p)).map((p) => [p, p]), e.per?.[n] ?? "")),
+  const lacaio = c.tipo === "lacaio", semCon = lacaio || c.tipo === "servo", PER = c.listaDePericias ?? PERICIAS, atributos = semCon ? ATRIBUTOS.filter(([k]) => k !== "con") : ATRIBUTOS;
+  const chave = c.tipo === "servo" ? "cmp-evolucao-servo" : lacaio ? "cmp-evolucao-lacaio" : c.tipo === "montaria" ? "cmp-evolucao-montaria" : c.druida ? "cmp-evolucao-druida" : "cmp-evolucao";
+  const evolucao = [...Array.from({ length: c.vagasDePericia }, (_, n) => n).map((n) => menu(`per:${n}`, `Perícia ${n + 1}`, Object.keys(PER).filter((p) => p === e.per?.[n] || !(e.per ?? []).includes(p)).map((p) => [p, p]), e.per?.[n] ?? "")),
     ...c.atr.map((a, n) => menu(`atr:${n}`, `${2 * (n + 1)}º nível`, atributos.filter(([k]) => (k !== c.atr[n - 1] && k !== c.atr[n + 1]) || k === a), a, !a || a === c.atr[n - 1]))];
   const tamanhoDasRegras = c.regras && !c.avatar ? menu("tam2", "Tamanho", TAMANHO, e.tam2 ?? "") : null, faltamPontos = evolucao.filter((m) => m.falta).length;
   const testes = (lista) => lista.map((t) => ({ ...t, valor: sinal(t.total), acao: `comp-teste:${slug(t.nome)}` }));
@@ -224,7 +228,7 @@ function telaDe(c, { catalogo = null, detalhes = {} } = {}) {
     armaTexto: c.arma ? { ataque: sinal(c.arma.ataque.total), dano: `${c.arma.dado}${c.arma.dano.total ? sinal(c.arma.dano.total) : ""}` } : null,
     ataqueTexto: sinal(c.ataque.total), danoTexto: `${c.dado}${c.dano.total ? sinal(c.dano.total) : ""}`, teiaTexto: c.teia === null ? "" : sinal(c.teia), resistencias: testes(c.resistencias), pericias: testes(c.pericias),
     habilidades, feitas: c.hab.length, evolucao, faltamPontos, evolucaoAberta: detalhes[chave] ?? faltamPontos > 0, tamanhoDasRegras, caido: c.pv <= 0,
-    montaria: c.tipo === "montaria", dono: lacaio ? "Necromante" : c.tipo === "montaria" ? "Cavaleiro" : c.druida ? "Druida" : "Ranger", chaveEvolucao: chave,
+    montaria: c.tipo === "montaria", dono: c.tipo === "servo" ? "Geomante" : lacaio ? "Necromante" : c.tipo === "montaria" ? "Cavaleiro" : c.druida ? "Druida" : "Ranger", chaveEvolucao: chave,
     volta: lacaio ? (c.nivel >= 15 ? "Volta depois de 1 hora em meditação." : "Você invoca um novo com um dia de trabalho (8 horas).") : c.tipo === "montaria" ? (c.nivel >= 15 ? "Seus contatos conseguem outra em 1 hora, sem custos, se você tiver acesso à civilização." : "Você consegue outra com um dia de trabalho (8 horas).") : c.nivel >= 15 ? "Volta à vida depois de 1 hora em meditação, sem gastar PM." : "Pode ser invocado de novo com um dia de trabalho (8 horas) em um ambiente selvagem.",
     faltam: habilidades.filter((h) => h.falta).length + faltamPontos + (tamanhoDasRegras?.falta ? 1 : 0) };
 }

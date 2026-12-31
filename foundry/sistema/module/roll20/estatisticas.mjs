@@ -9,6 +9,7 @@
  * - rds, res e imunidades (texto livre do Roll20) só aparecem quando já têm algo escrito.
  * Puro (testável em Node).
  */
+import { descritorDe } from "./geomante.mjs";
 import { FICHA } from "./campos.mjs";
 import { armaduraEmUso, defesaDaFicha, escudoEmUso } from "./armadura.mjs";
 import { contextoDaLinha, escolhasDaLinhaEmSlug, FONTE_DO_GRUPO, identificarTalento } from "./bonus-talentos.mjs";
@@ -70,7 +71,8 @@ const DE_CLASSE = {
   "samurai:espirito-impassivo": () => imune("medo"),
   "ladino:sempre-pronto-para-fugir": aPartir(10, imune("Lento")),
   "ninja:destemido": aPartir(6, imune("medo")),
-  "geomante-naturalista:camaleao-natural": () => quando("energia conforme a região", re(15, "região")),
+  // O tipo do ambiente escolhido na aba Servo
+  "geomante-naturalista:camaleao-natural": (c) => descritorDe(c.system) ? re(15, descritorDe(c.system)) : quando("energia conforme a região", re(15, "região")),
   "monge:corpo-diamante": aPartir(11, imune("doenças", "venenos", "confusão")),
   "monge:forca-interior": (c) => {
     if (c.nivelClasse < 18) return [];

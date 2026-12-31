@@ -19,6 +19,8 @@
  * parênteses), então valem também os digitados à mão ou importados do Roll20.
  * Puro (testável em Node).
  */
+import { somasDoGemeo } from "./geomante.mjs";
+import { constanteDe, destinoDe } from "./numeromante.mjs";
 import { efeitosDoLadino, invisivelPeloVeu } from "./ladino.mjs";
 import { efeitosDoNinja, estadoDoNinja } from "./ninja.mjs";
 import { aliadosNoCombate, ataqueDoAliado, bonusDoCapitao, caDoAliado, comVelocidade, efeitosDoCavaleiro, pontosDoLorde, pvDeGuerreiro, resistenciaDaOnda } from "./cavaleiro.mjs";
@@ -230,7 +232,7 @@ export const BONUS_DE_TALENTOS_DE_CLASSE = {
   "avatar-dos-deuses": [b("SAB", (c) => (c.vinculoDivino ? 4 : 0)), b("PM", (c) => (c.vinculoDivino ? 2 * c.nivelClasse : 0), { porClasse: true })],
   "contos-da-floresta": [b("SAB", 4)],
   "ritual-do-lich": [b("INT", 2), b("SAB", 2), b("CAR", 2), b("CA", 5), b("Resistencias", 4), ...["Furtividade", "Intuiçao", "Percepçao"].map((p) => b(p, 8))],
-  "auto-perfeicao": [b("SAB", 4)],
+  "auto-perfeicao": [b("SAB", 4)], "tempos-de-mudanca": [b("SAB", 4)],
   "o-mestre-de-tudo": [b("INT", 4)],
   "hierarquia-do-cla": [b("INT", 4)],
   // Invisibilidade Maior permanente: +10, da mesma fonte que a magia
@@ -243,10 +245,11 @@ export const BONUS_DE_TALENTOS_DE_CLASSE = {
   "protecao-do-cavaleiro": [["Ataques", 2], ["Toques", 2], ["CA", 2], ["Reflexo", 2], ["Deslocamento", 9]].map(([a, v]) => b(a, (c) => (comVelocidade(c.system) ? v : 0), { fonte: "", rotulo: "Proteção do Cavaleiro: velocidade" })),
   "golpe-do-flagelo": [b("Ataque CaC", 3), b("Dano CaC", 3)],
   /* Situacionais */
-  "revanche": ataqueEDano(3, "com metade dos PV ou menos").map((e) => ({ ...e, pelosPv: true })), // liga e desliga sozinho
+  "revanche": ataqueEDano(3, "com metade dos PV ou menos"),
   "sentenca-de-morte": ataqueEDano(2, "contra alvo com menos da metade dos PV"),
   "protecao-da-magia": [sit("Resistencias", 4, "contra magias arcanas")],
-  "desalmado": [sit("Magia CD", 3, "por 1 minuto depois de recuperar PE com Glutão")],
+  "aplicar-constante": [b("CA", (c) => constanteDe(c.system))],
+  "dados-do-destino": [b("Resistencias", (c) => destinoDe(c.system))],
   "roubar-segundos": [b("CA", (c) => segundosRoubados(c.system).ca), b("Iniciativa", (c) => segundosRoubados(c.system).iniciativa)],
   "selvageria-do-lobo": ataqueEDano(3, "ataques naturais até o fim da próxima rodada"),
   "soar-de-sinos": ataqueEDano(3, "contra a criatura marcada"),
@@ -549,11 +552,11 @@ export function modificadoresDosTalentos(system, { classes = [], talentos: gerai
         usadas[escolha] = (usadas[escolha] ?? -1) + 1;
         tipo = validas[usadas[escolha]] ?? null;
       }
-      const sufixo = (e.postura ? (fonteDe(t) === "Golpe" ? " (golpe)" : t.opcao.startsWith("barbaro:") ? " (grito)" : " (postura)") : e.emUso || e.ligadoSe ? ` (${e.nota})` : e.pelosPv ? ` (liga sozinho: ${e.nota})` : e.situacional ? ` (situacional: ${e.nota})` : (escolha && !tipo ? " (escolha o parâmetro)" : "")) + sufixoPre;
+      const sufixo = (e.postura ? (fonteDe(t) === "Golpe" ? " (golpe)" : t.opcao.startsWith("barbaro:") ? " (grito)" : " (postura)") : e.emUso || e.ligadoSe ? ` (${e.nota})` : e.situacional ? ` (situacional: ${e.nota})` : (escolha && !tipo ? " (escolha o parâmetro)" : "")) + sufixoPre;
       const impedida = !desligado && e.sem ? impedidaPelaArmadura(system, e.sem) : "";
       desejadas.set(`${t.id}#${n}`, {
         origem: `${t.id}#${n}`, nome: `${e.rotulo ?? t.nome}${sufixo}${impedida ? ` (desligado: ${impedida})` : ""}`, tipo, hab: hab || "0", extra: valor, teto: e.teto ? e.teto(ctxT) : 0,
-        situacional: Boolean(e.situacional), escolha, desligado: desligado || Boolean(impedida), ligado: e.ligadoSe ? e.ligadoSe(system) : e.emUso ? Boolean(t.linha.xtal_ativa) : e.pelosPv ? ferido(system, pvMax) : null, fonte: e.fonte ?? fonteDe(t), classe: e.porClasse ? ctxT.classe ?? "" : ""
+        situacional: Boolean(e.situacional), escolha, desligado: desligado || Boolean(impedida), ligado: e.ligadoSe ? e.ligadoSe(system) : e.emUso ? Boolean(t.linha.xtal_ativa) : null, fonte: e.fonte ?? fonteDe(t), classe: e.porClasse ? ctxT.classe ?? "" : ""
       });
     });
   }
@@ -858,7 +861,7 @@ export function bonusDeArma(system, arma = {}, mod = undefined, { pvMax = 0, sem
   }
   const druida = efeitosDoDruida(system, arma, { natural: ehNatural(arma), desarmado: ehDesarmado(arma, base), cac: !distancia, dado: ninja.dado || dadoAteAqui });
   for (const [fonte, a, d, nome] of druida.somas) somar(fonte, a, d, nome);
-  for (const [fonte, a, d, nome] of necromante.somas) somar(fonte, a, d, nome);
+  for (const [fonte, a, d, nome] of [...necromante.somas, ...somasDoGemeo(system, arma, mod)]) somar(fonte, a, d, nome);
   // "Aumentos de categoria não são cumulativos, independente da fonte" (site, Combate): fica o da Arma Secundária, se houver
   const montada = cavaleiro.sobeDado && !barbaro.dado ? umaCategoriaAcima(ninja.dado || dadoAteAqui) : "";
   const magias = efeitosDasMagiasNaArma(system, { ...arma, xarma_dano: druida.dado || ninja.dado || dadoAteAqui });

@@ -58,7 +58,7 @@ const temClasse = (system, nome) => Object.values(system.rep_class ?? {}).some((
 const LIMITADAS = [
   { id: "controle", nome: "Controle de Grupo", serve: (nome) => ["lentidao", "velocidade"].includes(slug(nome)) },
   { id: "santuario", nome: "Santuário Ancestral", quando: "só beneficia você", vale: (system) => vinculoDoDruida(system) === "divindade" },
-  { id: "dualidade", nome: "Dualidade dos Elementos", quando: "só beneficia o Servo Elemental" }
+  { id: "dualidade", nome: "Dualidade dos Elementos", quando: "só beneficia o Servo Elemental", serve: (nome, a) => Boolean(a?.servo) }
 ];
 
 export const vagasDeConcentracao = (system) => ({
@@ -85,12 +85,12 @@ export function novaMagiaAtiva(system, id, linha, lancada, { infusao = false, es
  * Lançar de novo a mesma magia renova a que já estava, se não houver vaga livre ou se ela for pessoal.
  */
 export function encaixar(system, ativas, nova) {
-  const mesma = ativas.filter((a) => a.linha === nova.linha && a.nome === nova.nome);
+  const mesma = ativas.filter((a) => a.linha === nova.linha && a.nome === nova.nome && Boolean(a.servo) === Boolean(nova.servo));
   if (nova.pessoal && mesma.length) return { vaga: mesma[0].vaga ?? "", sai: mesma.map((a) => a.id) };
   if (!nova.conc) return { vaga: "", sai: [] };
   const vagas = vagasDeConcentracao(system), concentradas = ativas.filter((a) => a.conc);
   const livres = vagas.limitadas.filter((v) => !concentradas.some((a) => a.vaga === v.id));
-  const certa = livres.find((v) => v.serve?.(nova.nome));
+  const certa = livres.find((v) => v.serve?.(nova.nome, nova));
   if (certa) return { vaga: certa.id, sai: [] };
   const ocupam = concentradas.filter((a) => !a.vaga);
   if (ocupam.length < vagas.gerais) return { vaga: "", sai: [] };

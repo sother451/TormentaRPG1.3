@@ -6,6 +6,9 @@
  *   você se escolher como alvo ("Em mim"); Lâmina Afiada soma com Acerto Crítico Aprimorado; Roupa Encantada disputa com Escudo da Fé.
  * A lista das ativas fica no campo magias_ativas (JSON); ver magias-ativas.mjs. Puro (testável em Node).
  */
+import { efeitoDaEssencia } from "./essencias.mjs";
+import { efeitoDaMonstruosa, efeitoDoGemeo } from "./geomante.mjs";
+import { dividirEfeito } from "./numeromante.mjs";
 import { armaduraEmUso, defesaDaFicha } from "./armadura.mjs";
 import { umaCategoriaAcima } from "./barbaro.mjs";
 import { ehNatural } from "./monge.mjs";
@@ -145,6 +148,11 @@ const REGRAS = {
   "piedade-dos-anjos": {},
   // Cronomante (só os PV temporários)
   "mais-uma-vez": {},
+  // 10ª Esfera do Geomante
+  "elemental-gemeo": (a, system) => efeitoDoGemeo(system),
+  "forma-monstruosa": (a, system) => efeitoDaMonstruosa(a, system),
+  // Numeromante (só os PV temporários)
+  "angulo-crescente": {},
   // Ranger: "como se eles fossem Rangers de 1º nível", com a lista dele; disputa com outros bônus de classe
   "grupo-de-caca": { mods: [[1, "contra presa da lista"], [3, "contra presa riscada"]].flatMap(([v, q]) => varios(["Ataques", "Toques", "Dano CaC", "Dano Dis", "Percepçao", "Intuiçao", "Sobrevivencia"], v, { ...se(q), fonte: "Classe" })) },
   "visao-suprema": { mods: [m("Percepçao", 15, se("testes visuais, forçando os olhos"))], aviso: "+10 para detectar disfarces mundanos, e o incremento de distância dos seus ataques dobra." },
@@ -163,8 +171,9 @@ const variosAlvos = (a) => VARIOS_ALVOS.has(slug(a.base)) || (/ em massa$/i.test
 const regraDe = (a) => REGRAS[slug(a.base ?? a.nome)];
 /** Tudo o que a magia dá (vazio = nada que a ficha saiba somar). */
 export function efeitoDaMagia(a, system, ativas = []) {
+  if (a.efeitos) return efeitoDaEssencia(a); // Usurpador: escritos pelo jogador
   const r = regraDe(a);
-  return typeof r === "function" ? r({ passos: 0, ...a }, system, ativas) : r ?? {};
+  return dividirEfeito(typeof r === "function" ? r({ passos: 0, ...a }, system, ativas) : r ?? {}, inteiro(a.div));
 }
 /** Ao lançar: a magia vale para quem lançou? null = a ficha não soma nada, nem mostra a caixa. */
 export const comecaEmMim = (a) => (regraDe(a) ? !variosAlvos(a) : null);
@@ -247,8 +256,8 @@ export function resumoDaMagia(a, system) {
   // Quem lançou é quem escolhe o atributo ou o elemento
   if (e.escolha && !a.de) escolhas.push({ campo: "escolha", ...e.escolha });
   const alvos = (a.alvos ?? []).map((x) => x.nome).join(", "), espera = a.de && e.escolha && !a.escolha ? `${a.de.nome} ainda precisa escolher: ${e.escolha.rotulo.toLowerCase()}` : "";
-  return { mim: Boolean(a.mim), mostra: Boolean(a.mim || alvos), fixa: Boolean(a.de) || (Boolean(a.pessoal) && !e.arma), texto: espera || partes.join(", "), aviso: e.aviso ?? "",
-    alvos, enviar: !a.de && !a.submundo && podeIrParaOutros(a),
+  return { mim: Boolean(a.mim), mostra: Boolean(a.mim || alvos || a.servo), fixa: Boolean(a.de || a.servo) || (Boolean(a.pessoal) && !e.arma), texto: espera || `${a.servo ? `no Servo Elemental${partes.length ? ": " : ""}` : ""}${partes.join(", ")}`, aviso: e.aviso ?? "",
+    alvos, enviar: !a.de && !a.servo && !a.submundo && podeIrParaOutros(a),
     gasta: e.gasta && (a.perdeu ?? 0) < e.gasta.maximo ? e.gasta.rotulo : "",
-    escolhas: a.mim || alvos ? escolhas.filter((x) => a.mim || x.campo === "escolha").map((x) => ({ ...x, falta: !a[x.campo], opcoes: x.opcoes.map(([v, t]) => ({ v, t, sel: a[x.campo] === v })) })) : [] };
+    escolhas: a.mim || alvos || a.servo ? escolhas.filter((x) => a.mim || x.campo === "escolha").map((x) => ({ ...x, falta: !a[x.campo], opcoes: x.opcoes.map(([v, t]) => ({ v, t, sel: a[x.campo] === v })) })) : [] };
 }

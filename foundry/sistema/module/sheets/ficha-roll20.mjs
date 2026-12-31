@@ -77,6 +77,7 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       liberarVaga: FichaRoll20Sheet.#liberarVaga,
       usarOpcao: FichaRoll20Sheet.#repRolar,
       mexerReserva: FichaRoll20Sheet.#mexerReserva,
+      mexerEssencia: FichaRoll20Sheet.#mexerEssencia,
       defender: FichaRoll20Sheet.#defender,
       condicao: FichaRoll20Sheet.#condicao,
       passarTurno: FichaRoll20Sheet.#passarTurno,
@@ -124,7 +125,7 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const progressao = contextoDaProgressao(fonte, ficha, reps.talento, { catalogo, racas, mestre: game.user.isGM });
     this._prog = progressao.prog;
     const magias = abaDeMagias(fonte, ficha, { catalogo, ui: this.ui.magias, detalhes: this.ui.detalhes, ativas: this.actor.magiasNoQuadro, emCombate: this.actor.emCombate });
-    const companheiro = abaDosCompanheiros(fonte, { sab: ficha.numero("sab_mod"), pvMax: ficha.numero("pv_max"), int: ficha.numero("int_mod") }, { catalogo, detalhes: this.ui.detalhes });
+    const companheiro = abaDosCompanheiros(fonte, { sab: ficha.numero("sab_mod"), pvMax: ficha.numero("pv_max"), int: ficha.numero("int_mod"), cd: ficha.numero("magia_cd") }, { catalogo, detalhes: this.ui.detalhes });
     // A aba some com o companheiro: quem estava nela volta para Ataques
     if (!companheiro && this.ui.aba === "companheiro") this.ui.aba = "ataque";
     return Object.assign(contexto, {
@@ -227,6 +228,13 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       campo.addEventListener("change", (event) => {
         event.stopPropagation();
         if (this.isEditable) this.actor.mudarCompanheiro(campo.dataset.companheiro, campo.value, campo.closest(".repitem")?.dataset.linha);
+      });
+    }
+    // Usurpador: campos do criador de essências
+    for (const campo of this.element.querySelectorAll("[data-ess]")) {
+      campo.addEventListener("change", (event) => {
+        event.stopPropagation();
+        if (this.isEditable) this.actor.mudarEssencia(campo.dataset.ess, campo.dataset.essCampo, campo.type === "checkbox" ? campo.checked : campo.value);
       });
     }
     // Aba Progressão: +1 em atributo por nível par
@@ -375,6 +383,15 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static #textoDaMagia(event, alvo) {
     const { secao, id } = FichaRoll20Sheet.#linhaDe(alvo);
     return this.actor.mostrarTextoDaMagia(secao, id);
+  }
+
+  /** Usurpador: painel e criador de essências (aba Magias). */
+  static async #mexerEssencia(event, alvo) {
+    if (!this.isEditable) return;
+    const [acao, id] = alvo.dataset.acao.split(":");
+    if (acao === "esquecer" && !(await DialogV2.confirm({ window: { title: "Esquecer essência" }, content: "<p>Apagar esta essência da lista?</p>", rejectClose: false }))) return;
+    if (acao === "nova") this.ui.magias.lista = "essencias";
+    return this.actor.mexerEssencia(alvo.dataset.acao, id);
   }
 
   static #mexerReserva(event, alvo) {

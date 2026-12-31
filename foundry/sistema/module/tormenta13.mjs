@@ -1,3 +1,4 @@
+import { modificadorEquacoes } from "./roll20/numeromante.mjs";
 import { turnosQueComecaram } from "./roll20/turnos.mjs";
 import { ACOES } from "./roll20/condicoes.mjs";
 import { SYSTEM_ID } from "./config.mjs";
@@ -28,6 +29,9 @@ Hooks.once("init", () => {
   console.log(`${SYSTEM_ID} | Iniciando o sistema Tormenta RPG 1.3`);
   CONFIG.TORMENTA13 = config;
   registrarTema();
+
+  // Equações Taumatológicas (Numeromante): 6d6eq3 leva os dados até 3 ao máximo
+  foundry.dice.terms.Die.MODIFIERS.eq = modificadorEquacoes;
 
   CONFIG.Actor.documentClass = TormentaActor;
   CONFIG.Item.documentClass = TormentaItem;

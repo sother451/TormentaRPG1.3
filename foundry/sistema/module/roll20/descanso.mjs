@@ -6,6 +6,8 @@
  *   Os usos diários das habilidades e talentos também voltam.
  * Nunca recupera acima do máximo. Puro (testável em Node): recebe a FichaRoll20 para ler os valores calculados.
  */
+import { depoisDoDescansoGeomante, linhaDoServo } from "./geomante.mjs";
+import { fimDoCombateNumeromante, linhaDoItemDosNumeros } from "./numeromante.mjs";
 import { viraLich } from "./atributos-nulos.mjs";
 import { fimDoCombateCronomante, linhaDoItemDoTempo } from "./cronomante.mjs";
 import { linhaDoItem, novoDiaDoNecromante, TUMULOS } from "./necromante.mjs";
@@ -73,6 +75,10 @@ export function descansoLongo(system, ficha) {
   if (estadoDoCavaleiro(system).u || estadoDoCavaleiro(system).res) { update[`system.rep_talento.${linhaDoOrgulho(system)[0]}.xtal_estado`] = escreverEstado({ ...estadoDoCavaleiro(system), u: null, res: null }); usos++; }
   if (estadoDoClerigo(system).pie || estadoDoClerigo(system).inl || estadoDoClerigo(system).luz) { update[`system.rep_talento.${linhaDeCanalizar(system)[0]}.xtal_estado`] = escreverEstado(novoDiaDoClerigo(system)); usos++; }
   if (linhaDoItem(system)?.[1].xtal_estado) { const novo = escreverEstado(novoDiaDoNecromante(system)); if (novo !== linhaDoItem(system)[1].xtal_estado) update[`system.rep_talento.${linhaDoItem(system)[0]}.xtal_estado`] = novo; }
+  const dosNumeros = linhaDoItemDosNumeros(system);
+  if (dosNumeros?.[1].xtal_estado) { const novo = escreverEstado(fimDoCombateNumeromante(system)); if (novo !== dosNumeros[1].xtal_estado) update[`system.rep_talento.${dosNumeros[0]}.xtal_estado`] = novo; }
+  const doServo = linhaDoServo(system);
+  if (doServo?.[1].xtal_estado) { const novo = escreverEstado(depoisDoDescansoGeomante(system)); if (novo !== doServo[1].xtal_estado) update[`system.rep_talento.${doServo[0]}.xtal_estado`] = novo; }
   const doTempo = linhaDoItemDoTempo(system);
   if (doTempo?.[1].xtal_estado) { const novo = escreverEstado(fimDoCombateCronomante(system)); if (novo !== doTempo[1].xtal_estado) update[`system.rep_talento.${doTempo[0]}.xtal_estado`] = novo; }
   // Magias do talento Devoto: três usos por dia cada

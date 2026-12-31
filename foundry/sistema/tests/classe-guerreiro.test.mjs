@@ -83,14 +83,15 @@ assert.deepEqual(["Adaga", "Picareta", "Foice", "Chicote", "Escudo Pesado", "Mos
   const s = montar(16, lista, { rep_arma: { e: arma({ xarma_especializada: true, xarma_mestre: true }) } }), max = new FichaRoll20(s).numero("pv_max");
   s.pv = Math.floor(max / 2) + 1; assert.equal(ver(s).crit, "15-20/x3"); assert.equal(ver(preparar(s)).crit, "14-20/x4");
   s.rep_talento.t0.xtal_estado = ""; s.pv = Math.floor(max / 2); assert.equal(ver(s).crit, "16-20/x2"); }
-// Revanche liga e desliga sozinha; com Sentença de Morte, as duas são talento de classe: vale a maior
+// Revanche é o jogador quem liga (usuário, 30/12/2026); com Sentença de Morte, as duas são talento de classe: vale a maior
 { const s = montar(12, ["Revanche", "Sentença de Morte"]), cheio = ver(s).atq;
-  s.pv = 1; sincronizar(s); assert.equal(ver(s).atq, cheio + 3);
+  const revanche = (v) => { for (const m of Object.values(s.rep_mods)) if (/Revanche/.test(m.xmod_nome)) m.xmod_equip = v; };
+  s.pv = 1; sincronizar(s); assert.equal(ver(s).atq, cheio, "PV baixo não liga"); revanche(true); sincronizar(s); assert.equal(ver(s).atq, cheio + 3);
   for (const m of Object.values(s.rep_mods)) if (/Sentença/.test(m.xmod_nome)) m.xmod_equip = true;
   assert.equal(ver(s).atq, cheio + 3);
-  s.pv = 999; sincronizar(s); assert.equal(ver(s).atq, cheio + 2, "a de Sentença fica como o jogador deixou"); }
+  revanche(false); sincronizar(s); assert.equal(ver(s).atq, cheio + 2, "a de Sentença fica como o jogador deixou"); }
 { const s = montar(20, ["Máquina de Guerra", "Revanche"]), a = ver(s); s.rep_talento.t0.xtal_estado = "2";
-  assert.deepEqual([ver(s).atq - a.atq, ver(s).fixo - a.fixo], [4, 4]); s.pv = 1; sincronizar(s); assert.equal(ver(s).atq - a.atq, 4); }
+  assert.deepEqual([ver(s).atq - a.atq, ver(s).fixo - a.fixo], [4, 4]); for (const m of Object.values(s.rep_mods)) if (/Revanche/.test(m.xmod_nome)) m.xmod_equip = true; sincronizar(s); assert.equal(ver(s).atq - a.atq, 4); }
 // Vanguarda: metade da CA do escudo; +3 ou mais, toda; +2 na CA do escudo no 16º
 const rd = (s, nome) => efeitosDeDefesa(s, (h) => new FichaRoll20(s).numero(`${h}_mod`), cat).find((e) => e.fonte === nome);
 { const V = ["Vanguarda"], valor = (n, mais) => rd(montar(n, V, mais), "Vanguarda")?.valor;

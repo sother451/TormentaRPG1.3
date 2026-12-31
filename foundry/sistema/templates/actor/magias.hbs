@@ -5,7 +5,7 @@
   <div class="t13-mag-reserva">
     <div class="t13-mag-reserva-nome"><b>{{nome}}</b>{{#if titulo}}<span>{{titulo}}</span>{{/if}}</div>
     <div class="t13-mag-pm{{#if pm.pouco}} pouco{{/if}}">
-      <label title="PM que restam. Lançar uma magia desconta sozinho">PM <input type="number" data-campo="{{pm.campo}}" value="{{pm.atual}}" /> <span>de {{pm.total}}</span></label>
+      <label title="PM que restam. Lançar uma magia desconta sozinho">{{sigla}} <input type="number" data-campo="{{pm.campo}}" value="{{pm.atual}}" /> <span>de {{pm.total}}</span></label>
       <div class="t13-mag-barra"><i style="width:{{pm.parte}}%"></i></div>
     </div>
     <div class="t13-mag-numeros">
@@ -27,7 +27,7 @@
 
 {{#if ativas}}
 <div class="t13-ativas">
-  <div class="t13-ativas-topo"><b>Magias ativas</b>{{#if ativas.concentracao}}<span>{{ativas.concentracao}}</span>{{/if}}
+  <div class="t13-ativas-topo"><b>{{#if soEssencias}}Ativas{{else}}Magias ativas{{/if}}</b>{{#if ativas.concentracao}}<span>{{ativas.concentracao}}</span>{{/if}}
     {{#if ativas.passar}}<button type="button" data-action="passarTurno" title="Sem combate no Foundry, clique no começo do seu turno: conta uma rodada em tudo o que tem duração">Passar turno</button>{{/if}}</div>
   {{#each ativas.magias}}
   <div class="t13-ativa{{#if conc}} conc{{/if}}">
@@ -51,10 +51,88 @@
 {{/if}}
 
 <div class="t13-mag-abas">
-  <button type="button" data-mag-lista="preparadas" aria-pressed="{{eq lista "preparadas"}}">Preparadas <b>{{preparadas.total}}</b></button>
-  <button type="button" data-mag-lista="conhecidas" aria-pressed="{{eq lista "conhecidas"}}">Conhecidas <b>{{conhecidas.total}}</b></button>
-  <button type="button" data-mag-lista="contas" aria-pressed="{{eq lista "contas"}}">PM e contas</button>
+  {{#if essencias}}<button type="button" data-mag-lista="essencias" aria-pressed="{{eq lista "essencias"}}">Essências <b>{{essencias.total}}</b></button>{{/if}}
+  {{#unless soEssencias}}<button type="button" data-mag-lista="preparadas" aria-pressed="{{eq lista "preparadas"}}">Preparadas <b>{{preparadas.total}}</b></button>{{/unless}}
+  {{#unless soEssencias}}<button type="button" data-mag-lista="conhecidas" aria-pressed="{{eq lista "conhecidas"}}">Conhecidas <b>{{conhecidas.total}}</b></button>{{/unless}}
+  <button type="button" data-mag-lista="contas" aria-pressed="{{eq lista "contas"}}">{{#if soEssencias}}PE{{else}}PM{{/if}} e contas</button>
 </div>
+
+{{#with essencias}}
+<div class="t13-mag-essencias">
+  <div class="t13-ess-topo">
+    <span{{#if passou}} class="passou"{{/if}}>Conhecidas <b>{{contam}} de {{limite}}</b></span>
+    <span>Até <b>ND {{maximo}}</b></span>
+    {{#if evolui}}<span{{#if evPassou}} class="passou"{{/if}} title="Fora do limite e por metade do custo. Troque no descanso longo">Evolução Essencial <b>{{evoluidas}} de 3</b></span>{{/if}}
+    {{#unless (eq autofagias null)}}<span title="Consumir uma essência ativa: PV temporários">Autofagia <b>{{autofagias}}</b> hoje</span>{{/unless}}
+  </div>
+  <div class="t13-gue t13-sam"><div class="t13-gue-golpes t13-ran-alvo">
+    {{#each botoes}}<button type="button" class="{{#if ativo}}ativo{{/if}}" data-action="mexerEssencia" data-acao="{{acao}}" aria-pressed="{{#if ativo}}true{{else}}false{{/if}}" title="{{dica}}">{{nome}}{{#if resta}} <b>{{resta}}</b>{{/if}}</button>{{/each}}
+  </div></div>
+  {{#if notas.length}}<div class="t13-ess-notas">{{#each notas}}<p>{{this}}</p>{{/each}}</div>{{/if}}
+  <div class="t13-mag-cartoes">
+    {{#each lista}}
+    <div class="t13-mag-cartao t13-ess{{#if ativa}} ativa{{/if}}">
+      <div class="t13-mag-cartao-topo">
+        <div><b class="t13-mag-nome">{{nome}}</b><small>{{origem}}{{#if conc}} · Concentração{{/if}}{{#if ev}} · Evoluída{{/if}}</small></div>
+        <button type="button" class="t13-mag-icone" data-action="mexerEssencia" data-acao="texto:{{id}}" title="Mostrar no chat (não rola nem gasta PE)" aria-label="Mostrar {{nome}} no chat"><i class="fa-solid fa-book-open"></i></button>
+        {{#if ativa}}<button type="button" class="t13-ess-dispensar" data-action="mexerEssencia" data-acao="dispensar:{{id}}" title="Ação livre">Dispensar</button>
+        {{else}}<button type="button" class="t13-mag-lancar" data-action="mexerEssencia" data-acao="ativar:{{id}}"{{#if falta}} title="Faltam PE"{{/if}}>Ativar <b>{{custo}} PE</b></button>{{/if}}
+      </div>
+      {{#if alto}}<p class="t13-mag-aviso">{{alto}}</p>{{/if}}
+      {{#if dados.length}}<dl>{{#each dados}}<div><dt>{{rotulo}}</dt><dd>{{valor}}</dd></div>{{/each}}</dl>{{/if}}
+      {{#each ataques}}
+      <div class="t13-ess-ataque"><div><b>{{nome}}</b>
+        <span>{{#if ataque}}Ataque <b>{{ataque}}</b>{{/if}}{{#if dano}} {{rotulo}} <b>{{dano}}</b>{{#if dtipo}} {{dtipo}}{{/if}}{{/if}}{{#if critico}} <small>{{critico}}</small>{{/if}}{{#if teste}} <small>{{teste}}</small>{{/if}}</span></div>
+        <button type="button" data-action="mexerEssencia" data-acao="usar:{{../id}}:{{n}}"{{#unless ../ativa}} disabled title="Ative a essência antes"{{/unless}}>Usar</button></div>
+      {{/each}}
+      {{#if efeitos}}<p class="t13-ess-efeitos">{{#if ativa}}Somando na ficha{{else}}Ao ativar{{/if}}: {{efeitos}}</p>{{/if}}
+      {{#if desc}}<p class="t13-ess-texto">{{desc}}</p>{{/if}}
+      <p class="t13-dica">Glutão: resistência {{glutao}} contra este efeito.</p>
+      {{#if ativa}}<div class="t13-gue-golpes">{{#if autofagia}}<button type="button" data-action="mexerEssencia" data-acao="autofagia:{{id}}" title="Ação de movimento: dissipa e dá PV temporários de {{../vezes}} vezes o custo">Autofagia</button>{{/if}}
+        {{#each ativa.vira}}<button type="button" data-action="mexerEssencia" data-acao="virar:{{../id}}:{{id}}" title="Essência Mutável: no fim da rodada">Virar {{nome}}</button>{{/each}}</div>{{/if}}
+      <details data-detalhe="ess-{{id}}"{{#if aberta}} open{{/if}}>
+        <summary>Editar essência</summary>
+        {{#with editar}}
+        <div class="t13-mag-campos">
+          <label class="largo">Nome<input type="text" data-ess="{{../id}}" data-ess-campo="nome" value="{{nome}}" placeholder="Garras de lobo" /></label>
+          <label class="largo">Monstro<input type="text" data-ess="{{../id}}" data-ess-campo="monstro" value="{{monstro}}" placeholder="Lobo" /></label>
+          <label>ND<select data-ess="{{../id}}" data-ess-campo="nd">{{#each nds}}<option value="{{v}}"{{#if sel}} selected{{/if}}>{{t}}</option>{{/each}}</select></label>
+          <label>Ação<input type="text" data-ess="{{../id}}" data-ess-campo="acao" value="{{acao}}" placeholder="Padrão" /></label>
+          <label>Alcance<input type="text" data-ess="{{../id}}" data-ess-campo="alcance" value="{{alcance}}" placeholder="9m" /></label>
+          <label>Área ou alvo<input type="text" data-ess="{{../id}}" data-ess-campo="area" value="{{area}}" placeholder="Cone" /></label>
+        </div>
+        <div class="t13-mag-caixas"><label title="Marque só se a habilidade do monstro exigir"><input type="checkbox" data-ess="{{../id}}" data-ess-campo="conc"{{#if conc}} checked{{/if}} /> Concentração</label>
+          {{#if ../podeEvoluir}}<label title="Fora do limite e por metade do custo. Até três"><input type="checkbox" data-ess="{{../id}}" data-ess-campo="ev"{{#if ev}} checked{{/if}} /> Evolução Essencial</label>{{/if}}</div>
+        <h5>Ataques</h5>
+        {{#each ataques}}<div class="t13-ess-linha"><div class="t13-mag-campos">
+          <label>Nome<input type="text" data-ess="{{../../id}}" data-ess-campo="ataques.{{n}}.nome" value="{{nome}}" placeholder="Garra" /></label>
+          <label>Tipo<select data-ess="{{../../id}}" data-ess-campo="ataques.{{n}}.tipo">{{#each tipos}}<option value="{{v}}"{{#if sel}} selected{{/if}}>{{t}}</option>{{/each}}</select></label>
+          <label>{{#if (eq tipo "cura")}}Cura{{else}}Dano{{/if}}<input type="text" data-ess="{{../../id}}" data-ess-campo="ataques.{{n}}.dano" value="{{dano}}" placeholder="1d6+1" /></label>
+          <label>Tipo do dano<input type="text" data-ess="{{../../id}}" data-ess-campo="ataques.{{n}}.dtipo" value="{{dtipo}}" placeholder="corte" /></label>
+          {{#if rola}}<label>Margem<input type="number" min="2" max="20" data-ess="{{../../id}}" data-ess-campo="ataques.{{n}}.margem" value="{{margem}}" /></label>
+          <label>Multiplicador<input type="number" min="1" max="9" data-ess="{{../../id}}" data-ess-campo="ataques.{{n}}.mult" value="{{mult}}" /></label>{{/if}}
+          <label class="largo">Teste do alvo<input type="text" data-ess="{{../../id}}" data-ess-campo="ataques.{{n}}.teste" value="{{teste}}" placeholder="Reflexos reduz à metade" /></label>
+        </div><button type="button" data-action="mexerEssencia" data-acao="linha:{{../../id}}:menos.ataques.{{n}}" title="Tirar este ataque" aria-label="Tirar este ataque">✕</button></div>{{/each}}
+        <button type="button" class="t13-ess-mais" data-action="mexerEssencia" data-acao="linha:{{../id}}:mais.ataques">+ Ataque</button>
+        <h5>Efeitos em você enquanto estiver ativa</h5>
+        {{#each efeitos}}<div class="t13-ess-linha"><div class="t13-mag-campos">
+          <label class="largo">Efeito<select data-ess="{{../../id}}" data-ess-campo="efeitos.{{n}}.alvo"><option value="">Escolha</option>{{#each alvos}}<option value="{{v}}"{{#if sel}} selected{{/if}}>{{t}}</option>{{/each}}</select></label>
+          {{#unless semValor}}<label>Valor<input type="text" data-ess="{{../../id}}" data-ess-campo="efeitos.{{n}}.valor" value="{{valor}}" placeholder="2" /></label>{{/unless}}
+          {{#if detalhe}}<label>Contra o quê<input type="text" data-ess="{{../../id}}" data-ess-campo="efeitos.{{n}}.quais" value="{{quais}}" placeholder="fogo, frio" /></label>{{/if}}
+        </div><button type="button" data-action="mexerEssencia" data-acao="linha:{{../../id}}:menos.efeitos.{{n}}" title="Tirar este efeito" aria-label="Tirar este efeito">✕</button></div>{{/each}}
+        <button type="button" class="t13-ess-mais" data-action="mexerEssencia" data-acao="linha:{{../id}}:mais.efeitos">+ Efeito</button>
+        <label class="t13-mag-area">Descrição<textarea data-ess="{{../id}}" data-ess-campo="desc">{{desc}}</textarea></label>
+        <button type="button" class="t13-mag-apagar" data-action="mexerEssencia" data-acao="esquecer:{{../id}}">Esquecer essência</button>
+        {{/with}}
+      </details>
+    </div>
+    {{/each}}
+  </div>
+  {{#unless total}}<p class="t13-vazio">Nenhuma essência ainda. Anote abaixo o que você aprendeu com um monstro.</p>{{/unless}}
+  <div class="t13-mag-adicionar"><b>Aprender essência</b>{{#each modelos}}<button type="button" data-action="mexerEssencia" data-acao="nova:{{v}}">{{t}}</button>{{/each}}
+    <small>É só um começo: a mesma essência pode ter vários ataques e efeitos.</small></div>
+</div>
+{{/with}}
 
 <div class="t13-mag-preparadas">
   {{#if preparadas.total}}

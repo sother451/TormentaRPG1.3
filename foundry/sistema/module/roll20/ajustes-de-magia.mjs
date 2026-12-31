@@ -7,6 +7,8 @@
  * Bônus da mesma fonte no mesmo valor não somam (regra da mesa). Modificador de habilidade não tem fonte: soma sempre.
  * Puro (testável em Node).
  */
+import { ajustesDoGeomante } from "./geomante.mjs";
+import { comJuros, custoDeGerminar, dividirFormula, forcaEmNumeros, opcoesDoNumeromante, sonoComNiveis } from "./numeromante.mjs";
 import { ajustesDoClerigo } from "./clerigo.mjs";
 import { ajustesDoDruida } from "./druida.mjs";
 import { lerDuracao } from "./magias-ativas.mjs";
@@ -124,7 +126,8 @@ export function ajustesDaVarinha(system, linha, m, poder) {
  * @returns {{autos: object[], opcoes: object[], metamagicos: object[], gratis: object[], magia: object}}
  */
 export function ajustesDaMagia(system, linha, { catalogo, reserva = null, nivel = 0, numero = () => 0 }) {
-  const m = dadosDaMagia(linha, nivel);
+  const m = dadosDaMagia(linha, nivel), forca = forcaEmNumeros(system, linha.xmagias_nome);
+  if (sonoComNiveis(system, linha.xmagias_nome)) m.dados = true; // rola quantos níveis dormem
   const talentos = Object.entries(system.rep_talento ?? {}).map(([id, t]) => ({ id, t, chave: t.xtal_opcao ? "" : identificarTalento(t.nome).chave }));
   const validos = talentos.filter((x) => !String(x.t.xtal_semprereq ?? "").trim());
   const talento = (chave) => validos.find((x) => !x.t.xtal_concedido && x.chave === chave) ?? null;
@@ -164,8 +167,11 @@ export function ajustesDaMagia(system, linha, { catalogo, reserva = null, nivel 
     if (minha("necromante:epidemia")) op({ id: "epidemia", nome: "Epidemia", dobra: true, nota: "o dobro dos PM, o dobro dos alvos" });
   }
   if (temHorda(system) && !/pessoal/i.test(m.alcance)) op({ id: "horda", nome: "Comandar a Horda: em um lacaio", estende: METAMAGICOS["estender-magia"].serve(m), nota: `a mesma magia em todos os seus lacaios e invocações a até 36m dele${METAMAGICOS["estender-magia"].serve(m) ? ", com a duração dobrada" : ""}` });
+  const geomante = classe === "geomante-naturalista" ? ajustesDoGeomante(system, m, { dura: Boolean(lerDuracao(m.duracao)) }) : null;
+  if (geomante) { autos.push(...geomante.autos); geomante.opcoes.forEach(op); }
   const adiar = classe === "cronomante" ? opcaoDeAdiar(system) : null;
   if (adiar) op(adiar);
+  for (const o of opcoesDoNumeromante(system, m, numero("int_mod"))) op(o);
   for (const o of [opcaoDaRegraDeTres(system), opcaoDeRoubar(system, m, Boolean(lerDuracao(m.duracao)))]) if (o) op(o);
   if (minha("cruzado:prece-combate") && pessoalPadrao(m)) {
     op({ id: "prece", nome: "Prece de Combate", pm: 2, nota: nivelClasse >= 12 ? "ação livre" : "ação de movimento" });
@@ -199,7 +205,7 @@ export function ajustesDaMagia(system, linha, { catalogo, reserva = null, nivel 
     op({ id: "convite", nome: "Convite Rubro", reduz: 2, nota: "companheiro a até 18m" });
   }
   if (classe === "numeromante" && m.dados) {
-    if (minha("numeromante:dentro-curva")) op({ id: "dentro", nome: "Dentro da Curva", minimo: true, marcado: true, nota: "dados abaixo da média viram a média" });
+    if (minha("numeromante:dentro-curva")) op({ id: "dentro", nome: "Dentro da Curva", minimo: true, equacoes: Boolean(talento("equacoes-taumatologicas")), marcado: true, nota: talento("equacoes-taumatologicas") ? "Equações Taumatológicas: dados na média ou abaixo viram o máximo" : "dados abaixo da média viram a média" });
     if (minha("numeromante:fora-curva")) op({ id: "fora", nome: "Fora da Curva", umDado: true, nota: "rola um dado e multiplica" });
   }
   if (talento("magia-oculta") && m.numeros) op({ id: "oculta", nome: "Magia Oculta", potencializar: true, nota: "passou no teste de Vontade: Potencializar sem custo" });
@@ -213,7 +219,7 @@ export function ajustesDaMagia(system, linha, { catalogo, reserva = null, nivel 
     if (!METAMAGICOS[chave] && !/^Metam/i.test(doCatalogo?.grupo ?? "")) continue;
     vistos.add(chave);
     const def = METAMAGICOS[chave] ?? { serve: () => true };
-    if (!def.serve(m) || (chave === "estender-magia" && tempoFixo(system, m.nome))) continue;
+    if (!def.serve(m) || (forca && chave === "potencializar-magia") || geomante?.gratis.includes(chave) || (chave === "estender-magia" && tempoFixo(system, m.nome))) continue;
     const custo = /Custo:\s*(?:De\s*)?\+\s*(\d+)/i.exec(String(doCatalogo?.descricao ?? t.descricao ?? "").replace(/<[^>]+>/g, " "));
     const elementos = chave === "substituicao-elemental" ? validos.filter((x) => x.chave === chave).flatMap((x) => String(x.t.xtal_escolhas || (/\(([^)]*)\)/.exec(x.t.nome) ?? [])[1] || "").split("|")).filter(Boolean) : [];
     metamagicos.push({ ...def, serve: undefined, id: chave, nome: doCatalogo?.nome ?? t.nome, pm: def.niveis ? 0 : Math.max(0, inteiro(custo?.[1]) - (menos[chave] ?? 0)), pmPorNivel: Boolean(def.niveis),
@@ -223,8 +229,9 @@ export function ajustesDaMagia(system, linha, { catalogo, reserva = null, nivel 
   if (classe === "ranger") for (const g of metamagicosDoGrifo(system)) if (METAMAGICOS[g.chave].serve(m)) metamagicos.push({ id: g.id, nome: g.nome, pm: 0, restam: g.restam, nota: METAMAGICOS[g.chave].nota });
   // Exclusivos de classe, que funcionam como metamágicos
   if (classe === "cronomante" && talento("ecos")) metamagicos.push({ id: "ecos", nome: "Ecos", pm: Math.max(0, nivel - 1), nota: "o mesmo dano ou efeito se repete na rodada seguinte ao efeito, com outro teste de resistência" });
-  if (minha("numeromante:germinar-magia")) metamagicos.push({ id: "germinar", nome: "Germinar Magia", pm: 3, nota: "o alvo sofre o efeito duas vezes" });
-  if (minha("numeromante:multiplicar-metamagia")) {
+  if (minha("numeromante:germinar-magia")) metamagicos.push({ id: "germinar", nome: "Germinar Magia", pm: custoDeGerminar(system), repete: 2, nota: "o alvo sofre o efeito duas vezes, com um teste para cada. Não acelere magias na mesma rodada" });
+  if (forca) autos.push({ id: "forca", nome: "Força em Números", potencializar: true, nota: `+50% e alcance ou área ×${talento("matematica-teorica") ? 4 : 3}, sem custo` });
+  if (!forca && minha("numeromante:multiplicar-metamagia")) {
     if (talento("matematica-teorica")) metamagicos.push({ id: "multiplicar", nome: "Matemática Teórica", pm: 1, nota: "alcance ou área ×4" });
     else if (vistos.has("potencializar-magia") && m.numeros) metamagicos.push({ id: "multiplicar", nome: "Multiplicar Metamagia", pm: 1, exige: "potencializar-magia", nota: "alcance ou área ×3" });
   }
@@ -235,7 +242,7 @@ export function ajustesDaMagia(system, linha, { catalogo, reserva = null, nivel 
   const dominio = talento("dominio-da-magia");
   if (dominio) gratis.push({ id: "dominio", nome: dominio.t.nome, uso: dominio.id, restam: inteiro(dominio.t.usos_atual) });
   if (slug(system.raca) === "qareen") gratis.push({ id: "desejo", nome: "Desejos (uma vez por dia, a pedido de alguém)", restam: null });
-  return { autos, opcoes, metamagicos, gratis, magia: m, classe };
+  return { autos, opcoes, metamagicos: comJuros(system, metamagicos), gratis, magia: m, classe };
 }
 
 /**
@@ -254,7 +261,7 @@ export function contaDoLancamento(base, ajustes, escolha = null, { dado = 0, sys
     if (valor && (!o.exige || marcados[o.exige]) && o.restam !== 0) usados.push({ ...o, valor });
     else if (!valor && o.senao) usados.push(o.senao);
   }
-  const conta = { cd: 0, dano: 0, cura: 0, ataque: 0, dados: [], usos: [], notas: [], margem: 0, mult: 0, potencializar: false, maximizar: false, minimo: false, umDado: false, curaPorPm: 0,
+  const conta = { cd: 0, dano: 0, cura: 0, ataque: 0, dados: [], usos: [], notas: [], margem: 0, mult: 0, potencializar: false, maximizar: false, minimo: false, umDado: false, semAtaque: false, equacoes: false, vezes: 1, divide: 1, curaPorPm: 0,
     // De onde veio cada número, para "Como foi calculado"
     partes: { cd: [], dano: [], cura: [], ataque: [] } };
   const porFonte = { cd: new Map(), dano: new Map() };
@@ -270,7 +277,7 @@ export function contaDoLancamento(base, ajustes, escolha = null, { dado = 0, sys
   let pm = base, reduz = 0, dobra = false;
   for (const a of usados) {
     const partes = [];
-    const custo = (a.pm ?? 0) + (a.pmPorNivel ? a.valor : 0);
+    const custo = (a.pm ?? 0) + (a.pmPorNivel ? Math.max(0, a.valor - (a.desconto ?? 0)) : 0);
     const menos = (a.reduz ?? 0) + (a.reduzPorNivel ? a.valor : 0);
     pm += custo; reduz += menos; dobra ||= Boolean(a.dobra);
     if (custo || menos) partes.push(`${sinal(custo - menos)} PM`);
@@ -285,7 +292,9 @@ export function contaDoLancamento(base, ajustes, escolha = null, { dado = 0, sys
     if (ajustes.magia.cura ? a.cura : dano && ajustes.magia.numeros) partes.push(`${ajustes.magia.cura ? `cura ${sinal(a.cura)}` : `dano ${sinal(dano)}`}`);
     if (a.dadosPorNivel) { conta.dados.push(`${a.valor}${a.dadosPorNivel}`); partes.push(`dano +${a.valor}${a.dadosPorNivel}`); }
     if (a.ataque) partes.push(`ataque ${sinal(a.ataque)}`);
-    for (const k of ["potencializar", "maximizar", "minimo", "umDado"]) conta[k] ||= Boolean(a[k]);
+    for (const k of ["potencializar", "maximizar", "minimo", "umDado", "semAtaque", "equacoes"]) conta[k] ||= Boolean(a[k]);
+    if (a.repete) conta.vezes = conta.vezes > 1 ? 6 : a.repete; // Germinar 2, Dividir para Conquistar 4, os dois 6
+    if (a.divide) conta.divide = a.valor;
     if (a.uso) conta.usos.push(a.uso);
     const nota = a.niveis ? (a.pmPorNivel ? a.niveis[a.valor] : "") : a.rola ? "" : a.nota;
     const texto = [partes.join(", "), nota].filter(Boolean).join("; ");
@@ -318,10 +327,11 @@ export function formulaAjustada(formula, conta, cura = false, nomes = false, vez
   if (!vezes) f += extras;
   if (mais && nomes) f += comPartes(conta, cura ? "cura" : "dano");
   else if (mais) f += ` ${mais > 0 ? "+" : "-"} ${Math.abs(mais)}`;
+  f = dividirFormula(f, conta.divide);
   if (vezes) f = `(${f})*${vezes}${extras}`;
   const maximo = f.replace(/(\d+)d(\d+)/g, (_, n, faces) => String(n * faces));
   const jogada = f.replace(/(\d+)d(\d+)/g, (_, n, faces) => {
-    const min = conta.minimo ? `min${Math.floor(faces / 2)}` : "";
+    const min = conta.minimo ? `${conta.equacoes && !conta.umDado ? "eq" : "min"}${Math.floor(faces / 2)}` : "";
     return conta.umDado && Number(n) > 1 ? `(${n}*1d${faces}${min})` : `${n}d${faces}${min}`;
   });
   if (conta.maximizar && conta.potencializar) return `${maximo} + floor((${jogada})/2)`;
@@ -337,13 +347,15 @@ export function formulaAjustada(formula, conta, cura = false, nomes = false, vez
  * @param {string} atributo  atributo do conjurador, "@{int_mod}": o ataque da magia usa ele no lugar de Força ou Destreza ("" = o da ficha)
  * @param {boolean} critico  o ataque de toque dá crítico (20/x2, e o que o Arcano III soma) e multiplica o dano, como nas armas
  */
-export function macroAjustada(macro, conta, { dano = "", cd = "", atributo = "", nomes = false, critico = false } = {}) {
+export function macroAjustada(macro, conta, { dano = "", cd = "", atributo = "", nomes = false, critico = false, niveis = "" } = {}) {
   let texto = String(macro ?? "");
   if (cd || conta.cd) texto = texto.replaceAll("@{magia_cd}", `(${cd || "@{magia_cd}"}${conta.cd ? (nomes ? comPartes(conta, "cd") : ` + ${conta.cd}`) : ""})`);
   if (conta.ataque || atributo) {
     texto = texto.replace(/@\{toque_(cac|dis)\}/g, (campo, tipo) =>
       `(${campo}${atributo ? ` - @{toque_${tipo}_mod} + ${atributo}` : ""}${conta.ataque ? (nomes ? comPartes(conta, "ataque") : ` + ${conta.ataque}`) : ""})`);
   }
+  // Pelo ataque do Servo Elemental: sem outra jogada e sem crítico
+  if (conta.semAtaque) texto = texto.replace(ATAQUE_DE_TOQUE, "");
   let vezes = "";
   const ataques = critico && /\{\{Dano: \[\[/.test(texto) ? [...texto.matchAll(ATAQUE_DE_TOQUE)] : [];
   if (ataques.length) {
@@ -355,11 +367,14 @@ export function macroAjustada(macro, conta, { dano = "", cd = "", atributo = "",
       vezes = "$[[3]]";
     } else texto += `{{Crítico: ${rotulo}, multiplique o dano na mesa}}`; // dois ataques possíveis e um dano só
   }
-  const muda = vezes || conta.potencializar || conta.maximizar || conta.minimo || conta.umDado || conta.dano || conta.cura || conta.dados.length;
+  const muda = vezes || conta.potencializar || conta.maximizar || conta.minimo || conta.umDado || conta.dano || conta.cura || conta.dados.length || conta.vezes > 1 || conta.divide > 1;
+  // Germinar e Dividir para Conquistar rolam de novo; cada parte da Geometria da Magia tem a sua linha
+  const linhasDe = (rotulo, formula) => { const partes = conta.divide ?? 1, rola = Array(conta.vezes ?? 1).fill(`[[${formula}]]`).join(" e "); return Array.from({ length: partes }, (_, i) => `{{${rotulo}${partes > 1 ? ` ${i + 1}` : ""}: ${rola}}}`).join(""); };
   if (muda) {
     texto = texto.replace(/\{\{(Dano|Cura): \[\[((?:(?!\]\]).)+)\]\]\}\}/s, (_, rotulo, formula) =>
-      `{{${rotulo}: [[${formulaAjustada(formula.replace("@{xmagias_dano}", nomes ? comNome(rotulo === "Cura" ? "Cura da magia" : "Dano da magia", dano || "0") : dano || "0"), conta, rotulo === "Cura", nomes, rotulo === "Dano" ? vezes : "")}]]}}`);
+      linhasDe(rotulo, formulaAjustada(formula.replace("@{xmagias_dano}", nomes ? comNome(rotulo === "Cura" ? "Cura da magia" : "Dano da magia", dano || "0") : dano || "0"), conta, rotulo === "Cura", nomes, rotulo === "Dano" ? vezes : "")));
   }
+  if (niveis) texto += linhasDe("Níveis afetados", formulaAjustada(niveis, { ...conta, dano: 0, dados: [] }));
   if (conta.notas.length) texto += `{{Ajustes: ${conta.notas.join("; ")}}}`;
   return texto;
 }
@@ -407,7 +422,7 @@ export function conteudoDosAjustes(ajustes) {
       o.cura && ajustes.magia.cura ? `cura ${sinal(o.cura)}` : "", o.ataque ? `ataque ${sinal(o.ataque)}` : "", o.rola ?? "", o.nota,
       o.restam === undefined || o.restam === null ? "" : `${o.restam === 1 ? "resta" : "restam"} ${o.restam} hoje`].filter(Boolean).join("; ");
     if (o.niveis) {
-      const itens = Object.entries(o.niveis).map(([v, texto]) => `<option value="${v}"${o.marcado && Number(v) === (o.valor ?? 1) ? " selected" : ""}>${o.pmPorNivel ? `+${v} PM: ` : ""}${escapar(texto)}</option>`).join("");
+      const itens = Object.entries(o.niveis).map(([v, texto]) => `<option value="${v}"${o.marcado && Number(v) === (o.valor ?? 1) ? " selected" : ""}>${o.pmPorNivel ? `+${Math.max(0, v - (o.desconto ?? 0))} PM: ` : ""}${escapar(texto)}</option>`).join("");
       return `<label class="t13-ajuste menu"><b>${escapar(o.nome)}</b> <select name="aj-${o.id}"><option value="0">não</option>${itens}</select></label>`;
     }
     return `<label class="t13-ajuste"><input type="checkbox" name="aj-${o.id}" value="1"${o.marcado ? " checked" : ""}${o.restam === 0 ? " disabled" : ""}> <span><b>${escapar(o.nome)}</b>${resumo ? ` <small>${escapar(resumo)}</small>` : ""}</span></label>`;

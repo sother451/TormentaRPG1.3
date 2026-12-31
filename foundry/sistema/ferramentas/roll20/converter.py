@@ -511,6 +511,7 @@ CAMPOS_EXTRAS = {
     "": {
         "xprog_atributos": {"original": "(foundry)", "tipo": "texto", "inicial": ""},
         "magias_ativas": {"original": "(foundry)", "tipo": "texto", "inicial": ""},  # JSON (module/roll20/magias-ativas.mjs)
+        "essencias": {"original": "(foundry)", "tipo": "texto", "inicial": ""},  # JSON (module/roll20/essencias.mjs)
         "xcd_auto": {"original": "(foundry)", "tipo": "texto", "inicial": ""},  # habilidade da CD posta pela classe
         "xprog_pericias": {"original": "(foundry)", "tipo": "texto", "inicial": ""},  # perícias marcadas pela classe
         # Progressão: escolhas da raça (JSON {raca, pacote: "4/2/-2", atributos: [...], tamanho}; module/roll20/racas.mjs)

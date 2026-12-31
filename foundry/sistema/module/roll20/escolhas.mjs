@@ -115,8 +115,6 @@ export const ESCOLHAS_DE_CLASSE = {
       { nome: "Curar e Conhecimento (Natureza)", texto: "Soma o nível nesta classe",
         efeitos: [b("Curar", (c) => c.nivelClasse), s("Conhecimento", (c) => c.nivelClasse, "só Natureza")] }] }],
   "clerigo:simbolo-sagrado": [OBJETO], "cronomante:item-poder": [OBJETO], "necromante:item-poder": [OBJETO], "numeromante:item-poder": [OBJETO],
-  "geomante-naturalista:bencao-natureza": [{ rotulo: "Magias divinas", modo: "texto", livre: true, quantas: () => 5 }],
-  "usurpador:evolucao-essencial": [{ rotulo: "Essências", modo: "texto", livre: true, quantas: () => 3 }],
   "cavaleiro-arcano:evolucao-arsenal": [{ rotulo: "Zaubers", modo: "texto", livre: true, quantas: () => 3 }]
 };
 

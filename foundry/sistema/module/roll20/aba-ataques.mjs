@@ -3,6 +3,8 @@
  * já somados: os mesmos números que a rolagem usa (macro.mjs → macroDeArma). Só leitura dos dados.
  * O visual é o das abas Parâmetros (faixa) e Magias (cartões).
  */
+import { contaDoGeomante } from "./geomante.mjs";
+import { quadroDoNumeromante } from "./numeromante.mjs";
 import { acuidadeDaArma, bonusDeArma } from "./bonus-talentos.mjs";
 import { quadroDaFuria } from "./barbaro.mjs";
 import { FICHA } from "./campos.mjs";
@@ -107,12 +109,13 @@ export function abaDeAtaques(fonte, ficha, { detalhes = {}, magias = null, catal
   const clerigo = quadroDoClerigo(fonte, { sab, meioNivel: ficha.numero("meio_nivel"), pvMax: ficha.numero("pv_max") });
   const druida = quadroDoDruida(fonte, { sab, con: ficha.numero("con_mod"), meioNivel: ficha.numero("meio_nivel") });
   const necromante = quadroDoNecromante(fonte, { int: ficha.numero("int_mod"), meioNivel: ficha.numero("meio_nivel"), pvMax: ficha.numero("pv_max") });
+  const numeromante = quadroDoNumeromante(fonte, { pvMax: ficha.numero("pv_max") });
   const cronomante = quadroDoCronomante(fonte, { int: ficha.numero("int_mod"), pvMax: ficha.numero("pv_max") });
   const turno = { ...ataquesPorTurno(fonte, ficha.numero("bba")), defendendo: guarda, emCombate,
     // Fora do combate do Foundry a rodada se conta à mão
-    passar: !emCombate && Boolean(magias?.ativas?.passar || guarda || furia?.ativa || samurai?.contam || monge?.conta || ladino?.conta || ninja?.conta || ranger?.conta || cavaleiro?.conta || clerigo?.conta || druida?.conta || necromante?.conta || cronomante?.conta || combate?.bloqueio || combate?.investida), fim: !emCombate && Boolean(monge?.emCombate || ladino?.emCombate || ninja?.emCombate || ranger?.emCombate || cavaleiro?.emCombate || clerigo?.emCombate || necromante?.conta || cronomante?.emCombate || combate?.maquina?.trocas) };
+    passar: !emCombate && Boolean(magias?.ativas?.passar || guarda || furia?.ativa || samurai?.contam || monge?.conta || ladino?.conta || ninja?.conta || ranger?.conta || cavaleiro?.conta || clerigo?.conta || druida?.conta || necromante?.conta || cronomante?.conta || numeromante?.conta || contaDoGeomante(fonte) || combate?.bloqueio || combate?.investida), fim: !emCombate && Boolean(monge?.emCombate || ladino?.emCombate || ninja?.emCombate || ranger?.emCombate || cavaleiro?.emCombate || clerigo?.emCombate || necromante?.conta || cronomante?.emCombate || numeromante?.emCombate || contaDoGeomante(fonte) || combate?.maquina?.trocas) };
   const soDado = turno.variantes.some((v) => v.soDado);
   for (const a of armas) a.outraMao = soDado && serveNaOutraMao(fonte, fonte.rep_arma[a.id]);
-  const abertas = Object.fromEntries(["golpes", "gritos", "tecnicas", "samurai", "ensinamentos", "monge", "ladino", "ninja", "ninja-hab", "presas", "ranger-hab", "orgulhos", "cav-hab", "cav-aliados", "cle-hab", "dru-formas", "dru-hab", "nec-hab", "cro-hab"].map((k) => [k, Boolean(detalhes[`atq-${k}`])]));
-  return { ataques, armas, turno, ladino, ninja, ranger, cavaleiro, clerigo, druida, necromante, cronomante, absorvidas, monge, furia, combate, samurai, abertas, contasAbertas: Boolean(detalhes["atq-contas"]) };
+  const abertas = Object.fromEntries(["golpes", "gritos", "tecnicas", "samurai", "ensinamentos", "monge", "ladino", "ninja", "ninja-hab", "presas", "ranger-hab", "orgulhos", "cav-hab", "cav-aliados", "cle-hab", "dru-formas", "dru-hab", "nec-hab", "cro-hab", "num-hab"].map((k) => [k, Boolean(detalhes[`atq-${k}`])]));
+  return { ataques, armas, turno, ladino, ninja, ranger, cavaleiro, clerigo, druida, necromante, cronomante, numeromante, absorvidas, monge, furia, combate, samurai, abertas, contasAbertas: Boolean(detalhes["atq-contas"]) };
 }

@@ -1158,6 +1158,11 @@ export const FICHA = {
    "tipo": "texto",
    "inicial": ""
   },
+  "essencias": {
+   "original": "(foundry)",
+   "tipo": "texto",
+   "inicial": ""
+  },
   "xcd_auto": {
    "original": "(foundry)",
    "tipo": "texto",

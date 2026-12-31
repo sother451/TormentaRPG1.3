@@ -241,12 +241,12 @@ const compilar = (arquivo) => Handlebars.compile(fs.readFileSync(path.join(RAIZ,
 // O mesmo contexto da ficha (module/roll20/contexto.mjs); LISTA=conhecidas: a aba Habilidades ou Magias já nessa lista
 const extra = contextoDaProgressao(fonte, ficha, reps.talento, { catalogo, racas, mestre: process.env.MESTRE === "1" });
 const detalhes = Object.fromEntries((process.env.DETALHES ?? "").split(",").filter(Boolean).map((x) => [x, true]));
-const contexto = { actor: { name: "Valen" }, v, b, reps, ...extra, estatisticas: outrasEstatisticas(fonte, ficha, catalogo), mestre: process.env.MESTRE === "1", aba_magias: abaDeMagias(fonte, ficha, { catalogo, ui: { lista: process.env.LISTA }, emCombate: process.env.COMBATE === "1", ativas: magiasAtivasDe(fonte) }),
+const contexto = { actor: { name: "Valen" }, v, b, reps, ...extra, estatisticas: outrasEstatisticas(fonte, ficha, catalogo), mestre: process.env.MESTRE === "1", aba_magias: abaDeMagias(fonte, ficha, { catalogo, detalhes, ui: { lista: process.env.LISTA }, emCombate: process.env.COMBATE === "1", ativas: magiasAtivasDe(fonte) }),
   condicoes: [...extra.faixa_atributos, ...faixaDeCondicoes(condicoes)], editavel: true,
   aba_progressao: abaDeProgressao(extra.prog, extra.pericias_conta, { passo: process.env.PASSO }),
   aba_regras: regrasDaWiki(), condicoes_todas: listaDeCondicoes(condicoes),
   aba_ataques: abaDeAtaques(fonte, ficha, { detalhes, catalogo, emCombate: process.env.COMBATE === "1", magias: abaDeMagias(fonte, ficha, { catalogo }) }),
-  aba_companheiro: abaDosCompanheiros(fonte, { sab: ficha.numero("sab_mod"), pvMax: ficha.numero("pv_max"), int: ficha.numero("int_mod") }, { catalogo, detalhes }),
+  aba_companheiro: abaDosCompanheiros(fonte, { cd: ficha.numero("magia_cd"), sab: ficha.numero("sab_mod"), pvMax: ficha.numero("pv_max"), int: ficha.numero("int_mod") }, { catalogo, detalhes }),
   aba_parametros: abaDeParametros(fonte, ficha, { ...extra, ui: { lista: process.env.LISTA || undefined }, detalhes }),
   aba_personagem: abaDePersonagem(fonte, ficha, extra),
   aba_inventario: abaDeInventario(fonte, ficha, { ui: { lista: process.env.LISTA }, detalhes }),

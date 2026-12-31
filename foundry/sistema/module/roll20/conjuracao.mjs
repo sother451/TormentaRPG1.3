@@ -57,7 +57,7 @@ export function conjuradoras(system, catalogo) {
   const classes = classesDoPersonagem(system, catalogo).filter((c) => c.dados && c.nivel > 0);
   const trocada = habilidadeTrocada(system);
   const lista = classes.filter((c) => CONJURACAO[c.id]).map((c) => ({ id: c.id, nome: c.dados.nome, dados: c.dados, nivel: c.nivel,
-    regra: trocada ? { ...CONJURACAO[c.id], hab: trocada } : CONJURACAO[c.id] }));
+    regra: { ...CONJURACAO[c.id], ...(trocada ? { hab: trocada } : {}), ...(c.id === "usurpador" && temTalento(system, "anatema") ? { pm: 4 } : {}) } }));
   const arcanas = lista.filter((c) => c.regra.tradicao === "Arcana");
   const alvo = arcanas.find((c) => !c.regra.semLista) ?? arcanas[0];
   if (alvo) alvo.nivel += classes.filter((c) => SOMAM_NA_ARCANA.includes(c.id)).reduce((s, c) => s + c.nivel, 0);
@@ -91,6 +91,8 @@ export function lugaresDeMagia(system, c, mods, principal = true) {
   if (necronomicon && nivel >= necronomicon) {
     por("necronomicon", "Necronomicon: divinas de Necromancia até o 6º ciclo", necronomicon, 5, 0, 6, { tradicao: "Divina", viram: "Arcana", proibidas: [], escolas: ["Necromancia"] });
   }
+  // Benção da Natureza (Geomante, 15º nível): a mais, e contam como Arcanas
+  if (c.id === "geomante-naturalista" && nivel >= 15) por("bencao", "Benção da Natureza: divinas pessoais até o 6º ciclo", 15, 5, 0, 6, { tradicao: "Divina", viram: "Arcana", proibidas: [], pessoal: true });
   // Expansão de Grimório (Necromante e Numeromante, 20º nível): +4 em cada ciclo que possa conjurar
   if (["necromante", "numeromante"].includes(c.id) && nivel >= 20 && temTalento(system, "expansao-de-grimorio")) {
     for (let i = 0; i <= cicloNoNivel(regra, nivel); i++) por(`grimorio-${i}`, `Expansão de Grimório: ${i ? `${i}º ciclo` : "nível 0"}`, 20, 4, i, i);
@@ -236,6 +238,7 @@ export function itensDeMagia(lugar, compendio, system, catalogo, { mestre = fals
     if (lugar.tradicao && !tradicoesDaMagia(m).includes(lugar.tradicao)) return [];
     if (escolas.some((e) => lugar.proibidas.includes(e)) || (lugar.escolas && !escolas.some((e) => lugar.escolas.includes(e)))) return [];
     if (lugar.duracao?.test(s.duracaoOriginal || (s.duracao ?? ""))) return [];
+    if (lugar.pessoal && !/^pessoal/i.test(s.alcance ?? "")) return [];
     const falta = restricaoDaMagia(s.descricao, quem);
     const detalhes = [["PM", s.custoPM], ["Execução", s.tempo], ["Alcance", s.alcance], ["Alvo/Área", s.alvo], ["Duração", s.duracao], ["Duração original", s.duracaoOriginal], ["Resistência", s.resistencia]];
     return [{ id: m._id ?? m.id ?? m.flags?.tormenta13?.sourceId, nome: m.name, grupo: nomeDoCiclo(s.ciclo), ciclo: s.ciclo, marcas: escolas, info: escolas.join(", "),
@@ -286,6 +289,8 @@ export function sincronizacaoDePm(system, catalogo, { novoId, apagar }, numero =
       const [id, l] = minha;
       usadas.add(id);
       if (c.nivel !== num(l.xpm_nivel)) update[`system.rep_pms.${id}.xpm_nivel`] = c.nivel;
+      // Anátema (Usurpador): 4 PE por nível em vez de 2
+      if (c.id === "usurpador" && ["2", "4"].includes(String(l.xpm_pmnivel)) && String(l.xpm_pmnivel) !== padrao.xpm_pmnivel) update[`system.rep_pms.${id}.xpm_pmnivel`] = padrao.xpm_pmnivel;
       // Habilidade-chave trocada (Tradição Perdida) ou de volta à da classe, se o jogador não mexeu
       const antes = l.xpm_hab_auto || `@{${CONJURACAO[c.id].hab}_mod}`;
       if (l.xpm_habilidade === antes && antes !== padrao.xpm_habilidade) {

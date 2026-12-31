@@ -3,6 +3,40 @@
 Da versão mais nova para a mais antiga. Cada versão traz o que mudou para quem joga; no fim ficam as
 [regras decididas pela mesa](#regras-decididas-pela-mesa) e o que [ainda está na mão ou em aberto](#ainda-na-mão-ou-em-aberto).
 
+## 0.8.13 — 30/12/2026
+- **Numeromante revisado inteiro**, com um quadro próprio na aba Ataques.
+  - **Com o item:** já vem ligado. Se desligar, cada magia de Numeromante rola Identificar Magia (CD 15 + nível da magia); se falhar, os PM são gastos mesmo assim.
+  - **Germinar Magia** rola o dano duas vezes na mesma mensagem.
+  - **Geometria da Magia:** na janela de Lançar, escolha em quantas partes dividir, até o seu modificador de Inteligência. A ficha divide os dados e os bônus, rola cada parte e mostra o alcance, a área e a duração novos. Numa magia que fica ativa, o que ela soma (CA, atributos, resistências, RD, PV temporários) também entra dividido.
+  - **Aplicar Constante:** a ficha conta os dados que caíram no máximo e soma na CA até o seu próximo turno, até metade do nível de Numeromante. Com duas magias na rodada, vale o maior.
+  - **Ângulo Crescente:** botão com 1, 2 ou 3 usos por dia. Na próxima magia, cada dado no máximo dá 2 PV temporários por 3 rodadas.
+  - **Dados do Destino:** o valor do Dado Numeromântico entra nas resistências e sai no seu próximo turno.
+  - **Truque das Equações:** se os dados somarem a média ou menos (6d6 = 21), a ficha devolve 1 PM. Se a magia rolar várias vezes, soma tudo e devolve 1 PM só.
+  - **Força em Números:** Mísseis Mágicos e Sono entram sozinhas em Conhecidas, sempre prontas e fora da conta, já potencializadas e com alcance ou área ×3 (×4 com Matemática Teórica). O Sono rola quantos níveis dormem.
+  - **Equações Taumatológicas:** com Dentro da Curva, todo dado na média ou abaixo vira o máximo.
+  - **A 10ª Esfera:** escolha uma das três magias prontas (10 PM) ou crie a sua. Com Dividir para Conquistar ativa, a magia rola 4 vezes, ou 6 com Germinar.
+- **Revanche** não liga mais sozinha pelos PV: o jogador liga e desliga em Modificadores.
+- **Usurpador revisado inteiro**, com a lista **Essências** na aba Magias.
+  - **Criador:** não há compêndio. Você anota o que aprendeu do monstro, com quantos ataques e efeitos quiser. Três começos prontos: ataque, sopro ou área, e passivo ou transformação.
+  - **PE** é o PM da classe. O ciclo e o custo saem do ND que você escolher.
+  - **Ativar, Usar e Dispensar:** ativar paga os PE e conta a duração. Usar rola o ataque com SAB, o crítico, o dano e a CD.
+  - **Efeitos:** o que você anotar (CA, atributos, RD, voo, cura acelerada...) entra na ficha enquanto a essência estiver ativa.
+  - **Essência da Metamagia, Surto de Essência e Sifão de Poder** são escolhidos na hora de ativar.
+  - **Botões:** Observando, Absorção, Devorar, Desalmado, Conduite, Autofagia e Resistência Lendária.
+  - **Somados sozinhos:** Chama Interior, Colheita Sombria, Evolução Essencial, Forma da Alma, Tempos de Mudança e Anátema.
+- **Geomante revisado inteiro**, com a **aba Servo** para o Servo Elemental.
+  - **Ficha do Servo:** ataque, dano, CA, resistências, perícias, deslocamento e ataques por turno sobem sozinhos com o seu nível de Geomante. Ele recebe tudo o que você tiver equipado, menos a arma. O Bordão do Geomante também entra sozinho.
+  - **PV:** o Servo não tem. Metade do dano que ele sofre sai dos seus PV, e quem desconta é você. O botão "Servo invocado" desfaz e invoca.
+  - **Ambiente:** escolha num menu. Ele muda o tipo de dano do Servo e a resistência 15 do Camaleão Natural, em você e nele.
+  - **1001 Formas e Molde de Argila:** menus com os bônus já somados. O Atirador ganha o botão Atirar.
+  - **Magias no Servo:** ao lançar uma magia pessoal, marque "No Servo Elemental" e o bônus vai para ele. Numa magia de toque, marque "Pelo ataque do Servo": ela vai junto do golpe, sem outra jogada de ataque.
+  - **Surto da Natureza, Forma Pura e Domínio dos Elementos** têm botões, gastam os PM e contam as rodadas. Na Forma Pura há um botão para cada elemento.
+  - **Talentos somados sozinhos:** Forças da Natureza, Duro como Pedra, Partir Montanhas, Ao Alcance da Mão, Fúria das Estações, Per Aspera Ad Astra e Forma Pura Ascendida. Generosidade Arcana diz no chat quanto o dano diminui, e Cuidado da Natureza desfaz o Servo uma vez por dia.
+  - **Benção da Natureza:** 5 lugares na aba Progressão, só com magias divinas pessoais até o 6º ciclo. Entram como Arcanas, fora da sua conta.
+  - **A 10ª Esfera:** Elemental Gêmeo põe a pancada do Servo na sua aba Ataques, e Forma Monstruosa vale em você ou nele, com o botão Sopro.
+- **Corrigido:** os talentos do Geomante apareciam como "sem o pré-requisito" e ficavam desligados, porque pedem nível de Naturalista.
+- **Corrigido:** Cálculos Rápidos não baixava o custo de Germinar Magia, e Juros Compostos não baixava o dos metamágicos.
+
 ## 0.8.12 — 30/12/2026
 - **Clérigo revisado inteiro**, com um quadro próprio na aba Ataques.
   - **Canalizar Energia:** o botão rola os dados do seu nível e conta os usos do dia. O chat mostra uma rolagem só, que vale para a cura e para o dano, e a CD de Vontade. Cada um soma na própria ficha. A energia segue o reino da sua divindade.
@@ -509,6 +543,42 @@ Ajustes do primeiro teste em mesa.
 
 ## Regras decididas pela mesa
 
+**Custo em PM e PE**
+
+- Truques custam 0. Um desconto em algo que custa PM ou PE nunca deixa por menos de 1.
+- Quando o texto diz "sem pagar" ou "sem gastar PM", vale o texto.
+
+**Usurpador**
+
+- PE é o PM da classe, e o ciclo é o ND do monstro: 0 e ½ são ciclo 0, 1 e 2 são ciclo 1, até 19 e 20, que são ciclo 10. O custo é o ciclo, como nas magias, então ciclo 0 custa 0, como um truque. Metade de custo ímpar arredonda para baixo.
+- Paga ao ativar e usa à vontade enquanto a essência estiver ativa.
+- O dano da essência é o do monstro. Só a partir do 10º nível soma SAB (Chama Interior).
+- Essência não ocupa concentração, a não ser que a habilidade copiada exija. Marque a caixinha nela.
+- Desalmado vale com a Absorção. O texto cita Glutão por engano.
+
+**Geomante**
+
+- O Servo Elemental recebe tudo o que o dono tiver equipado, menos a arma.
+- O dano que passa do Servo para o dono fica na mão do jogador, e a Cura Acelerada da Generosidade Divina também, porque depende da posição no mapa.
+- Magia de toque lançada pelo ataque do Servo não dobra no crítico. Partir Montanhas vale só para magias de toque.
+- Dado por tamanho: acha a linha do dado na tabela da Wiki e mantém a quantidade. 2d6 vira 2d8 em Grande, 2d10 em Enorme, 2d12 em Descomunal e 3d8 em Colossal.
+- Camaleão Natural dá resistência ao tipo da região.
+- Na Forma Pura, o jogador escolhe Água, Ar, Fogo ou Terra. 1001 Formas continua valendo junto: são habilidades diferentes. O tamanho também fica. A RD da Terra não soma com a do Durão: vale a maior. A CD dos efeitos é a sua CD de magia.
+- Elemental Gêmeo dá os bônus que o Servo ganha com a classe, não os atributos básicos dele. São bônus de magia: seguem a regra normal de acumular.
+- Duro como Pedra vale enquanto a magia pessoal estiver ativa no Servo.
+
+**Numeromante**
+
+- Germinar Magia rola o dano duas vezes. As vezes de Dividir para Conquistar aparecem no chat.
+- "Dado maximizado" é só o que caiu no máximo ao rolar. Não vale junto com Maximizar Magia.
+- Aplicar Constante: com duas magias na rodada, vale o maior bônus.
+- Truque das Equações usa a média dos dados: 6d6 = 21.
+- Geometria da Magia divide tudo o que a magia tiver: dados, bônus, CA, atributos, alcance, área e duração.
+- Multiplicar Metamagia e Matemática Teórica são habilidades, não metamágicos: Juros Compostos não reduz o custo delas.
+- Equações Taumatológicas vale só para magias. Com Fora da Curva, o dado baixo sobe só até a média.
+- Juros Compostos não barateia ainda mais as magias da Força em Números.
+- Ângulo Crescente espera a próxima magia que rolar dados, sem Maximizar Magia.
+
 **Cronomante**
 
 - Roubar Segundos conta por criatura afetada, não por magia: a mesma criatura com duas magias suas conta uma vez só. Vale pela duração original: Estender Magia não estica o bônus.
@@ -636,9 +706,7 @@ Ajustes do primeiro teste em mesa.
 
 ## Ainda na mão ou em aberto
 
-- **Só no texto, a mesa aplica:** Equações Taumatológicas, Truque das Equações, Autofagia,
-  Transfusão Mágica, os metamágicos grátis de Contos da Floresta e os custos de Zauber e
-  Essência.
+- **Só no texto, a mesa aplica:** Transfusão Mágica, os metamágicos grátis de Contos da Floresta e os custos de Zauber.
 - **Magias em aliados:** só para fichas de personagem ligadas ao token. Camuflagem (Nublar, Deslocamento, Escudo Entrópico) e as duas magias de Imunidade a Magia aparecem só como lembrete. Com outras magias gloriosas ativas, Elmo Glorioso guarda só a primeira habilidade.
 - **Duração de magias:** magias em massa de arma valem para uma arma da ficha por vez. As rodadas do Espírito Tenaz também se gastam pelo botão.
 - **Monge:** Dança da Garça vale contra todos os adjacentes, mas a ficha faz uma rolagem só. Expelir a Dor e o limite por rodada precisam do combate iniciado no Foundry.
@@ -651,6 +719,9 @@ Ajustes do primeiro teste em mesa.
 - **Druida:** a ficha não confere distância nem se o alvo falhou no teste. Os efeitos dos elementos nos inimigos, Bote, Teia e os sentidos dos Instintos Apurados são lembretes. Congregação da Selva, A Natureza Provê e Corpo Atemporal são só texto.
 - **Necromante:** a ficha não confere distância, quem falhou na Peste, quem é morto-vivo nem a falha arcana. O item mostra RD e PV, mas não conta o dano nele. As armas marciais do Golpe do Flagelo não contam nos pré-requisitos de talentos. Comandar a Horda lança uma vez; as cópias para os outros lacaios são na mão. Carisma Mortal, Estudos Arcanos, Língua dos Mortos e a filacteria são só texto.
 - **Roubar Segundos:** a conta vem da janela de Lançar. Se você desligou a pergunta na linha da magia, o bônus não entra.
+- **Usurpador:** a ficha não confere se você sofreu dano nem se o inimigo é humanoide: quem anota a essência é você. Glutão mostra o valor, mas não desconta. Partilha de Almas, Fome de Alma e "Professor" de Monstros são na mão, na ficha de cada um.
+- **Geomante:** os bônus que os aliados recebem do Servo ficam escritos na aba Servo.
+- **Numeromante:** com Geometria da Magia, a CD e o ataque de toque são um só para todas as partes, e durações em dados ("1d4+1 rodadas") são divididas depois de rolar. O item mostra RD e PV, mas não conta o dano nele. O Milagre da Multiplicação, Teorema da Magia, Resometria, Estudos Arcanos e Matemática Básica são só texto.
 - **Cronomante:** a ficha não confere se você está desprevenido nem guarda a lista das magias adiadas. O item mostra RD e PV, mas não conta o dano nele. Paradoxos esquece a última magia se a página for recarregada. Mestre do Tempo, Planos Futuros, Estudos Arcanos e Ajuda de outros Tempos são só texto.
 - **Lacaio morto-vivo:** fica na aba Lacaio, sem token próprio. Condições, crítico e magias dele são na mão.
 - **Companheiro animal:** fica na aba Companheiro da ficha do Ranger ou do Druida, sem ficha nem token próprios. Condições, magias e manobras dele são na mão.
@@ -660,5 +731,5 @@ Ajustes do primeiro teste em mesa.
 - **Itens mágicos criados pela mesa:** a Forja faz armas, armaduras, escudos, itens de poder e varinhas. Cajado com magias, só os do compêndio: o site não tem preço para os outros.
 - **Escudos mágicos prontos do compêndio:** dão a CA, mas não criam o ataque com o escudo; os da Forja criam.
 - **Poderes ativados dos itens** (voo uma vez por dia, medo, desintegrar): a ficha mostra o lembrete, mas não conta os usos nem rola o efeito.
-- **Metamágicos de lembrete:** área, alcance e duração não são reescritos na magia, e Germinar rola o dano uma vez só.
+- **Metamágicos de lembrete:** área, alcance e duração não são reescritos na magia.
 - **Para depois:** ficha simples de NPC; fichas próprias de companheiro animal, autômato e montaria; peso e preço dos itens do compêndio.

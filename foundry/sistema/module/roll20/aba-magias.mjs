@@ -4,6 +4,7 @@
  * Custo, CD, ataque e dano de cada magia saem das mesmas contas do botão Lançar (actor.usarLinha): o que a lista mostra é
  * o que o chat rola, com o que já vem marcado na janela de lançar.
  */
+import { desalmadoAtivo, painelDasEssencias } from "./essencias.mjs";
 import { quadroDeMagiasAtivas } from "./magias-ativas.mjs";
 import { FICHA } from "./campos.mjs";
 import { avaliarAritmetica } from "./motor.mjs";
@@ -172,7 +173,8 @@ export function abaDeMagias(fonte, ficha, { catalogo = null, ui = {}, detalhes =
     const total = linha ? ficha.numero("xpm_total", linha) : 0, atual = num(l.xpm_atual);
     // Truques não contam no limite do dia (regra da mesa)
     const feitas = r.total ? preparadas.filter((m) => m.ciclo > 0 && m.classe === l.xpm_classe).length : 0;
-    return { ...r, id, pm: { atual, total, campo: `system.rep_pms.${id}.xpm_atual`, parte: total > 0 ? Math.max(0, Math.min(100, Math.round((atual / total) * 100))) : 0,
+    const essencia = l.xpm_classe === "usurpador";
+    return { ...r, id, sigla: essencia ? "PE" : "PM", cd: r.cd + (essencia && desalmadoAtivo(fonte) ? 3 : 0), pm: { atual, total, campo: `system.rep_pms.${id}.xpm_atual`, parte: total > 0 ? Math.max(0, Math.min(100, Math.round((atual / total) * 100))) : 0,
       pouco: total > 0 && atual <= total / 4 },
     preparadas: r.total ? { feitas, limite: r.prepara, passou: feitas > r.prepara, livres: Math.max(0, r.prepara - feitas) } : null, faltam: r.total ? r.total - r.feitas : 0 };
   });
@@ -184,7 +186,8 @@ export function abaDeMagias(fonte, ficha, { catalogo = null, ui = {}, detalhes =
     return { chave, rotulo, opcoes: valores.map((v) => ({ v, t: chave === "ciclo" ? nomeDoCiclo(Number(v)) : v })) };
   }).filter((f) => f.opcoes.length > 1);
 
-  return { lista: ui.lista ?? "preparadas", ativas: quadroDeMagiasAtivas(fonte, ativas, { emCombate }), reservas, filtros, ciclos: Array.from({ length: 10 }, (_, n) => ({ secao: `magias${n}`, n, rotulo: n ? `${n}º ciclo` : "Truque" })),
+  const essencias = painelDasEssencias(fonte, ficha, { detalhes });
+  return { lista: ui.lista ?? (essencias && !magias.length ? "essencias" : "preparadas"), essencias, soEssencias: Boolean(essencias) && !magias.length && reservas.length === 1, ativas: quadroDeMagiasAtivas(fonte, ativas, { emCombate }), reservas, filtros, ciclos: Array.from({ length: 10 }, (_, n) => ({ secao: `magias${n}`, n, rotulo: n ? `${n}º ciclo` : "Truque" })),
     preparadas: { total: preparadas.length, magias: preparadas }, conhecidas: { total: magias.length, grupos: porCiclo(magias) } };
 }
 

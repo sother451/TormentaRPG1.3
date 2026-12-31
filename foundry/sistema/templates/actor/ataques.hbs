@@ -226,6 +226,18 @@
   </div></section>
   {{/with}}
 
+  {{#with numeromante}}
+  <section class="t13-gue t13-sam repcontainer" data-secao="talento"><div class="repitem" data-linha="{{id}}">
+    <div class="t13-gue-golpes t13-ran-alvo"><b>Item de Poder</b>
+      <button type="button" class="{{#if item.com}}ativo{{/if}}" data-action="mexerReserva" data-acao="item" aria-pressed="{{#if item.com}}true{{else}}false{{/if}}" title="Sem o item, cada magia pede um teste de Identificar Magia (CD 15 + nível da magia). Se falhar, os PM são gastos assim mesmo. O item tem RD 10 e {{item.pv}} PV">Com o item</button></div>
+    {{#if habilidades.length}}<details class="t13-gue-lista" data-detalhe="atq-num-hab"{{#if (lookup @root.aba_ataques.abertas "num-hab")}} open{{/if}}><summary>Habilidades <b>{{habilidades.length}}</b></summary><div class="t13-gue-golpes">
+      {{#each habilidades}}<button type="button" class="{{#if falta}}falta{{/if}}" data-action="mexerReserva" data-acao="{{acao}}" title="{{dica}}">{{nome}}{{#if resta}} <b>{{resta}}</b>{{/if}}</button>{{/each}}
+    </div></details>{{/if}}
+    {{#if ativos.length}}<div class="t13-gue-aviso t13-gue-preparados"><b>Em uso</b>
+      <ul>{{#each ativos}}<li><span><b>{{nome}}:</b> {{resumo}}</span></li>{{/each}}</ul></div>{{/if}}
+  </div></section>
+  {{/with}}
+
   {{#with druida}}
   <section class="t13-gue t13-sam repcontainer" data-secao="talento"><div class="repitem" data-linha="{{id}}">
     <div class="t13-gue-golpes t13-ran-alvo"><b>Forma Selvagem</b>

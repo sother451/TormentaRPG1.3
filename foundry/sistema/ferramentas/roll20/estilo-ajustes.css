@@ -228,7 +228,8 @@
 .tormenta13-r20 .charsheet .t13-mag :is(button, summary, input, select):focus-visible { outline: 2px solid var(--m-forte); outline-offset: 1px; }
 .tormenta13-r20 .charsheet .t13-mag .t13-mag-linha { padding-right: 0; }
 .tormenta13-r20 .charsheet .t13-mag .t13-mag-cartao { padding-right: 11px; }
-.tormenta13-r20 .charsheet .t13-mag > :is(.t13-mag-preparadas, .t13-mag-conhecidas, .t13-mag-contas) { display: none; }
+.tormenta13-r20 .charsheet .t13-mag > :is(.t13-mag-preparadas, .t13-mag-conhecidas, .t13-mag-contas, .t13-mag-essencias) { display: none; }
+.tormenta13-r20 .charsheet .t13-mag[data-lista="essencias"] > .t13-mag-essencias,
 .tormenta13-r20 .charsheet .t13-mag[data-lista="preparadas"] > .t13-mag-preparadas,
 .tormenta13-r20 .charsheet .t13-mag[data-lista="conhecidas"] > .t13-mag-conhecidas,
 .tormenta13-r20 .charsheet .t13-mag[data-lista="contas"] > .t13-mag-contas { display: block; }
@@ -344,6 +345,24 @@
   .tormenta13-r20 .charsheet .t13-mag-linha .t13-mag-col.extra { display: none; }
   .tormenta13-r20 .charsheet .t13-mag-campos { grid-template-columns: repeat(2, 1fr); }
 }
+.tormenta13-r20 .charsheet .t13-ess-topo { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 6px 0 8px; color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-ess-topo b { color: var(--m-texto); }
+.tormenta13-r20 .charsheet .t13-ess-topo .passou, .tormenta13-r20 .charsheet .t13-ess-topo .passou b { color: var(--m-dano); }
+.tormenta13-r20 .charsheet .t13-ess-notas p { margin: 4px 0; }
+.tormenta13-r20 .charsheet .t13-mag-essencias .t13-gue { margin-bottom: 8px; }
+.tormenta13-r20 .charsheet .t13-ess.ativa { border-color: var(--m-forte) !important; box-shadow: inset 3px 0 0 var(--m-forte); }
+.tormenta13-r20 .charsheet .t13-ess-ataque { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0; }
+.tormenta13-r20 .charsheet .t13-ess-ataque > div > b { display: block; }
+.tormenta13-r20 .charsheet .t13-ess-ataque button, .tormenta13-r20 .charsheet .t13-ess-dispensar { width: auto; padding: 3px 12px; }
+.tormenta13-r20 .charsheet .t13-ess-ataque button:disabled { opacity: .5; }
+.tormenta13-r20 .charsheet .t13-ess-texto { white-space: pre-line; margin: 6px 0; }
+.tormenta13-r20 .charsheet .t13-ess-efeitos { margin: 6px 0; }
+.tormenta13-r20 .charsheet .t13-ess h5 { margin: 10px 0 4px; font-size: 12px; }
+.tormenta13-r20 .charsheet .t13-ess .t13-mag-campos { grid-template-columns: repeat(2, 1fr); }
+.tormenta13-r20 .charsheet .t13-ess-linha { display: flex; align-items: flex-start; gap: 6px; border-top: 1px solid var(--m-borda); padding-top: 4px; }
+.tormenta13-r20 .charsheet .t13-ess-linha .t13-mag-campos { flex: 1; }
+.tormenta13-r20 .charsheet .t13-ess-linha > button { width: 26px; margin-top: 16px; }
+.tormenta13-r20 .charsheet .t13-ess-mais { width: auto; padding: 2px 12px; margin-bottom: 6px; }
 .tormenta13-r20 .charsheet .t13-mag-adicionar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 14px 0 10px; }
 .tormenta13-r20 .charsheet .t13-mag .t13-mag-adicionar select { width: auto !important; height: 28px; }
 .tormenta13-r20 .charsheet .t13-mag .t13-mag-adicionar button { padding: 4px 14px; }
@@ -933,6 +952,10 @@
 .tormenta13-r20 .charsheet .t13-cmp-caido { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 7px 12px; border: 1px solid var(--m-dano); border-radius: 6px; }
 .tormenta13-r20 .charsheet .t13-cmp-caido span { flex: 1; }
 .tormenta13-r20 .charsheet .t13-cmp .t13-cmp-caido button { width: auto; padding: 4px 12px; border: 1px solid var(--m-borda); border-radius: 5px; background: none; color: var(--m-texto); }
+.tormenta13-r20 .charsheet .t13-cmp-servo { margin-top: 10px; }
+.tormenta13-r20 .charsheet .t13-cmp-regras.t13-cmp-notas { display: block; }
+.tormenta13-r20 .charsheet .t13-cmp-notas p { margin: 4px 0; }
+.tormenta13-r20 .charsheet .t13-cmp-primeiro { width: auto; padding: 3px 12px; margin-top: 6px; }
 .tormenta13-r20 .charsheet .t13-cmp-atributos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .tormenta13-r20 .charsheet .t13-cmp-atributos > div { padding: 6px 4px; background: var(--m-cartao); border: 1px solid var(--m-borda); border-radius: 6px; text-align: center; }
 .tormenta13-r20 .charsheet .t13-cmp-atributos :is(span, b, small) { display: block; }

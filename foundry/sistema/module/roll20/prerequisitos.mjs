@@ -213,7 +213,9 @@ function condicao(ctx, original) {
   if (m) return r(ctx.nivel >= Number(m[1]));
   m = /^(\d+)\s*[ºo°]?\s*nivel (?:de|na classe) (.+)$/.exec(t);
   if (m) {
-    const c = ctx.classes.find((x) => slug(x.nome) === slug(m[2]) || x.id === slug(m[2]) || slug(x.nome).startsWith(slug(m[2])));
+    const c = ctx.classes.find((x) => slug(x.nome) === slug(m[2]) || x.id === slug(m[2]) || slug(x.nome).startsWith(slug(m[2]))
+      // "Geomante (Naturalista)": os talentos dela pedem nível de Naturalista
+      || [x.nome, x.dados?.nome].some((nome) => slug(/\(([^)]*)\)/.exec(nome ?? "")?.[1]) === slug(m[2])));
     return r(Boolean(c) && c.nivel >= Number(m[1]));
   }
   // BBA

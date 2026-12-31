@@ -85,7 +85,7 @@ export const ARMAS_MAGICAS = {
   "espada-de-aco-rubi": { base: LONGA, ataque: 2, dano: 0, margem: 1, nota: "aço rubi: contra RD, conta como arma mágica maior (passa toda a RD)" },
   "estilhacadora": { base: LONGA, bonus: 1, formas: { separar: { rotulo: "Manobra separar", bonus: 4 } } },
   "adaga-venenosa": { base: "Adaga", bonus: 1, nota: "envenenamento uma vez por dia, Fort CD 14 anula" },
-  "bordao-do-geomante": { base: BORDAO, bonus: 1, defesa: [{ grupo: "rd", valor: 2, tipo: "" }], nota: "os bônus do servo elemental são à mão" },
+  "bordao-do-geomante": { base: BORDAO, bonus: 1, defesa: [{ grupo: "rd", valor: 2, tipo: "" }], nota: "o Servo Elemental recebe +1 em ataques, dano, CA e resistências" },
   "cospe-chamas": { base: ARCO, bonus: 1, extras: [FOGO], nota: "o alvo pega fogo: mais 1d6 no fim do próximo turno" },
   "bordao-da-defesa": { base: BORDAO, bonus: 2, itens: [b("CA", 2)] },
   "espada-sagrada": (c) => ({ base: LONGA, bonus: 1, extras: c.bondoso ? [SAGRADO] : [], nota: c.bondoso ? "" : "3d6 Sagrado só para portador Bondoso" }),

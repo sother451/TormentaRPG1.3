@@ -8,6 +8,9 @@
  * o custo dela (xtal_custo) da reserva da mesma classe.
  * Puro (testável em Node).
  */
+import { RESERVAS_DO_USURPADOR } from "./essencias.mjs";
+import { RESERVAS_DO_GEOMANTE } from "./geomante.mjs";
+import { RESERVAS_DO_NUMEROMANTE } from "./numeromante.mjs";
 import { RESERVAS_DO_LADINO } from "./ladino.mjs";
 import { bonusDaIntegridade, bonusDoDuelo, RESERVAS_DO_CAVALEIRO } from "./cavaleiro.mjs";
 import { RESERVAS_DO_CLERIGO } from "./clerigo.mjs";
@@ -96,6 +99,9 @@ export const RESERVAS = {
   ...RESERVAS_DO_DRUIDA,
   ...RESERVAS_DO_NECROMANTE,
   ...RESERVAS_DO_CRONOMANTE,
+  ...RESERVAS_DO_GEOMANTE,
+  ...RESERVAS_DO_USURPADOR,
+  ...RESERVAS_DO_NUMEROMANTE,
   // Bárbaro
   ...Object.fromEntries(["imparavel", "banner-do-conquistador", "brado-de-batalha", "liderar-o-bando"].map((k) => [`talento:${k}`, { nome: "Usos por dia", porDia: true, regra: () => conta(1) }])),
   "talento:dominio-da-magia": { nome: "Usos por dia", porDia: true, regra: (c) => conta(c.nivel >= 12 ? 2 : 1) }
