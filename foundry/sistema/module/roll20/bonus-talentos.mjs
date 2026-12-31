@@ -23,8 +23,10 @@ import { somasDoGemeo } from "./geomante.mjs";
 import { constanteDe, destinoDe } from "./numeromante.mjs";
 import { efeitosDoLadino, invisivelPeloVeu } from "./ladino.mjs";
 import { efeitosDoNinja, estadoDoNinja } from "./ninja.mjs";
+import { bonusDaCelebridade, efeitosDoBardo, outraDaVontade } from "./bardo.mjs";
 import { aliadosNoCombate, ataqueDoAliado, bonusDoCapitao, caDoAliado, comVelocidade, efeitosDoCavaleiro, pontosDoLorde, pvDeGuerreiro, resistenciaDaOnda } from "./cavaleiro.mjs";
 import { bonusDaApatia } from "./clerigo.mjs";
+import { auraContraEncantamento, bonusDoPoder, efeitosDoPaladino } from "./paladino.mjs";
 import { segundosRoubados } from "./cronomante.mjs";
 import { efeitosDoDruida, modificadoresDaForma } from "./druida.mjs";
 import { efeitosDoNecromante, modificadoresDoNecromante } from "./necromante.mjs";
@@ -182,6 +184,10 @@ export const BONUS_DE_HABILIDADES = {
   "ladino:sentir-armadilha": ["Pericias", "Resistencias", "CA"].map((a) => sit(a, (c) => 2 * marcos(c.nivelClasse, [2, 6, 10, 14, 18]), "contra armadilhas")),
   // "Modificador ou nível nesta classe, o que for menor"; a armadura ou o escudo desligam (sem: regra de armadura.mjs)
   "bardo:autoconfianca": [b("CA", 0, { hab: "@{car_mod}", teto: (c) => c.nivelClasse, sem: "tudo" })],
+  // "Soma seu bônus de Sabedoria e Carisma em Vontade ao invés de apenas um deles"
+  "bardo:forca-personalidade": [b("Vontade", 0, { hab: outraDaVontade, teto: () => 99, fonte: "" })],
+  // "Este bônus não possui tipo"
+  "bardo:celebridade": [b("Atuaçao", (c) => bonusDaCelebridade(c.system), { fonte: "" }), ...sitVarios(["Adestrar Animais", "Atuaçao", "Diplomacia", "Enganaçao", "Intimidaçao", "Obter Informaçao"], 5, "quem reconheceu você: Inteligência CD 10")],
   "cavaleiro-nobre-vassalo:autoconfianca": [b("CA", 0, { hab: "@{car_mod}", teto: (c) => c.nivelClasse + c.nivelEm("bardo") })],
   "monge:sexto-sentido": [b("CA", 0, { hab: "@{sab_mod}", teto: (c) => c.nivelClasse + (temCinto(c.system) ? 5 : 0), sem: "media" })],
   "monge:setimo-sentido": ["Iniciativa", "Percepçao"].map((a) => b(a, 0, { hab: "@{sab_mod}", teto: (c) => c.nivelClasse, sem: "media" })),
@@ -207,7 +213,10 @@ export const BONUS_DE_HABILIDADES = {
   "cronomante:velocidade-pensamento": [b("Iniciativa", 0, { hab: "@{int_mod}", teto: (c) => c.nivelClasse })],
   "samurai:clareza-batalha": [b("Iniciativa", 0, SAB_INTEIRA)],
   "paladino:armamento-fe": [b("CA", (c) => (c.nivelClasse >= 8 ? 2 : 0)),
-    ...ataqueEDano((c) => (c.nivelClasse >= 12 ? 4 : 0), "Poder Sagrado (um minuto)")],
+    ...["Ataques", "Toques", "Dano CaC", "Dano Dis"].map((a) => b(a, (c) => bonusDoPoder(c.system), { rotulo: "Poder Sagrado" }))],
+  // "seu bônus de Carisma ou seu nível nesta classe (o que for menor)"
+  "paladino:graca-divina": [b("Resistencias", 0, { hab: "@{car_mod}", teto: (c) => c.nivelClasse })],
+  "paladino:presenca-deuse": [sit("Resistencias", (c) => auraContraEncantamento(c.system), "contra encantamento")],
   // "bônus igual a quantidade de aliados no combate ou seu bônus de Carisma, o que for menor"
   "cavaleiro-nobre-vassalo:debaixo-mesma-bandeira": [b("Iniciativa", 0, { hab: (s) => (aliadosNoCombate(s) ? "@{car_mod}" : ""), teto: (c) => aliadosNoCombate(c.system) })],
   // PV de Guerreiro e os 6 pontos de atributo do 20º nível: não disputam fonte
@@ -252,14 +261,14 @@ export const BONUS_DE_TALENTOS_DE_CLASSE = {
   "dados-do-destino": [b("Resistencias", (c) => destinoDe(c.system))],
   "roubar-segundos": [b("CA", (c) => segundosRoubados(c.system).ca), b("Iniciativa", (c) => segundosRoubados(c.system).iniciativa)],
   "selvageria-do-lobo": ataqueEDano(3, "ataques naturais até o fim da próxima rodada"),
-  "soar-de-sinos": ataqueEDano(3, "contra a criatura marcada"),
   "contra-o-mesmo-inimigo": ataqueEDano(4, "contra mortos-vivos"),
   "apatia-para-os-mortos": ["Ataques", "Toques", "Dano CaC", "Dano Dis", "Resistencias"].map((a) => b(a, (c) => bonusDaApatia(c.system))),
   "a-fraqueza-do-aco": ataqueEDano(3, "contra armadura média ou pesada"),
-  "ao-alcance-da-voz": ataqueEDano(2, "próximo ataque corpo a corpo depois de uma música"),
+  // Ao Alcance da Voz e o Freestyle ligam no quadro das músicas (bardo.mjs)
   "voracidade": [sit("Deslocamento", 6, "combatendo com duas armas")],
   "it-s-going-down": [sit("Deslocamento", 9, "depois de uma música, até o fim do turno")],
-  "deus-grego": [sit("Deslocamento", 18, "depois de uma música do estilo livre")],
+  "deus-grego": [b("CAR", 4)],
+  "musa-inspiradora": [b("Iniciativa", 0, { hab: "@{car_mod}", teto: () => 99 })],
   "forma-de-sangue": [["FOR", 8], ["DES", 8], ["CON", 8], ["Deslocamento", 6]].map(([a, v]) => b(a, (c) => (estadoDoRanger(c.system).san ? v : 0)))
 };
 
@@ -765,7 +774,7 @@ export function bonusDeArma(system, arma = {}, mod = undefined, { pvMax = 0, sem
   const linhas = Object.values(system.rep_talento ?? {});
   // Talento sem o pré-requisito (xtal_semprereq) não dá bônus.
   const tem = new Set(linhas.filter((t) => !String(t.xtal_semprereq ?? "").trim()).map((t) => identificarTalento(t.nome).chave));
-  const disponiveis = { xarma_especializada: false, xarma_mestre: false, xarma_racial: false, xarma_treinamento: false, xarma_secundaria: usaSecundaria(system) };
+  const disponiveis = { xarma_especializada: false, xarma_mestre: false, xarma_racial: false, xarma_treinamento: false, xarma_secundaria: usaSecundaria(system), xarma_atuacao: tem.has("musa-inspiradora") };
   for (const [chave, campo] of Object.entries(TALENTOS_DE_ARMA)) if (tem.has(chave)) disponiveis[campo] = true;
   // Treinamento de Armas (Guerreiro): +1 no 5º nível, +1 a cada 4 níveis, em ataque e dano
   const treino = linhas.some((t) => t.xtal_concedido === "guerreiro:treinamento-arma")
@@ -852,6 +861,16 @@ export function bonusDeArma(system, arma = {}, mod = undefined, { pvMax = 0, sem
   ataque += ranger.ataque; partes.push(...ranger.partes);
   const cavaleiro = efeitosDoCavaleiro(system, { distancia, semGolpe });
   ataque += cavaleiro.ataque; partes.push(...cavaleiro.partes);
+  const paladino = efeitosDoPaladino(system, { distancia, semGolpe, mod });
+  // Golpe Divino não disputa fonte: soma com Poder Sagrado e Soar de Sinos (usuário, 30/12/2026)
+  if (paladino.golpe) { ataque += paladino.golpe.ataque; dano += paladino.golpe.dano; partes.push({ nome: "Golpe Divino", ...paladino.golpe }); fontes.push("Golpe Divino"); }
+  if (paladino.sinos) somar("Talento de Classe", paladino.sinos, paladino.sinos, "Soar de Sinos");
+  const bardo = efeitosDoBardo(system, arma, { distancia, semGolpe, arco: distancia && /(^|-)arcos?(-|$)/.test(slug(`${arma.xarma_nome ?? ""} ${base ?? ""}`)) });
+  for (const [fonte, a, d, nome] of bardo.somas) {
+    // Corda Sublime é bônus de item: entre ela e o arco mágico vale o maior
+    if (fonte === "Item") somar(fonte, Math.max(0, a - Math.max(0, magica?.ataque ?? 0)), Math.max(0, d - Math.max(0, magica?.dano ?? 0)), nome);
+    else somar(fonte, a, d, nome);
+  }
   for (const [fonte, a, d, nome] of monge.somas) somar(fonte, a, d, nome);
   for (const [fonte, a, d, nome] of ninja.somas) somar(fonte, a, d, nome);
   for (const [fonte, a, d, nome] of ladino.somas) somar(fonte, a, d, nome);
@@ -868,10 +887,10 @@ export function bonusDeArma(system, arma = {}, mod = undefined, { pvMax = 0, sem
   for (const [fonte, a, d, nome] of magias.somas) somar(fonte, a, d, nome);
   if (magias.encantamento) { ataque += magias.encantamento; dano += magias.encantamento; partes.push({ nome: "Arma Gloriosa", ataque: magias.encantamento, dano: magias.encantamento }); }
   fontes.push(...magias.fontes);
-  margem += classe.margem + barbaro.margem + samurai.margem + monge.margem + magias.margem + ladino.margem + ranger.margem + cavaleiro.margem;
+  margem += classe.margem + barbaro.margem + samurai.margem + monge.margem + magias.margem + ladino.margem + ranger.margem + cavaleiro.margem + bardo.margem + paladino.margem;
   for (const [nome, valor] of [...classe.danos, ...samurai.danos, ...ladino.danos, ...ninja.danos]) { dano += valor; partes.push({ nome, ataque: 0, dano: valor }); }
-  fontes.push(...classe.fontes, ...barbaro.fontes, ...samurai.fontes, ...monge.fontes, ...ladino.fontes, ...ninja.fontes, ...ranger.fontes, ...cavaleiro.fontes);
-  return { ataque, dano, margem, mult: classe.mult + barbaro.mult + samurai.mult + monge.mult + ladino.mult + ranger.mult + cavaleiro.mult, dados: classe.dados, trocaHab, ninja: ninja.usa, ranger: ranger.usa, dado: magias.dado || montada || druida.dado || ninja.dado || monge.dado || samurai.dado || classe.dado || barbaro.dado || ponta, foco: samurai.foco, tecnicas: samurai.preparadas, ensinamentos: monge.preparados, texto: samurai.texto + monge.texto + ladino.texto + ninja.texto + ranger.texto + cavaleiro.texto + druida.texto + necromante.texto, furtivo: ladino.furtivo, rerola: barbaro.rerola, grito: semGolpe ? null : gritoPreparado(system), golpes, golpesFora: preparados.filter((g) => !golpes.includes(g)), grupo, peloGrupo, partes, extras: [...(magica?.extras ?? []), ...classe.extras, ...magias.extras, ...ladino.extras, ...ninja.extras, ...ranger.extras, ...cavaleiro.extras], magica, fontes, disponiveis };
+  fontes.push(...classe.fontes, ...barbaro.fontes, ...samurai.fontes, ...monge.fontes, ...ladino.fontes, ...ninja.fontes, ...ranger.fontes, ...cavaleiro.fontes, ...bardo.fontes, ...paladino.fontes);
+  return { ataque, dano, margem, mult: classe.mult + barbaro.mult + samurai.mult + monge.mult + ladino.mult + ranger.mult + cavaleiro.mult + bardo.mult + paladino.mult, golpeDivino: paladino.golpe, voz: bardo.voz, atuacao: bardo.atuacao, dados: classe.dados, trocaHab, ninja: ninja.usa, ranger: ranger.usa, dado: magias.dado || montada || druida.dado || ninja.dado || monge.dado || samurai.dado || classe.dado || barbaro.dado || ponta, foco: samurai.foco, tecnicas: samurai.preparadas, ensinamentos: monge.preparados, texto: samurai.texto + monge.texto + ladino.texto + ninja.texto + ranger.texto + cavaleiro.texto + druida.texto + necromante.texto, furtivo: ladino.furtivo, rerola: barbaro.rerola, grito: semGolpe ? null : gritoPreparado(system), golpes, golpesFora: preparados.filter((g) => !golpes.includes(g)), grupo, peloGrupo, partes, extras: [...(magica?.extras ?? []), ...classe.extras, ...magias.extras, ...ladino.extras, ...ninja.extras, ...ranger.extras, ...cavaleiro.extras], magica, fontes, disponiveis };
 }
 
 /** Alguma arma da ficha serve para este golpe? (sem armas na aba Ataques, sim) */

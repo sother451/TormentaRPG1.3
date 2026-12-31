@@ -349,6 +349,9 @@
 .tormenta13-r20 .charsheet .t13-ess-topo b { color: var(--m-texto); }
 .tormenta13-r20 .charsheet .t13-ess-topo .passou, .tormenta13-r20 .charsheet .t13-ess-topo .passou b { color: var(--m-dano); }
 .tormenta13-r20 .charsheet .t13-ess-notas p { margin: 4px 0; }
+.tormenta13-r20 .charsheet .t13-mus .t13-mag-cartao p:not(.t13-ess-texto) { margin: 4px 0; min-height: 0; }
+.tormenta13-r20 .charsheet .t13-mus .t13-mus-valor { font-weight: bold; color: var(--m-texto); }
+.tormenta13-r20 .charsheet .t13-mus > .t13-gue { margin-bottom: 8px; }
 .tormenta13-r20 .charsheet .t13-mag-essencias .t13-gue { margin-bottom: 8px; }
 .tormenta13-r20 .charsheet .t13-ess.ativa { border-color: var(--m-forte) !important; box-shadow: inset 3px 0 0 var(--m-forte); }
 .tormenta13-r20 .charsheet .t13-ess-ataque { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0; }

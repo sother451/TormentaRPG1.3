@@ -194,6 +194,20 @@
       <ul>{{#each ativos}}<li><span><b>{{nome}}:</b> {{resumo}} <small>({{#if (eq rodadas 1)}}última rodada{{else}}restam {{rodadas}} rodadas{{/if}})</small></span><button type="button" data-action="mexerReserva" data-acao="{{acao}}">Encerrar</button></li>{{/each}}</ul></div>{{/if}}
   </div></section>
   {{/with}}
+  {{#with paladino}}
+  <section class="t13-gue t13-sam repcontainer" data-secao="talento"><div class="repitem" data-linha="{{id}}">
+    <div class="t13-gue-golpes t13-ran-alvo"><b>Golpe Divino</b>
+      <button type="button" class="{{#if armado}}ativo{{else if semGolpes}}falta{{/if}}" data-action="mexerReserva" data-acao="golpe" aria-pressed="{{#if armado}}true{{else}}false{{/if}}" title="Ação livre, antes do ataque corpo a corpo: +{{bonus.ataque}} no ataque e +{{bonus.dano}} de dano {{tipo}} contra {{alvo}}. Clique de novo para cancelar">{{#if armado}}No próximo ataque{{else}}Golpe Divino{{/if}} <b>{{golpes}}</b></button>
+      {{#each lados}}<button type="button" class="{{#if ativo}}ativo{{/if}}" data-action="mexerReserva" data-acao="{{acao}}" aria-pressed="{{#if ativo}}true{{else}}false{{/if}}" title="Paladino Entre Paladinos: usa as habilidades deste caminho">{{nome}}</button>{{/each}}</div>
+    {{#if impor}}<div class="t13-gue-golpes t13-ran-alvo"><b>Impor de Mãos</b>{{#each botoes}}<button type="button" class="{{#if falta}}falta{{/if}}" data-action="mexerReserva" data-acao="{{acao}}" title="{{dica}}">{{nome}} <b>{{valor}}</b></button>{{/each}}</div>{{/if}}
+    <p class="t13-dica">{{#if caminho}}Hoje: {{golpes}} {{#if umGolpe}}Golpe Divino{{else}}Golpes Divinos{{/if}}{{#if impor}} e {{impor.usos}} de Impor de Mãos{{/if}}. Divindade {{caminho}}.{{else}}<b>Escolha o reino da sua divindade na aba Progressão.</b>{{/if}}</p>
+    {{#if habilidades.length}}<details class="t13-gue-lista" data-detalhe="atq-pal-hab"{{#if (lookup @root.aba_ataques.abertas "pal-hab")}} open{{/if}}><summary>Habilidades <b>{{habilidades.length}}</b></summary><div class="t13-gue-golpes">
+      {{#each habilidades}}<button type="button" class="{{#if falta}}falta{{/if}}" data-action="mexerReserva" data-acao="{{acao}}" title="{{dica}}">{{nome}}{{#if resta}} <b>{{resta}}</b>{{/if}}</button>{{/each}}
+    </div>{{#if notas.length}}<div class="t13-ess-notas">{{#each notas}}<p>{{{this}}}</p>{{/each}}</div>{{/if}}</details>{{/if}}
+    {{#if ativos.length}}<div class="t13-gue-aviso t13-gue-preparados"><b>Em uso</b>
+      <ul>{{#each ativos}}<li><span><b>{{nome}}:</b> {{resumo}} <small>({{#if (eq rodadas 1)}}última rodada{{else}}restam {{rodadas}} rodadas{{/if}})</small></span><button type="button" data-action="mexerReserva" data-acao="{{acao}}">Encerrar</button></li>{{/each}}</ul></div>{{/if}}
+  </div></section>
+  {{/with}}
   {{#with necromante}}
   <section class="t13-gue t13-sam repcontainer" data-secao="talento"><div class="repitem" data-linha="{{id}}">
     <div class="t13-gue-golpes t13-ran-alvo"><b>Item de Poder</b>

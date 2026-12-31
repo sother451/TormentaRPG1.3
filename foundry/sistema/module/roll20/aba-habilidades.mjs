@@ -6,6 +6,7 @@
  */
 import { AVISO_SEMANAL, SEMANAIS } from "./cronomante.mjs";
 import { FICHA } from "./campos.mjs";
+import { chaveDaMusica, quadroDoBardo } from "./bardo.mjs";
 import { FURIA, duracaoDaFuria, furiaDe } from "./barbaro.mjs";
 import { curaTenaz, dadoHeroico } from "./guerreiro.mjs";
 import { custoEmPm } from "./ajustes-de-magia.mjs";
@@ -45,6 +46,7 @@ const escolhasFeitas = (escolhas) => (escolhas ?? []).filter((e) => !e.caixa).ma
  */
 export function abaDeHabilidades(fonte, ficha, grupos, { catalogo = null, ui = {}, detalhes = {} } = {}) {
   const nomeDaClasse = (id) => catalogo?.classes?.find((c) => c.id === id)?.nome ?? "";
+  const bardo = quadroDoBardo(fonte, { meio: ficha.numero("meio_nivel"), car: ficha.numero("car_mod"), detalhes, catalogo });
   const reservas = [];
   const linhas = [];
   // O que se consulta na mesa primeiro; raça e proficiências no fim
@@ -74,7 +76,8 @@ export function abaDeHabilidades(fonte, ficha, grupos, { catalogo = null, ui = {
       const custo = temCusto ? `${gasto}${uso.variavel ? "+" : ""}` : pm ? `${gasto}${pm.maximo > pm.minimo ? "+" : ""} PM` : "";
       const chave = uso?.postura ? "uma postura por vez" : uso?.mantem ? "+4 na CA até a próxima rodada" : uso?.grito?.liga ? "até a fúria terminar" : uso?.investida ? "até o fim da próxima rodada" : lamina ? "golpes custam menos" : "";
       const usavel = Boolean(contador || temCusto || pm || uso?.heroica || concedido === FURIA);
-      const automatico = Boolean(usavel || chave || CONTAGEM_NO_NOME.test(nome));
+      // As músicas têm o quadro próprio
+      const automatico = !(bardo && chaveDaMusica(v.xtal_opcao)) && Boolean(usavel || chave || CONTAGEM_NO_NOME.test(nome));
       const escolha = String(v.xtal_jogo ?? "");
       const emJogo = escolha ? escolha === "sim" : automatico;
       const nivel = grupo === "habilidades" ? /^[^\n]*?, (\d+º nível)/.exec(v.descricao ?? "")?.[1] ?? "" : "";
@@ -107,6 +110,6 @@ export function abaDeHabilidades(fonte, ficha, grupos, { catalogo = null, ui = {
     opcoes: [...new Set(linhas.map((l) => l.filtros[chave]).filter(Boolean))].map((v) => ({ v, t: v })) }))
     .filter((f) => f.opcoes.length > (f.chave === "aviso" ? 0 : 1));
   // Listas com os nomes da aba Magias (é o mesmo código que troca e filtra): preparadas = Em jogo, conhecidas = Todas
-  return { lista: ui.lista ?? (emJogo.length ? "preparadas" : "conhecidas"), reservas, filtros,
-    emJogo: { total: emJogo.length, grupos: agrupar(emJogo) }, todas: { total: linhas.length, grupos: agrupar(linhas) } };
+  return { lista: ui.lista ?? (emJogo.length || bardo ? "preparadas" : "conhecidas"), bardo, reservas, filtros,
+    emJogo: { total: emJogo.length, contagem: emJogo.length + (bardo?.cartoes.length ?? 0), grupos: agrupar(emJogo) }, todas: { total: linhas.length, grupos: agrupar(linhas) } };
 }

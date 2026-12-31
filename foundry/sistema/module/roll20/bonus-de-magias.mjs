@@ -7,6 +7,7 @@
  * A lista das ativas fica no campo magias_ativas (JSON); ver magias-ativas.mjs. Puro (testável em Node).
  */
 import { efeitoDaEssencia } from "./essencias.mjs";
+import { efeitoDaMusica } from "./bardo.mjs";
 import { efeitoDaMonstruosa, efeitoDoGemeo } from "./geomante.mjs";
 import { dividirEfeito } from "./numeromante.mjs";
 import { armaduraEmUso, defesaDaFicha } from "./armadura.mjs";
@@ -171,6 +172,10 @@ const variosAlvos = (a) => VARIOS_ALVOS.has(slug(a.base)) || (/ em massa$/i.test
 const regraDe = (a) => REGRAS[slug(a.base ?? a.nome)];
 /** Tudo o que a magia dá (vazio = nada que a ficha saiba somar). */
 export function efeitoDaMagia(a, system, ativas = []) {
+  if (a.musica) {
+    const escudo = ativas.filter((x) => x.mim && slug(x.base) === "escudo-arcano").map((x) => 4 + grau(x));
+    return efeitoDaMusica(a, efeitoDaEssencia(a), Math.max(0, ...escudo));
+  }
   if (a.efeitos) return efeitoDaEssencia(a); // Usurpador: escritos pelo jogador
   const r = regraDe(a);
   return dividirEfeito(typeof r === "function" ? r({ passos: 0, ...a }, system, ativas) : r ?? {}, inteiro(a.div));
@@ -230,7 +235,7 @@ export function efeitosDasMagiasNaArma(system, arma) {
   return saida;
 }
 
-const NOMES = { Ataques: "ataque", "Ataque CaC": "ataque corpo a corpo", "Dano CaC": "dano", Resistencias: "resistências", FOR: "Força", DES: "Destreza", CON: "Constituição", INT: "Inteligência", SAB: "Sabedoria", CAR: "Carisma",
+const NOMES = { Ataques: "ataque", "Ataque CaC": "ataque corpo a corpo", "Dano CaC": "dano", Resistencias: "resistências", FOR: "Força", DES: "Destreza", CON: "Constituição", Pericias: "perícias", INT: "Inteligência", SAB: "Sabedoria", CAR: "Carisma",
   "Enganaçao": "Enganação", "Percepçao": "Percepção", Reflexo: "Reflexos", Sobrevivencia: "Sobrevivência", Testes: "ataques e testes", "Dano Magia": "dano das magias", Deslocamento: "deslocamento" };
 const sinal = (n) => (n >= 0 ? `+${n}` : `−${-n}`);
 

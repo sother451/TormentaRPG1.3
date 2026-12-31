@@ -3,6 +3,29 @@
 Da versão mais nova para a mais antiga. Cada versão traz o que mudou para quem joga; no fim ficam as
 [regras decididas pela mesa](#regras-decididas-pela-mesa) e o que [ainda está na mão ou em aberto](#ainda-na-mão-ou-em-aberto).
 
+## 0.8.14 — 30/12/2026
+
+- **Bardo revisado inteiro**, com o quadro **Músicas** na aba Habilidades.
+  - **Cartões:** cada música mostra a ação, o alcance, a duração, a CD e o valor já prontos para o seu nível e o seu estilo.
+  - **Usar:** gasta 1 música, rola o dano ou a cura e manda tudo ao chat. A mesma música não sai duas vezes na mesma rodada de combate.
+  - **Em mim:** marcado, o efeito também entra na sua ficha, conta as rodadas e sai sozinho, ou no botão Encerrar. Os aliados anotam o deles.
+  - **Estilos:** Diva, Metal, Clássico, Velha Guarda e Freestyle mudam os cartões. Vêm no 2º, 9º e 16º nível.
+  - **Espíritos da Música:** mostra a ficha do monstro e tem botão Atacar. **Truques do Ofício** abre a lista de truques, arcanos e divinos.
+  - **Botões:** Palavras da Criação (junta duas músicas e gasta 1), Ao Alcance da Voz e Bring me to Life.
+  - **Somados sozinhos:** Força da Personalidade, Celebridade (+8 com Mestre da Arte), Corda Sublime, Deus Grego e a Iniciativa de Musa Inspiradora. O +5 da Celebridade liga em Modificadores.
+  - **Musa Inspiradora:** a caixinha "Atacar com Atuação", na arma, troca o ataque pela Atuação.
+  - **Minueto do Viajante e Trovador** dão a música deles fora da conta.
+- **Paladino revisado inteiro**, com um quadro próprio na aba Ataques. O reino da divindade já mostra a versão Bondosa ou Maligna.
+  - **Golpe Divino:** o botão gasta 1 e vale no próximo ataque corpo a corpo, com Carisma no ataque e o nível de Paladino no dano. Clicar de novo cancela e devolve o uso. O chat mostra quanto veio dele.
+  - **Impor de Mãos:** botões para curar você, curar outro e causar dano, com os dados já prontos. Intervenção Divina e Julgamento entram sozinhos.
+  - **Imposição de Celestial:** ao usar Impor de Mãos, escolha a condição a remover ou a causar. Em você, ela sai da ficha.
+  - **Graça Divina** agora entra nas resistências: Carisma ou o nível de Paladino, o menor.
+  - **Poder Sagrado e Campeão dos Deuses:** 1 vez por dia cada, contam 10 rodadas e saem sozinhos. A RD 20 só aparece enquanto dura.
+  - **Montaria Sagrada** na aba Montaria, do 5º nível em diante, com o seu nível de Paladino.
+  - **Talentos com botão:** Benção da Proteção, Soar de Sinos, Golpes Purificadores, Defensor Ardente, Queimar os Infiéis, Aura de Devoção, Fantasma Santo e Paladino Entre Paladinos.
+  - **Somados sozinhos:** Seraphim, durante o Poder Sagrado, e Guardião Celestial, com o escudo equipado.
+- **Textos corrigidos na wiki e no compêndio:** Desalmado (Usurpador) cita Absorção; Generosidade Divina e o sopro da Forma Monstruosa (Geomante); a RD em dobro do nível no Geomante, no Druida e no Metamorfo; e, no Bardo, a tabela de Estilo Musical (2º, 9º e 16º), Audiência Cativa (quem passa no teste fica imune) e Panic at the Disco (1,5 metro).
+
 ## 0.8.13 — 30/12/2026
 - **Numeromante revisado inteiro**, com um quadro próprio na aba Ataques.
   - **Com o item:** já vem ligado. Se desligar, cada magia de Numeromante rola Identificar Magia (CD 15 + nível da magia); se falhar, os PM são gastos mesmo assim.
@@ -543,6 +566,25 @@ Ajustes do primeiro teste em mesa.
 
 ## Regras decididas pela mesa
 
+**Paladino**
+
+- O dano do Golpe Divino multiplica no crítico. Golpe Divino, Poder Sagrado e Soar de Sinos somam entre si.
+- Intervenção Divina dobra só os dados: 3d8+3 vira 6d10+3.
+- Impor de Mãos não tem crítico. Em aliado, só se rola a cura.
+- O Paladino conta como aliado na própria Aura de Coragem.
+- Golpes Purificadores é um teste de Vontade contra quem lançou a magia, com bônus máximo de +20.
+- Queimar os Infiéis usa os dados e o bônus fixo da cura, sem Julgamento nem Intervenção Divina.
+- A Montaria Sagrada tem o nível de Paladino.
+
+**Músicas de Bardo**
+
+- A CD é 10 + metade do nível + Carisma, a não ser que o texto diga outra.
+- O bônus de música soma com os da classe, mas duas músicas no mesmo valor não somam entre si.
+- Nascido nas Ruas não soma com a magia Escudo Arcano.
+- Com Música Persistente, o efeito que vale para o "próximo" ataque ou dano espera até 3 rodadas e continua valendo uma vez só.
+- Em Deus Grego, o efeito novo substitui o antigo.
+- As músicas de descanso longo gastam do dia que acabou: use antes de clicar em Descanso longo. O efeito continua depois dele e sai no descanso seguinte.
+
 **Custo em PM e PE**
 
 - Truques custam 0. Um desconto em algo que custa PM ou PE nunca deixa por menos de 1.
@@ -715,6 +757,8 @@ Ajustes do primeiro teste em mesa.
 - **Ranger:** a ficha não confere se a criatura está na lista: quem marca o alvo é você. Os aliados do Grupo de Caça ligam o bônus em Modificadores. Terreno difícil, rastreio, Marca do Caçador, Alquimia Secreta, Guia das Matas e Meditação em Grupo são só texto.
 - **Clérigo:** a ficha não confere distância, quem é morto-vivo nem se o alvo passou em Vontade. O Símbolo Sagrado mostra os PV, mas não conta o dano nele. Irmãos da Fé é só texto.
 - **Cavaleiro:** a ficha não confere distância, quem está adjacente nem se o inimigo falhou em Vontade: Altivez, Opressão, Orgulho e Nobreza mostram a CD, e a condição do inimigo é na mão. Escolher aliados novos, idiomas, o Feudo e o Carisma emprestado do Grupo de Apoio são só texto. A soma dos PV da Formação Inquebrável é na mão.
+- **Paladino:** a ficha não confere distância, se o alvo do Golpe Divino era o certo, se a arma é de duas mãos nem se o alvo passou no teste. A Aura de Coragem nos aliados, a segunda criatura do Julgamento, as Auras de Sacrifício e de Retribuição e os 50% do Fantasma Santo são lembretes.
+- **Bardo:** a ficha não confere distância, quantas criaturas recebem nem se o alvo passou no teste. Os PM de Hinos Noturnos, os frutos de Cânticos da Colheita e as magias de Liberdade pra Viver e No Ritmo da Dança são na mão. Panic at the Disco, Dança de Guerra, Encantar Flecha e Abre Alas são lembretes.
 - **Montaria:** fica na aba Montaria, sem token próprio. Equipamento, condições e magias dela são na mão.
 - **Druida:** a ficha não confere distância nem se o alvo falhou no teste. Os efeitos dos elementos nos inimigos, Bote, Teia e os sentidos dos Instintos Apurados são lembretes. Congregação da Selva, A Natureza Provê e Corpo Atemporal são só texto.
 - **Necromante:** a ficha não confere distância, quem falhou na Peste, quem é morto-vivo nem a falha arcana. O item mostra RD e PV, mas não conta o dano nele. As armas marciais do Golpe do Flagelo não contam nos pré-requisitos de talentos. Comandar a Horda lança uma vez; as cópias para os outros lacaios são na mão. Carisma Mortal, Estudos Arcanos, Língua dos Mortos e a filacteria são só texto.

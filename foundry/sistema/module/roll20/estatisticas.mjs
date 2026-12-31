@@ -17,6 +17,7 @@ import { defesasDosItens, itensDeEscalada } from "./itens-magicos.mjs";
 import { defesasDasMagias, deslocamentosDasMagias } from "./bonus-de-magias.mjs";
 import { bonusDoEscudo } from "./pecas-magicas.mjs";
 import { bonusAncestral, ehAncestral } from "./samurai.mjs";
+import { campeaoAtivo, imuneAEncantamento, serafimAtivo } from "./paladino.mjs";
 import { defendendo, FORCA_INTERIOR } from "./monge.mjs";
 import { deslocamentosDaForma, defesasDaForma, passoFeral } from "./druida.mjs";
 import { slug } from "./texto.mjs";
@@ -79,9 +80,9 @@ const DE_CLASSE = {
     const efeito = re(c.mod("sab") * (c.tem("ascencao") ? 3 : 1), TODAS), ativa = Object.values(c.system.rep_talento ?? {}).some((t) => t.xtal_concedido === FORCA_INTERIOR && t.xtal_ativa);
     return ativa ? efeito : quando("depois de um Ensinamento, até a próxima rodada", efeito);
   },
-  "paladino:presenca-deuse": aPartir(3, imune("medo")),
+  "paladino:presenca-deuse": (c) => (c.nivelClasse >= 3 ? imune("medo", ...(imuneAEncantamento(c.system) ? ["encantamento"] : [])) : []),
   "paladino:saude-divina": aPartir(3, imune("doenças mundanas")),
-  "paladino:armamento-fe": aPartir(18, quando("Campeão dos Deuses, 1 minuto", rd(20))),
+  "paladino:armamento-fe": (c) => (campeaoAtivo(c.system) ? [rd(20)] : []),
   "ranger:escola-ranger": (c) => (c.escolhas.includes("escola-do-urso") && c.armadura?.tipo === "pesada" ? [rd(c.mod("sab"))] : []),
   // Marcado no quadro da aba Ataques; contra presa riscada o bônus dobra
   "ranger:trofeu-cacador": (c) => { const e = estadoDoRanger(c.system), riscada = alvoDoRanger(c.system) === "r", n = riscada ? 10 : 5; return !e.tro || !e.trv ? [] : [rd(n), ...re(n, TODAS), ...imune(`encantamento (${e.tro})`, ...(riscada ? [`ilusão (${e.tro})`] : []))]; },
@@ -106,6 +107,9 @@ const DE_TALENTO = {
   "ignorar-a-dor": (c) => quando("por ataque; o dano reduzido volta na rodada seguinte", { ...rd(Math.max(0, c.mod("for")) * (c.nivelClasse >= 16 ? 5 : 1)), rotulo: "do dano" }),
   "voe-como-uma-borboleta": (c) => { const efeito = re(Math.floor(c.nivelClasse / 2), TODAS); return defendendo(c.system) ? efeito : quando("ao usar Defender, até o próximo turno", efeito); },
   "virtude-de-honra": (c) => (Object.values(c.system.rep_arma ?? {}).some(ehAncestral) ? re(bonusAncestral(c.system), TODAS) : []),
+  "guardiao-celestial": (c) => { const e = imune("venenos", "paralisia", "metamorfose"); return escudoEmUso(c.system) ? e : quando("com um escudo", e); },
+  "seraphim": (c) => { const e = imune("dano de habilidade", "acertos críticos", "golpes de misericórdia"); return serafimAtivo(c.system) ? e : quando("com Poder Sagrado", e); },
+  "musa-inspiradora": () => imune("encantamento"),
   "coracao-de-cavaleiro": () => imune("medo", "Fascinado"),
   "protecao-do-cavaleiro": () => imune("dano de habilidade", "acertos críticos", "golpes de misericórdia", "dominação", "possessão"),
   "forma-de-sangue": (c) => { const efeitos = [...re(20, TODAS), ...imune(...IMUNIDADES_DA_FORMA)].map((e) => ({ ...e, categoria: "Talento de Classe" })); return estadoDoRanger(c.system).san ? efeitos : quando("Forma de Sangue, 1 minuto", efeitos); },

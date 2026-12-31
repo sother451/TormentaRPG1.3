@@ -470,6 +470,7 @@ CAMPOS_EXTRAS = {
         "xarma_racial": {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"},
         "xarma_treinamento": {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"},
         "xarma_secundaria": {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"},  # Voracidade e Dilacerar (barbaro.mjs)
+        "xarma_atuacao": {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"},  # Musa Inspiradora (bardo.mjs)
         # Acuidade: a arma tem a propriedade; "" = ataca com a habilidade da tabela Ataques (Força), "@{des_mod}" = Destreza
         "xarma_acuidade": {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"},
         "xarma_hab_ataque": {"original": "(foundry)", "tipo": "texto", "inicial": ""},

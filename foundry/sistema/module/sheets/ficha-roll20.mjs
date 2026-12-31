@@ -3,7 +3,7 @@
  * O template (templates/actor/ficha-roll20.hbs) e o CSS são gerados pelo conversor a partir do
  * HTML/CSS originais; aqui ficam só os comportamentos (abas, botões, seções repetíveis).
  */
-import { itensDoLorde, itensDoSubmundo } from "../roll20/conjuracao.mjs";
+import { itensDeTruque, itensDoLorde, itensDoSubmundo } from "../roll20/conjuracao.mjs";
 import { SUBMUNDO, usosDe } from "../roll20/ladino.mjs";
 import { SYSTEM_ID } from "../config.mjs";
 import { FichaRoll20 } from "../roll20/motor.mjs";
@@ -185,6 +185,13 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         if (this.isEditable) this.actor.mudarMagiaAtiva(campo.dataset.ativa, campo.dataset.ativaCampo, campo.type === "checkbox" ? campo.checked : campo.value);
       });
     }
+    // Bardo: "Em mim" de cada música
+    for (const campo of this.element.querySelectorAll("[data-musica]")) {
+      campo.addEventListener("change", (event) => {
+        event.stopPropagation();
+        if (this.isEditable) this.actor.marcarMusica(campo.dataset.musica, campo.checked);
+      });
+    }
     // Cavaleiro: aliados no combate e os da Alta Ordem
     for (const campo of this.element.querySelectorAll("[data-cavaleiro]")) {
       campo.addEventListener("change", (event) => {
@@ -361,6 +368,16 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return this.#abrirEscolha(`Negócios do Submundo (${uso.atual === 1 ? "resta 1 uso" : `restam ${uso.atual} usos`} hoje)`, itensDoSubmundo(this.actor.system._source, compendio, textoCorrido), async (opcao, janela) => {
       await janela.close();
       await this.actor.usarSubmundo(compendio.find((m) => m.id === opcao));
+      return null;
+    });
+  }
+
+  /** Truques do Ofício (Bardo): qualquer truque, arcano ou divino. chaves: as músicas da vez (duas, com Palavras da Criação). */
+  async escolherTruque(chaves) {
+    const compendio = await game.packs.get("tormenta13.magias").getDocuments();
+    return this.#abrirEscolha("Truques do Ofício", itensDeTruque(compendio, textoCorrido), async (opcao, janela) => {
+      await janela.close();
+      await this.actor.usarMusicas(chaves, compendio.find((m) => m.id === opcao));
       return null;
     });
   }

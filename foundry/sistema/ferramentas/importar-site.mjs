@@ -398,7 +398,8 @@ for (const c of progressao) {
   c.talentosAdicionais = site.basics.bonusTalents || c.talentosAdicionais;
   // O título que se repete (a habilidade e a lista dela): vale o primeiro com texto.
   const secoes = new Map(site.sections.filter((s) => s.paragraphs.length).reverse().map((s) => [slug(s.title), s]));
-  const trechos = [...site.sections.flatMap((s) => s.paragraphs), ...site.classTalents.flatMap((t) => [...t.paragraphs, ...(t.forms ?? []).flatMap((f) => f.traits)])].flatMap((t) => t.split("\n"))
+  // Quadro de uma coluna só (as formas da Forma Pura) é texto corrido na descrição do Foundry
+  const trechos = [...site.sections.flatMap((s) => [...s.paragraphs, ...(s.tables ?? []).filter((q) => q.headers.length === 1).flatMap((q) => q.rows.flat())]), ...site.classTalents.flatMap((t) => [...t.paragraphs, ...(t.forms ?? []).flatMap((f) => f.traits)])].flatMap((t) => t.split("\n"))
     .map((t) => manter(t).replace(/^\*\s*/, "").trim()).filter(Boolean);
   const talentos = new Map(site.classTalents.map((t) => [slug(t.name), t]));
   const trocar = (alvo, linhas) => {

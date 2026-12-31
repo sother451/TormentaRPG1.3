@@ -57,7 +57,7 @@ assert.deepEqual(montar({ classe: "barbaro", nivel: 6, escudo_equip: true, escud
 { const urso = { classe: "ranger", nivel: 8, escolhas: { "ranger:escola-ranger": "Escola do Urso" } };
   assert.deepEqual(montar(urso).rd, []);
   assert.deepEqual(montar({ ...urso, armadura_equipado: true, armadura_ca: 8, armadura_type: "Pesada" }).rd, ["2 RD/Mágica"]); }
-assert.deepEqual(montar({ classe: "paladino", nivel: 18 }).sit, ["20 RD/Mágica"]);
+assert.deepEqual(montar({ classe: "paladino", nivel: 18 }).rd, [], "Campeão dos Deuses só entra enquanto está em uso (classe-paladino.test.mjs)");
 assert.deepEqual(montar({ classe: "monge", nivel: 18 }).sit, ["Todas as energias 2"]);
 assert.ok(montar({ classe: "druida", nivel: 1 }).im.includes("Venenos"));
 assert.deepEqual(montar({ classe: "algoz-da-tormenta", nivel: 2, escolhas: { "algoz-da-tormenta:aspecto-corrupcao": "Imunidades|Imune a dano de habilidade" } }).im, ["Dano de habilidade"]);

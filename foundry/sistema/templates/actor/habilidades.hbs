@@ -21,11 +21,36 @@
 {{/if}}
 
 <div class="t13-mag-abas">
-  <button type="button" data-mag-lista="preparadas" aria-pressed="{{eq lista "preparadas"}}">Em jogo <b>{{emJogo.total}}</b></button>
+  <button type="button" data-mag-lista="preparadas" aria-pressed="{{eq lista "preparadas"}}">Em jogo <b>{{emJogo.contagem}}</b></button>
   <button type="button" data-mag-lista="conhecidas" aria-pressed="{{eq lista "conhecidas"}}">Todas <b>{{todas.total}}</b></button>
 </div>
 
 <div class="t13-mag-preparadas">
+  {{#with bardo}}
+  <div class="t13-mus repitem" data-linha="{{id}}">
+    <div class="t13-ess-topo"><span>Estilos: <b>{{#if estilos}}{{estilos}}{{else}}nenhum{{/if}}</b></span>{{#if faltaEstilo}}<span class="passou">Falta escolher <b>{{faltaEstilo}}</b> em Todas</span>{{/if}}{{#if grego}}<span>Deus Grego: <b>{{grego}}</b></span>{{/if}}{{#if passos}}<span>Freestyle: <b>{{passos}}</b></span>{{/if}}</div>
+    {{#if botoes.length}}<div class="t13-gue t13-sam"><div class="t13-gue-golpes t13-ran-alvo">
+      {{#each botoes}}<button type="button" class="{{#if ativo}}ativo{{/if}}" data-action="mexerReserva" data-acao="{{acao}}"{{#if liga}} aria-pressed="{{ativo}}"{{/if}} title="{{dica}}">{{nome}}</button>{{/each}}
+    </div></div>{{/if}}
+    <div class="t13-mag-grupo"><h4>Músicas <span>{{cartoes.length}}</span></h4>
+    <div class="t13-mag-cartoes">
+      {{#each cartoes}}
+      <div class="t13-mag-cartao{{#if ativa}} em-uso{{/if}}">
+        <div class="t13-mag-cartao-topo"><div><b class="t13-mag-nome">{{nome}}</b><small>{{estilo}} · {{detalhe}}</small></div>
+          <button type="button" class="t13-mag-lancar{{#if falta}} falta{{/if}}" data-action="mexerReserva" data-acao="mus:usar:{{chave}}" title="Gasta 1 música">Usar</button></div>
+        {{#if valor}}<p class="t13-mus-valor">{{valor}}</p>{{/if}}
+        {{#if cd}}<p>{{#if teste}}{{teste}} {{/if}}CD <b>{{cd}}</b>{{#if falhou}}: falhou, <b>{{falhou}}</b>{{/if}}{{#if passou}}; passou, {{passou}}{{/if}}</p>{{/if}}
+        {{#if notas}}<p class="t13-dica">{{notas}}.</p>{{/if}}
+        {{#if emMim}}<label class="t13-hab-chave" title="Marcado: ao Usar, o efeito também entra na sua ficha"><input type="checkbox" data-musica="{{chave}}"{{#if marcado}} checked{{/if}}{{#unless @root.editavel}} disabled{{/unless}} /> Em mim</label>{{/if}}
+        {{#with ativa}}<div class="t13-ess-ataque"><div><b>Ativa</b><small>{{falta}}</small></div>{{#if espirito}}<button type="button" data-action="mexerReserva" data-acao="mus:espirito">Atacar</button>{{/if}}<button type="button" data-action="mexerReserva" data-acao="mus:fim:{{../chave}}">Encerrar</button></div>{{/with}}
+        {{#if texto}}<details data-detalhe="{{id}}"{{#if aberto}} open{{/if}}><summary>Texto</summary><p class="t13-ess-texto">{{texto}}</p></details>{{/if}}
+      </div>
+      {{else}}<p class="t13-vazio">Nenhuma música escolhida. Escolha na aba Progressão.</p>
+      {{/each}}
+    </div></div>
+    <div class="t13-ess-notas">{{#each notas}}<p>{{{this}}}</p>{{/each}}</div>
+  </div>
+  {{/with}}
   {{#each emJogo.grupos}}
   <div class="t13-mag-grupo">
     <h4>{{rotulo}} <span>{{linhas.length}}</span></h4>
@@ -47,11 +72,11 @@
     </div>
   </div>
   {{else}}
-  <div class="t13-mag-nenhuma">
+  {{#unless bardo}}<div class="t13-mag-nenhuma">
     <p><b>Nada em jogo ainda.</b></p>
     <p>O que tem usos, custo ou postura aparece aqui sozinho. Em Todas, a estrela põe aqui qualquer outra habilidade.</p>
     <button type="button" data-mag-lista="conhecidas">Ver todas</button>
-  </div>
+  </div>{{/unless}}
   {{/each}}
   {{#if emJogo.total}}<p class="t13-dica">Para pôr outra habilidade aqui, clique na estrela dela em Todas.</p>{{/if}}
 </div>

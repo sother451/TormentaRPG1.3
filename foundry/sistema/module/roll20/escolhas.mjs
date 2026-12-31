@@ -10,6 +10,7 @@
  * - quantas/opcoes recebem c = { nivel, nivelClasse, tormenta, feitas, nome, system, opcoes (listas do site), tem(slug) }.
  * Puro (testável em Node).
  */
+import { ESTILOS, estilosDoBardo } from "./bardo.mjs";
 import { GRUPOS_DE_ARMAS } from "./guerreiro.mjs";
 import { NOMES_DE_ARMAS } from "./samurai.mjs";
 import { slug } from "./texto.mjs";
@@ -72,7 +73,7 @@ const imunidades = { rotulo: "Imunidades", quantas: IMUNIDADES,
 export const ESCOLHAS_DE_CLASSE = {
   "algoz-da-tormenta:aspecto-corrupcao": [imunidades],
   "bruxa-da-tormenta:aspecto-corrupcao": [imunidades],
-  "bardo:estilo-musical": [{ rotulo: "Estilos", quantas: (c) => (c.tem("mestre-da-arte") ? 5 : marcos(c.nivelClasse, [2, 8, 14])),
+  "bardo:estilo-musical": [{ rotulo: "Estilos", quantas: (c) => (c.tem("mestre-da-arte") ? 5 : marcos(c.nivelClasse, [2, 9, 16])),
     opcoes: [{ nome: "Diva", texto: "Músicas do estilo afetam até 5 criaturas" }, { nome: "Metal", texto: "Dados de dano de d6 viram d8" }, { nome: "Clássico", texto: "CD das músicas +2" },
       { nome: "Velha Guarda", texto: "Alcance 18m; afeta você além de outro alvo" }, { nome: "Freestyle", texto: "Deslocamento +9m depois de uma música do estilo livre" }] }],
   "samurai:principio-bushido": [{ rotulo: "Caminho", quantas: nosNiveis(4),
@@ -128,6 +129,8 @@ export const ESCOLHAS_DE_OPCAO = {
 
 /** Talentos (chave = nome em slug, sem parênteses). Se o nome já traz a escolha entre parênteses, vale a do nome. */
 export const ESCOLHAS_DE_TALENTO = {
+  // O texto só deixa escolher um estilo "que você possua"
+  "deus-grego": [{ rotulo: "Estilo", quantas: uma, opcoes: (c) => { const meus = estilosDoBardo(c.system); return nomes(Object.entries(ESTILOS).filter(([k]) => meus.has(k)).map(([, nome]) => nome)); } }],
   "irmao-das-armas": caixas("Grupo de armas", GRUPOS_DE_ARMAS),
   "manobra-aprimorada": caixas("Manobra", ["Agarrar", "Atropelar", "Separar", "Derrubar", "Investida"]),
   "especializacao-em-armadura": caixas("Tipo de armadura", ["Leve", "Média", "Pesada"]),

@@ -112,7 +112,8 @@ export function passarRodadaDasMagias(ativas) {
 }
 
 /** Descanso longo (8 horas ou mais): só fica o que dura dias. As recebidas saem quando quem lançou encerrar. */
-export const depoisDoDescanso = (ativas) => ativas.filter((a) => a.de || (a.dias && !a.conc));
+// vespera: música de descanso longo (bardo.mjs), tocada durante este descanso; vale até o próximo
+export const depoisDoDescanso = (ativas) => ativas.filter((a) => a.de || a.vespera || (a.dias && !a.conc)).map((a) => { if (!a.vespera) return a; const { vespera, ...resto } = a; return resto; });
 
 export const cdDaConcentracao = (ciclo) => 10 + 2 * inteiro(ciclo);
 

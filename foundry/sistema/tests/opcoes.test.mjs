@@ -135,7 +135,7 @@ const conc = (classe, nivel, chave, extra = {}) => {
   assert.ok(sys.rep_talento.x, `${c.nome} ${nivel}: ${chave}`);
   return sys;
 };
-assert.equal(blocosDeEscolha(conc("bardo", 8, "bardo:estilo-musical"), "x", op)[0].max, 2);
+assert.deepEqual([8, 9, 16].map((n) => blocosDeEscolha(conc("bardo", n, "bardo:estilo-musical"), "x", op)[0].max), [1, 2, 3], "a cada 7 níveis: 2º, 9º e 16º");
 assert.equal(blocosDeEscolha(conc("ranger", 16, "ranger:caminho-cacador"), "x", op)[0].pendentes, 3);
 const escolasR = blocosDeEscolha(conc("ranger", 8, "ranger:escola-ranger"), "x", op)[0];
 assert.ok(escolasR.opcoes.length >= 3, `escolas de ranger: ${escolasR.opcoes.length}`);

@@ -1,9 +1,9 @@
-# Tormenta RPG 1.3 para Foundry VTT (v14) — versão 0.8.13
+# Tormenta RPG 1.3 para Foundry VTT (v14) — versão 0.8.14
 
 Sistema com **a ficha do Roll20 do grupo** (mesmo visual, mesmos campos, mesmas fórmulas e scripts),
 **compêndios prontos** (1.805 itens, com os textos do site do Tormenta 1.3) e **importação de personagens do Roll20**.
 
-> **Versão 0.8.13: para testes.** As novidades (Numeromante, Geomante e Usurpador revisados inteiros; aba Servo; lista de Essências com criador na aba Magias)
+> **Versão 0.8.14: para testes.** As novidades (Bardo e Paladino revisados inteiros; quadro Músicas na aba Habilidades; Montaria Sagrada)
 > só passaram nos testes automáticos e na prévia, ainda não dentro do Foundry. Faça uma cópia do mundo antes de atualizar, abra o console (F12) e envie os erros que aparecerem.
 >
 > O que mudou em cada versão está no [log de atualizações](CHANGELOG.md).

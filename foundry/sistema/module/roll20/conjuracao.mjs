@@ -251,6 +251,8 @@ export function itensDeMagia(lugar, compendio, system, catalogo, { mestre = fals
 export const itensDoSubmundo = (system, compendio, texto) => itensDoCompendio(compendio.filter((m) => serveNoSubmundo(system, m.system)), texto);
 /** Lorde Governante (cavaleiro.mjs): "uma magia divina de até 5º nível". */
 export const itensDoLorde = (compendio, texto) => itensDoCompendio(compendio.filter((m) => /divina/i.test(m.system.procedencia ?? "") && Number(m.system.ciclo) <= 5), texto);
+/** Truques do Ofício (bardo.mjs). */
+export const itensDeTruque = (compendio, texto) => itensDoCompendio(compendio.filter((m) => Number(m.system.ciclo) === 0), texto);
 function itensDoCompendio(magias, texto = (t) => t) {
   return magias.map((m) => {
     const s = m.system, escolas = escolasDaMagia(m), duracao = s.duracaoOriginal || s.duracao;

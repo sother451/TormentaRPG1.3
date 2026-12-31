@@ -14,9 +14,10 @@ import { linhaDoItem, novoDiaDoNecromante, TUMULOS } from "./necromante.mjs";
 import { USOS_DO_DEVOTO } from "./conjuracao.mjs";
 import { BASE_HEROICA, passoHeroico } from "./guerreiro.mjs";
 import { inteiro } from "./motor.mjs";
-import { linhasDosCompanheiros, MONTARIA, mudarCompanheiro } from "./companheiro.mjs";
+import { linhasDosCompanheiros, MONTARIA, SAGRADA, mudarCompanheiro } from "./companheiro.mjs";
 import { escreverEstado } from "./ladino.mjs";
 import { estadoDoCavaleiro, linhaDoOrgulho } from "./cavaleiro.mjs";
+import { estadoDoPaladino, linhaDoGolpe, novoDiaDoPaladino } from "./paladino.mjs";
 import { estadoDoClerigo, linhaDeCanalizar, novoDiaDoClerigo } from "./clerigo.mjs";
 import { estadoDoRanger, linhaDasPresas } from "./ranger.mjs";
 
@@ -70,9 +71,10 @@ export function descansoLongo(system, ficha) {
   if (estadoDoRanger(system).u) { update[`system.rep_talento.${linhaDasPresas(system)[0]}.xtal_estado`] = escreverEstado({ ...estadoDoRanger(system), u: null }); usos++; }
   for (const [id, animal] of linhasDosCompanheiros(system)) if (animal.xtal_concedido !== TUMULOS && /"pv2?"/.test(animal.xtal_estado ?? "")) {
     const { pv, pv2, ...resto } = mudarCompanheiro(system, "pv", "", id);
-    update[`system.rep_talento.${id}.xtal_estado`] = JSON.stringify(resto); partes.push(animal.xtal_concedido === MONTARIA ? "PV da montaria" : "PV do companheiro animal");
+    update[`system.rep_talento.${id}.xtal_estado`] = JSON.stringify(resto); partes.push([MONTARIA, SAGRADA].includes(animal.xtal_concedido) ? "PV da montaria" : "PV do companheiro animal");
   }
   if (estadoDoCavaleiro(system).u || estadoDoCavaleiro(system).res) { update[`system.rep_talento.${linhaDoOrgulho(system)[0]}.xtal_estado`] = escreverEstado({ ...estadoDoCavaleiro(system), u: null, res: null }); usos++; }
+  if (linhaDoGolpe(system)?.[1].xtal_estado) { const novo = escreverEstado(novoDiaDoPaladino(system)); if (novo !== escreverEstado(estadoDoPaladino(system))) { update[`system.rep_talento.${linhaDoGolpe(system)[0]}.xtal_estado`] = novo; usos++; } }
   if (estadoDoClerigo(system).pie || estadoDoClerigo(system).inl || estadoDoClerigo(system).luz) { update[`system.rep_talento.${linhaDeCanalizar(system)[0]}.xtal_estado`] = escreverEstado(novoDiaDoClerigo(system)); usos++; }
   if (linhaDoItem(system)?.[1].xtal_estado) { const novo = escreverEstado(novoDiaDoNecromante(system)); if (novo !== linhaDoItem(system)[1].xtal_estado) update[`system.rep_talento.${linhaDoItem(system)[0]}.xtal_estado`] = novo; }
   const dosNumeros = linhaDoItemDosNumeros(system);
