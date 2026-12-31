@@ -51,7 +51,7 @@ const porExtenso = (parcelas) => paraTela(parcelas).map((p) => `${p.nome} ${p.va
 function parcelasDoAtaque(fonte, ficha, a, hab = null) {
   // Instrumentos Mortais: { nome, valor } da Inteligência, a própria ou a de quem usou Kyudan
   const ref = (typeof hab === "string" ? hab : null) ?? fonte[`${a}_mod`] ?? FICHA.salvos[`${a}_mod`].inicial, pronta = hab && typeof hab === "object" ? hab : null;
-  return [{ nome: "½ nível", valor: ficha.numero("meio_nivel") }, { nome: "BBA", valor: ficha.numero("bba") }, pronta ? { nome: pronta.nome, valor: pronta.valor } : { nome: siglaDe(ref) || "Atributo", valor: siglaDe(ref) ? ficha.numero(ref.slice(2, -1)) : 0 },
+  return [{ nome: "Nível", valor: ficha.numero("nivel") }, pronta ? { nome: pronta.nome, valor: pronta.valor } : { nome: siglaDe(ref) || "Atributo", valor: siglaDe(ref) ? ficha.numero(ref.slice(2, -1)) : 0 },
     { nome: "Tamanho", valor: ficha.numero("tamanho") }, ...parcelasDe(ficha, `${a}_outros`), { nome: "Temporário", valor: ficha.numero(`${a}_temp`) }];
 }
 

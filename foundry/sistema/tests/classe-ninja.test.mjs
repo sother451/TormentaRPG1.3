@@ -50,7 +50,7 @@ assert.deepEqual([4, 11, 18].map((n) => acaoDoTruque(montar(n))), ["ação padr�
 /* Inteligência no ataque: simples e as nove; só quando é maior; o dano não muda */
 let s = montar(8); for (const [nome, sim] of [["Adaga", true], ["Bordão", true], ["Kusari-gama", true], ["Katana", false], ["Espada Longa", false]]) assert.equal(Boolean(arma(s, { xarma_nome: nome }).trocaHab), sim, nome);
 assert.ok(arma(s, { xarma_nome: "Arco Curto", xarma_tipo: "@{ataque_dis}" }).trocaHab); s.int_valor = 14; assert.ok(!arma(s, { xarma_hab_ataque: "@{des_mod}" }).trocaHab, "DES +4 é melhor que INT +2"); assert.ok(!arma(s).trocaHab, "empate com FOR"); s.int_valor = 20;
-let cartao = abaDeAtaques(s, new FichaRoll20(s), {}).armas.find((x) => x.nome === "Adaga"); assert.equal(cartao.ataque, "+15", cartao.contaDoAtaque); assert.match(cartao.contaDoAtaque, /INT \+5/); assert.equal(cartao.dano, "1d4+6");
+let cartao = abaDeAtaques(s, new FichaRoll20(s), {}).armas.find((x) => x.nome === "Adaga"); assert.equal(cartao.ataque, "+13", cartao.contaDoAtaque); assert.match(cartao.contaDoAtaque, /INT \+5/); assert.equal(cartao.dano, "1d4+6");
 assert.equal(arma(s, { xarma_nome: "Kusari-gama", xarma_dano: "1d6/1d4" }).dado, "1d6", "arma dupla rola a primeira ponta");
 
 /* Truques: preparados, nível, Mestre Arsenal, um por rodada */

@@ -1,6 +1,6 @@
 /**
  * Ficha do Servo Elemental (Geomante), na aba Companheiro com o nome "Servo". Site: BBA 3/4, nível do dono e o que um personagem ganha por nível,
- * menos talentos: ½ nível em ataque, dano, CA, resistências e perícias, e um ponto de atributo em cada nível par.
+ * menos talentos: nível no ataque (usuário, 31/12/2026), ½ nível em dano, CA, resistências e perícias, e um ponto de atributo em cada nível par.
  * - Não tem PV: o dano que passa ao dono fica com o jogador (usuário, 30/12/2026).
  * - Recebe tudo o que o dono tem equipado, menos a arma (usuário, 30/12/2026), e as magias lançadas nele. Da mesma fonte vale o maior.
  * - Ataques por turno: 1, mais 1 a cada 6 de BBA, mais 1 com a arma natural (site, Combate).
@@ -69,7 +69,7 @@ export function servoDe(system, { int = 0, cd = 0 } = {}, { conta, pontosPorNive
   for (const a of Object.keys(valores)) valores[a] += b.soma(a.toUpperCase()).reduce((s, [, x]) => s + x, 0);
   const mod = { ...modificadores(valores), con: 0 }, defesa = defesaDaFicha(system), natureza = nivel >= 10 ? int : 0, juntos = (...partes) => conta(partes.flat(1).length ? partes : []);
   const ca = juntos(["Base", 10], ["½ nível", meio], ["DES", mod.des], ["Tamanho", porTamanho], ["Evolução", v.ca], ["Sua armadura", defesa.ca], ["Seu escudo", defesa.escudo], ...b.soma("CA"));
-  const golpe = (hab, alvo, natural) => ({ ataque: juntos(["½ nível", meio], ["BBA", bba], [hab.toUpperCase(), mod[hab]], ["Tamanho", porTamanho], ["Lutador", lutador], ...b.soma("Testes", "Ataques", `Ataque ${alvo}`), ...(natural ? b.natural.map(([n, x]) => [n, x]) : [])),
+  const golpe = (hab, alvo, natural) => ({ ataque: juntos(["Nível", nivel], [hab.toUpperCase(), mod[hab]], ["Tamanho", porTamanho], ["Lutador", lutador], ...b.soma("Testes", "Ataques", `Ataque ${alvo}`), ...(natural ? b.natural.map(([n, x]) => [n, x]) : [])),
     dano: juntos(["½ nível", meio], ...(natural ? [["FOR", mod.for]] : []), ["Lutador", lutador], ["Natureza da Magia", natureza], ...b.soma("Danos", `Dano ${alvo}`), ...(natural ? b.natural.map(([n, , x]) => [n, x]) : [])) });
   const pancada = golpe("for", "CaC", true), tiro = e.forma === "atirador" ? { ...golpe("des", "Dis", false), alcance: tem("ao-alcance-da-mao") ? 9 : 30 } : null;
   const resistencia = (nome, a, alvo) => ({ nome, ...juntos(["½ nível", meio], [a.toUpperCase(), mod[a]], ["Durão", durao ? 2 : 0], ["Duro como Pedra", 2 * camadas], ...b.soma("Testes", "Resistencias", alvo)) });

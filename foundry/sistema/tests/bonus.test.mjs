@@ -127,7 +127,7 @@ function rolador(resultados) {
   };
 }
 const r = await executarMacro(macro, f, f.linha("arma", "e"), rolador([17, 5]));
-assert.equal(r.rolagens[0].total, 17 + 4 + 8 + 3 + 1, "ataque: 17 + ½ nível 4 + BBA 8 + For 3 + Especialização 1");
+assert.equal(r.rolagens[0].total, 17 + 8 + 3 + 1, "ataque: 17 + nível 8 + For 3 + Especialização 1");
 assert.equal(r.rolagens[5].total, 2 * (5 + 4 + 3 + 2), "crítico com 17: 2 × (5 + ½ nível 4 + For 3 + 2)");
 
 /* Da mesma fonte só vale o maior; fontes diferentes somam (motor.mjs) */
@@ -165,7 +165,7 @@ assert.deepEqual([bonusDeArma(valk, espada).ataque, bonusDeArma(valk, espada).da
 
 /* Metade do nível em toda rolagem */
 const n8 = new FichaRoll20({ for_valor: 14, rep_class: { a: { xclasse_nivel: 8, xclasse_bba: "0.75" } } });
-assert.deepEqual([n8.numero("toque_cac") - n8.numero("bba"), n8.numero("bba")], [4, 6]);
+assert.deepEqual([n8.numero("toque_cac"), n8.numero("bba")], [8, 6], "o BBA não entra no toque");
 assert.equal((await executarMacro(FICHA.macros[":forcheck"], n8, null, rolador([10]))).rolagens.at(-1).total, 16, "teste de Força: 10 + 4 + 2");
 
 console.log("bonus.test.mjs: todos os testes passaram");

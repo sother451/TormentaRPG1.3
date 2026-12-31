@@ -3,6 +3,15 @@
 Da versão mais nova para a mais antiga. Cada versão traz o que mudou para quem joga; no fim ficam as
 [regras decididas pela mesa](#regras-decididas-pela-mesa) e o que [ainda está na mão ou em aberto](#ainda-na-mão-ou-em-aberto).
 
+## 0.8.15 — 31/12/2026
+
+- **Jogada de ataque nova:** 1d20 + nível do personagem + atributo + os bônus da ficha. O nível entra no lugar de metade do nível e do BBA.
+  - Vale para corpo a corpo, à distância e toque, inclusive os das magias, e também para companheiro animal, montaria, lacaio e Servo Elemental, com o nível deles.
+  - O BBA agora só conta os ataques extras: um a cada 6. Dano, CA, resistências e CDs não mudaram.
+  - A mudança entra sozinha nas fichas prontas. O número fica diferente do que o Roll20 mostra.
+- **Arma Sagrada (Cruzado)** com o dano novo no texto do compêndio: 1d8, 1d10, 1d12, 2d8 e 2d10.
+- **Textos corrigidos na wiki e no compêndio:** no Paladino, "Imposição de Celestial" tem o mesmo nome em todo lugar, e Queimar os Infiéis cita Curar Pelas Mãos.
+
 ## 0.8.14 — 30/12/2026
 
 - **Bardo revisado inteiro**, com o quadro **Músicas** na aba Habilidades.
@@ -708,7 +717,8 @@ Ajustes do primeiro teste em mesa.
   metade; maior (e aço rubi) passa toda.
 - CA de armadura mágica soma com a de anel. Braçadeiras da Armadura e armadura não somam: vale a maior.
 - A RD da armadura mágica (metade do bônus dela na CA) é RD/Mágica.
-- Toda rolagem soma metade do nível, inclusive a cura (também Chuva Restauradora e Reparar Objetos). Cura acelerada
+- Jogada de ataque, desde 31/12/2026: 1d20 + nível do personagem + atributo + bônus, em qualquer ataque. O BBA só conta os ataques extras e soma entre as classes.
+- Toda rolagem, menos a de ataque, soma metade do nível, inclusive a cura (também Chuva Restauradora e Reparar Objetos). Cura acelerada
   não soma.
 - Máx DES é o limite de Destreza que entra na CA, nunca um bônus. Casca Grossa usa Constituição no lugar da Destreza, só sem
   armadura; escudo pode.
@@ -724,7 +734,7 @@ Ajustes do primeiro teste em mesa.
 - Potencializar: rola normalmente, soma os bônus e multiplica o total por 1,5.
 - Níveis de Bruxa da Tormenta e Mestre das Bonecas somam na classe arcana do personagem.
 - Estudos Diletantes dá 1 magia a mais por nível, a partir do 2º. Expansão de Grimório inclui magias de nível 0.
-- Ataque de magia: d20 + BBA + metade do nível + atributo do conjurador (o mesmo da CD). Tamanho, bônus e penalidades de ataque
+- Ataque de magia: d20 + nível do personagem + atributo do conjurador (o mesmo da CD). Tamanho, bônus e penalidades de ataque
   da ficha continuam somando.
 - Toques ofensivos rolam ataque de toque mesmo quando o texto não cita. As versões "em Massa" não rolam.
 

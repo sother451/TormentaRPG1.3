@@ -39,7 +39,7 @@ assert.deepEqual([1, 2, 3, 5, 18, 19, 20].map((n) => U.ndMaximo(montar(n))), [2,
 assert.deepEqual([U.custoDaEssencia(GARRA), U.custoDaEssencia({ ...GARRA, nd: "0.5" }), U.custoDaEssencia({ nd: "9", ev: true }, 15), U.custoDaEssencia({ nd: "9", ev: true }, 14)], [1, 0, 2, 5], "ciclo 0 é como truque"); assert.deepEqual([U.custoDaEssencia({ nd: "0", ev: true }), U.custoDaEssencia({ nd: "1", ev: true }), U.pvDaAutofagia(montar(9), { ciclo: 0 })], [0, 1, 0], "o que custa algo nunca desce de 1");
 
 // PE, CD, limite de conhecidas, ataque com SAB
-for (const [n, pe, cd, sabe, atq] of [[1, 7, 14, 4, 4], [5, 15, 16, 6, 8], [10, 25, 19, 9, 14], [20, 45, 24, 14, 24]]) { const s = montar(n, [], com([GARRA])), f = ficha(s); assert.deepEqual([f.numero("xpm_total", f.linha("pms", "p")), contas(s).cd, painel(s).limite, contas(s).ataque.cac], [pe, cd, sabe, atq], `nível ${n}`); }
+for (const [n, pe, cd, sabe, atq] of [[1, 7, 14, 4, 5], [5, 15, 16, 6, 9], [10, 25, 19, 9, 14], [20, 45, 24, 14, 24]]) { const s = montar(n, [], com([GARRA])), f = ficha(s); assert.deepEqual([f.numero("xpm_total", f.linha("pms", "p")), contas(s).cd, painel(s).limite, contas(s).ataque.cac], [pe, cd, sabe, atq], `nível ${n}`); }
 { const s = montar(20, ["Anátema"]); aplicar(s, sincronizacaoDePm(s, cat, op, (c) => num(s, c))); const f = ficha(s); assert.deepEqual([f.numero("xpm_total", f.linha("pms", "p")), painel(s).limite], [83, 28]); s.rep_talento = {}; aplicar(s, sincronizacaoDePm(s, cat, op, (c) => num(s, c))); assert.equal(s.rep_pms.p.xpm_pmnivel, "2", "volta sem o talento"); }
 assert.equal(num(montar(20, ["Tempos de Mudança"]), "sab_mod") - num(montar(20), "sab_mod"), 2);
 

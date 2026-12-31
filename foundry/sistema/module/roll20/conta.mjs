@@ -16,7 +16,7 @@ const NOMES = {
   ...Object.fromEntries(Object.entries(ATRIBUTOS).map(([a, nome]) => [`${a}_mod`, nome]))
 };
 /** Aparecem mesmo quando valem 0: ajudam a ver que entraram na conta. */
-const SEMPRE = new Set(["Metade do nível", "BBA", ...Object.values(ATRIBUTOS)]);
+const SEMPRE = new Set(["Metade do nível", "Nível", ...Object.values(ATRIBUTOS)]);
 
 const escapar = (t) => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const chave = (nome) => String(nome).toLowerCase().replace(/-/g, "_");

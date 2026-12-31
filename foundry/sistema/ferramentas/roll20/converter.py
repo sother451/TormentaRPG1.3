@@ -588,12 +588,12 @@ def especialidades_treinadas(macros):
 
 
 def meio_nivel_nas_rolagens(calculados, macros, template):
-    """Regra da mesa: toda rolagem soma metade do nível. A ficha do Roll20 não somava em ataques, toques e testes de
-    habilidade; a tabela de Toques ganha a coluna Nível/2."""
+    """Regra da mesa: toda rolagem soma metade do nível. A ficha do Roll20 não somava nos testes de habilidade.
+    Ataques e toques (usuário, 31/12/2026): nível do personagem no lugar do BBA; o BBA só conta os ataques adicionais."""
     for campo in ("ataque_cac", "ataque_dis", "toque_cac", "toque_dis"):
         formula = calculados[""][campo]["padrao"]
         assert formula.startswith("(@{bba} + "), campo
-        calculados[""][campo]["padrao"] = formula.replace("(@{bba} + ", "(@{meio_nivel} + @{bba} + ", 1)
+        calculados[""][campo]["padrao"] = formula.replace("(@{bba} + ", "(@{nivel} + ", 1)
     for a, chave in (("for", "forcheck"), ("des", "des_check"), ("con", "concheck"), ("int", "intcheck"),
                      ("sab", "sabcheck"), ("car", "carcheck")):
         antes = f"[[1d20 + @{{{a}_mod}}]]"
@@ -603,8 +603,8 @@ def meio_nivel_nas_rolagens(calculados, macros, template):
     celula = ('<span class="sheet-table-data-center"><input type="text" disabled value="{{v.ataque_bba}}" '
               'title="{{v.ataque_bba}}" /></span>')
     assert (template.count(cabecalho), template.count(celula)) == (1, 2), "tabela de Toques (a de Ataques vem de ataques.hbs)"
-    template = template.replace(cabecalho, '<span class="sheet-table-header">Nivel/2</span>' + cabecalho)
-    return template.replace(celula, celula.replace("ataque_bba", "meio_nivel") + celula)
+    template = template.replace(cabecalho, '<span class="sheet-table-header">Nível</span>')
+    return template.replace(celula, celula.replace("ataque_bba", "nivel"))
 
 
 def tradicao_dos_pms(template):

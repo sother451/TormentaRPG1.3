@@ -1,9 +1,9 @@
-# Tormenta RPG 1.3 para Foundry VTT (v14) — versão 0.8.14
+# Tormenta RPG 1.3 para Foundry VTT (v14) — versão 0.8.15
 
 Sistema com **a ficha do Roll20 do grupo** (mesmo visual, mesmos campos, mesmas fórmulas e scripts),
 **compêndios prontos** (1.805 itens, com os textos do site do Tormenta 1.3) e **importação de personagens do Roll20**.
 
-> **Versão 0.8.14: para testes.** As novidades (Bardo e Paladino revisados inteiros; quadro Músicas na aba Habilidades; Montaria Sagrada)
+> **Versão 0.8.15: para testes.** As novidades (jogada de ataque com o nível do personagem no lugar do BBA; Bardo e Paladino revisados inteiros)
 > só passaram nos testes automáticos e na prévia, ainda não dentro do Foundry. Faça uma cópia do mundo antes de atualizar, abra o console (F12) e envie os erros que aparecerem.
 >
 > O que mudou em cada versão está no [log de atualizações](CHANGELOG.md).
@@ -68,8 +68,8 @@ Novas versões aparecem na mesma tela com o botão **Update**.
 - **Condições:** colocar uma condição no token cria as penalidades em Modificadores, que saem
   junto com ela; uma faixa abaixo das abas lembra o que cada condição ativa faz. Cego, Agarrado, Atordoado e
   Surpreendido trazem Desprevenido; Inconsciente e Paralisado, Indefeso; Apavorado substitui Abalado e Exausto, Fatigado.
-- **Metade do nível:** toda rolagem soma: ataques, toques, dano, perícias, resistências, testes de habilidade e magias de
-  cura (cura acelerada não). A coluna Nivel/2 mostra o valor na tabela de toques da aba Magias; na aba Ataques, abra as contas.
+- **Metade do nível:** toda rolagem soma, menos a de ataque, que usa o nível inteiro no lugar do BBA: dano, perícias, resistências, testes de habilidade e magias de
+  cura (cura acelerada não). Na aba Ataques, abra as contas para ver cada parcela.
 - **Fonte do bônus:** em Modificadores, bônus da mesma Fonte (Magia, Item, Classe, cada grupo de talentos) no mesmo valor
   não somam: vale o maior, e a linha que não conta fica apagada. "Outra" soma sempre; condições também.
 - **Lançar magias:** gasta o PM da reserva da tradição. Se a magia tem Aprimorar, a janela tem a caixa **Aprimorar** e a
@@ -91,7 +91,7 @@ Novas versões aparecem na mesma tela com o botão **Update**.
   podiam virar texto concatenado ("1" + "2" = "12").
 - BBA: a classe arrastada do compêndio vem com o BBA da tabela dela (1, 3/4 ou 1/2). A linha criada com "+ Adicionar"
   começa com 1; ajuste na coluna BBA. Fichas anteriores à 0.7.0 não mudam sozinhas.
-- Metade do nível entra também em ataques, toques e testes de habilidade.
+- Ataques e toques usam o nível do personagem; o BBA só conta os ataques extras. Metade do nível entra também nos testes de habilidade.
 - O botão de dado usa o ícone d20 do Foundry no lugar da fonte de dados do Roll20.
 
 ## Para desenvolver

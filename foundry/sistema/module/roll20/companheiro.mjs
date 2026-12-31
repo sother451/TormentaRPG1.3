@@ -3,7 +3,7 @@
  * O do Druida difere em: arma natural como adaga (1d4), uma ação padrão por rodada, e a de movimento só se o Druida gastar a dele.
  * É como subir de nível um personagem, sem classe e sem talentos (usuário, 30/12/2026): BBA 1 por nível, ½ nível em CA, resistências e dano, um
  * ponto de habilidade em cada nível par (nunca no mesmo atributo duas vezes seguidas). Tem as ações de um personagem e age no turno do dono.
- * As contas são as da ficha: ataque = ½ nível + BBA + atributo + tamanho; perícia treinada = ½ nível + 3 + metade do nível para cima.
+ * As contas são as da ficha: ataque = nível + atributo + tamanho (usuário, 31/12/2026); perícia treinada = ½ nível + 3 + metade do nível para cima.
  * As escolhas ficam em xtal_estado da linha da habilidade (JSON): nome, especie, pv (vazio = cheio), atr [atributos dos níveis pares], hab [habilidades],
  *   Do lacaio morto-vivo: ca, esc (armadura e escudo), arma, dado, cri, mag (a arma) e adj (outros mortos-vivos adjacentes).
  *   per [perícias], mon (atributo da Monstruosidade), ast (o da Astúcia), man (manobra do Sagaz), tam e tam2 ("+" ou "-": Crescimento e Regras de Combate).
@@ -118,7 +118,7 @@ export function companheiroDe(system, sab = 0, druida = false) {
   // Regras de Combate: Sentidos Aguçados e Caminho do Caçador valem também para ele
   const sentidos = deRanger ? sentidosAgucados(system) : 0, terreno = deRanger && noTerreno(system) ? caminhoDoCacador(system) || 10 : 0, garras = tem("garras-e-presas") ? Math.floor(sab / 2) : 0;
   const ca = conta([["Base", 10], ["½ nível", meio], ["DES", mod.des], ["Tamanho", porTamanho], ["Runas", tem("runas") ? sab : 0], [porRegras, regras ? 4 : 0], ["Caminho do Caçador", terreno], ["Armadura Natural", forma.ca]]);
-  const ataque = conta([["½ nível", meio], ["BBA", nivel], ["FOR", mod.for], ["Tamanho", porTamanho], ["Garras e Presas", garras], ["Sentidos Aguçados", sentidos], ["Guerreiro", forma.ataque]]);
+  const ataque = conta([["Nível", nivel], ["FOR", mod.for], ["Tamanho", porTamanho], ["Garras e Presas", garras], ["Sentidos Aguçados", sentidos], ["Guerreiro", forma.ataque]]);
   const dano = conta([["½ nível", meio], ["FOR", mod.for], ["Garras e Presas", garras], ["Sentidos Aguçados", sentidos], ["Guerreiro", forma.ataque]]);
   const resistencia = (nome, a) => ({ nome, ...conta([["½ nível", meio], [a.toUpperCase(), mod[a]], ["Caminho do Caçador", terreno]]) });
   const inicio = tem("resiliencia") ? 16 : 12, porNivel = tem("resiliencia") ? 4 : 3, pvMax = Math.max(nivel, inicio + mod.con + (nivel - 1) * (porNivel + mod.con) + (regras ? 2 * nivel : 0));
@@ -145,7 +145,7 @@ export function montariaDe(system, { pvMax: pvDono = 0 } = {}, qual = MONTARIA) 
   // O campo Tamanho da ficha é o ajuste na CA: +1 Pequeno, 0 Médio, −1 Grande
   const indice = Math.max(0, TAMANHOS.findIndex(([, ajuste]) => ajuste === inteiro(system.tamanho))), [tamanho, porTamanho, furtivo] = TAMANHOS[indice], veloz = tem("protecao-do-cavaleiro") ? 2 : 0;
   const ca = conta([["Base", 10], ["½ nível", meio], ["DES", mod.des], ["Tamanho", porTamanho], ["Couro ou escamas", 2], ["Velocidade", veloz]]);
-  const ataque = conta([["½ nível", meio], ["BBA", nivel], ["FOR", mod.for], ["Tamanho", porTamanho], ["Velocidade", veloz]]), dano = conta([["½ nível", meio], ["FOR", mod.for]]);
+  const ataque = conta([["Nível", nivel], ["FOR", mod.for], ["Tamanho", porTamanho], ["Velocidade", veloz]]), dano = conta([["½ nível", meio], ["FOR", mod.for]]);
   const resistencia = (nome, a, mais = 0) => ({ nome, ...conta([["½ nível", meio], [a.toUpperCase(), mod[a]], ["Velocidade", mais]]) });
   const vagasDePericia = Math.max(1, 2 + mod.int), treinadas = new Set((c.per ?? []).slice(0, vagasDePericia).filter((p) => PERICIAS[p]));
   const pericias = Object.keys(PERICIAS).filter((nome) => nome !== "Ladinagem" || treinadas.has(nome)).map((nome) => ({ nome, treinada: treinadas.has(nome),
@@ -166,7 +166,7 @@ export function lacaioDe(system, { int = 0 } = {}) {
   if (!linha || nivel < 1) return null;
   const c = escolhasDoCompanheiro(system, linha[0]), meio = Math.floor(nivel / 2), valores = { for: 18, des: 18, int: 10, sab: 10, car: 10 }, atr = pontosPorNivel(c, meio, valores), mod = { ...modificadores(valores), con: 0 };
   const dom = Math.min(int, nivel), exercito = temTalentoDeNecromante(system, "exercito-dos-mortos") ? 1 + Math.max(0, inteiro(c.adj)) : 0, nome = c.nome || "Lacaio morto-vivo";
-  const golpe = (magico = 0) => ({ ataque: conta([["½ nível", meio], ["BBA", nivel], ["FOR", mod.for], ["Seu comando", dom], ["Bônus mágico", magico], ["Exército dos Mortos", exercito]]), dano: conta([["½ nível", meio], ["FOR", mod.for], ["Seu comando", dom], ["Bônus mágico", magico], ["Exército dos Mortos", exercito]]) });
+  const golpe = (magico = 0) => ({ ataque: conta([["Nível", nivel], ["FOR", mod.for], ["Seu comando", dom], ["Bônus mágico", magico], ["Exército dos Mortos", exercito]]), dano: conta([["½ nível", meio], ["FOR", mod.for], ["Seu comando", dom], ["Bônus mágico", magico], ["Exército dos Mortos", exercito]]) });
   const resistencia = (rotulo, a) => ({ nome: rotulo, ...conta([["½ nível", meio], [a.toUpperCase(), mod[a]], ["Seu comando", dom]]) });
   const treinadas = new Set((c.per ?? []).slice(0, 2).filter((p) => PERICIAS[p]));
   const pericias = Object.keys(PERICIAS).sort((a, b) => a.localeCompare(b, "pt")).filter((p) => p !== "Ladinagem" || treinadas.has(p)).map((p) => ({ nome: p, treinada: treinadas.has(p),

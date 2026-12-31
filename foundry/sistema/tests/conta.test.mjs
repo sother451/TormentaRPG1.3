@@ -69,7 +69,7 @@ const rolar = async (s, macro, dados, linha = null) => { const f = new FichaRoll
   const s = { ...base, rep_arma: { e: arma }, rep_talento: { t: { ordem: 1, nome: "Especialização em Arma" } }, rep_mods: { m: mod("Fúria", "Danos", 2) } };
   const ajuste = { ...bonusDeArma(s, arma), critico: 19 };
   const critico = ler((await rolar(s, macroDeArma(macro, arma.xarma_tipo, ajuste), [19, 5], ["arma", "e"])).conta);
-  assert.deepEqual(critico, [["# Resultado do Ataque"], ["1d20", "19"], ["Metade do nível", "+3"], ["BBA", "+6"], ["Força", "+3"], ["Ataque da arma", "+1"], ["Especialização em Arma", "+1"], ["Total", "33"],
+  assert.deepEqual(critico, [["# Resultado do Ataque"], ["1d20", "19"], ["Nível", "+6"], ["Força", "+3"], ["Ataque da arma", "+1"], ["Especialização em Arma", "+1"], ["Total", "30"],
     ["# Dano do Golpe"], ["1d8", "5"], ["Dano da arma", "+1"], ["Fúria", "+2"], ["Especialização em Arma", "+2"], ["Metade do nível", "+3"], ["Força", "+3"], ["× 2 (acerto crítico)", ""], ["Total", "32"]]);
   const normal = ler((await rolar(s, macroDeArma(macro, arma.xarma_tipo, { ...ajuste, comDestreza: true }), [10, 5], ["arma", "e"])).conta);
   assert.ok(normal.some(([n]) => n === "Destreza") && !normal.slice(0, 8).some(([n]) => n === "Força") && !normal.some(([n]) => n.includes("×")));
@@ -79,7 +79,7 @@ const rolar = async (s, macro, dados, linha = null) => { const f = new FichaRoll
   const macro = "&{template:default} {{name=Raio}}{{Ataque de toque: [[1d20+@{toque_cac}]]}}{{Dano: [[@{xmagias_dano} + @{dano_magia} ]]}}{{CD: [[@{magia_cd}]]}}";
   const pronta = macroAjustada(macro, conta, { dano: "2d6+1", atributo: "@{int_mod}", nomes: true });
   const l = ler((await rolar({ ...base, magia_cd_mod: "@{int_mod}" }, pronta, [10, 4, 5])).conta);
-  assert.deepEqual(l, [["# Ataque de toque"], ["1d20", "10"], ["Metade do nível", "+3"], ["BBA", "+6"], ["Inteligência", "+4"], ["Mira", "+1"], ["Total", "24"],
+  assert.deepEqual(l, [["# Ataque de toque"], ["1d20", "10"], ["Nível", "+6"], ["Inteligência", "+4"], ["Mira", "+1"], ["Total", "21"],
     ["# Dano"], ["2d6 (4, 5)", "9"], ["Dano da magia", "+1"], ["Metade do nível", "+3"], ["Poder Mágico", "+3"], ["× 1,5", ""], ["arredonda para baixo", ""], ["Total", "24"],
     ["# CD"], ["Base", "+10"], ["Metade do nível", "+3"], ["Inteligência", "+4"], ["Foco em Magia", "+2"], ["Total", "19"]]);
 }
@@ -96,9 +96,9 @@ const rolar = async (s, macro, dados, linha = null) => { const f = new FichaRoll
   const r = await rolar(s, macroDeArma(macro, arma.xarma_tipo, { ...bonusDeArma(s, arma), critico: 19 }), [19, 5, 4], ["arma", "e"]);
   const linhas = [...r.html.matchAll(/<tr><th>(.*?)<\/th><td>(.*?)<\/td><\/tr>/g)].map(([, a, b]) => [a.replace(/<[^>]+>/g, "").trim(), b.replace(/<[^>]+>/g, "").trim()]);
   // Ataque 19 + 3 (nível) + 6 (BBA) + 3 (Força) + 1; dano 2 x (5 + 1 + 3 + 3)
-  assert.deepEqual(linhas, [["Resultado do Ataque", "32"], ["Dano do Golpe", "24"], ["Extra", "4"]]);
+  assert.deepEqual(linhas, [["Resultado do Ataque", "29"], ["Dano do Golpe", "24"], ["Extra", "4"]]);
   const l = ler(r.conta);
-  assert.deepEqual(l.slice(7), [["# Dano do Golpe"], ["1d8", "5"], ["Língua flamejante +1", "+1"], ["Metade do nível", "+3"], ["Força", "+3"], ["× 2 (acerto crítico)", ""], ["Total", "24"],
+  assert.deepEqual(l.slice(6), [["# Dano do Golpe"], ["1d8", "5"], ["Língua flamejante +1", "+1"], ["Metade do nível", "+3"], ["Força", "+3"], ["× 2 (acerto crítico)", ""], ["Total", "24"],
     ["# Extra"], ["Fogo 1d6", "4"], ["Total", "4"]]);
 }
 console.log("conta: ok");

@@ -90,7 +90,7 @@ r = fimDoCombateCavaleiro(com(s, { due: 3, int: true, mon: true, fla: true, adj:
 
 /* Montaria: mesmo nível do Cavaleiro; no 10º, metade dos PV dele */
 assert.equal(montariaDe(montar(4)), null); s = montar(5); let m = montariaDe(s, { pvMax: 60 });
-assert.deepEqual([m.nivel, m.valores.for, m.valores.car, m.tamanho, m.dado, m.deslocamento, m.pvMax, m.ca.total, m.ataque.total, m.dano.total, m.vagasDePericia], [5, 18, 3, "Médio", "1d4", 18, 51, 17, 11, 6, 1]);
+assert.deepEqual([m.nivel, m.valores.for, m.valores.car, m.tamanho, m.dado, m.deslocamento, m.pvMax, m.ca.total, m.ataque.total, m.dano.total, m.vagasDePericia], [5, 18, 3, "Médio", "1d4", 18, 51, 17, 9, 6, 1]);
 assert.equal(montariaDe(montar(10), { pvMax: 101 }).pvMax, 23 + 9 * 7 + 50); assert.equal(montariaDe(montar(8, ["Morte Montada"])).deslocamento, 21);
 assert.equal(montariaDe(montar(12, ["Assalto da Cavalaria"])).dado, "1d6"); m = montariaDe(montar(20, ["Proteção do Cavaleiro"])); t = montariaDe(montar(20)); assert.deepEqual([m.ca.total - t.ca.total, m.ataque.total - t.ataque.total, m.deslocamento - t.deslocamento], [2, 2, 9]);
 s = montar(16, ["Campeão Equestre"]); const id = linhasDosCompanheiros(s)[0][0]; s.rep_talento[id].xtal_estado = JSON.stringify(mudarCompanheiro(s, "pv2", "7", id)); assert.equal(montariaDe(s).segunda.pv, 7);
