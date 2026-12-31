@@ -59,12 +59,12 @@ export const classDetail = {
       [
         "8º",
         "+6",
-        "Estilo Musical"
+        ""
       ],
       [
         "9º",
         "+6",
-        "Música de Bardo, Vida da Arte"
+        "Música de Bardo, Vida da Arte, Estilo Musical"
       ],
       [
         "10º",
@@ -89,7 +89,7 @@ export const classDetail = {
       [
         "14º",
         "+10",
-        "Estilo Musical"
+        ""
       ],
       [
         "15º",
@@ -99,7 +99,7 @@ export const classDetail = {
       [
         "16º",
         "+12",
-        "Vida da Arte"
+        "Vida da Arte, Estilo Musical"
       ],
       [
         "17º",
@@ -347,7 +347,7 @@ export const classDetail = {
       "title": "Audiência Cativa (Estilo Clássico):",
       "level": 4,
       "paragraphs": [
-        "Com 1 minuto de preparo você pode fascinar todas as criaturas dentro do alcance de sua música. Todas as criaturas na área devem fazer um teste de Vontade (CD 10 + metade do seu nível + modificador de Carisma). Em caso de falha, a criatura fica fascinada pelo tempo que você continuar a música (máximo 10 minutos). Se você falhar, o alvo fica imune a este efeito por um dia. Uma criatura fascinada não pode realizar ações e sofre penalidade de -4 em testes de Percepção. Uma ameaça óbvia contra a criatura fascinada cancela este efeito."
+        "Com 1 minuto de preparo você pode fascinar todas as criaturas dentro do alcance de sua música. Todas as criaturas na área devem fazer um teste de Vontade (CD 10 + metade do seu nível + modificador de Carisma). Em caso de falha, a criatura fica fascinada pelo tempo que você continuar a música (máximo 10 minutos). Se for bem-sucedida, fica imune a este efeito por um dia. Uma criatura fascinada não pode realizar ações e sofre penalidade de -4 em testes de Percepção. Uma ameaça óbvia contra a criatura fascinada cancela este efeito."
       ],
       "tables": []
     },
@@ -439,7 +439,7 @@ export const classDetail = {
       "prerequisite": "4º Nível de Bardo",
       "prerequisiteLevel": 4,
       "paragraphs": [
-        "Uma vez por rodada depois de ser atingido por um ataque corpo-a-corpo ou a distância você pode se deslocar 1,5 em qualquer direção como reação, essa ação não gera um ataque de oportunidade."
+        "Uma vez por rodada depois de ser atingido por um ataque corpo-a-corpo ou a distância você pode se deslocar 1,5 metro em qualquer direção como reação, essa ação não gera um ataque de oportunidade."
       ]
     },
     {
