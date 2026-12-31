@@ -652,7 +652,7 @@ export const classDetail = {
         {
           "name": "Terra",
           "traits": [
-            "RD igual ao dobro do nível de seu nível.",
+            "RD igual ao dobro do seu nível.",
             "Deslocamento: 18m",
             "Tremores: Você causa constantes tremores ao seu redor, inimigos até 9m do elemental recebem -1 de CA e JdA",
             "Derrubar Aprimorado: Pode, como ação livre, realizar uma manobra de derrubar contra oponentes que forem acertados por seus golpes de pancada. Inimigos já caídos devem ser bem sucedidos em um teste de fortitude, ou ficam atordoados por 1d4 rodadas."

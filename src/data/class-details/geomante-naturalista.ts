@@ -383,7 +383,7 @@ export const classDetail = {
           ],
           "rows": [
             [
-              "RD igual ao dobro do nível de seu nível."
+              "RD igual ao dobro do seu nível."
             ],
             [
               "Deslocamento: 18m"
@@ -448,7 +448,7 @@ export const classDetail = {
         {
           "headers": [
             "Forma Monstruosa",
-            "Enquanto a Magia durar, seu Servo ou o próprio Naturalista recebe os benefícios abaixo.   Resistências: adquire imunidade a sono, paralisia e ao mesmo tipo de energia de seu sopro.  Classe de armadura: +4.  Deslocamento: adquire voo com o dobro de deslocamento normal em terra, a menos que a criatura-base tenha um deslocamento de voo melhor.  Sopro: Escolha entre fogo, frio, ácido, energia negativa, ácido ou eletricidade. Uma vez por dia, como uma ação padrão, o Elemental pode cuspir um cone de 9m da Energia escolhida. Todas as criaturas na área sofrem dano igual a 1d6 por nível do Servo. Um teste de Reflexos (CD 10 + metade do nível do Servo + modificador de Inteligência do Servo) reduz o dano à metade.  Habilidades: For +8, Dex +6, Int +2, Car +2."
+            "Enquanto a Magia durar, seu Servo ou o próprio Naturalista recebe os benefícios abaixo.   Resistências: adquire imunidade a sono, paralisia e ao mesmo tipo de energia de seu sopro.  Classe de armadura: +4.  Deslocamento: adquire voo com o dobro de deslocamento normal em terra, a menos que a criatura-base tenha um deslocamento de voo melhor.  Sopro: Escolha entre fogo, frio, ácido, energia negativa ou eletricidade. Uma vez por dia, como uma ação padrão, o Elemental pode cuspir um cone de 9m da Energia escolhida. Todas as criaturas na área sofrem dano igual a 1d6 por nível do Servo. Um teste de Reflexos (CD 10 + metade do nível do Servo + modificador de Inteligência do Servo) reduz o dano à metade.  Habilidades: For +8, Dex +6, Int +2, Car +2."
           ],
           "rows": [
             [
@@ -537,7 +537,7 @@ export const classDetail = {
       "prerequisite": "4º Nível de Naturalista",
       "prerequisiteLevel": 4,
       "paragraphs": [
-        "Enquanto estiver a pelo 3 metros de seu Servo Elemental, você possui Cura Acelerada 3, este valor aumenta em 3 no 8º, 12º e 16º Nível."
+        "Enquanto estiver a até 3 metros de seu Servo Elemental, você possui Cura Acelerada 3, este valor aumenta em 3 no 8º, 12º e 16º Nível."
       ]
     },
     {

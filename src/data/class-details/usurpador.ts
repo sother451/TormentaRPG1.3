@@ -292,7 +292,7 @@ export const classDetail = {
       "prerequisite": "12º Nível de Usurpador",
       "prerequisiteLevel": 12,
       "paragraphs": [
-        "Quando você restaura PEs através da habilidade “Glutão” a CD para resistir suas essências aumenta em +3 por 1 minuto."
+        "Quando você restaura PEs através da habilidade “Absorção” a CD para resistir suas essências aumenta em +3 por 1 minuto."
       ]
     },
     {
