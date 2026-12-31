@@ -210,6 +210,8 @@ for (const m of lista) {
   const nome = m.versao || m.base, outras = repetidas.has(`${nome}|${m.base}`) ? lista.filter((x) => (x.versao || x.base) === nome && x.base === m.base) : [];
   m.nome = outras.some((x) => x.tradicao !== m.tradicao) && m.tradicao ? `${nome} (${m.tradicao})` : nome;
 }
+/** Frasco Escarlate (Artífice): magias de cura até este ciclo. */
+export const curasAte = (ciclo) => (ciclo > 0 ? lista.filter((m) => m.ciclo <= ciclo && /(^|, )Cura(,|$)/.test(m.escola) && m.base !== "Abençoar Água").sort((x, y) => x.nome.localeCompare(y.nome, "pt")) : []);
 export const magiaDaForja = (id) => lista.find((m) => m.id === id) ?? null;
 /** Magia ou versão pelo nome (sem diferença de maiúscula e acento); com mais de uma, a da tradição pedida e de menor ciclo. */
 export const achadaNaForja = (nome, tradicao = "") => { const s = slug(nome), iguais = lista.filter((m) => slug((m.versao || m.base).replace(/ \((Arcana|Divina)\)$/, "")) === s).sort((x, y) => x.ciclo - y.ciclo); return iguais.find((m) => tradicao && m.tradicao === tradicao) ?? iguais[0] ?? null; };

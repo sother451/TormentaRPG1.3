@@ -48,7 +48,7 @@ export function abaDeProgressao(prog, pericias = null, ui = {}) {
   // Escolhas dentro de um talento ou habilidade (terreno, arma, condição...): feitas na aba Habilidades
   if (prog.nasHabilidades?.length) passos.push({ id: "habilidades", tipo: "habilidades", nome: "Habilidades", titulo: "Detalhes das habilidades", sub: "Na aba Habilidades", feitas: 0,
     faltam: prog.nasHabilidades.reduce((s, h) => s + h.faltam, 0), habilidades: prog.nasHabilidades });
-  const avisos = { avisos: prog.avisos ?? [], cedo: prog.cedoDemais ?? [], prestigio: prog.semRequisito ?? [] }, conferir = avisos.avisos.length + avisos.cedo.length + avisos.prestigio.length;
+  const avisos = { avisos: prog.avisos ?? [], cedo: prog.cedoDemais ?? [], prestigio: prog.semRequisito ?? [], familias: prog.mesmaFamilia ?? [] }, conferir = avisos.familias.length + avisos.avisos.length + avisos.cedo.length + avisos.prestigio.length;
   const semVaga = (prog.semVaga ?? []).join(", ");
   if (conferir || semVaga) passos.push({ id: "conferir", tipo: "conferir", nome: "Conferir", titulo: "Conferir com o mestre", sub: conferir ? `${conferir} ${conferir > 1 ? "avisos" : "aviso"}` : "Talentos sem vaga", feitas: 0, faltam: 0, chama: conferir > 0, ...avisos, semVaga });
 

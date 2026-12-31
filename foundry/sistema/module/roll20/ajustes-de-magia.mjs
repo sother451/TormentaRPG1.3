@@ -7,6 +7,7 @@
  * Bônus da mesma fonte no mesmo valor não somam (regra da mesa). Modificador de habilidade não tem fonte: soma sempre.
  * Puro (testável em Node).
  */
+import { armaduraSagradaEmUso } from "./cruzado.mjs";
 import { ajustesDoGeomante } from "./geomante.mjs";
 import { comJuros, custoDeGerminar, dividirFormula, forcaEmNumeros, opcoesDoNumeromante, sonoComNiveis } from "./numeromante.mjs";
 import { ajustesDoClerigo } from "./clerigo.mjs";
@@ -174,8 +175,9 @@ export function ajustesDaMagia(system, linha, { catalogo, reserva = null, nivel 
   for (const o of opcoesDoNumeromante(system, m, numero("int_mod"))) op(o);
   for (const o of [opcaoDaRegraDeTres(system), opcaoDeRoubar(system, m, Boolean(lerDuracao(m.duracao)))]) if (o) op(o);
   if (minha("cruzado:prece-combate") && pessoalPadrao(m)) {
-    op({ id: "prece", nome: "Prece de Combate", pm: 2, nota: nivelClasse >= 12 ? "ação livre" : "ação de movimento" });
-    if (talento("resolucao-do-cruzado")) op({ id: "resolucao", nome: "Resolução do Cruzado", exige: "prece", pm: -1, nota: "com a Armadura Sagrada, a Prece custa 1 a menos" });
+    // Resolução do Cruzado: com a Armadura Sagrada, custa 1 a menos
+    const menos = talento("resolucao-do-cruzado") && armaduraSagradaEmUso(system);
+    op({ id: "prece", nome: "Prece de Combate", pm: menos ? 1 : 2, nota: nivelClasse >= 12 ? "ação livre" : "ação de movimento" });
   }
   if (minha("senhor-das-feras:tatica-matilha") && pessoalPadrao(m)) {
     op({ id: "matilha", nome: "Táticas da Matilha", pm: 2, nota: nivelClasse >= 12 ? "também em todos os companheiros" : "também em um companheiro" });
@@ -389,7 +391,6 @@ export const CUSTOS_EM_PM = {
   "cronomante:piscadela": { minimo: 1 }, "geomante-naturalista:forma-pura": { minimo: 5 },
   "dominio-dos-elementos": { classe: "geomante-naturalista", minimo: 5 }, "lamina-profana": { classe: "necromante", minimo: 1 },
   "instinto-de-sobrevivencia": { classe: "senhor-das-feras", minimo: 1, maximo: ateTres }, "generosidade-arcana": { classe: "geomante-naturalista", minimo: 1, maximo: ateTres },
-  "afie-antes-de-usar": { classe: "artifice", minimo: 1, maximo: (c) => Math.max(1, c.numero("int_mod") - 3) },
   // 2 PM por +1 da arma, até metade do nível (máximo +5); sem PM, a arma é comum
   "conjurar-arma": { minimo: 0, passo: 2, maximo: (c) => 2 * Math.min(5, c.numero("meio_nivel")) }
 };

@@ -185,6 +185,20 @@ export class FichaRoll20Sheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         if (this.isEditable) this.actor.mudarMagiaAtiva(campo.dataset.ativa, campo.dataset.ativaCampo, campo.type === "checkbox" ? campo.checked : campo.value);
       });
     }
+    // Artífice: magia do Frasco Escarlate e calculadora de fabricação
+    for (const campo of this.element.querySelectorAll("[data-artifice]")) {
+      campo.addEventListener("change", (event) => {
+        event.stopPropagation();
+        if (this.isEditable) this.actor.mudarArtifice(campo.dataset.artifice, campo.value);
+      });
+    }
+    // Cruzado: caixinha Arma Sagrada no cartão da arma
+    for (const campo of this.element.querySelectorAll("[data-sagrada]")) {
+      campo.addEventListener("change", (event) => {
+        event.stopPropagation();
+        if (this.isEditable) this.actor.marcarArmaSagrada(campo.dataset.sagrada, campo.checked);
+      });
+    }
     // Bardo: "Em mim" de cada música
     for (const campo of this.element.querySelectorAll("[data-musica]")) {
       campo.addEventListener("change", (event) => {

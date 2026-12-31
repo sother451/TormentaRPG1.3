@@ -17,6 +17,9 @@ import { inteiro } from "./motor.mjs";
 import { linhasDosCompanheiros, MONTARIA, SAGRADA, mudarCompanheiro } from "./companheiro.mjs";
 import { escreverEstado } from "./ladino.mjs";
 import { estadoDoCavaleiro, linhaDoOrgulho } from "./cavaleiro.mjs";
+import { estadoDoCruzado, linhaDoCruzado, novoDiaDoCruzado } from "./cruzado.mjs";
+import { AUTOMATO, estadoDoArtifice, linhaDoArtifice, novoDiaDoArtifice } from "./artifice.mjs";
+import { linhaDoAutomato, novoDiaDoAutomato } from "./automato.mjs";
 import { estadoDoPaladino, linhaDoGolpe, novoDiaDoPaladino } from "./paladino.mjs";
 import { estadoDoClerigo, linhaDeCanalizar, novoDiaDoClerigo } from "./clerigo.mjs";
 import { estadoDoRanger, linhaDasPresas } from "./ranger.mjs";
@@ -69,11 +72,16 @@ export function descansoLongo(system, ficha) {
   }
   // Ranger: escolas e técnicas do dia; o companheiro animal descansa junto
   if (estadoDoRanger(system).u) { update[`system.rep_talento.${linhaDasPresas(system)[0]}.xtal_estado`] = escreverEstado({ ...estadoDoRanger(system), u: null }); usos++; }
-  for (const [id, animal] of linhasDosCompanheiros(system)) if (animal.xtal_concedido !== TUMULOS && /"pv2?"/.test(animal.xtal_estado ?? "")) {
+  for (const [id, animal] of linhasDosCompanheiros(system)) if (![TUMULOS, AUTOMATO].includes(animal.xtal_concedido) && /"pv2?"/.test(animal.xtal_estado ?? "")) {
     const { pv, pv2, ...resto } = mudarCompanheiro(system, "pv", "", id);
     update[`system.rep_talento.${id}.xtal_estado`] = JSON.stringify(resto); partes.push([MONTARIA, SAGRADA].includes(animal.xtal_concedido) ? "PV da montaria" : "PV do companheiro animal");
   }
   if (estadoDoCavaleiro(system).u || estadoDoCavaleiro(system).res) { update[`system.rep_talento.${linhaDoOrgulho(system)[0]}.xtal_estado`] = escreverEstado({ ...estadoDoCavaleiro(system), u: null, res: null }); usos++; }
+  if (linhaDoCruzado(system)?.[1].xtal_estado) { const novo = escreverEstado(novoDiaDoCruzado(system)); if (novo !== escreverEstado(estadoDoCruzado(system))) { update[`system.rep_talento.${linhaDoCruzado(system)[0]}.xtal_estado`] = novo; usos++; } }
+  // Artífice: Afie e Oficina acabam; o autômato recupera os usos das modificações, e os PV só com Máquina Viva
+  if (linhaDoArtifice(system)?.[1].xtal_estado) { const novo = escreverEstado(novoDiaDoArtifice(system)); if (novo !== escreverEstado(estadoDoArtifice(system))) update[`system.rep_talento.${linhaDoArtifice(system)[0]}.xtal_estado`] = novo; }
+  const automato = linhaDoAutomato(system);
+  if (automato?.[1].xtal_estado) { const novo = JSON.stringify(novoDiaDoAutomato(system)); if (novo !== automato[1].xtal_estado) { update[`system.rep_talento.${automato[0]}.xtal_estado`] = novo; partes.push("usos das modificações do autômato"); } }
   if (linhaDoGolpe(system)?.[1].xtal_estado) { const novo = escreverEstado(novoDiaDoPaladino(system)); if (novo !== escreverEstado(estadoDoPaladino(system))) { update[`system.rep_talento.${linhaDoGolpe(system)[0]}.xtal_estado`] = novo; usos++; } }
   if (estadoDoClerigo(system).pie || estadoDoClerigo(system).inl || estadoDoClerigo(system).luz) { update[`system.rep_talento.${linhaDeCanalizar(system)[0]}.xtal_estado`] = escreverEstado(novoDiaDoClerigo(system)); usos++; }
   if (linhaDoItem(system)?.[1].xtal_estado) { const novo = escreverEstado(novoDiaDoNecromante(system)); if (novo !== linhaDoItem(system)[1].xtal_estado) update[`system.rep_talento.${linhaDoItem(system)[0]}.xtal_estado`] = novo; }

@@ -195,6 +195,7 @@
 
     {{#if (eq tipo "conferir")}}
       <p class="t13-guia-texto">Pontos para acertar com o mestre.</p>
+      {{#if familias.length}}<h4>Classes da mesma família</h4><p class="t13-dica">Classes da mesma família não fazem multiclasse entre si.</p><ul class="t13-guia-avisos">{{#each familias}}<li><b>{{classes}}</b> <span>família {{familia}}</span></li>{{/each}}</ul>{{/if}}
       {{#if avisos.length}}<h4>Talentos sem o pré-requisito</h4><p class="t13-dica">Enquanto faltar, o bônus automático deles fica desligado.</p><ul class="t13-guia-avisos">{{#each avisos}}<li><b>{{nome}}</b> <span>falta: {{falta}}</span></li>{{/each}}</ul>{{/if}}
       {{#if cedo.length}}<h4>Talentos em uma vaga de nível baixo demais</h4><p class="t13-dica">Continuam valendo.</p><ul class="t13-guia-avisos">{{#each cedo}}<li><b>{{nome}}</b> <span>no {{nivel}}º nível, faltava: {{falta}}</span></li>{{/each}}</ul>{{/if}}
       {{#if prestigio.length}}<h4>Classe de prestígio sem o pré-requisito</h4><ul class="t13-guia-avisos">{{#each prestigio}}<li><b>{{nome}}</b> <span>falta: {{falta}}</span></li>{{/each}}</ul>{{/if}}

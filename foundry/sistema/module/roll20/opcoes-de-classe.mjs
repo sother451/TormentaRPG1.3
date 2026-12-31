@@ -14,6 +14,8 @@ import { RESERVAS_DO_NUMEROMANTE } from "./numeromante.mjs";
 import { RESERVAS_DO_LADINO } from "./ladino.mjs";
 import { bonusDaIntegridade, bonusDoDuelo, RESERVAS_DO_CAVALEIRO } from "./cavaleiro.mjs";
 import { RESERVAS_DO_CLERIGO } from "./clerigo.mjs";
+import { RESERVAS_DO_CRUZADO } from "./cruzado.mjs";
+import { RESERVAS_DO_ARTIFICE } from "./artifice.mjs";
 import { RESERVAS_DO_PALADINO } from "./paladino.mjs";
 import { RESERVAS_DO_DRUIDA } from "./druida.mjs";
 import { RESERVAS_DO_CRONOMANTE } from "./cronomante.mjs";
@@ -98,6 +100,8 @@ export const RESERVAS = {
   ...RESERVAS_DO_CAVALEIRO,
   ...RESERVAS_DO_CLERIGO,
   ...RESERVAS_DO_PALADINO,
+  ...RESERVAS_DO_CRUZADO,
+  ...RESERVAS_DO_ARTIFICE,
   ...RESERVAS_DO_DRUIDA,
   ...RESERVAS_DO_NECROMANTE,
   ...RESERVAS_DO_CRONOMANTE,

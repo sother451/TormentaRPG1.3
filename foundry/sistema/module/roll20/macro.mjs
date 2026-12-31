@@ -154,14 +154,16 @@ export function macroDeArma(macro, tipo, ajuste = null) {
   const doTipo = tipo === "@{ataque_dis}" ? "@{ataque_dis_mod}" : "@{ataque_cac_mod}";
   const destreza = ajuste?.trocaHab ? `+${/^@/.test(ajuste.trocaHab.ref) ? ajuste.trocaHab.ref : comNome(ajuste.trocaHab.nome, ajuste.trocaHab.valor)}-(${doTipo})` : ajuste?.comDestreza ? "+@{des_mod}-(@{ataque_cac_mod})" : ajuste?.foco ? "+@{sab_mod}-(@{ataque_dis_mod})" : "";
   if (ajuste?.foco && ajuste.habilidade === "@{des_mod}") texto = texto.replaceAll("@{xarma_habilidade}", "@{sab_mod}");
+  // Agite Antes de Usar e Eu Testo Minhas Armas (Artífice): INT também no dano, se a arma soma atributo nele
+  if (ajuste?.intNoDano && /^@/.test(ajuste.habilidade ?? "")) texto = texto.replaceAll("@{xarma_habilidade}", "@{int_mod}");
   // Musa Inspiradora (Bardo): o teste de Atuação toma o lugar do ataque inteiro
   if (ajuste?.atuacao) texto = texto.replaceAll("@{xarma_tipo}", comNome("Atuação", ajuste.totalDeAtuacao)).replaceAll("@{xarma_ataque}", "0");
   else if (ajuste?.ataque || destreza) texto = texto.replaceAll("@{xarma_ataque}", `(@{xarma_ataque}+${ajuste.ataque ? soma("ataque") : 0}${destreza})`);
   for (const [nome, valor] of ajuste?.extras ?? []) texto = texto.replace("@{xarma_extra}", `@{xarma_extra}+${comNome(nome, valor)}`);
-  if (ajuste?.margem) texto = texto.replaceAll("@{xarma_critico}", String(Math.max(2, ajuste.critico - ajuste.margem)));
+  if (ajuste?.margem || ajuste?.sagrada) texto = texto.replaceAll("@{xarma_critico}", String(Math.max(2, ajuste.critico - ajuste.margem)));
   // Ataque do Vácuo: se acertar é crítico, qualquer que seja o dado
   if (ajuste?.sempreCritico) texto = texto.replace(/(-9999\}\s*>\s*)\[\[[^\]]*\]\]/, "$1[[0 - 999]]");
-  if (ajuste?.mult) texto = texto.replaceAll("@{xarma_multiplicador}", String((ajuste.multiplicador || 1) + ajuste.mult));
+  if (ajuste?.mult || ajuste?.sagrada) texto = texto.replaceAll("@{xarma_multiplicador}", String((ajuste.multiplicador || 1) + ajuste.mult));
   return texto;
 }
 

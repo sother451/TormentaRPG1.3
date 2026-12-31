@@ -125,10 +125,17 @@ export const talentosDoVigesimo = (catalogo, classeId) =>
 const solta = (nome) => slug(String(nome ?? "").replace(/\(.*?\)/g, " ")).split("-")
   .map((w) => (w.length > 4 ? w.replace(/[ao]s?$/, "") : w)).join("-");
 
-/** Talento do catálogo pelo nome de uma linha da ficha (sem o que está entre parênteses). */
-export function talentoDoCatalogo(catalogo, nome) {
-  const s = solta(nome);
-  return s && nome ? catalogo.talentos.find((t) => solta(t.nome) === s) ?? null : null;
+/** Talentos do catálogo com este nome; mais de um só quando várias classes têm o mesmo (Resiliência Feral, Estudos Arcanos...). */
+function talentosComONome(catalogo, nome) {
+  const s = solta(nome), iguais = s && nome ? catalogo.talentos.filter((t) => solta(t.nome) === s) : [];
+  return iguais[0]?.categoria === "classe" ? iguais : iguais.slice(0, 1);
+}
+/** Talento do catálogo pelo nome de uma linha da ficha (sem o que está entre parênteses). Com system, o da classe que o personagem tem. */
+export function talentoDoCatalogo(catalogo, nome, system = null) {
+  const iguais = talentosComONome(catalogo, nome);
+  if (iguais.length < 2 || !system) return iguais[0] ?? null;
+  const minhas = new Set(Object.values(system.rep_class ?? {}).map((l) => classeDaLinha(catalogo, l.xclass_nome)?.id));
+  return iguais.find((t) => minhas.has(t.classe)) ?? iguais[0];
 }
 
 /**
@@ -138,7 +145,7 @@ export function talentoDoCatalogo(catalogo, nome) {
  * @returns {{ok: boolean, motivo: string, confira: string[]}}
  */
 export function podeAdicionarTalento(system, catalogo, nome, conferir = null) {
-  const talento = talentoDoCatalogo(catalogo, nome);
+  const talento = talentoDoCatalogo(catalogo, nome, system);
   if (!talento) return { ok: true, motivo: "", confira: [] };
   if (talento.categoria === "classe" && talento.faixa === 20) {
     const tidos = new Set(Object.values(system.rep_talento ?? {}).map((t) => solta(t.nome)));
@@ -258,7 +265,7 @@ function talentoNomeado(catalogo, nome) {
 }
 
 /** O que a linha é no catálogo: a opção de classe (golpe, postura...) ou o talento com o mesmo nome. */
-export const regraDaLinha = (catalogo, linha) => (linha.xtal_opcao ? opcaoPorId(catalogo, linha.xtal_opcao) : talentoDoCatalogo(catalogo, linha.nome));
+export const regraDaLinha = (catalogo, linha, system = null) => (linha.xtal_opcao ? opcaoPorId(catalogo, linha.xtal_opcao) : talentoDoCatalogo(catalogo, linha.nome, system));
 
 /** Talento do catálogo pelo id (inclui os talentos adicionais de classe, "adicional:<classe>:<nome>"). */
 export function talentoPorId(catalogo, id) {
@@ -336,7 +343,7 @@ export function montarProgressao(system, catalogo, { conferir = null, mestre = f
   });
   // Talentos na ficha sem vaga (arrastados, digitados, dados pelo mestre): podem ocupar uma vaga que combine.
   const semVaga = talentos.filter(([, t]) => !t.xtal_concedido && String(t.nome ?? "").trim() && !idsDasVagas.has(t.xtal_vaga))
-    .map(([linha, t]) => ({ linha, nome: t.nome, opcao: t.xtal_opcao || "", talento: t.xtal_opcao ? null : talentoDoCatalogo(catalogo, t.nome) }));
+    .map(([linha, t]) => ({ linha, nome: t.nome, opcao: t.xtal_opcao || "", talento: t.xtal_opcao ? null : talentoDoCatalogo(catalogo, t.nome, system) }));
 
   const vaga = (v) => {
     let escolhido = porVaga.get(v.id) ?? null;
@@ -443,7 +450,7 @@ export function montarProgressao(system, catalogo, { conferir = null, mestre = f
         if (String(t.xtal_semprereq).trim()) avisos.push({ nome: t.nome, falta: String(t.xtal_semprereq) });
         continue;
       }
-      const c = regraDaLinha(catalogo, t);
+      const c = regraDaLinha(catalogo, t, system);
       if (!c?.prerequisito) continue;
       const r = conferido(c, true);
       if (r.ok === false) avisos.push({ nome: t.nome, falta: r.falta.join(", ") });
@@ -453,7 +460,7 @@ export function montarProgressao(system, catalogo, { conferir = null, mestre = f
   // Escolhidos numa vaga de nível baixo demais: só avisa, o talento continua valendo
   const cedoDemais = !conferir ? [] : talentos.flatMap(([, t]) => {
     const n = t.xtal_opcao || String(t.xtal_semprereq ?? "").trim() || !idsDasVagas.has(t.xtal_vaga) ? 0 : nivelDaVaga(t.xtal_vaga, system);
-    const regra = n && regraDaLinha(catalogo, t);
+    const regra = n && regraDaLinha(catalogo, t, system);
     const r = regra?.prerequisito ? naVaga(regra, n, true) : null;
     return r?.cedo ? [{ nome: t.nome, nivel: n, falta: r.falta.join(", ") }] : [];
   });
@@ -496,9 +503,9 @@ function avisosDeGanho(vagas) {
  * classe, perícia, combate) e só depois a de talento qualquer, da mais antiga para a mais nova. "" = nenhuma.
  */
 export function vagaParaTalento(prog, catalogo, nome) {
-  const alvo = talentoDoCatalogo(catalogo, nome);
+  const alvos = new Set(talentosComONome(catalogo, nome).map((t) => t.id));
   const serve = (v) => !v.escolhido && v.grupos.some((g) => g.opcoes.some((o) => !o.travado && !String(o.id).startsWith("linha:")
-    && (v.tipo === "lista" || v.tipo === "adicional" ? chaveAdicional(o.nome) === chaveAdicional(nome) : alvo && o.id === alvo.id)));
+    && (v.tipo === "lista" || v.tipo === "adicional" ? chaveAdicional(o.nome) === chaveAdicional(nome) : alvos.has(o.id))));
   const todas = [...(prog.racial ?? []), ...(prog.devoto ?? []), ...prog.classes.flatMap((c) => c.vagas), ...[...prog.niveis].reverse().flatMap((n) => n.vagas)];
   const abertas = todas.filter(serve);
   return (abertas.find((v) => v.tipo !== "geral") ?? abertas[0])?.id ?? "";

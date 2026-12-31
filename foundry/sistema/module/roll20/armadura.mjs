@@ -10,6 +10,9 @@
  * A linha "Armadura" que toda ficha nova traz (equipada, sem CA, tipo nem penalidade) não é uma armadura.
  * Puro (testável em Node), sem depender do motor.
  */
+import { aprimoramentoDaArmadura, armaduraSagradaEmUso, nivelDeCruzado, tabelaDaArmadura } from "./cruzado.mjs";
+import { oficinaEm } from "./artifice.mjs";
+import { modoNoArtifice } from "./automato.mjs";
 import { emForma } from "./forma.mjs";
 import { slug } from "./texto.mjs";
 
@@ -41,14 +44,21 @@ export const proficienciasDoTalento = (nome) => (slug(nome) === "golpe-do-flagel
 const LIVRES = ["armadura-de-cranio-negro", "armadura-risonha"];
 export const armaduraLivre = (system) => !emForma(system) && marcado(system.armadura_equipado) && LIVRES.includes(slug(system.armadura)) && inteiro(system.armadura_max_des) >= 20;
 
+/** Modo Armadura e Modo Escudo (Artífice): o autômato ocupa o lugar da peça; não soma com outra (usuário, 31/12/2026). modo: "armadura" | "escudo". */
+const automatoComo = (system, modo) => modoNoArtifice(system)?.modo === modo;
+const armaduraPropria = (system) => marcado(system.armadura_equipado) && Boolean(TIPOS[slug(system.armadura_type)] || inteiro(system.armadura_ca) || inteiro(system.armadura_penalidade));
+const escudoProprio = (system) => marcado(system.escudo_equip) && Boolean(inteiro(system.escudo_ca) || inteiro(system.escudo_penalidade));
+/** Nome da peça que já ocupa o lugar do autômato nesse modo; "" = livre. */
+export const pecaNoLugar = (system, modo) => (modo === "armadura" && armaduraPropria(system) ? String(system.armadura || "").trim() || "uma armadura" : modo === "escudo" && escudoProprio(system) ? String(system.escudo || "").trim() || "um escudo" : "");
+
 /** Tipo da armadura equipada ("leve", "media", "pesada"; "" = não informado) ou null sem armadura. */
 export function armaduraEmUso(system) {
   // Forma Selvagem: "equipamento [...] é absorvido"
-  if (!marcado(system.armadura_equipado) || emForma(system) || armaduraLivre(system)) return null;
-  const tipo = TIPOS[slug(system.armadura_type)] ?? "";
-  return tipo || inteiro(system.armadura_ca) || inteiro(system.armadura_penalidade) ? { tipo } : null;
+  if (!emForma(system) && automatoComo(system, "armadura")) return { tipo: "" };
+  if (!armaduraPropria(system) || emForma(system) || armaduraLivre(system)) return null;
+  return { tipo: TIPOS[slug(system.armadura_type)] ?? "" };
 }
-export const escudoEmUso = (system) => !emForma(system) && marcado(system.escudo_equip) && Boolean(inteiro(system.escudo_ca) || inteiro(system.escudo_penalidade));
+export const escudoEmUso = (system) => !emForma(system) && (escudoProprio(system) || automatoComo(system, "escudo"));
 
 /** "leve", "pesado" ou "corpo", pelo nome do escudo. */
 const tipoDoEscudo = (system) => ["leve", "pesado", "corpo"].find((t) => slug(system.escudo).split("-").includes(t));
@@ -78,13 +88,23 @@ export function defesaDaFicha(system) {
     && `${slug((/\(([^)]*)\)/.exec(t.nome) ?? [])[1])}-${slug(t.xtal_escolhas)}`.split("-").includes(tipo));
   const livre = armaduraLivre(system);
   const armadura = armaduraEmUso(system), escudo = escudoEmUso(system), casca = tem("casca-grossa");
+  const doAutomato = emForma(system) ? null : modoNoArtifice(system), deMetal = doAutomato?.modo === "armadura", noBraco = doAutomato?.modo === "escudo";
   const notas = [];
-  const penalidades = { armadura: 0, escudo: escudo ? Math.min(0, inteiro(system.escudo_penalidade)) : 0 };
+  const penalidades = { armadura: 0, escudo: escudo && !noBraco ? Math.min(0, inteiro(system.escudo_penalidade)) : 0 };
   const nivel = Object.values(system.rep_class ?? {}).filter((c) => slug(c.xclass_nome) === "guerreiro").reduce((s, c) => s + inteiro(c.xclasse_nivel), 0);
-  let ca = 0, maxDes = null, reduz = 0, caEscudo = escudo ? inteiro(system.escudo_ca) : 0;
-  if (armadura || livre) {
+  let ca = 0, maxDes = null, reduz = 0, caEscudo = noBraco ? doAutomato.ca : escudo ? inteiro(system.escudo_ca) : 0;
+  if (doAutomato) notas.push(`${doAutomato.nome}: +${doAutomato.ca} na CA, no lugar ${deMetal ? "da armadura" : "do escudo"}`);
+  if (deMetal) ca = doAutomato.ca;
+  if ((armadura || livre) && !deMetal) {
     ca = inteiro(system.armadura_ca);
     maxDes = inteiro(system.armadura_max_des);
+    // Armadura Sagrada (Cruzado): os números da tabela no lugar dos da armadura; o aprimoramento dela continua
+    const sagrada = armaduraSagradaEmUso(system) ? tabelaDaArmadura(nivelDeCruzado(system)) : null, daPeca = sagrada ? 0 : inteiro(system.armadura_penalidade);
+    if (sagrada) {
+      const mais = aprimoramentoDaArmadura(system);
+      ca = sagrada.ca + mais; maxDes = 0;
+      notas.push(`Armadura Sagrada: CA ${sagrada.ca}${mais ? ` e aprimoramento +${mais}` : ""}, Máx DES 0, sem penalidade`);
+    }
     const treino = concedida("guerreiro:treinamento-armadura") ? [3, 7, 11, 15, 19].filter((n) => nivel >= n).length : 0;
     if (treino) {
       ca += treino; maxDes += treino; reduz += treino;
@@ -94,7 +114,7 @@ export function defesaDaFicha(system) {
       ca += 1; reduz += 1;
       notas.push("Especialização em Armadura: +1 na CA, penalidade 1 menor");
     }
-    penalidades.armadura = Math.min(0, inteiro(system.armadura_penalidade) + reduz);
+    penalidades.armadura = Math.min(0, daPeca + reduz);
     if (tem("conforto-do-aco")) {
       maxDes = null; penalidades.armadura = penalidades.escudo = 0;
       notas.push("Conforto do Aço: sem limite de Destreza nem penalidade");
@@ -104,6 +124,8 @@ export function defesaDaFicha(system) {
       notas.push(`${system.armadura}: conta como sem armadura, sem limite de Destreza nem penalidade`);
     }
   }
+  // Oficina de Campo (Artífice): uma peça, por um dia
+  for (const peca of ["armadura", "escudo"]) if (penalidades[peca] < 0 && oficinaEm(system, peca)) { penalidades[peca] += 1; notas.push(`Oficina de Campo: penalidade ${peca === "escudo" ? "do escudo" : "da armadura"} 1 menor`); }
   const penalidade = penalidades.armadura + penalidades.escudo;
   let penalidadePericias = penalidade;
   if (penalidade && concedida("cavaleiro-do-corvo:reconhecimento-infiltracao")) {

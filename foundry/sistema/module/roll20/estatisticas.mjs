@@ -17,9 +17,13 @@ import { defesasDosItens, itensDeEscalada } from "./itens-magicos.mjs";
 import { defesasDasMagias, deslocamentosDasMagias } from "./bonus-de-magias.mjs";
 import { bonusDoEscudo } from "./pecas-magicas.mjs";
 import { bonusAncestral, ehAncestral } from "./samurai.mjs";
+import { armaduraSagradaEmUso } from "./cruzado.mjs";
+import { comHomunculo } from "./artifice.mjs";
+import { modoNoArtifice } from "./automato.mjs";
 import { campeaoAtivo, imuneAEncantamento, serafimAtivo } from "./paladino.mjs";
 import { defendendo, FORCA_INTERIOR } from "./monge.mjs";
 import { deslocamentosDaForma, defesasDaForma, passoFeral } from "./druida.mjs";
+import { defesasDaFera } from "./metamorfo.mjs";
 import { slug } from "./texto.mjs";
 import { alvoDoRanger, estadoDoRanger, IMUNIDADES_DA_FORMA } from "./ranger.mjs";
 import { racaDoIndice } from "./racas.mjs";
@@ -65,7 +69,9 @@ const DE_CLASSE = {
   "barbaro:pele-aco": (c) => (c.nivelClasse >= 6 && (!c.armadura || (c.armadura.tipo !== "pesada" && c.tem("alma-de-bronze"))) ? [rd(c.mod("con"), { tipo: ACO_RUBI }), ...re(c.mod("con"), TODAS)] : []),
   "barbaro:vontade-inabalavel": aPartir(14, imune("medo", "encantamento")),
   "cavaleiro-nobre-vassalo:entre-cruz-espada": (c) => (c.nivelClasse >= 16 && c.escolhas.includes("lorde-guerreiro") ? [rd(10), ...imune("venenos")] : []),
-  "cruzado:passo-vanguarda": () => quando("com a Armadura Sagrada", imune("Lento", "Enjoado", "Fascinado")),
+  "cruzado:passo-vanguarda": (c) => { const e = imune("Lento", "Enjoado", "Fascinado"); return armaduraSagradaEmUso(c.system) ? e : quando("com a Armadura Sagrada", e); },
+  "artifice:homunculo": (c) => (comHomunculo(c.system) ? [rd(5, { categoria: "Aliado" })] : []),
+  "artifice:companheiro-automato": (c) => { const m = modoNoArtifice(c.system); return m ? [...(m.rd ? [rd(m.rd)] : []), ...(m.re ? re(m.re, ...m.energias) : []), ...imune(...m.imune)].map((e) => ({ ...e, categoria: "" })) : []; },
   "druida:estado-natural": () => imune("doenças", "venenos"),
   "metamorfo:estado-natural": () => imune("doenças", "venenos"),
   "senhor-das-feras:guia-mata": (c) => [...(c.nivelClasse >= 7 ? imune("venenos") : []), ...(c.nivelClasse >= 17 ? imune("envelhecimento mágico") : [])],
@@ -177,7 +183,7 @@ export function efeitosDeDefesa(system, mod, { classes = [], opcoes = {}, talent
   }
   for (const { nome, efeitos } of defesasDosItens(system)) por(nome, efeitos, "Item");
   for (const { nome, efeitos } of defesasDasMagias(system)) por(nome, efeitos, "Magia");
-  for (const { nome, efeitos } of defesasDaForma(system)) por(nome, efeitos, "Classe");
+  for (const { nome, efeitos } of [...defesasDaForma(system), ...defesasDaFera(system)]) por(nome, efeitos, "Classe");
   return [...lista, ...adicionadas(system)].map((e) => (e.grupo === "rd" && e.tipo !== ACO_RUBI ? { ...e, tipo: "mágica" } : e));
 }
 

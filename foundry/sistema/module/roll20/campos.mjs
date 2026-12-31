@@ -1478,6 +1478,24 @@ export const FICHA = {
      "inicial": false,
      "valorMarcado": "1"
     },
+    "xarma_sagrada": {
+     "original": "(foundry)",
+     "tipo": "marcado",
+     "inicial": false,
+     "valorMarcado": "1"
+    },
+    "xarma_int": {
+     "original": "(foundry)",
+     "tipo": "marcado",
+     "inicial": false,
+     "valorMarcado": "1"
+    },
+    "xarma_minha": {
+     "original": "(foundry)",
+     "tipo": "marcado",
+     "inicial": false,
+     "valorMarcado": "1"
+    },
     "xarma_acuidade": {
      "original": "(foundry)",
      "tipo": "marcado",

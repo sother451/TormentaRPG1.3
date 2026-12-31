@@ -10,9 +10,11 @@
  * - A ficha guarda o que ela mesma preencheu (xitem_aplicado, xarma_aplicado): só atualiza o campo que o jogador não mudou.
  * Puro (testável em Node).
  */
+import { bonusMaximo, diasDoItemMagico, divisores, temExercito } from "./artifice.mjs";
 import { linhaDeItem } from "./do-item.mjs";
 import { pecaForjada, receitaDaLinha } from "./forja.mjs";
 import { ARMADURAS_BASE, ARMAS_BASE } from "./pecas-base.mjs";
+import { armaDosInstintos } from "./metamorfo.mjs";
 import { reinoDe } from "./reinos.mjs";
 import { slug } from "./texto.mjs";
 
@@ -184,6 +186,7 @@ export function contexto(system, linha, mod) {
   const reino = temDevoto ? reinoDe(system.divindade) : "";
   return { nivel: classes.reduce((s, c) => s + inteiro(c.xclasse_nivel), 0), devoto: (r) => reino === r, classe: (id) => classes.some((c) => slug(c.xclass_nome) === id),
     raca: slug(system.raca), bondoso: /B$/.test(system.tendencia ?? ""), maligno: /M$/.test(system.tendencia ?? ""), mod: mod ?? modSimples(system), valor: inteiro(linha?.xitem_valor),
+    fabrica: divisores(system) && { ...divisores(system), maximo: bonusMaximo(system), dias: diasDoItemMagico(system), exercito: temExercito(system) },
     // Quem faz varinhas (forja.mjs): o Artífice, desde Criar Itens Mágicos
     feitor: !Object.values(system.rep_talento ?? {}).some((t) => t.xtal_concedido === "artifice:criar-iten-magico") ? "talento" : Object.values(system.rep_talento ?? {}).some((t) => slug(t.nome) === "para-armar-um-exercito") ? "exercito" : "artifice" };
 }
@@ -280,7 +283,8 @@ const linhaMagica = (system, arma) => { const l = system.rep_itens?.[arma?.xarma
 export function ataqueMagico(system, arma, mod) {
   const linha = linhaMagica(system, arma);
   const peca = linha && pecaMagica(system, linha, mod);
-  const regra = peca && ataquesDaPeca(peca).find(([k]) => k === String(arma.xarma_peca ?? ""))?.[1];
+  // Instintos Afiados (Metamorfo): a arma natural da forma vale como uma arma +5
+  const regra = (peca && ataquesDaPeca(peca).find(([k]) => k === String(arma.xarma_peca ?? ""))?.[1]) || armaDosInstintos(system, arma, contexto(system, null, mod));
   if (!regra) return null;
   const forma = regra.formas?.[arma.xarma_forma] ? arma.xarma_forma : "";
   const r = naForma(regra, forma);
@@ -288,7 +292,7 @@ export function ataqueMagico(system, arma, mod) {
   const ligada = (s, i) => Boolean(arma[`xarma_sit${i + 1}`]) || Boolean(arma.furtivo && s.rotulo === "ataque furtivo");
   // Situação com `bonus`: toma o lugar do bônus da arma (Espada da Sutileza: o +1 vira +4)
   const bonus = r.situacoes?.find((s, i) => s.bonus && ligada(s, i))?.bonus ?? r.bonus ?? 0;
-  let ataque = r.ataque ?? Math.max(bonus, 1), dano = r.dano ?? bonus, margem = 0;
+  let ataque = r.ataque ?? Math.max(bonus, 1), dano = r.dano ?? bonus, margem = r.somaMargem ? r.margem ?? 0 : 0;
   let extras = [...(r.extras ?? [])];
   const nomes = [`${regra.nome ?? linha.xitem_nome}${bonus ? ` ${sinal(bonus)}` : ataque ? (ataque > 1 && r.refino === 2 ? " (magistral)" : " (obra-prima)") : ""}`];
   const situacoes = (r.situacoes ?? []).map((s, i) => {

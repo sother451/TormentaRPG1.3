@@ -16,11 +16,15 @@ import { defendendo, quadroDoMonge } from "./monge.mjs";
 import { quadroDoLadino } from "./ladino.mjs";
 import { quadroDoCavaleiro } from "./cavaleiro.mjs";
 import { totalDeAtuacao } from "./bardo.mjs";
+import { ehSagrada, nivelDeCruzado, quadroDoCruzado } from "./cruzado.mjs";
+import { caixasDoArtifice, cicloDoFrasco, quadroDoArtifice } from "./artifice.mjs";
+import { contaDoAutomato, modoNoArtifice } from "./automato.mjs";
+import { curasAte } from "./forja.mjs";
 import { quadroDoPaladino } from "./paladino.mjs";
 import { quadroDoClerigo } from "./clerigo.mjs";
 import { quadroDoCronomante } from "./cronomante.mjs";
 import { ehFoice, quadroDoNecromante } from "./necromante.mjs";
-import { quadroDoDruida } from "./druida.mjs";
+import { quadroDaForma } from "./metamorfo.mjs";
 import { quadroDoRanger } from "./ranger.mjs";
 import { armasDeShuriken, linhaDosTruques, quadroDoNinja } from "./ninja.mjs";
 
@@ -66,19 +70,19 @@ function cartaoDaArma(fonte, ficha, id, linha, detalhes) {
   const bonus = bonusDeArma(fonte, l, (h) => ficha.numero(`${h}_mod`), { pvMax: ficha.numero("pv_max") }), acuidade = acuidadeDaArma(fonte, l), distancia = l.xarma_tipo === DIS, cac = l.xarma_tipo === CAC;
   const partes = (campo) => bonus.partes.filter((p) => p[campo]).map((p) => ({ nome: p.nome, valor: p[campo] }));
   const ataque = bonus.atuacao ? [{ nome: "Atuação", valor: totalDeAtuacao(fonte, ficha) }] : [...(cac || distancia ? parcelasDoAtaque(fonte, ficha, cac ? "ataque_cac" : "ataque_dis", bonus.trocaHab ?? (acuidade.comDestreza ? "@{des_mod}" : bonus.foco ? "@{sab_mod}" : null)) : []), { nome: "Bônus da arma", valor: Number(l.xarma_ataque) || 0 }, ...partes("ataque")];
-  const sigla = bonus.foco && l.xarma_habilidade === "@{des_mod}" ? "SAB" : siglaDe(l.xarma_habilidade);
+  const sigla = bonus.intNoDano && siglaDe(l.xarma_habilidade) ? "INT" : bonus.foco && l.xarma_habilidade === "@{des_mod}" ? "SAB" : siglaDe(l.xarma_habilidade);
   const [daArma, doDado] = dadoEFixo(bonus.dado || l.xarma_dano), dado = maisDados(daArma, bonus.dados.reduce((s, [, n]) => s + n, 0));
   const dano = [{ nome: "Dano da arma", valor: doDado }, { nome: "½ nível", valor: ficha.numero("meio_nivel") }, { nome: sigla, valor: sigla ? ficha.numero(`${sigla.toLowerCase()}_mod`) : 0 }, ...parcelasDe(ficha, distancia ? "dano_dis_outros" : cac ? "dano_cac_outros" : "danos_outros"), ...partes("dano")];
-  const critico = Number(l.xarma_critico) || 20, margem = bonus.margem ? Math.max(2, critico - bonus.margem) : critico, fixo = somar(dano);
+  const critico = Number(bonus.sagrada?.critico ?? l.xarma_critico) || 20, margem = bonus.margem ? Math.max(2, critico - bonus.margem) : critico, fixo = somar(dano);
   const extra = String(l.xarma_extra ?? "").trim(), nome = String(l.xarma_nome ?? "").trim(), macro = String(l.macro_texto ?? "").trim();
   const talentos = Object.entries(TALENTOS).filter(([c]) => bonus.disponiveis[c]).map(([c, rotulo]) => ({ campo: x(c), rotulo, marcada: marcado(l[c]), auto: bonus.peloGrupo[c] ? bonus.grupo : "" }));
   const chaveConta = `atq-conta-${id}`, chaveEditar = `atq-ed-${id}`;
   return { id, nome: nome || "Arma sem nome", tipo: distancia ? "À distância" : cac ? "Corpo a corpo" : "Sem tipo", ataque: sinal(somar(ataque)), dano: dado ? `${dado}${fixo ? sinal(fixo) : ""}` : String(fixo),
-    critico: `${margem < 20 ? `${margem}-20` : "20"}/x${(Number(l.xarma_multiplicador) || 1) + bonus.mult}`, contaDoAtaque: porExtenso(ataque), contaDoDano: porExtenso(dano), parcelas: { ataque: paraTela(ataque), dano: paraTela(dano) },
+    critico: `${margem < 20 ? `${margem}-20` : "20"}/x${(Number(bonus.sagrada?.multiplicador ?? l.xarma_multiplicador) || 1) + bonus.mult}`, contaDoAtaque: porExtenso(ataque), contaDoDano: porExtenso(dano), parcelas: { ataque: paraTela(ataque), dano: paraTela(dano) },
     extras: [...(extra && extra !== "0" ? [extra] : []), ...bonus.extras.map(([n, v]) => `${String(v).replace(/r1$/, "")} de ${n}`)].join(" + "),
     fontes: bonus.fontes.join(", "), nota: bonus.magica?.nota ?? "", formas: bonus.magica?.formas ? { campo: x("xarma_forma"), opcoes: bonus.magica.formas } : null,
     situacoes: (bonus.magica?.situacoes ?? []).map((s) => ({ ...s, campo: x(s.campo) })), municao: distancia ? { campo: x("xarma_municao"), valor: l.xarma_municao } : null, ancestral: ehAncestral(l), desarmado: l.xarma_origem === "desarmado", doInventario: Boolean(l.xarma_origem) && !/^(raca:|forma:|ancestral:|tumulo:|desarmado$)/.test(l.xarma_origem), tumulos: ehFoice(l),
-    talentos, falta: ((l2) => l2.length > 0 && !l2.some((t) => t.marcada || t.auto))(talentos.filter((t) => !/xarma_(secundaria|atuacao)$/.test(t.campo))), golpe: comGolpes(bonus).join(" + "), noBotao: comGolpes(bonus).length > 1 ? `${comGolpes(bonus).length} ${bonus.tecnicas.length || bonus.ensinamentos.length ? "preparados" : "golpes"}` : comGolpes(bonus)[0] ?? "", golpesFora: bonus.golpesFora.map((g) => `${g.nome} (pede ${g.com})`).join(", "),
+    sagrada: nivelDeCruzado(fonte) ? { marcada: ehSagrada(fonte, l), canaliza: bonus.canaliza } : null, doArtifice: caixasDoArtifice(fonte, l).map((c) => ({ ...c, campo: x(c.campo) })), talentos, falta: ((l2) => l2.length > 0 && !l2.some((t) => t.marcada || t.auto))(talentos.filter((t) => !/xarma_(secundaria|atuacao)$/.test(t.campo))), golpe: comGolpes(bonus).join(" + "), noBotao: comGolpes(bonus).length > 1 ? `${comGolpes(bonus).length} ${bonus.tecnicas.length || bonus.ensinamentos.length ? "preparados" : "golpes"}` : comGolpes(bonus)[0] ?? "", golpesFora: bonus.golpesFora.map((g) => `${g.nome} (pede ${g.com})`).join(", "),
     acuidade: acuidade.cac ? { ...acuidade, campo: x("xarma_acuidade"), marcada: marcado(l.xarma_acuidade), campoHab: x("xarma_hab_ataque") } : null,
     macroPropria: Boolean(macro) && macro !== SALVOS.macro_texto.inicial.trim(), chaveConta, contaAberta: Boolean(detalhes[chaveConta]), chaveEditar, editando: detalhes[chaveEditar] ?? (!nome || (nome === SALVOS.xarma_nome.inicial && l.xarma_dano === SALVOS.xarma_dano.inicial)), // arma nova abre pronta para preencher
     editar: { nome: x("xarma_nome"), nomeValor: nome, ataque: x("xarma_ataque"), ataqueValor: l.xarma_ataque, tipo: { campo: x("xarma_tipo"), opcoes: opcoes(TIPOS, l.xarma_tipo) }, dano: x("xarma_dano"), danoValor: l.xarma_dano,
@@ -110,15 +114,17 @@ export function abaDeAtaques(fonte, ficha, { detalhes = {}, magias = null, catal
   const sab = ficha.numero("sab_mod"), ranger = quadroDoRanger(fonte, { sab }), cavaleiro = quadroDoCavaleiro(fonte, { car: ficha.numero("car_mod"), carisma: ficha.numero("car") });
   const clerigo = quadroDoClerigo(fonte, { sab, meioNivel: ficha.numero("meio_nivel"), pvMax: ficha.numero("pv_max") });
   const paladino = quadroDoPaladino(fonte, { car: ficha.numero("car_mod"), meio: ficha.numero("meio_nivel"), guarda });
-  const druida = quadroDoDruida(fonte, { sab, con: ficha.numero("con_mod"), meioNivel: ficha.numero("meio_nivel") });
+  const cruzado = quadroDoCruzado(fonte, { sab, meio: ficha.numero("meio_nivel"), pv: Number(fonte.pv) || 0 });
+  const artifice = quadroDoArtifice(fonte, { int: ficha.numero("int_mod"), curas: curasAte(cicloDoFrasco(fonte)), vestido: modoNoArtifice(fonte)?.modo === "armadura" });
+  const druida = quadroDaForma(fonte, { sab, con: ficha.numero("con_mod"), meioNivel: ficha.numero("meio_nivel") });
   const necromante = quadroDoNecromante(fonte, { int: ficha.numero("int_mod"), meioNivel: ficha.numero("meio_nivel"), pvMax: ficha.numero("pv_max") });
   const numeromante = quadroDoNumeromante(fonte, { pvMax: ficha.numero("pv_max") });
   const cronomante = quadroDoCronomante(fonte, { int: ficha.numero("int_mod"), pvMax: ficha.numero("pv_max") });
   const turno = { ...ataquesPorTurno(fonte, ficha.numero("bba")), defendendo: guarda, emCombate,
     // Fora do combate do Foundry a rodada se conta à mão
-    passar: !emCombate && Boolean(magias?.ativas?.passar || guarda || furia?.ativa || samurai?.contam || monge?.conta || ladino?.conta || ninja?.conta || ranger?.conta || cavaleiro?.conta || clerigo?.conta || paladino?.conta || druida?.conta || necromante?.conta || cronomante?.conta || numeromante?.conta || contaDoGeomante(fonte) || combate?.bloqueio || combate?.investida), fim: !emCombate && Boolean(monge?.emCombate || ladino?.emCombate || ninja?.emCombate || ranger?.emCombate || cavaleiro?.emCombate || clerigo?.emCombate || necromante?.conta || cronomante?.emCombate || numeromante?.emCombate || contaDoGeomante(fonte) || combate?.maquina?.trocas) };
+    passar: !emCombate && Boolean(magias?.ativas?.passar || guarda || furia?.ativa || samurai?.contam || monge?.conta || ladino?.conta || ninja?.conta || ranger?.conta || cavaleiro?.conta || clerigo?.conta || paladino?.conta || cruzado?.conta || contaDoAutomato(fonte) || druida?.conta || necromante?.conta || cronomante?.conta || numeromante?.conta || contaDoGeomante(fonte) || combate?.bloqueio || combate?.investida), fim: !emCombate && Boolean(monge?.emCombate || ladino?.emCombate || ninja?.emCombate || ranger?.emCombate || cavaleiro?.emCombate || clerigo?.emCombate || necromante?.conta || cronomante?.emCombate || numeromante?.emCombate || contaDoGeomante(fonte) || combate?.maquina?.trocas) };
   const soDado = turno.variantes.some((v) => v.soDado);
   for (const a of armas) a.outraMao = soDado && serveNaOutraMao(fonte, fonte.rep_arma[a.id]);
-  const abertas = Object.fromEntries(["golpes", "gritos", "tecnicas", "samurai", "ensinamentos", "monge", "ladino", "ninja", "ninja-hab", "presas", "ranger-hab", "orgulhos", "cav-hab", "cav-aliados", "cle-hab", "pal-hab", "dru-formas", "dru-hab", "nec-hab", "cro-hab", "num-hab"].map((k) => [k, Boolean(detalhes[`atq-${k}`])]));
-  return { ataques, armas, turno, ladino, ninja, ranger, cavaleiro, clerigo, paladino, druida, necromante, cronomante, numeromante, absorvidas, monge, furia, combate, samurai, abertas, contasAbertas: Boolean(detalhes["atq-contas"]) };
+  const abertas = Object.fromEntries(["golpes", "gritos", "tecnicas", "samurai", "ensinamentos", "monge", "ladino", "ninja", "ninja-hab", "presas", "ranger-hab", "orgulhos", "cav-hab", "cav-aliados", "cle-hab", "pal-hab", "cru-hab", "dru-formas", "dru-hab", "dru-ins", "nec-hab", "cro-hab", "num-hab"].map((k) => [k, Boolean(detalhes[`atq-${k}`])]));
+  return { ataques, armas, turno, ladino, ninja, ranger, cavaleiro, clerigo, paladino, cruzado, artifice, druida, necromante, cronomante, numeromante, absorvidas, monge, furia, combate, samurai, abertas, contasAbertas: Boolean(detalhes["atq-contas"]) };
 }

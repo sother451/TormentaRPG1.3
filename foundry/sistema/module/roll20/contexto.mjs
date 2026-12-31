@@ -12,7 +12,7 @@ import { contagemDePericias, periciasDadas, NOMES as NOMES_DAS_PERICIAS } from "
 import { conferenciaDaFicha } from "./prerequisitos.mjs";
 import { gruposDeTalentos, montarProgressao } from "./progressao.mjs";
 import { periciasLiberadas } from "./sem-treino.mjs";
-import { itensDePrestigio, prestigioSemRequisito } from "./prestigio.mjs";
+import { classesDaMesmaFamilia, itensDePrestigio, prestigioSemRequisito } from "./prestigio.mjs";
 import { blocoDaRaca } from "./racas.mjs";
 import { escolhaDoReino, REINOS } from "./reinos.mjs";
 
@@ -34,6 +34,7 @@ export function contextoDaProgressao(fonte, ficha, linhasDeTalento, { catalogo =
     // Botão "Classe de prestígio": quantas o personagem já pode escolher
     const prestigio = itensDePrestigio(fonte, ficha, catalogo, racas);
     prog.prestigio = prestigio.length ? { podem: prestigio.filter((c) => !c.bloqueado).length } : null;
+    prog.mesmaFamilia = classesDaMesmaFamilia(fonte, catalogo);
     prog.semRequisito = prestigioSemRequisito(fonte, ficha, catalogo, racas);
   }
   prog.raca = blocoDaRaca(fonte, racas);

@@ -471,6 +471,9 @@ CAMPOS_EXTRAS = {
         "xarma_treinamento": {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"},
         "xarma_secundaria": {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"},  # Voracidade e Dilacerar (barbaro.mjs)
         "xarma_atuacao": {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"},  # Musa Inspiradora (bardo.mjs)
+        "xarma_sagrada": {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"},  # Arma Sagrada (cruzado.mjs)
+        "xarma_int": {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"},  # Agite Antes de Usar e Eu Testo Minhas Armas (artifice.mjs)
+        "xarma_minha": {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"},  # Cano Raiado (artifice.mjs)
         # Acuidade: a arma tem a propriedade; "" = ataca com a habilidade da tabela Ataques (Força), "@{des_mod}" = Destreza
         "xarma_acuidade": {"original": "(foundry)", "tipo": "marcado", "inicial": False, "valorMarcado": "1"},
         "xarma_hab_ataque": {"original": "(foundry)", "tipo": "texto", "inicial": ""},

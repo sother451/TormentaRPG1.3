@@ -102,6 +102,13 @@ export function itensDePrestigio(system, ficha, catalogo, racas, { mestre = fals
   }).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
 }
 
+/** "Classes da mesma família não podem fazer multiclasse com elas mesmas" (usuário, 31/12/2026): [{ familia, classes }]. */
+export function classesDaMesmaFamilia(system, catalogo) {
+  const familias = new Map();
+  for (const c of classesDoPersonagem(system, catalogo)) if (c.dados?.grupo && c.dados.categoria !== "prestigio" && c.nivel > 0) familias.set(c.dados.grupo, new Set([...(familias.get(c.dados.grupo) ?? []), c.dados.nome]));
+  return [...familias].filter(([, nomes]) => nomes.size > 1).map(([familia, nomes]) => ({ familia, classes: [...nomes].join(" e ") }));
+}
+
 /** Classes de prestígio da ficha sem o pré-requisito: [{ nome, falta }]. */
 export function prestigioSemRequisito(system, ficha, catalogo, racas) {
   const conferir = conferencia(system, ficha, catalogo, racas, { mestre: true });

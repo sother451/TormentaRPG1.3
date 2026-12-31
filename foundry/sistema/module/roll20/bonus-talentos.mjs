@@ -26,9 +26,13 @@ import { efeitosDoNinja, estadoDoNinja } from "./ninja.mjs";
 import { bonusDaCelebridade, efeitosDoBardo, outraDaVontade } from "./bardo.mjs";
 import { aliadosNoCombate, ataqueDoAliado, bonusDoCapitao, caDoAliado, comVelocidade, efeitosDoCavaleiro, pontosDoLorde, pvDeGuerreiro, resistenciaDaOnda } from "./cavaleiro.mjs";
 import { bonusDaApatia } from "./clerigo.mjs";
+import { consagrado, efeitosDoCruzado } from "./cruzado.mjs";
+import { bonusDoAco, comHomunculo, efeitosDoArtifice } from "./artifice.mjs";
+import { modoNoArtifice } from "./automato.mjs";
 import { auraContraEncantamento, bonusDoPoder, efeitosDoPaladino } from "./paladino.mjs";
 import { segundosRoubados } from "./cronomante.mjs";
-import { efeitosDoDruida, modificadoresDaForma } from "./druida.mjs";
+import { efeitosDoDruida } from "./druida.mjs";
+import { efeitosDoMetamorfo, modificadoresDaFera } from "./metamorfo.mjs";
 import { efeitosDoNecromante, modificadoresDoNecromante } from "./necromante.mjs";
 import { caminhoDoCacador, efeitosDoRanger, estadoDoRanger, sentidosAgucados } from "./ranger.mjs";
 import { defesaDaFicha, impedidaPelaArmadura, PERICIAS_COM_PENALIDADE, sabeUsarArmadura, sabeUsarEscudo } from "./armadura.mjs";
@@ -191,7 +195,8 @@ export const BONUS_DE_HABILIDADES = {
   "cavaleiro-nobre-vassalo:autoconfianca": [b("CA", 0, { hab: "@{car_mod}", teto: (c) => c.nivelClasse + c.nivelEm("bardo") })],
   "monge:sexto-sentido": [b("CA", 0, { hab: "@{sab_mod}", teto: (c) => c.nivelClasse + (temCinto(c.system) ? 5 : 0), sem: "media" })],
   "monge:setimo-sentido": ["Iniciativa", "Percepçao"].map((a) => b(a, 0, { hab: "@{sab_mod}", teto: (c) => c.nivelClasse, sem: "media" })),
-  "metamorfo:forma-bestial": [b("CON", (c) => 2 * marcos(c.nivelClasse, [8, 16]))],
+  // "Bônus permanente": vale como atributo e soma com a Astúcia e a Resiliência (usuário, 31/12/2026)
+  "metamorfo:forma-bestial": [b("CON", (c) => 2 * marcos(c.nivelClasse, [8, 16]), { fonte: "" })],
   // Liga ao entrar em fúria e desliga ao sair (barbaro.mjs)
   "barbaro:furia": [["FOR", bonusDaFuria], ["CON", bonusDaFuria], ["CA", -2]].map(([a, v]) => ({ ...sit(a, v, "em fúria"), emUso: true })),
   "ninja:esquiva-engenhosa": [b("CA", 0, { hab: "@{int_mod}", teto: (c) => c.nivelClasse, sem: "media" })],
@@ -202,10 +207,15 @@ export const BONUS_DE_HABILIDADES = {
   "ninja:passo-ninja": [b("Acrobacia", passos), b("Furtividade", passos), b("Deslocamento", passosDeslocamento)],
   "monge:andar-na-nuven": [b("Atletismo", passos), b("Acrobacia", passos), b("Deslocamento", passosDeslocamento)],
   "barbaro:movimento-rapido": [b("Deslocamento", (c) => 1.5 * (1 + marcos(c.nivelClasse, [5, 10, 15, 20])))],
+  "metamorfo:cacador-primitivo": [sit("Sobrevivencia", 15, "rastrear criatura ferida ou sangrando")],
   "druida:instinto-feral": [b("Deslocamento", (c) => (c.nivelClasse >= 10 ? 3 : 0))],
-  "cruzado:passo-vanguarda": [sit("Deslocamento", 3, "com a Consagração ativa")],
+  "cruzado:passo-vanguarda": [b("Deslocamento", (c) => (consagrado(c.system) ? 3 : 0), { rotulo: "Consagração" })],
   "artifice:chave-sonica": [b("Oficio", (c) => 2 + 2 * marcos(c.nivelClasse, [5, 10, 15, 20])),
     sit("Ladinagem", (c) => 2 + 2 * marcos(c.nivelClasse, [5, 10, 15, 20]), "abrir fechaduras e operar mecanismos")],
+  // Um aliado: soma com a Chave Sônica (usuário, 31/12/2026)
+  "artifice:homunculo": [b("Oficio", (c) => (comHomunculo(c.system) ? 4 : 0), { fonte: "Aliado", rotulo: "Homúnculo" })],
+  // Modo Armadura e Modo Escudo do autômato: só enquanto ligados (a CA entra como armadura ou escudo, em armadura.mjs)
+  "artifice:companheiro-automato": [["Resistencias", "res"], ["Deslocamento", "desloca"]].map(([a, k]) => b(a, (c) => modoNoArtifice(c.system)?.[k] ?? 0, { fonte: "", rotulo: "Autômato vestido ou empunhado" })),
   "samurai:grito-kiai": ataqueEDano((c) => 2 + 2 * marcos(c.nivelClasse, [10, 18]), "nesta rodada").map((e) => ({ ...e, emUso: true })),
   "samurai:arma-ancestrai": ["Resistencias", "Pericias"].map((a) => ({ ...sit(a, 0, "contra a criatura escolhida"), ...SAB_INTEIRA, emUso: true })),
   "samurai:decisao-ancestrai": [{ ...sit("Pericias", 0, "no próximo teste"), ...SAB_INTEIRA, emUso: true }],
@@ -260,10 +270,11 @@ export const BONUS_DE_TALENTOS_DE_CLASSE = {
   "aplicar-constante": [b("CA", (c) => constanteDe(c.system))],
   "dados-do-destino": [b("Resistencias", (c) => destinoDe(c.system))],
   "roubar-segundos": [b("CA", (c) => segundosRoubados(c.system).ca), b("Iniciativa", (c) => segundosRoubados(c.system).iniciativa)],
-  "selvageria-do-lobo": ataqueEDano(3, "ataques naturais até o fim da próxima rodada"),
+  "fabrica-de-monstro": [{ ...sit("Diplomacia", 0, "com monstros"), ...SAB_INTEIRA }],
   "contra-o-mesmo-inimigo": ataqueEDano(4, "contra mortos-vivos"),
   "apatia-para-os-mortos": ["Ataques", "Toques", "Dano CaC", "Dano Dis", "Resistencias"].map((a) => b(a, (c) => bonusDaApatia(c.system))),
-  "a-fraqueza-do-aco": ataqueEDano(3, "contra armadura média ou pesada"),
+  // +3 ou +6, pelo botão do quadro do Artífice
+  "a-fraqueza-do-aco": ["Ataques", "Dano CaC", "Dano Dis", "Toques"].map((a) => b(a, (c) => bonusDoAco(c.system))),
   // Ao Alcance da Voz e o Freestyle ligam no quadro das músicas (bardo.mjs)
   "voracidade": [sit("Deslocamento", 6, "combatendo com duas armas")],
   "it-s-going-down": [sit("Deslocamento", 9, "depois de uma música, até o fim do turno")],
@@ -387,7 +398,7 @@ export function blocosDeEscolha(system, id, { classes = [], reinos = [], opcoes 
       base.opcoes = todas.map((o) => {
         const falta = o.nivel && ctx.nivelClasse < o.nivel ? `${o.nivel}º nível na classe` : o.exige && !ctx.feitas.some((x) => slug(x) === slug(o.exige)) ? o.exige : "";
         const marcada = marcadas.includes(o.nome);
-        return { nome: o.nome, texto: o.texto ?? o.nome, marcada, falta, travada: Boolean(falta) && !marcada,
+        return { nome: o.nome, texto: o.texto ?? o.nome, exige: o.exige ?? "", marcada, falta, travada: Boolean(falta) && !marcada,
           efeito: (o.efeitos ?? []).map((e) => [e, typeof e.valor === "function" ? e.valor(ctx) : e.valor]).filter(([, v]) => v)
             .map(([e, v]) => `${e.alvo} ${sinal(v)}`).join(", ") };
       });
@@ -435,7 +446,12 @@ export function atualizacaoDeEscolha(system, id, nome, marcar, { classes = [], o
     if (info.feitas >= info.max || info.opcoes.some((o) => o.nome === nome && o.travada)) return null;
     feitas.push(nome);
   }
-  if (!marcar) feitas = feitas.filter((x) => x !== nome);
+  if (!marcar) {
+    feitas = feitas.filter((x) => x !== nome);
+    // Desmarcar uma forma tira também as que dependem dela
+    const exige = new Map(blocos.flatMap((bl) => bl.opcoes.filter((o) => o.exige).map((o) => [o.nome, slug(o.exige)])));
+    for (let antes = -1; antes !== feitas.length;) { antes = feitas.length; feitas = feitas.filter((x) => !exige.has(x) || feitas.some((y) => slug(y) === exige.get(x))); }
+  }
   return { [`system.rep_talento.${id}.xtal_escolhas`]: feitas.join("|") };
 }
 
@@ -540,7 +556,7 @@ export function modificadoresDosTalentos(system, { classes = [], talentos: gerai
       if (!valor) continue;
       const origem = `${t.id}#e:${slug(nome)}:${k}`;
       desejadas.set(origem, { origem, nome: `${t.nome} — ${nome}${e.situacional ? ` (situacional: ${e.nota})` : ""}${sufixoPre}`,
-        tipo: e.alvo, hab: "0", extra: valor, situacional: Boolean(e.situacional), escolha: null, desligado, fonte: fonteDe(t) });
+        tipo: e.alvo, hab: "0", extra: valor, situacional: Boolean(e.situacional), escolha: null, desligado, fonte: e.fonte ?? fonteDe(t) });
     }
     if (!efeitos) continue;
     // Já somado à mão, com o mesmo nome, numa linha de Modificadores: não conta duas vezes
@@ -679,7 +695,7 @@ export function sincronizacaoDeModificadores(system, { novoId, apagar }, condico
   if (condicoes) for (const [k, d] of modificadoresDasCondicoes(condicoes, system)) desejadas.set(k, d);
   for (const [k, d] of modificadoresDosItens(system)) desejadas.set(k, d);
   for (const [k, d] of modificadoresDasMagias(system)) desejadas.set(k, d);
-  for (const [k, d] of modificadoresDaForma(system)) desejadas.set(k, d);
+  for (const [k, d] of modificadoresDaFera(system)) desejadas.set(k, d);
   const arcanas = [...modificadoresDasMagias(system).values()].filter((d) => d.tipo === "CA" && /^Armadura (Arcana|de Trevas)/i.test(d.nome));
   for (const [k, d] of modificadoresDoNecromante(system, Math.max(0, ...arcanas.map((d) => d.extra)))) desejadas.set(k, d);
   const update = {};
@@ -799,6 +815,9 @@ export function bonusDeArma(system, arma = {}, mod = undefined, { pvMax = 0, sem
   let espAtaque = 0, espDano = 0;
   const ladino = efeitosDoLadino(system, { semGolpe });
   const magica = ataqueMagico(system, ladino.furtivo ? { ...arma, furtivo: true } : arma, mod);
+  // Arma Sagrada: daqui em diante a arma tem o dano e o crítico da tabela do Cruzado
+  const cruzado = efeitosDoCruzado(system, arma, { semGolpe, base: magica?.base });
+  if (cruzado.sagrada) arma = { ...arma, xarma_dano: cruzado.sagrada.dado, xarma_critico: cruzado.sagrada.critico, xarma_multiplicador: cruzado.sagrada.multiplicador };
   const base = magica?.base || baseAncestral(arma), grupo = grupoDaArma(base, arma.xarma_nome), escolhidos = gruposEscolhidos(system, treino ? treino + 1 : 0);
   const peloGrupo = { xarma_treinamento: escolhidos.treino.includes(grupo), xarma_especializada: disponiveis.xarma_especializada && escolhidos.irmao.includes(grupo) };
   const especializada = (arma.xarma_especializada || peloGrupo.xarma_especializada) && disponiveis.xarma_especializada;
@@ -855,8 +874,9 @@ export function bonusDeArma(system, arma = {}, mod = undefined, { pvMax = 0, sem
   // Instrumentos Mortais: "pode" usar Inteligência no ataque; entra quando é maior que a habilidade da arma
   const daArma = samurai.foco ? "sab" : distancia ? refDe(system.ataque_dis_mod ?? "@{des_mod}") : acuidadeDaArma(system, arma).comDestreza ? "des" : refDe(system.ataque_cac_mod ?? "@{for_mod}");
   const necromante = efeitosDoNecromante(system, arma, { natural: ehNatural(arma), mod });
-  const trocaHab = necromante.int ?? (mod && ninja.int && ninja.int.valor > (daArma ? mod(daArma) : 0) ? ninja.int : null);
-  if (necromante.int) fontes.push("Foice Negra: INT no ataque e no dano"); else if (trocaHab) fontes.push(`Instrumentos Mortais: ${trocaHab.nome} no ataque`);
+  const artifice = efeitosDoArtifice(system, arma, { mod });
+  const trocaHab = necromante.int ?? artifice.int ?? (mod && ninja.int && ninja.int.valor > (daArma ? mod(daArma) : 0) ? ninja.int : null);
+  if (necromante.int) fontes.push("Foice Negra: INT no ataque e no dano"); else if (trocaHab && !artifice.int) fontes.push(`Instrumentos Mortais: ${trocaHab.nome} no ataque`);
   const ranger = efeitosDoRanger(system, { semGolpe, magica });
   ataque += ranger.ataque; partes.push(...ranger.partes);
   const cavaleiro = efeitosDoCavaleiro(system, { distancia, semGolpe });
@@ -864,6 +884,8 @@ export function bonusDeArma(system, arma = {}, mod = undefined, { pvMax = 0, sem
   const paladino = efeitosDoPaladino(system, { distancia, semGolpe, mod });
   // Golpe Divino não disputa fonte: soma com Poder Sagrado e Soar de Sinos (usuário, 30/12/2026)
   if (paladino.golpe) { ataque += paladino.golpe.ataque; dano += paladino.golpe.dano; partes.push({ nome: "Golpe Divino", ...paladino.golpe }); fontes.push("Golpe Divino"); }
+  if (cruzado.adv) somar("Talento de Classe", 0, cruzado.adv, "Força na Adversidade");
+  for (const p of artifice.partes) { ataque += p.ataque; dano += p.dano; partes.push(p); }
   if (paladino.sinos) somar("Talento de Classe", paladino.sinos, paladino.sinos, "Soar de Sinos");
   const bardo = efeitosDoBardo(system, arma, { distancia, semGolpe, arco: distancia && /(^|-)arcos?(-|$)/.test(slug(`${arma.xarma_nome ?? ""} ${base ?? ""}`)) });
   for (const [fonte, a, d, nome] of bardo.somas) {
@@ -879,7 +901,9 @@ export function bonusDeArma(system, arma = {}, mod = undefined, { pvMax = 0, sem
     somar("Talento da Tormenta", 0, 1 + Math.floor(outros / 2), "Golpes da Tempestade");
   }
   const druida = efeitosDoDruida(system, arma, { natural: ehNatural(arma), desarmado: ehDesarmado(arma, base), cac: !distancia, dado: ninja.dado || dadoAteAqui });
-  for (const [fonte, a, d, nome] of druida.somas) somar(fonte, a, d, nome);
+  const metamorfo = efeitosDoMetamorfo(system, arma, { natural: ehNatural(arma), cac: !distancia });
+  for (const [fonte, a, d, nome] of [...druida.somas, ...metamorfo.somas]) somar(fonte, a, d, nome);
+  for (const p of metamorfo.partes) { ataque += p.ataque; dano += p.dano; partes.push(p); }
   for (const [fonte, a, d, nome] of [...necromante.somas, ...somasDoGemeo(system, arma, mod)]) somar(fonte, a, d, nome);
   // "Aumentos de categoria não são cumulativos, independente da fonte" (site, Combate): fica o da Arma Secundária, se houver
   const montada = cavaleiro.sobeDado && !barbaro.dado ? umaCategoriaAcima(ninja.dado || dadoAteAqui) : "";
@@ -887,10 +911,10 @@ export function bonusDeArma(system, arma = {}, mod = undefined, { pvMax = 0, sem
   for (const [fonte, a, d, nome] of magias.somas) somar(fonte, a, d, nome);
   if (magias.encantamento) { ataque += magias.encantamento; dano += magias.encantamento; partes.push({ nome: "Arma Gloriosa", ataque: magias.encantamento, dano: magias.encantamento }); }
   fontes.push(...magias.fontes);
-  margem += classe.margem + barbaro.margem + samurai.margem + monge.margem + magias.margem + ladino.margem + ranger.margem + cavaleiro.margem + bardo.margem + paladino.margem;
+  margem += classe.margem + barbaro.margem + samurai.margem + monge.margem + magias.margem + ladino.margem + ranger.margem + cavaleiro.margem + bardo.margem + paladino.margem + cruzado.margem + metamorfo.margem + artifice.margem;
   for (const [nome, valor] of [...classe.danos, ...samurai.danos, ...ladino.danos, ...ninja.danos]) { dano += valor; partes.push({ nome, ataque: 0, dano: valor }); }
-  fontes.push(...classe.fontes, ...barbaro.fontes, ...samurai.fontes, ...monge.fontes, ...ladino.fontes, ...ninja.fontes, ...ranger.fontes, ...cavaleiro.fontes, ...bardo.fontes, ...paladino.fontes);
-  return { ataque, dano, margem, mult: classe.mult + barbaro.mult + samurai.mult + monge.mult + ladino.mult + ranger.mult + cavaleiro.mult + bardo.mult + paladino.mult, golpeDivino: paladino.golpe, voz: bardo.voz, atuacao: bardo.atuacao, dados: classe.dados, trocaHab, ninja: ninja.usa, ranger: ranger.usa, dado: magias.dado || montada || druida.dado || ninja.dado || monge.dado || samurai.dado || classe.dado || barbaro.dado || ponta, foco: samurai.foco, tecnicas: samurai.preparadas, ensinamentos: monge.preparados, texto: samurai.texto + monge.texto + ladino.texto + ninja.texto + ranger.texto + cavaleiro.texto + druida.texto + necromante.texto, furtivo: ladino.furtivo, rerola: barbaro.rerola, grito: semGolpe ? null : gritoPreparado(system), golpes, golpesFora: preparados.filter((g) => !golpes.includes(g)), grupo, peloGrupo, partes, extras: [...(magica?.extras ?? []), ...classe.extras, ...magias.extras, ...ladino.extras, ...ninja.extras, ...ranger.extras, ...cavaleiro.extras], magica, fontes, disponiveis };
+  fontes.push(...classe.fontes, ...barbaro.fontes, ...samurai.fontes, ...monge.fontes, ...ladino.fontes, ...ninja.fontes, ...ranger.fontes, ...cavaleiro.fontes, ...bardo.fontes, ...paladino.fontes, ...cruzado.fontes, ...metamorfo.fontes, ...artifice.fontes);
+  return { ataque, dano, margem, mult: classe.mult + barbaro.mult + samurai.mult + monge.mult + ladino.mult + ranger.mult + cavaleiro.mult + bardo.mult + paladino.mult + cruzado.mult + metamorfo.mult + artifice.mult, intNoDano: Boolean(artifice.int) && !necromante.int, sagrada: cruzado.sagrada, canaliza: cruzado.canaliza, adversidade: cruzado.adv, golpeDivino: paladino.golpe, voz: bardo.voz, atuacao: bardo.atuacao, dados: classe.dados, trocaHab, ninja: ninja.usa, ranger: ranger.usa, dado: cruzado.sagrada?.dado || magias.dado || montada || druida.dado || ninja.dado || monge.dado || samurai.dado || classe.dado || barbaro.dado || ponta, foco: samurai.foco, tecnicas: samurai.preparadas, ensinamentos: monge.preparados, texto: samurai.texto + monge.texto + ladino.texto + ninja.texto + ranger.texto + cavaleiro.texto + druida.texto + metamorfo.texto + necromante.texto, furtivo: ladino.furtivo, rerola: barbaro.rerola, grito: semGolpe ? null : gritoPreparado(system), golpes, golpesFora: preparados.filter((g) => !golpes.includes(g)), grupo, peloGrupo, partes, extras: [...(magica?.extras ?? []), ...classe.extras, ...magias.extras, ...ladino.extras, ...ninja.extras, ...ranger.extras, ...cavaleiro.extras], magica, fontes, disponiveis };
 }
 
 /** Alguma arma da ficha serve para este golpe? (sem armas na aba Ataques, sim) */

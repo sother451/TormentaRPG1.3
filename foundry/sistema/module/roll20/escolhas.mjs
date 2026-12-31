@@ -11,6 +11,7 @@
  * Puro (testável em Node).
  */
 import { ESTILOS, estilosDoBardo } from "./bardo.mjs";
+import { formasPermanentes } from "./druida.mjs";
 import { GRUPOS_DE_ARMAS } from "./guerreiro.mjs";
 import { NOMES_DE_ARMAS } from "./samurai.mjs";
 import { slug } from "./texto.mjs";
@@ -19,7 +20,7 @@ const marcos = (nivel, lista) => lista.filter((n) => nivel >= n).length;
 const nomes = (lista) => lista.map((nome) => ({ nome }));
 const nosNiveis = (...lista) => (c) => marcos(c.nivelClasse, lista);
 const uma = () => 1;
-const b = (alvo, valor) => ({ alvo, valor });
+const b = (alvo, valor, extra = {}) => ({ alvo, valor, ...extra });
 const s = (alvo, valor, nota) => ({ alvo, valor, situacional: true, nota });
 
 const ENERGIAS = ["Ácido", "Eletricidade", "Fogo", "Frio", "Sônico"];
@@ -52,16 +53,12 @@ function doSite(classe, lista, efeitos = {}) {
       exige: !nivel && o.prerequisito ? o.prerequisito.replace(/\s+ativo$/i, "") : "" };
   });
 }
-const EM_FORMA = "em Forma Selvagem";
-const FORMAS = {
-  "instintos-apurados": [s("Percepçao", 4, EM_FORMA)], "pernas-poderosas": [s("Deslocamento", 6, EM_FORMA)],
-  "lebre": [s("Atletismo", 10, EM_FORMA), s("Acrobacia", 10, EM_FORMA)]
-};
 /** Forma Selvagem: quantas vem do nome na tabela, "Forma Selvagem (3 Formas)"; Elementalista aumenta e dá mais uma. */
-const formas = (classe, comElementalista, { rotulo = "Formas ativas", efeitos = FORMAS } = {}) => ({
-  rotulo, livre: true, fechado: true, textos: true,
+const formas = (classe, comElementalista) => ({
+  rotulo: "Formas marcadas (assuma na aba Ataques)", livre: true, fechado: true, textos: true,
   quantas: (c) => (c.tem("elementalista") ? comElementalista : Number(/\((\d+) Formas?\)/i.exec(c.nome)?.[1]) || 0),
-  opcoes: (c) => [...doSite(classe, "formas-selvagens", efeitos)(c), ...(c.tem("elementalista") ? [{ nome: "Forma Elemental", texto: "Veja o talento Elementalista." }] : [])]
+  // As permanentes da Forma Fluida já estão ativas: não se marcam de novo, e valem como pré-requisito das outras
+  opcoes: (c) => [...doSite(classe, "formas-selvagens")(c).filter((o) => !formasPermanentes(c.system).includes(slug(o.nome))).map((o) => (formasPermanentes(c.system).includes(slug(o.exige)) ? { ...o, exige: "" } : o)), ...(c.tem("elementalista") ? [{ nome: "Forma Elemental", texto: "Veja o talento Elementalista." }] : [])]
 });
 
 const IMUNIDADES = (c) => ({ total: c.feitas.includes("Imunidades") ? 1 + Math.floor(c.tormenta / 7) : 0 }).total;
@@ -105,10 +102,10 @@ export const ESCOLHAS_DE_CLASSE = {
     opcoes: doSite("monge", "ensinamentos-do-monasterio") }],
   "ladino:maestria-em-pericia": [{ rotulo: "Perícias treinadas em que pode escolher 10", modo: "lista", quantas: (c) => (c.nivelClasse >= 4 ? 6 : 0), opcoes: (c) => nomes(treinadas(c)) }],
   "metamorfo:forma-bestial": [{ rotulo: "Atributo", quantas: nosNiveis(8),
-    opcoes: ["FOR", "DES"].map((a) => ({ nome: a === "FOR" ? "Força" : "Destreza", efeitos: [b(a, (c) => 2 * marcos(c.nivelClasse, [8, 16]))] })) }],
+    opcoes: ["FOR", "DES"].map((a) => ({ nome: a === "FOR" ? "Força" : "Destreza", efeitos: [b(a, (c) => 2 * marcos(c.nivelClasse, [8, 16]), { fonte: "" })] })) }],
   "metamorfo:aspecto-natureza": [{ rotulo: "Tamanho", quantas: uma, opcoes: nomes(["Aumentar uma categoria", "Diminuir uma categoria"]) }],
   "metamorfo:forma-selvagem": [formas("metamorfo", 15)],
-  "druida:forma-selvagem": [formas("druida", 8, { rotulo: "Formas marcadas (assuma na aba Ataques)", efeitos: {} })],
+  "druida:forma-selvagem": [formas("druida", 8)],
   "ninja:truque-ninja": [{ rotulo: "Truques preparados", livre: true, fechado: true, textos: true, quantas: (c) => (c.nivelClasse >= 4 ? 2 + marcos(c.nivelClasse, [7, 10, 13, 16, 19]) : 0),
     opcoes: doSite("ninja", "truques-ninja") }],
   "alquimista-drogadora:sangue-rosa": [{ rotulo: "Características", quantas: nosNiveis(1, 5, 10),
@@ -138,6 +135,7 @@ export const ESCOLHAS_DE_TALENTO = {
   "rapidez-de-recarga": texto("Arma", armas), "rapidez-de-recarga-aprimorada": texto("Arma", armas), "perito-em-arma": texto("Arma", armas),
   "artista-em-conjunto-solo": caixas("Situação", ["Conjunto", "Solo"]),
   "dominar-magia": texto("Magia", magias), "foco-em-magia": texto("Magia", magias), "foco-em-magia-aprimorado": texto("Magia", magias),
+  "forma-fluida": [{ rotulo: "Formas permanentes", quantas: () => 2, opcoes: doSite("metamorfo", "formas-selvagens") }],
   "coracao-selvagem": texto("Magia divina de até 6º ciclo", null, 2),
   "expert-em-catalisador": caixas("Catalisador", ["Cajado", "Cetro", "Varinha", "Orbe"]),
   "substituicao-elemental": caixas("Elemento", ENERGIAS),

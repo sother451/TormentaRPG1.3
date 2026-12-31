@@ -5,6 +5,7 @@
  * O visual, a busca e os filtros são os das abas Magias e Habilidades (ligarAbaDeMagias).
  */
 import { FICHA } from "./campos.mjs";
+import { calculadora } from "./artifice.mjs";
 import { categoriaDoItem, itensDoInventario, limiteDeItens, ocupaVaga } from "./itens-magicos.mjs";
 
 const numero = (v) => { const n = Number(String(v ?? "").replace(",", ".")); return Number.isFinite(n) ? n : 0; };
@@ -106,6 +107,6 @@ export function abaDeInventario(fonte, ficha, { ui = {}, detalhes = {} } = {}) {
   const filtros = Object.entries({ tipo: "Tipo", estado: "Equipado ou não" }).map(([chave, rotulo]) => ({ chave, rotulo,
     opcoes: [...new Set(linhas.map((l) => l.filtros[chave]).filter(Boolean))].map((v) => ({ v, t: v })) })).filter((f) => f.opcoes.length > 1);
   // Listas com os nomes da aba Magias (é o mesmo código que troca e filtra): preparadas = À mão, conhecidas = Tudo
-  return { ...topo(fonte, ficha), lista: ui.lista ?? (aMao.length ? "preparadas" : "conhecidas"), filtros,
+  return { ...topo(fonte, ficha), lista: ui.lista ?? (aMao.length ? "preparadas" : "conhecidas"), filtros, calculadora: calculadora(fonte), calculando: Boolean(detalhes["inv-fabricar"]),
     aMao: { total: aMao.length, linhas: agrupar(aMao).flatMap((g) => g.linhas) }, tudo: { total: linhas.length, grupos: agrupar(linhas) } };
 }

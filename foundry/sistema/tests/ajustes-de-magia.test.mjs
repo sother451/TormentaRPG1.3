@@ -167,7 +167,8 @@ assert.equal(conta(novo([["Cronomante", 5]], ["Regra de Três"]), "Bola de Fogo"
 {
   const s = novo([["Cruzado", 6]], ["Resolução do Cruzado"]);
   const nome = compendio.find((m) => m.system.ciclo === 2 && m.system.alcance === "Pessoal" && m.system.tempo === "Ação Padrão").name;
-  assert.deepEqual([conta(s, nome, "cruzado", { prece: 1 }).gasto, conta(s, nome, "cruzado", { prece: 1, resolucao: 1 }).gasto, conta(s, nome, "cruzado", { resolucao: 1 }).gasto], [4, 3, 2]);
+  const com = { ...s, armadura: "Couro", armadura_ca: 2, armadura_equipado: true, rep_talento: { ...Object.fromEntries(Object.entries(s.rep_talento).filter(([, t]) => t.xtal_concedido !== "cruzado:arma-sagrada")), arma: { nome: "Arma Sagrada", xtal_concedido: "cruzado:arma-sagrada", xtal_estado: '{"arm":true}' } } };
+  assert.deepEqual([conta(s, nome, "cruzado", { prece: 1 }).gasto, conta(com, nome, "cruzado", { prece: 1 }).gasto, conta(com, nome, "cruzado", {}).gasto], [4, 3, 2], "Resolução só com a Armadura Sagrada");
 }
 { // Elfo: +2 de CD só nas arcanas
   const s = novo([["Cronomante", 1], ["Clérigo", 1]], [], { raca: "Elfos", rep_mods: { r: { xmod_origem: "raca:elfos#1", xmod_tipo: "Magia CD", xmod_nome: "Elfos (situacional: magias arcanas)", xmod_extra: 2, xmod_equip: false } } });

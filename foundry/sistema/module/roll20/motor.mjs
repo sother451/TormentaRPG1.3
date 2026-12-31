@@ -14,6 +14,7 @@ import { bonusDaRaca } from "./racas.mjs";
 import { marcarCampo } from "./conta.mjs";
 import { atributoNaCa, defesaDaFicha, resumoDaDefesa } from "./armadura.mjs";
 import { intNasPericias } from "./ninja.mjs";
+import { temMenteSelvagem } from "./forma.mjs";
 import { bonusSemTreino, conhecimentoGeral } from "./sem-treino.mjs";
 import { atributosNulos, temAnticarisma, viraLich } from "./atributos-nulos.mjs";
 
@@ -122,6 +123,7 @@ export class FichaRoll20 {
     this.defesa = defesaDaFicha(fonte);
     this.bonusSemTreino = bonusSemTreino(fonte);
     this.intNasPericias = intNasPericias(fonte);
+    this.menteSelvagem = temMenteSelvagem(fonte) && !this.anticarisma;
     this.conhecimentoGeral = conhecimentoGeral(fonte);
     this._cache = new Map();
     this.rodarScripts();
@@ -340,9 +342,15 @@ export class FichaRoll20 {
     }
     // Hierarquia do Clã (Ninja): Inteligência no lugar de Carisma nas perícias, quando for maior
     const troca = this.intNasPericias ? inteiro(this.script.int_mod) - inteiro(this.script.car_mod) : 0;
-    if (troca > 0) for (const p of PERICIAS) if (this.salvos[`${p}_hab`] === "@{car_mod}") {
+    if (troca > 0) for (const p of PERICIAS) if (this.salvos[`${p}_hab`] === "@{car_mod}" && !(p === "intimidacao" && this.menteSelvagem)) {
       lista[`${p}_outros`] += troca;
       (this.origens.porValor[`${p}_outros`] ??= []).push({ nome: "INT no lugar de CAR (Hierarquia do Clã)", valor: troca });
+    }
+    // Mente Selvagem (Metamorfo): Intimidação com Força no lugar de Carisma, seja maior ou menor
+    const daForca = this.menteSelvagem && this.salvos.intimidacao_hab === "@{car_mod}" ? inteiro(this.script.for_mod) - inteiro(this.script.car_mod) : 0;
+    if (daForca) {
+      lista.intimidacao_outros += daForca;
+      (this.origens.porValor.intimidacao_outros ??= []).push({ nome: "FOR no lugar de CAR (Mente Selvagem)", valor: daForca });
     }
     Object.assign(this.script, lista);
     for (const l of this.reps.pms ?? []) l.script.xpm_outros = lista.pm_outros + (pmDaClasse[l.salvos.xpm_classe] ?? 0);

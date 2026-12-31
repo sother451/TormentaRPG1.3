@@ -1346,6 +1346,25 @@
 .tormenta13-r20 .charsheet .t13-cmp-evolucao { margin: 12px 0 8px; }
 .tormenta13-r20 .charsheet .t13-cmp-evolucao summary { width: fit-content; font-size: 14px; }
 .tormenta13-r20 .charsheet .t13-cmp-evolucao summary span { font-size: 12px; color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-aut-mods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.tormenta13-r20 .charsheet .t13-cmp-evolucao h5 { margin: 8px 0 4px; font-size: 13px; }
+.tormenta13-r20 .charsheet .t13-aut-mods > div { padding: 6px 10px; background: var(--m-cartao); border: 1px solid var(--m-borda); border-radius: 6px; }
+.tormenta13-r20 .charsheet .t13-aut-mods > .tem { border-color: var(--m-forte); }
+.tormenta13-r20 .charsheet .t13-aut-mods .t13-cmp-menus { align-items: center; }
+.tormenta13-r20 .charsheet .t13-aut-mods .t13-cmp-menus > b { flex: 1; }
+.tormenta13-r20 .charsheet .t13-aut-mods .t13-cmp-menus select { flex: 0 1 150px; width: auto; min-width: 0; height: 28px; font-weight: normal; }
+.tormenta13-r20 .charsheet .t13-aut-mods button { width: auto; padding: 3px 10px; border: 1px solid var(--m-borda); border-radius: 5px; background: none; color: var(--m-texto); }
+.tormenta13-r20 .charsheet .t13-aut-mods button:hover { background: var(--m-forte); color: var(--m-sobre-forte); }
+.tormenta13-r20 .charsheet .t13-aut-mods p { margin: 3px 0 0; font-size: 12.5px; line-height: 1.4; }
+.tormenta13-r20 .charsheet .t13-aut-mods .t13-aut-pede, .tormenta13-r20 .charsheet .t13-aut-passou { color: var(--m-aviso) !important; }
+.tormenta13-r20 .charsheet .t13-aut-talentos { display: block; width: auto; margin: 0 0 8px; font-size: 12px; text-align: left; }
+.tormenta13-r20 .charsheet .t13-fab { margin: 8px 0; }
+.tormenta13-r20 .charsheet .t13-fab > summary { width: fit-content; }
+.tormenta13-r20 .charsheet .t13-fab > .repitem { padding: 8px 10px; }
+.tormenta13-r20 .charsheet .t13-fab .t13-cmp-pontos { align-items: end; }
+.tormenta13-r20 .charsheet .t13-fab .t13-cmp-pontos span { display: block; font-size: 12px; color: var(--m-suave); }
+.tormenta13-r20 .charsheet .t13-fab .t13-cmp-pontos b { font-size: 18px; }
+.tormenta13-r20 .charsheet .t13-fab button { width: auto; padding: 2px 10px; }
 .tormenta13-r20 .charsheet .t13-cmp-pontos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 12px; }
 .tormenta13-r20 .charsheet .t13-cmp-pontos label { width: auto; margin: 0; font-size: 12px; text-align: left; }
 .tormenta13-r20 .charsheet .t13-cmp-pontos label.falta { color: var(--m-aviso); }

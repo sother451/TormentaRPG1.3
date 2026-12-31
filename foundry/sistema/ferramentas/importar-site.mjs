@@ -372,6 +372,26 @@ function habilidadeMagias(c, secoes) {
   c.habilidades.push({ id: "magias", nome: "Magias", descricao: s.paragraphs.map((p) => `* ${manter(p)}`).join("\n"), talentoDoVigesimo: false });
   c.tabela[0].habilidades.push("Magias");
 }
+/**
+ * Quadro de várias colunas dentro da descrição: título das colunas e uma célula por linha. As células seguem o site
+ * quando a primeira coluna (o nível) é a mesma.
+ */
+function corrigirQuadros(texto, quadros) {
+  const linhas = texto.split("\n");
+  for (const q of quadros) {
+    const titulo = slug(q.headers.join(" ")), celulas = q.rows.flat().map(manter), n = q.headers.length;
+    for (let i = 0; i < linhas.length; i++) {
+      let j = i, junto = "";
+      while (j < linhas.length && junto.length < titulo.length) junto = slug(`${junto} ${linhas[j++]}`);
+      if (junto !== titulo || j + celulas.length > linhas.length) continue;
+      if (q.rows.some((r, k) => slug(linhas[j + k * n]) !== slug(r[0]))) continue;
+      celulas.forEach((v, k) => { if (slug(linhas[j + k]) !== slug(v)) { quadrosCorrigidos.push(`${linhas[j + k]} → ${v}`); linhas[j + k] = v; } });
+      break;
+    }
+  }
+  return linhas.join("\n");
+}
+const quadrosCorrigidos = [];
 const semPar = [];
 const acrescimos = [];
 let corrigidos = 0;
@@ -428,6 +448,7 @@ for (const c of progressao) {
   for (const h of c.habilidades) {
     const secao = secoes.get(slug(h.nome)) ?? secoes.get(TITULO_NO_SITE[slug(h.nome)]);
     if (secao) trocar(h, secao.paragraphs);
+    h.descricao = corrigirQuadros(h.descricao, (secao?.tables ?? []).filter((q) => q.headers.length > 1));
     // O começo da lista de Formas Selvagens vinha grudado no fim de Convocar Espíritos (Druida)
     if (h.id === "convocar-espirito") h.descricao = h.descricao.split("\nFormas Selvagens\n")[0];
   }
@@ -439,6 +460,7 @@ for (const c of progressao) {
   }
 }
 gravar("classes-progressao", progressao);
+if (quadrosCorrigidos.length) console.log(`- quadros das classes: ${quadrosCorrigidos.join("; ")}`);
 
 // Listas de opções das classes (golpes, posturas, gritos, músicas...): seções de nível 1 com itens de nível 4
 const idNoFoundry = Object.fromEntries(Object.entries(ID_NO_SITE).map(([foundry, site]) => [site, foundry]));

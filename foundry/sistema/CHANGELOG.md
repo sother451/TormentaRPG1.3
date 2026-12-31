@@ -3,6 +3,42 @@
 Da versão mais nova para a mais antiga. Cada versão traz o que mudou para quem joga; no fim ficam as
 [regras decididas pela mesa](#regras-decididas-pela-mesa) e o que [ainda está na mão ou em aberto](#ainda-na-mão-ou-em-aberto).
 
+## 0.8.16 — 31/12/2026
+
+- **Cruzado revisado inteiro**, com um quadro próprio na aba Ataques.
+  - **Arma Sagrada:** uma caixinha no cartão de cada arma. Marcada, o dano, a margem e o multiplicador são os da tabela do seu nível; Força, aprimoramentos, encantamentos e talentos continuam. Uma arma por vez, ou duas com Arte da Guerra.
+  - **Canalizar Destruição:** o botão ativa, e clicar de novo cancela de graça. O próximo ataque com a Arma Sagrada na mesma rodada soma os dados e gasta o uso. Sem ataque, ele apaga no seu próximo turno e o uso não é gasto. Vale em um ataque por rodada: depois de usar, só volta no próximo turno. Com Força da Convicção, você se cura no mesmo valor.
+  - **Armadura Sagrada:** liga e desliga. Ligada, a CA é a da tabela mais o aprimoramento, com Máx DES 0 e sem penalidade. O botão Recuperar PV vale 1 vez por dia, com 0 PV ou menos.
+  - **Consagração:** conta as rodadas. No começo de cada turno seu, o chat mostra o dano nos inimigos e a cura dos aliados. Barricada da Fé e os +3m do Passo da Vanguarda entram sozinhos.
+  - **Santificação:** ao lançar uma magia pessoal, os PV temporários entram sozinhos. Força na Adversidade guarda o dano do próximo ataque.
+  - **Botões:** Decreto Sagrado, Aspecto da Guerra, Inquisidor Incansável, Comando Virtuoso, Barricada Sagrada, Das Cinzas às Cinzas, Momento de Glória e Veredito Final.
+  - **Resolução do Cruzado** entra sozinha na Prece de Combate, com a Armadura Sagrada ligada.
+- **Metamorfo revisado inteiro**, com o quadro **Forma Selvagem** na aba Ataques.
+  - **31 formas:** marque as formas e clique em **Assumir a forma**. CA, ataque, dano, deslocamento, sentidos e armas naturais entram de uma vez e saem ao voltar ao normal. Assumir ou trocar gasta 1 uso; cair inconsciente desfaz. As formas que dependem de outra ficam apagadas até você marcar a outra.
+  - **Armas naturais:** Garras, Mordida, Ferrão, Bico e Pancada aparecem em Armas, já com o dano do nível e do tamanho. O chat lembra Veneno, Presas Perfurantes, Ferrão, Peso Pesado e a Fúria Primal.
+  - **Botões:** Dilacerar, Constrição, Pisotear, Teia, Investida Aérea, Passar por animal, Instinto Carnívoro, Selvageria do Tigre e Dano da manobra (Selvageria do Touro).
+  - **Acerto crítico:** um botão que liga a cura da Regeneração Frenética por 3 rodadas e devolve 1 uso com Garra Atroz.
+  - **Selvageria do Lobo** liga sozinha ao assumir, trocar ou ativar uma forma, e conta as rodadas.
+  - **Aspecto da Natureza:** o tamanho escolhido agora muda a ficha, só com a parte boa. **Forma Fluida** tem botões para três tamanhos maior ou menor, RD 10/mágica e duas formas permanentes, escolhidas na aba Habilidades.
+  - **Instintos Afiados:** Perfeição dos Animais sempre ativa, e um menu para dividir o +5 entre bônus e encantamentos da Forja.
+  - **Mente Selvagem:** Intimidação usa Força. A ficha avisa quando há armas, armadura ou magias, mas não bloqueia.
+- **Artífice revisado inteiro**, com um quadro próprio na aba Ataques e a aba **Autômato**.
+  - **Companheiro Autômato:** escolha a postura e o tamanho, e a ficha calcula PV, CA, ataque, dano, resistências e perícias. Ele tem duas pancadas e ganha ataques extras pelo BBA.
+  - **Modificações:** as 26 estão na lista, com preço e pré-requisito. A ficha conta as vagas e corta o preço pela metade a partir do 13º nível. As passivas somam sozinhas; as ativas viram botões, que rolam e contam os usos do dia.
+  - **Modo Escudo e Modo Armadura:** ligados, os bônus do autômato entram na sua ficha, no lugar da armadura ou do escudo. Se você já usa uma dessas peças, a ficha pede para tirar antes; equipar outra encerra o modo. O Modo Armadura conta 10 rodadas e mostra o botão **Pancada do Autômato**, com o ataque e o dano dele.
+  - **Destruído:** um botão rola 1d4 e deixa você atordoado por essas rodadas. Matriz de Proteção deixa o autômato inativo em vez de destruído, e Ele Vive! dá um segundo contador de PV.
+  - **Fabricação:** no Inventário, digite o preço do item e veja o custo em matérias-primas e o tempo. A Forja também mostra isso e avisa quando o bônus passa do que o seu nível permite.
+  - **Frasco Escarlate:** escolha a magia de cura e beba, uma vez por dia, sem gastar PM.
+  - **Agite Antes de Usar e Eu Testo Minhas Armas:** a caixinha "Usar INT", no cartão da arma, troca os atributos que ela já usa. **Cano Raiado** tem a caixinha "Feita por mim".
+  - **Afie Antes de Usar:** gasta os PM e soma o dano na arma até você encerrar. Com INT +3 ou menos, não há bônus. **Oficina de Campo** dá +1 no ataque de uma arma, ou penalidade 1 menor na armadura ou no escudo, por um dia.
+  - **A Fraqueza do Aço** virou um botão: +3, +6 ou desligado. Vale também para o autômato e não aparece mais como linha para ligar em Modificadores.
+  - **Botões com usos do dia:** Improviso Mágico e Controlar Construtos. O **Homúnculo** dá +4 em Ofício e RD 5, e desliga quando ele não está por perto.
+- **Forma Bestial (Metamorfo)** é atributo permanente: agora soma com Astúcia e Resiliência no mesmo atributo.
+- **Classes da mesma família:** a aba Progressão avisa quando o personagem mistura classes que não fazem multiclasse entre si, como Druida e Metamorfo.
+- **Corrigido:** talentos com o mesmo nome em várias classes eram conferidos pela classe errada e ficavam desligados. Valia para Resiliência Feral, Recomposição Rápida, A Natureza Provê e Elementalista (Metamorfo), Estudos Arcanos (Necromante e Numeromante) e Expansão de Grimório (Numeromante).
+- **Corrigido:** a tabela da Arma Sagrada, no texto da habilidade dentro da ficha, ainda mostrava o dano antigo.
+- **Textos corrigidos na wiki e no compêndio (Cruzado):** Momento de Glória e Veredito Final dizem que valem uma vez por dia; Solo Santificado cita Consagração; e Das Cinzas às Cinzas diz "de nível 15 ou acima".
+
 ## 0.8.15 — 31/12/2026
 
 - **Jogada de ataque nova:** 1d20 + nível do personagem + atributo + os bônus da ficha. O nível entra no lugar de metade do nível e do BBA.
@@ -575,6 +611,46 @@ Ajustes do primeiro teste em mesa.
 
 ## Regras decididas pela mesa
 
+**Metamorfo**
+
+- Forma Bestial é atributo permanente e acumula com os bônus das formas.
+- Mente Selvagem só avisa: a ficha não bloqueia armas, armaduras nem magias.
+- Aspecto da Natureza não tira nada. Maior: dado de dano e manobras melhores. Menor: CA, ataque e Furtividade melhores. Mudança de Tamanho soma a partir dele, com as penalidades normais dela.
+- Dilacerar soma os bônus de dano da garra. Presas Perfurantes e Veneno valem em todos os ataques naturais, com um teste para cada.
+- Tirar Bocados e Selvageria do Tigre somam. Regeneração e Regeneração Frenética também.
+- Garra Atroz devolve 1 uso por crítico, até o máximo do dia.
+- Resiliência Feral e Instinto Carnívoro também ligam a Selvageria do Lobo.
+- Forma Fluida: a RD vale sempre, e as duas formas permanentes não se trocam.
+- Instintos Afiados é como uma arma +5: bônus puro ou encantamentos, em todas as armas naturais das formas.
+- Forma Elemental do Metamorfo: CD 10 + metade do nível + Sabedoria.
+
+**Artífice**
+
+- O Companheiro Autômato pode ser de qualquer tamanho da tabela, tem duas pancadas e ganha ataques extras pelo BBA (1 por nível). Não ganha pontos de atributo.
+- A Blindagem soma com a armadura natural de +2. Os itens mágicos dele são campos simples de bônus.
+- O +4 em Ofício do Homúnculo soma com a Chave Sônica.
+- Modo Escudo: você recebe a armadura natural, a Blindagem, o Corpo Maciço, o Escudo Arcano e o Escudo Áureo. Modo Armadura: cobertura total, a armadura natural e todas as melhorias dele. O autômato vira o equipamento: ocupa o lugar da armadura ou do escudo e não soma com outra peça do mesmo tipo.
+- No Modo Armadura, o autômato só funciona como armadura: as modificações ativas não podem ser usadas. A pancada é dele: usa o nível, a Força e os bônus dele.
+- A Fraqueza do Aço: soma no ataque e no dano enquanto o jogador deixa ligada.
+- Frasco Escarlate: uma poção por dia, com magia de cura do ciclo que o nível permite. A cura soma metade do nível e não tem CD.
+- Agite Antes de Usar e Eu Testo Minhas Armas: Inteligência substitui os atributos que a arma usa; não soma.
+- Afie Antes de Usar: o máximo é INT − 3. Se der 0, não há bônus.
+- Oficina de Campo: +1 fixo, que soma com o bônus de arma mágica.
+
+**Multiclasse**
+
+- Classes da mesma família não fazem multiclasse entre si. Famílias: Clérigo, Cruzado e Usurpador; Druida, Metamorfo e Senhor das Feras; Guerreiro e Samurai; Ladino e Ninja; Cavaleiro Arcano, Cronomante, Geomante, Necromante e Numeromante.
+
+**Cruzado**
+
+- A tabela da Arma Sagrada e a da Armadura Sagrada sempre substituem, mesmo quando são piores. A Arma Sagrada vale também à distância.
+- O dano da arma vira sagrado, para qualquer divindade. O dano elemental de outro benefício fica separado.
+- Canalizar Destruição vale só na rodada em que foi ativado e se gasta na rolagem do ataque, acertando ou não. No Decreto Sagrado, 1 uso por ataque.
+- A perda de deslocamento e o tipo da armadura continuam com a Armadura Sagrada.
+- Aspecto da Guerra: os PV temporários gastam antes dos PM, e não há limite por dia. Com PM de mais de uma classe, os de Cruzado saem primeiro.
+- Força na Adversidade vale no próximo ataque com qualquer arma e multiplica no crítico. Uma magia nova substitui a antiga.
+- Momento de Glória e Veredito Final: 1 vez por dia cada um.
+
 **Paladino**
 
 - O dano do Golpe Divino multiplica no crítico. Golpe Divino, Poder Sagrado e Soar de Sinos somam entre si.
@@ -758,7 +834,7 @@ Ajustes do primeiro teste em mesa.
 
 ## Ainda na mão ou em aberto
 
-- **Só no texto, a mesa aplica:** Transfusão Mágica, os metamágicos grátis de Contos da Floresta e os custos de Zauber.
+- **Só no texto, a mesa aplica:** os metamágicos grátis de Contos da Floresta e os custos de Zauber.
 - **Magias em aliados:** só para fichas de personagem ligadas ao token. Camuflagem (Nublar, Deslocamento, Escudo Entrópico) e as duas magias de Imunidade a Magia aparecem só como lembrete. Com outras magias gloriosas ativas, Elmo Glorioso guarda só a primeira habilidade.
 - **Duração de magias:** magias em massa de arma valem para uma arma da ficha por vez. As rodadas do Espírito Tenaz também se gastam pelo botão.
 - **Monge:** Dança da Garça vale contra todos os adjacentes, mas a ficha faz uma rolagem só. Expelir a Dor e o limite por rodada precisam do combate iniciado no Foundry.
@@ -767,6 +843,9 @@ Ajustes do primeiro teste em mesa.
 - **Ranger:** a ficha não confere se a criatura está na lista: quem marca o alvo é você. Os aliados do Grupo de Caça ligam o bônus em Modificadores. Terreno difícil, rastreio, Marca do Caçador, Alquimia Secreta, Guia das Matas e Meditação em Grupo são só texto.
 - **Clérigo:** a ficha não confere distância, quem é morto-vivo nem se o alvo passou em Vontade. O Símbolo Sagrado mostra os PV, mas não conta o dano nele. Irmãos da Fé é só texto.
 - **Cavaleiro:** a ficha não confere distância, quem está adjacente nem se o inimigo falhou em Vontade: Altivez, Opressão, Orgulho e Nobreza mostram a CD, e a condição do inimigo é na mão. Escolher aliados novos, idiomas, o Feudo e o Carisma emprestado do Grupo de Apoio são só texto. A soma dos PV da Formação Inquebrável é na mão.
+- **Metamorfo:** a ficha não confere se você está voando, com menos da metade dos PV, agarrando ou se o crítico foi com arma natural: quem liga é você. Espinhos, Esporos, Evasão da Floresta, a CA que o Ferrão tira do alvo, Corpo Atemporal, Cheiro da Presa e A Natureza Provê são lembretes ou texto. As formas permanentes da Forma Fluida podem ser desmarcadas na aba Habilidades, para corrigir um engano.
+- **Artífice:** Transfusão Mágica, Todos se Amarram em Robôs Gigantes, Minha Maior Criação!, Gigante de Ferro e o dano que o Sentinela Blindado desvia são texto ou lembrete. No autômato, Combatente, Compartimento de Carga, Iluminação e Talentoso também. A ficha não conta o tempo de recarga do Canhão Arcano nem a munição do Disparador. O dinheiro gasto é na mão.
+- **Cruzado:** a ficha não confere distância nem quem está na Consagração. O dano da aura, a cura dos aliados, o que Comando Virtuoso e Barricada Sagrada dão a eles, o teleporte e o Passo da Vanguarda contra desarmar e separar são lembretes.
 - **Paladino:** a ficha não confere distância, se o alvo do Golpe Divino era o certo, se a arma é de duas mãos nem se o alvo passou no teste. A Aura de Coragem nos aliados, a segunda criatura do Julgamento, as Auras de Sacrifício e de Retribuição e os 50% do Fantasma Santo são lembretes.
 - **Bardo:** a ficha não confere distância, quantas criaturas recebem nem se o alvo passou no teste. Os PM de Hinos Noturnos, os frutos de Cânticos da Colheita e as magias de Liberdade pra Viver e No Ritmo da Dança são na mão. Panic at the Disco, Dança de Guerra, Encantar Flecha e Abre Alas são lembretes.
 - **Montaria:** fica na aba Montaria, sem token próprio. Equipamento, condições e magias dela são na mão.

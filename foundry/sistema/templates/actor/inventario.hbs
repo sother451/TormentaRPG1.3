@@ -37,6 +37,12 @@
   </span>
 </div>
 
+{{#with calculadora}}<details class="t13-fab repcontainer" data-secao="talento" data-detalhe="inv-fabricar"{{#if ../calculando}} open{{/if}}><summary><b>Calcular fabricação</b></summary>
+  <div class="repitem" data-linha="{{id}}"><div class="t13-cmp-pontos">
+    <label>Preço do item (TO)<input type="number" min="0" data-artifice="cp" value="{{preco}}"{{#unless @root.editavel}} disabled{{/unless}} /></label>
+    {{#if podeMagico}}<label>Tipo<select data-artifice="ct"{{#unless @root.editavel}} disabled{{/unless}}><option value="">Comum</option><option value="m"{{#if magico}} selected{{/if}}>Mágico</option></select></label>{{/if}}
+    {{#if material}}<div><span>Matérias-primas ({{fracao}})</span><b>{{material}} TO</b></div><div><span>Tempo</span><b>{{dias}}</b>{{#if rola}} <button type="button" data-action="mexerReserva" data-acao="dias">Rolar</button>{{/if}}</div>{{/if}}
+  </div><p class="t13-dica">{{nota}}</p></div></details>{{/with}}
 <div class="t13-mag-preparadas">
   {{#if aMao.total}}
     <div class="t13-mag-cartoes">

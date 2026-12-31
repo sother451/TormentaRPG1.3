@@ -208,6 +208,31 @@
       <ul>{{#each ativos}}<li><span><b>{{nome}}:</b> {{resumo}} <small>({{#if (eq rodadas 1)}}última rodada{{else}}restam {{rodadas}} rodadas{{/if}})</small></span><button type="button" data-action="mexerReserva" data-acao="{{acao}}">Encerrar</button></li>{{/each}}</ul></div>{{/if}}
   </div></section>
   {{/with}}
+  {{#with cruzado}}
+  <section class="t13-gue t13-sam repcontainer" data-secao="talento"><div class="repitem" data-linha="{{id}}">
+    <div class="t13-gue-golpes t13-ran-alvo"><b>Cruzado</b>
+      <button type="button" class="{{#if armado}}ativo{{else if (or semUsos semArma)}}falta{{/if}}" data-action="mexerReserva" data-acao="canalizar" aria-pressed="{{#if armado}}true{{else}}false{{/if}}" title="Ação livre, uma vez por rodada: o próximo ataque com a Arma Sagrada nesta rodada soma {{dados}} de dano sagrado{{#if convicta}} e cura você no mesmo valor{{/if}}. O uso é gasto nesse ataque. Clique de novo para cancelar">{{#if armado}}No próximo ataque{{else if ja}}Canalizar: próxima rodada{{else}}Canalizar Destruição{{/if}} {{dados}} <b>{{usos}}</b></button>
+      {{#with consagra}}<button type="button" class="{{#if falta}}falta{{/if}}" data-action="mexerReserva" data-acao="consagrar" title="{{acao}}: aura de {{alcance}}m por {{minutos}}. No começo de cada turno seu, o chat mostra o dano">Consagração <b>{{usos}}</b></button>{{/with}}
+      {{#with armadura}}<button type="button" class="{{#if ligada}}ativo{{/if}}" data-action="mexerReserva" data-acao="armadura" aria-pressed="{{#if ligada}}true{{else}}false{{/if}}" title="Ação padrão; desligar é ação livre: a armadura que você veste passa a dar CA {{ca}}, Máx DES 0 e nenhuma penalidade">Armadura Sagrada</button>{{/with}}</div>
+    <p class="t13-dica">{{#if armas}}Arma Sagrada: {{armas}}.{{else}}Marque <b>Arma Sagrada</b> no cartão de uma arma.{{/if}}{{#with armadura}}{{#if ligada}}{{#unless veste}} A Armadura Sagrada está ligada, mas você não veste armadura.{{/unless}}{{/if}}{{/with}}</p>
+    {{#if habilidades.length}}<details class="t13-gue-lista" data-detalhe="atq-cru-hab"{{#if (lookup @root.aba_ataques.abertas "cru-hab")}} open{{/if}}><summary>Habilidades <b>{{habilidades.length}}</b></summary><div class="t13-gue-golpes">
+      {{#each habilidades}}<button type="button" class="{{#if falta}}falta{{/if}}" data-action="mexerReserva" data-acao="{{acao}}" title="{{dica}}">{{nome}}{{#if resta}} <b>{{resta}}</b>{{/if}}</button>{{/each}}
+    </div>{{#if notas.length}}<div class="t13-ess-notas">{{#each notas}}<p>{{{this}}}</p>{{/each}}</div>{{/if}}</details>{{/if}}
+    {{#if ativos.length}}<div class="t13-gue-aviso t13-gue-preparados"><b>Em uso</b>
+      <ul>{{#each ativos}}<li><span><b>{{nome}}:</b> {{{resumo}}}{{#if rodadas}} <small>({{#if (eq rodadas 1)}}última rodada{{else}}restam {{rodadas}} rodadas{{/if}})</small>{{/if}}</span>{{#with mais}}<button type="button" data-action="mexerReserva" data-acao="{{acao}}">{{nome}}</button>{{/with}}<button type="button" data-action="mexerReserva" data-acao="{{acao}}">Encerrar</button></li>{{/each}}</ul></div>{{/if}}
+  </div></section>
+  {{/with}}
+  {{#with artifice}}
+  <section class="t13-gue t13-sam repcontainer" data-secao="talento"><div class="repitem" data-linha="{{id}}">
+    <div class="t13-gue-golpes t13-ran-alvo"><b>Artífice</b>
+      {{#each botoes}}<button type="button" class="{{#if ativo}}ativo{{else if falta}}falta{{/if}}" data-action="mexerReserva" data-acao="{{acao}}" title="{{dica}}">{{nome}}{{#if resta}} <b>{{resta}}</b>{{/if}}</button>{{/each}}</div>
+    {{#with frasco}}<div class="t13-gue-golpes t13-ran-alvo"><b>Frasco Escarlate</b><label class="t13-nec-nomes" title="Magia de cura de até {{ciclo}}º ciclo">Magia <select data-artifice="fra"{{#unless @root.editavel}} disabled{{/unless}}><option value="">Escolha</option>{{#each opcoes}}<option value="{{v}}"{{#if sel}} selected{{/if}}>{{t}}</option>{{/each}}</select></label>
+      <button type="button" class="{{#if falta}}falta{{/if}}" data-action="mexerReserva" data-acao="frasco" title="Ação de movimento, uma vez por dia, sem PM. Só funciona em você">Beber <b>{{resta}}</b></button></div>{{/with}}
+    {{#if ativos.length}}<div class="t13-gue-aviso t13-gue-preparados"><b>Em uso</b>
+      <ul>{{#each ativos}}<li><span><b>{{nome}}:</b> {{resumo}}</span><button type="button" data-action="mexerReserva" data-acao="{{acao}}">Encerrar</button></li>{{/each}}</ul></div>{{/if}}
+    <p class="t13-dica">Infundir Magias: até <b>{{infusoes}}</b> itens por dia. Uma ação padrão ativa até duas infusões.</p>
+  </div></section>
+  {{/with}}
   {{#with necromante}}
   <section class="t13-gue t13-sam repcontainer" data-secao="talento"><div class="repitem" data-linha="{{id}}">
     <div class="t13-gue-golpes t13-ran-alvo"><b>Item de Poder</b>
@@ -259,12 +284,14 @@
       {{else}}<button type="button" class="{{#if (or falta semForma)}}falta{{/if}}" data-action="mexerReserva" data-acao="assumir" title="Ação de movimento: liga de uma vez as formas marcadas">Assumir a forma</button>{{/if}}
       {{#with companheiro}}<button type="button" class="{{#if ativo}}ativo{{/if}}" data-action="mexerReserva" data-acao="companheiro" aria-pressed="{{#if ativo}}true{{else}}false{{/if}}" title="Avatar dos Deuses: as formas valem também para ele">Companheiro também</button>{{/with}}</div>
     <p class="t13-dica">{{#if livre}}Sem limite de usos{{else}}{{#if umUso}}Resta 1 uso{{else}}Restam {{usos}} usos{{/if}} hoje{{/if}}. {{feitas}} de {{vagas}} {{#if (eq vagas 1)}}forma marcada{{else}}formas marcadas{{/if}}{{#if faltam}}, falta escolher: <b>{{faltam}}</b>{{/if}}{{#if semMagia}}. Sem magias na forma até o 5º nível{{/if}}{{#if on}}. Armas, armadura e escudo foram absorvidos{{/if}}</p>
+    {{#with metamorfo}}{{#if tamanho}}<p class="t13-dica">{{tamanho}}.</p>{{/if}}{{#if permanentes}}<p class="t13-dica">Formas permanentes: {{permanentes}}.</p>{{/if}}{{#if proibidos}}<p class="t13-dica"><b>Mente Selvagem</b> não deixa usar: {{proibidos}}.</p>{{/if}}{{/with}}
     {{#if menus.length}}<div class="t13-gue-golpes t13-ran-alvo">{{#each menus}}<label class="t13-dru-menu{{#if falta}} falta{{/if}}">{{rotulo}} <select data-druida="{{campo}}"{{#unless @root.editavel}} disabled{{/unless}}><option value="">Escolha</option>{{#each opcoes}}<option value="{{v}}"{{#if sel}} selected{{/if}}>{{t}}</option>{{/each}}</select></label>{{/each}}</div>{{/if}}
     <details class="t13-gue-lista t13-dru-formas" data-detalhe="atq-dru-formas"{{#if (or (lookup @root.aba_ataques.abertas "dru-formas") semForma)}} open{{/if}}><summary>Escolher formas <b>{{feitas}}/{{vagas}}</b></summary><div class="t13-gue-golpes">
-      {{#each formas}}<button type="button" class="{{#if marcada}}ativo{{/if}}" data-action="mexerReserva" data-acao="{{acao}}" aria-pressed="{{#if marcada}}true{{else}}false{{/if}}"{{#if ativa}} title="Ativa agora"{{/if}}>{{nome}}</button>{{/each}}
+      {{#each formas}}<button type="button" class="{{#if marcada}}ativo{{/if}}{{#if trava}} falta{{/if}}" data-action="mexerReserva" data-acao="{{acao}}" aria-pressed="{{#if marcada}}true{{else}}false{{/if}}"{{#if ativa}} title="Ativa agora"{{else}}{{#if trava}} title="Só junto com {{trava}}"{{/if}}{{/if}}>{{nome}}</button>{{/each}}
     </div></details>
+    {{#with instintos}}<details class="t13-gue-lista" data-detalhe="atq-dru-ins"{{#if (lookup @root.aba_ataques.abertas "dru-ins")}} open{{/if}}><summary>Instintos Afiados <b>{{#if direto}}+{{direto}}{{/if}}{{#if gasto}}{{#if direto}}, {{/if}}{{gasto}} em encantos{{/if}}</b></summary><p class="t13-dica">{{#if problema}}<b>{{problema}}</b>{{else}}As armas naturais das formas valem como uma arma +5. Cada nível de encantamento gasta 1 do bônus. Vale ao assumir ou trocar de forma.{{/if}}</p><div class="t13-gue-golpes t13-ran-alvo">{{#each menus}}<label class="t13-dru-menu{{#if falta}} falta{{/if}}">{{rotulo}} <select data-druida="{{campo}}"{{#unless @root.editavel}} disabled{{/unless}}>{{#each opcoes}}<option value="{{v}}"{{#if sel}} selected{{/if}}>{{t}}</option>{{/each}}</select></label>{{/each}}</div></details>{{/with}}
     {{#if habilidades.length}}<details class="t13-gue-lista" data-detalhe="atq-dru-hab"{{#if (lookup @root.aba_ataques.abertas "dru-hab")}} open{{/if}}><summary>Habilidades <b>{{habilidades.length}}</b></summary><div class="t13-gue-golpes">
-      {{#each habilidades}}<button type="button" class="{{#if falta}}falta{{/if}}" data-action="mexerReserva" data-acao="{{acao}}" title="{{dica}}">{{nome}}{{#if resta}} <b>{{resta}}</b>{{/if}}</button>{{/each}}
+      {{#each habilidades}}<button type="button" class="{{#if falta}}falta{{/if}}{{#if ativo}}ativo{{/if}}" data-action="mexerReserva" data-acao="{{acao}}" title="{{dica}}">{{nome}}{{#if resta}} <b>{{resta}}</b>{{/if}}</button>{{/each}}
     </div></details>{{/if}}
     {{#if (or resumo.length ativos.length)}}<div class="t13-gue-aviso t13-gue-preparados"><b>Em uso</b>
       <ul>{{#each resumo}}<li><span><b>{{nome}}:</b> {{texto}}</span></li>{{/each}}{{#each ativos}}<li><span><b>{{nome}}:</b> {{resumo}} <small>({{#if (eq rodadas 1)}}última rodada{{else}}restam {{rodadas}} rodadas{{/if}})</small></span></li>{{/each}}{{#with elemento}}{{#each notas}}<li><span>{{this}}</span></li>{{/each}}{{/with}}</ul></div>{{/if}}
@@ -289,6 +316,8 @@
           <div title="Resultado natural no d20 e multiplicador do dano"><span>Crítico</span><b>{{critico}}</b></div>
           {{#if municao}}<label title="Cada ataque gasta 1. Em 0, a ficha não conta munição">Munição<input type="number" min="0" name="{{municao.campo}}" value="{{municao.valor}}" /></label>{{/if}}
         </div>
+        {{#with sagrada}}<div class="t13-atq-hora"><label title="Dano, margem e multiplicador da tabela do Cruzado. Bênção: ação padrão. Desligar: ação livre"><input type="checkbox" data-sagrada="{{../id}}"{{#if marcada}} checked{{/if}}{{#unless @root.editavel}} disabled{{/unless}} /> Arma Sagrada</label>{{#if canaliza}}<span>Próximo ataque: <b>+{{canaliza}}</b> sagrado</span>{{/if}}</div>{{/with}}
+        {{#if doArtifice.length}}<div class="t13-atq-hora">{{#each doArtifice}}<label title="{{dica}}"><input type="checkbox" name="{{campo}}"{{#if marcada}} checked{{/if}} /> {{rotulo}}</label>{{/each}}</div>{{/if}}
         {{#if extras}}<p>Dano extra: <b>{{extras}}</b> <small>não multiplica no crítico</small></p>{{/if}}
         {{#if (or formas situacoes.length)}}<div class="t13-atq-hora">
           {{#with formas}}<label>Forma <select name="{{campo}}">{{#each opcoes}}<option value="{{valor}}"{{#if marcada}} selected{{/if}}>{{texto}}</option>{{/each}}</select></label>{{/with}}

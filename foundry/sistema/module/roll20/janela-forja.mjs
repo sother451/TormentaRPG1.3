@@ -82,8 +82,22 @@ export function resultadoDaForja(r, c) {
 
 const lista = (titulo, itens) => (itens.length ? `<h4>${titulo}</h4><ul>${itens.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : "");
 
+/** Artífice: o bônus passa do que o nível dele permite. */
+function avisosDoArtifice(r, { fabrica } = {}) {
+  if (!fabrica || !["arma", "armadura", "escudo"].includes(r.tipo) || !r.bonus) return [];
+  return fabrica.maximo === null ? ["Você só fabrica itens mágicos a partir do 8º nível de Artífice."] : r.bonus > fabrica.maximo ? [`Seu nível de Artífice só permite itens de até +${fabrica.maximo}.`] : [];
+}
+/** Artífice: matérias-primas e dias. */
+function fabricacao(r, preco, { fabrica } = {}) {
+  if (!fabrica || !preco.total || preco.base === null) return "";
+  const magico = Boolean(r.bonus) || r.tipo === "varinha";
+  if (magico && !fabrica.magico) return "";
+  const dias = magico ? fabrica.dias : String(Math.max(1, Math.ceil(preco.total / 300)));
+  return `<p class="t13-forja-sub">Você fabrica por <b>${emTo(Math.round(preco.total / (magico ? fabrica.magico : fabrica.comum)))}</b> em matérias-primas, em ${dias} ${dias === "1" ? "dia" : "dias"}.</p>`;
+}
+
 export function htmlDoResultado(r, c, edicao = false) {
-  const res = resultadoDaForja(r, c), erros = problemas(r), alertas = avisos(r), preco = precoDaReceita(r);
+  const res = resultadoDaForja(r, c), erros = problemas(r), alertas = [...avisos(r), ...avisosDoArtifice(r, c)], preco = precoDaReceita(r);
   const item = r.tipo === "varinha" ? "Não ocupa vaga de item mágico" : r.bonus ? `Item ${["Menor", "Médio", "Maior"][categoriaMagica(r.bonus)]}${r.tipo === "armadura" ? ", ocupa uma das vagas de item mágico" : ""}` : "Item comum";
   const linhaDePreco = (rotulo, valor) => (valor ? `<span>${rotulo}</span><span>${emTo(valor)}</span>` : "");
   return `<h3>${esc(res.nome)}</h3><p class="t13-forja-sub">${item}</p>
@@ -92,7 +106,7 @@ export function htmlDoResultado(r, c, edicao = false) {
     ${lista("A ficha soma sozinha", res.fixos)}${lista("Para marcar na hora", res.situacoes)}${lista("Lembretes", res.lembretes)}
     <h4>Preço</h4><div class="t13-forja-preco">${preco.base === null ? "<span>Peça base</span><span>sem preço no 1.3</span>" : linhaDePreco("Peça base", preco.base)}${linhaDePreco("Magia da varinha", preco.guardada)}${linhaDePreco("Material", preco.material)}
     ${linhaDePreco("Aprimoramentos", preco.melhorias)}${linhaDePreco(r.tipo === "varinha" ? "Bônus mágico" : "Magia", preco.magia)}<b>Total</b><b>${emTo(preco.total)}</b></div>
-    <p class="t13-forja-sub">Só informa: o dinheiro da ficha não muda.</p>
+    ${fabricacao(r, preco, c)}<p class="t13-forja-sub">Só informa: o dinheiro da ficha não muda.</p>
     ${erros.length ? `<ul class="t13-forja-erros">${erros.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>` : ""}
     <button type="button" class="t13-forja-ok" data-forja-salvar${erros.length ? " disabled" : ""}>${edicao ? "Salvar receita" : "Forjar item"}</button>`;
 }
