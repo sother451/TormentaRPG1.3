@@ -143,19 +143,19 @@ export const combat: Record<RuleKey, CombatRule[]> & {
       "title": "Jogada de ataque",
       "paragraphs": [
         "Quando você ataca, faz uma jogada de ataque, isto é, rola um d20 e soma seu bônus de ataque. Se o resultado é igual ou maior que a classe de armadura do alvo, você acerta e causa dano.",
-        "* Jogada de ataque corpo-a-corpo ou arremesso: 1d20 + metade do nível + BBA + modificador de Força.",
-        "* Jogada de ataque à distância: 1d20 + metade do nível + BBA + modificador de Destreza.",
-        "* Jogadas de ataque de toque: 1d20 + metade do nível + BBA + modificador de Conjuração.",
-        "Por exemplo, um ladino de 5º nível (metade do nível +2, BBA +3) com Força 12 (+1) e Destreza 16 (+3) tem bônus de ataque corpo-a-corpo +6 e a distância +8. Ele rolará 1d20 e somará 6 ao resultado para atacar corpo-a-corpo, ou 8 para atacar à distância."
+        "* Jogada de ataque corpo-a-corpo ou arremesso: 1d20 + nível do personagem + modificador de Força.",
+        "* Jogada de ataque à distância: 1d20 + nível do personagem + modificador de Destreza.",
+        "* Jogadas de ataque de toque: 1d20 + nível do personagem + modificador de Conjuração.",
+        "Por exemplo, um ladino de 5º nível (+5) com Força 12 (+1) e Destreza 16 (+3) tem bônus de ataque corpo-a-corpo +6 e a distância +8. Ele rolará 1d20 e somará 6 ao resultado para atacar corpo-a-corpo, ou 8 para atacar à distância."
       ]
     },
     {
       "id": "bba",
       "title": "Bônus Base de Ataque (BBA)",
-      "meta": "Só no ataque",
+      "meta": "Define os ataques adicionais",
       "paragraphs": [
-        "O BBA entra nas jogadas de ataque e muda conforme a classe. A tabela de cada classe mostra o valor por nível.",
-        "O BBA nunca entra no dano, seja de arma, de magia ou de outro efeito.",
+        "O BBA serve para calcular quantos ataques adicionais você pode fazer: um a cada 6 de BBA. Ele muda conforme a classe, e a tabela de cada classe mostra o valor por nível.",
+        "O BBA não entra na jogada de ataque, que usa o nível do personagem, nem no dano, seja de arma, de magia ou de outro efeito.",
         "Para cumprir pré-requisitos de talentos e outras opções, considere o BBA completo (igual ao nível), qualquer que seja a classe."
       ]
     },

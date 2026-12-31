@@ -43,8 +43,8 @@ export const creationSteps = [
 
 export const finalValues = [
   { name: 'Classe de Armadura', formula: '10 + MdN + Mod. Des + armadura + escudo' },
-  { name: 'Ataque corpo-a-corpo', formula: '1d20 + MdN + BBA + Mod. For (ou Des, com acuidade)' },
-  { name: 'Ataque à distância', formula: '1d20 + MdN + BBA + Mod. Des' },
+  { name: 'Ataque corpo-a-corpo', formula: '1d20 + nível + Mod. For (ou Des, com acuidade)' },
+  { name: 'Ataque à distância', formula: '1d20 + nível + Mod. Des' },
   { name: 'Teste de Resistência', formula: '1d20 + MdN + Mod. de Habilidade' },
   { name: 'Dano corpo-a-corpo', formula: 'Arma + MdN + Mod. For' },
   { name: 'Dano com arma de disparo', formula: 'Arma + MdN + Mod. Des' },
